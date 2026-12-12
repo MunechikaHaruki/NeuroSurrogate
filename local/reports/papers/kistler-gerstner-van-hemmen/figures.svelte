@@ -1,12 +1,15 @@
-<!-- svx の report kistler-gerstner-van-hemmen（../kistler-gerstner-van-hemmen.svx）が置く図。図の名前 name を受け、その図（操作欄とグラフ）を描く。計算は model.ts。 -->
+<!-- スライド kistler-gerstner-van-hemmen（../kistler-gerstner-van-hemmen.svx）が置く図。図の名前 name を受け、その図（操作欄とグラフ）を描く。slide ならスライドに収まるよう、操作欄のある図は左にグラフ・右に操作欄を、操作欄の無い図はグラフを横に並べる。計算は model.ts。 -->
 <script lang="ts">
   import { plot } from '../../../lib/draw/plot.ts';
   import { lineChart } from '../../../lib/draw/charts.ts';
 
   import { expansionComparison, gammaSweep, hhTrain, kernelCurves, modelGammas, pairTraces, secondOrderTraces, singleResponseTraces, superpositionTraces, thresholdCrossingFigure, thresholdTraces, type ModelRow, type SweepRow } from './model.ts';
 
-  /** 描く図の名前（.paper.yaml の figure）。 */
-  let { name }: { name: string } = $props();
+  /** 描く図の名前と、スライドに置くか。 */
+  let { name, slide = false }: { name: string; slide?: boolean } = $props();
+
+  /** スライドでグラフを横に並べる、操作欄の無い図。 */
+  const SIDE_BY_SIDE = ['kernels', 'afterSpike'];
 
   // ---- 補足 足し算と、そのずれ ----
   let secondPulse = $state(4);
@@ -173,4 +176,31 @@
   {/if}
 {/snippet}
 
-{#if name === 'impulse'}{@render impulse()}{:else if name === 'sum'}{@render sum()}{:else if name === 'pair'}{@render pair()}{:else if name === 'kernels'}{@render kernels()}{:else if name === 'threshold'}{@render threshold()}{:else if name === 'train'}{@render train()}{:else if name === 'secondOrder'}{@render secondOrder()}{:else if name === 'during'}{@render during()}{:else if name === 'afterSpike'}{@render afterSpike()}{:else if name === 'crossing'}{@render crossing()}{:else if name === 'sweep'}{@render sweep()}{:else if name === 'models'}{@render models()}{/if}
+<div class={{ 'on-slide': slide && !SIDE_BY_SIDE.includes(name), 'side-by-side': slide && SIDE_BY_SIDE.includes(name) }}>
+  {#if name === 'impulse'}{@render impulse()}{:else if name === 'sum'}{@render sum()}{:else if name === 'pair'}{@render pair()}{:else if name === 'kernels'}{@render kernels()}{:else if name === 'threshold'}{@render threshold()}{:else if name === 'train'}{@render train()}{:else if name === 'secondOrder'}{@render secondOrder()}{:else if name === 'during'}{@render during()}{:else if name === 'afterSpike'}{@render afterSpike()}{:else if name === 'crossing'}{@render crossing()}{:else if name === 'sweep'}{@render sweep()}{:else if name === 'models'}{@render models()}{/if}
+</div>
+
+<style>
+  .on-slide {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    grid-auto-flow: dense;
+    column-gap: 1.5em;
+    align-items: start;
+  }
+  .on-slide > :global(*) {
+    grid-column: 2;
+  }
+  .on-slide > :global(div),
+  .on-slide > :global(figure) {
+    grid-column: 1;
+    grid-row: span 6;
+  }
+  .side-by-side,
+  .side-by-side > :global(figure:has(> figure)) {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    column-gap: 1em;
+  }
+</style>

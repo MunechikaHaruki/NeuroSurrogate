@@ -78,6 +78,19 @@ const reportsOf = (ext: string) => [
   ...groupedOf(ext),
 ];
 
+/** まとまりが report と並べて持ってよい原典のディレクトリ：書誌の正本 refs.bib（BibTeX）と、それを描く部品 refs.svelte（ページでない）と、書誌のキーと同じ名前の原著 <キー>.pdf（Git の外）だけを持つ。 */
+const SOURCES = 'sources';
+
+/** まとまり group の原典の書誌のキー。 */
+const keysOf = (group: string) => {
+  const bib = join(REPORTS, group, SOURCES, 'refs.bib');
+  return existsSync(bib) ? [...readFileSync(bib, 'utf8').matchAll(/^@\w+\{([^,\s]+),/gm)].map(m => m[1]!) : [];
+};
+
+/** 原典のディレクトリ <まとまり>/sources/ の中のファイル file が、書誌か、書誌にある論文の原著 PDF か。 */
+const isOriginal = (group: string, file: string) =>
+  ['refs.bib', 'refs.svelte'].includes(file) || (file.endsWith('.pdf') && keysOf(group).includes(file.slice(0, -4)));
+
 /** Svelte のページの、reports/ からのパス（拡張子なし）。 */
 const pages = () => reportsOf('.svelte');
 
@@ -105,7 +118,10 @@ test('reports/ holds Markdown reports, Svelte pages, their directories, one leve
         e => e.name !== '.DS_Store',
       )) {
         const at = `${entry.name}/${inner.name}`;
-        if (inner.isDirectory())
+        if (inner.isDirectory() && inner.name === SOURCES) {
+          for (const file of readdirSync(join(REPORTS, at)).filter(f => f !== '.DS_Store'))
+            expect(isOriginal(entry.name, file), `reports/${at}/${file} は書誌でも、書誌にある論文の原著でもない`).toBe(true);
+        } else if (inner.isDirectory())
           expect(svx, `reports/${at}/ は svx の report か Svelte のページの図と計算でない`).toContain(at);
         else
           expect(inner.name, `reports/${at} は svx の report でも Svelte のページでもない`).toMatch(/\.(svx|svelte)$/);
@@ -113,6 +129,18 @@ test('reports/ holds Markdown reports, Svelte pages, their directories, one leve
     } else if (entry.isDirectory())
       expect(svx, `reports/${entry.name}/ は svx の report か Svelte のページの図と計算でない`).toContain(entry.name);
     else expect(entry.name, `reports/${entry.name} は report でない`).toMatch(/\.(svelte|svx)$/);
+  }
+});
+
+test('the papers a report cites with <Refs keys> are in the refs.bib of its group', () => {
+  for (const group of groups()) {
+    const known = keysOf(group);
+    for (const file of readdirSync(join(REPORTS, group)).filter(f => f.endsWith('.svx'))) {
+      const cited = [...readFileSync(join(REPORTS, group, file), 'utf8').matchAll(/<Refs keys=\{\[([^\]]*)\]\}/g)].flatMap(m =>
+        [...m[1]!.matchAll(/'([^']+)'/g)].map(k => k[1]!),
+      );
+      for (const key of cited) expect(known, `reports/${group}/${file} が引く ${key} が refs.bib に無い`).toContain(key);
+    }
   }
 });
 

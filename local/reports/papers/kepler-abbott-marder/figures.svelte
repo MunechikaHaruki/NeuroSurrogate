@@ -1,11 +1,11 @@
-<!-- svx の report kepler-abbott-marder（../kepler-abbott-marder.svx）が置く図。図の名前 name を受け、その図（操作欄とグラフ）を描く。計算は model.ts。 -->
+<!-- スライド kepler-abbott-marder（../kepler-abbott-marder.svx）が置く図。図の名前 name を受け、その図（操作欄とグラフ）を描く。slide ならスライドに収まるよう、左にグラフ、右に操作欄と読み値を並べる。計算は model.ts。 -->
 <script lang="ts">
   import { plot } from '../../../lib/draw/plot.ts';
   import { lineChart } from '../../../lib/draw/charts.ts';
   import * as model from './model.ts';
 
-  /** 描く図の名前（.paper.yaml の figure）。 */
-  let { name }: { name: string } = $props();
+  /** 描く図の名前と、スライドに置くか。 */
+  let { name, slide = false }: { name: string; slide?: boolean } = $props();
 
   function signed(x: number, digits = 1): string {
     const rounded = Number(x.toFixed(digits));
@@ -106,4 +106,22 @@
   <p class="reading" aria-live="polite">ψ = {signed(recovery)} mV、δ_h = {signed(deviationH)} mV、δ_n = {signed(deviationN)} mV、α_h δ_h + α_n δ_n = {signed(weightedDeviation, 2)}</p>
 {/snippet}
 
-{#if name === 'inverseCurve'}{@render inverseCurve()}{:else if name === 'weightedMean'}{@render weightedMean()}{/if}
+<div class={{ 'on-slide': slide }}>
+  {#if name === 'inverseCurve'}{@render inverseCurve()}{:else if name === 'weightedMean'}{@render weightedMean()}{/if}
+</div>
+
+<style>
+  .on-slide {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    column-gap: 1.5em;
+    align-content: start;
+  }
+  .on-slide > :global(*) {
+    grid-column: 2;
+  }
+  .on-slide > :global(div) {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+  }
+</style>

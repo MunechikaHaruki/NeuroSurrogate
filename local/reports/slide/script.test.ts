@@ -2,6 +2,7 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { Glob } from 'bun';
 import { plainScript, readPoints, readScript, withScript, withVoice } from './script.ts';
 
 const VOICE = {
@@ -73,9 +74,18 @@ test('声の設定は変えた欄だけを書き、コメントを残す', () =>
   expect(withVoice(SOURCE, { ...VOICE, readings: {} })).not.toContain('readings');
 });
 
+/** 今のスライド（frontmatter に slides: true を持つ ../ と ../<まとまり>/ の svx）の名前と中身。 */
+const SLIDES = [...new Glob('**/*.svx').scanSync(join(import.meta.dir, '..'))]
+  .filter(path => path.split('/').length <= 2 && !path.startsWith('scratch/'))
+  .map(path => ({ path, source: readFileSync(join(import.meta.dir, '..', path), 'utf8') }))
+  .filter(({ source }) => /^slides: true$/m.test(source.split(/^---$/m)[1] ?? ''));
+
+test('今のスライドがある', () => {
+  expect(SLIDES.map(s => s.path)).toContain('slide.svx');
+});
+
 test('今のスライドも、同じ設定を書けば 1 字も変わらない', () => {
-  const real = readFileSync(join(import.meta.dir, '../slide.svx'), 'utf8');
-  expect(withVoice(real, readScript(real).voice!)).toBe(real);
+  for (const { source } of SLIDES) expect(withVoice(source, readScript(source).voice!)).toBe(source);
 });
 
 test('原稿を、番号と見出しの付いた文字にする', () => {
@@ -97,10 +107,13 @@ test('要点は原稿と別に読み、原稿の読み書きは要点に触ら�
 });
 
 test('今のスライドの要点は 1 枚に 3 つまでで、文にしない語句だけ', () => {
-  const real = readFileSync(join(import.meta.dir, '../slide.svx'), 'utf8');
-  const broken = readPoints(real).flatMap((points, at) => [
-    ...(points.length > 3 ? [`${at + 1} 枚目に ${points.length} つ`] : []),
-    ...points.filter(point => point.length > 30 || point.includes('。')).map(point => `${at + 1} 枚目「${point}」`),
-  ]);
+  const broken = SLIDES.flatMap(({ path, source }) =>
+    readPoints(source).flatMap((points, at) => [
+      ...(points.length > 3 ? [`${path} ${at + 1} 枚目に ${points.length} つ`] : []),
+      ...points
+        .filter(point => point.length > 30 || point.includes('。'))
+        .map(point => `${path} ${at + 1} 枚目「${point}」`),
+    ]),
+  );
   expect(broken).toEqual([]);
 });

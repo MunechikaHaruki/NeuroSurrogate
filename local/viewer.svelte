@@ -154,7 +154,9 @@
       {:else if sveltePage}
         {@const SveltePage = sveltePage.page}
         <header>
-          <h2 class="!mt-0 font-mono">{#if sveltePage.group}<span class="font-normal text-subtle">{sveltePage.group}/</span>{/if}{sveltePage.name}</h2>
+          <h2 class="!mt-0 font-mono">
+            {#if sveltePage.group}<span class="font-normal text-subtle">{sveltePage.group}/</span>{/if}{sveltePage.name}
+          </h2>
           <p>{sveltePage.description}</p>
         </header>
         {#key sveltePage.name}<SveltePage />{/key}
@@ -167,24 +169,12 @@
           <h2 class="!mt-0 font-mono">
             {#if svxReport.group}<span class="font-normal text-subtle">{svxReport.group}/</span>{/if}{svxReport.name}
           </h2>
-          {#if svxReport.title}<p class="font-semibold">{svxReport.title}</p>{/if}
-          {#if svxReport.author || svxReport.venue}<p class="note">{[svxReport.author, svxReport.venue].filter(Boolean).join('、')}</p>{/if}
         </header>
         <article class="prose-column w-full min-w-0">
           {#key svxReport.name}
             {#await svxReport.load()}<p class="note">読み込んでいる。</p>{:then { default: SvxPage }}<SvxPage />{/await}
           {/key}
         </article>
-        {#if svxReport.sources?.length}
-          <section>
-            <h3>原典</h3>
-            <ul>
-              {#each svxReport.sources as s (s)}
-                <li><a href={s.startsWith('10.') ? `https://doi.org/${s}` : s}>{s}</a></li>
-              {/each}
-            </ul>
-          </section>
-        {/if}
       {:else if !nav}
         <p class="note">目次を読んでいる。</p>
       {:else if experiment}

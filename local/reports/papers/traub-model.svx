@@ -1,18 +1,15 @@
 ---
 description: "Traub ら（1991）の CA3 錐体細胞モデル。形と 19 区画、式、ゲート、図"
-title: "A Model of a CA3 Hippocampal Pyramidal Neuron Incorporating Voltage-Clamp Data on Intrinsic Conductances"
-sources:
-  - "10.1152/jn.1991.66.2.635"
-venue: "Journal of Neurophysiology 66(2), pp.635–650, 1991"
-author: "Roger D. Traub、Robert K. S. Wong、Richard Miles、Hillary Michelson"
-affiliation: "IBM T. J. Watson 研究所、コロンビア大学、ニューヨーク州立大学、パスツール研究所"
 ---
 
 <script>
+  import Refs from './sources/refs.svelte';
   import Figure from '../../lib/draw/figure.svelte';
   import Figures from './traub-model/figures.svelte';
   import Shape from './traub-model/shape.svelte';
 </script>
+
+<Refs keys={['traub1991']} />
 
 ## Introduction
 

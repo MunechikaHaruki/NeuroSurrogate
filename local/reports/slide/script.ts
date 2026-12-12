@@ -1,6 +1,6 @@
 // スライドの svx の原稿（<aside>）と声の設定（frontmatter の voice）を、画面から読み書きする処理。ほかの所は 1 字も変えない。
 // 何枚目かの数え方は ../../lib/draw/deck.svelte と同じ（--- だけの行で区切り、空の区切りは数えない）。
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { parseDocument } from 'yaml';
@@ -99,7 +99,16 @@ export function withVoice(source: string, voice: Voice): string {
   return parts.join('---');
 }
 
-const fileOf = (name: string | null) => join(REPORTS, `${Name.parse(name)}.svx`);
+/** report の名前の svx。ビューアと同じく、直下か一段のまとまり <まとまり>/ の中を探す（作業場 scratch/ は除く）。 */
+function fileOf(name: string | null): string {
+  const file = `${Name.parse(name)}.svx`;
+  const groups = readdirSync(REPORTS, { withFileTypes: true })
+    .filter(entry => entry.isDirectory() && entry.name !== 'scratch')
+    .map(entry => join(REPORTS, entry.name, file));
+  const found = [join(REPORTS, file), ...groups].find(path => existsSync(path));
+  if (!found) throw new Error(`report ${name} の svx が無い`);
+  return found;
+}
 
 /** report のファイルの、今の原稿と声の設定。 */
 export const readReport = (name: string | null): Written => readScript(readFileSync(fileOf(name), 'utf8'));

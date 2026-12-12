@@ -4,6 +4,7 @@
   "description": "手元の TS が使う依存（宣言のスキーマと、ビューアの Svelte と図）",
   "dependencies": {
     "@observablehq/plot": "0.6.17",
+    "@retorquere/bibtex-parser": "9.0.29",
     "@threlte/core": "8.6.1",
     "@threlte/extras": "9.22.0",
     "katex": "0.18.7",
