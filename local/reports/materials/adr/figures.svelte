@@ -1,11 +1,11 @@
-<!-- svx の report adr（../adr.svx）が置く図。値は判断を決めたときの控え（./values.json）を読み、計算する機械には頼まない。speeds だけは元のモデルの式（../prior-work/traub.ts）からその場で計算する。
+<!-- svx の report adr（../adr.svx）が置く図。値は判断を決めたときの控え（./values.json）を読み、計算する機械には頼まない。speeds だけは元のモデルの式（../kam-on-traub/traub.ts）からその場で計算する。
   name で図を選ぶ：compressors（群分けごとの PCA と AE の Γ）、training（細胞の形ごとの、学習データを変えた Γ）、groupings（細胞の形ごとの、h+n と h+n+c の Γ）、teacher（細胞の形ごとの、教師電流を変えた Γ）、currents（soma の単一区画で、入れる電流ごとの KAM と PCA + SINDy の Γ。h+n+c）、voltage（7 区画の膜電位）、speeds（ゲートの組ごとの、静止電位での速さのずれ）。 -->
 <script lang="ts">
   import * as Plot from '@observablehq/plot';
   import { responseChart } from '../../../lib/draw/charts.ts';
   import { PALETTE } from '../../../lib/draw/palette.ts';
   import { axis, plot, PLOT_BASE } from '../../../lib/draw/plot.ts';
-  import { equilibria, groupCriteria, type GateName } from '../prior-work/traub.ts';
+  import { equilibria, groupCriteria, type GateName } from '../kam-on-traub/traub.ts';
   import values from './values.json';
 
   /** 描く図の名前（../adr.svx の Figures の name）。 */

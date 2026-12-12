@@ -1,7 +1,7 @@
 // スライドの「ニューロン数理モデル」の図の計算。Traub の単一区画（11 状態）に定常電流を入れ、膜電位・ゲート・Ca 濃度 χ の時系列を返す。
-// 右辺と初期状態は prior-work の traub.ts（研究コードの traub.json から読む）をそのまま使う。
+// 右辺と初期状態は kam-on-traub の traub.ts（研究コードの traub.json から読む）をそのまま使う。
 import { Solver } from 'odex';
-import { fullDerivative, gateNames, initial, readFull, type GateName } from '../materials/prior-work/traub.ts';
+import { fullDerivative, gateNames, initial, readFull, type GateName } from '../materials/kam-on-traub/traub.ts';
 
 /** 定常電流。start から width [ms] だけ amplitude [µA/cm²] を流す。 */
 export const STEP_CURRENT = { start: 10, width: 80, amplitude: 5 };

@@ -1,7 +1,7 @@
-// Svelte のページ traub-inputs（../traub-inputs.svelte）の計算。二つの入力電流（Kistler 1997 §3.1 の揺らぐ電流と、prior-work で KAM を試した準周期の電流）を作り、
-// Traub の単一区画（元の 11 状態系。右辺は ../prior-work/traub.ts）に入れて積分する。DOM に触らない。代表の値は隣の model.test.ts が固定する。
+// スライド kam-on-traub（../kam-on-traub.svx）の入力の図（inputs.svelte）の計算。二つの入力電流（Kistler 1997 §3.1 の揺らぐ電流と、KAM を試す準周期の電流）を作り、
+// Traub の単一区画（元の 11 状態系。右辺は隣の traub.ts）に入れて積分する。DOM に触らない。代表の値は隣の inputs.test.ts が固定する。
 import { Solver } from 'odex';
-import { fullDerivative, readFull, spikes, steadyState, type Sample } from '../prior-work/traub.ts';
+import { fullDerivative, readFull, spikes, steadyState, type Sample } from './traub.ts';
 
 /** 時刻 t（ms）の注入電流（µA/cm²）。 */
 export type Current = (t: number) => number;
@@ -59,7 +59,7 @@ export function kistlerCurrent(config: Kistler, duration: number): Current {
     return left + (right - left) * fraction;
   };
 }
-/** prior-work の準周期の電流：I(t) = I₀ + (A/1.5)[sin(2πt/T) + ½ sin(2π√2 t/T)]。 */
+/** KAM を試す準周期の電流：I(t) = I₀ + (A/1.5)[sin(2πt/T) + ½ sin(2π√2 t/T)]。 */
 export function kamCurrent(config: Kam): Current {
   return function (t: number): number {
     const slow = Math.sin((2 * Math.PI * t) / config.period);

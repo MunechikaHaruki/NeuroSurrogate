@@ -1,8 +1,8 @@
-<!-- svx の report prior-work（../prior-work.svx）の、Traub のゲートの図。figures.svelte が図の名前 name を渡し、ゲートの速さ speed か定常値 steady を電位の関数として描く。計算は隣の traub.ts。 -->
+<!-- スライド prior-work（../prior-work.svx）の、Traub のゲートの図。名前 name を渡し、ゲートの速さ speed か定常値 steady を電位の関数として描く。計算は materials の kam-on-traub/traub.ts。 -->
 <script lang="ts">
   import { plot } from '../../../lib/draw/plot.ts';
   import { lineChart } from '../../../lib/draw/charts.ts';
-  import { gateNames, rates, speed, steady, type Rate } from './traub.ts';
+  import { gateNames, rates, speed, steady, type Rate } from '../../materials/kam-on-traub/traub.ts';
 
   /** 描く図の名前（prior-work.svx の Figures の name）。 */
   let { name }: { name: string } = $props();

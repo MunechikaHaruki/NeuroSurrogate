@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { kamCurrent, kistlerCurrent, kistlerKnots, respond } from './model.ts';
+import { kamCurrent, kistlerCurrent, kistlerKnots, respond } from './inputs.ts';
 
 const KISTLER = { mean: 0, sigma: 20, interval: 2, seed: 0 };
 const KAM = { mean: 5, amplitude: 10, period: 80 };

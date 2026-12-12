@@ -1,4 +1,4 @@
-// svx の report prior-work の、Traub で KAM を試す図（comparison.svelte）が共有する状態。群分けの選び方・入力・積分の結果を一つ持ち、
+// スライド kam-on-traub の、Traub で KAM を試す図（comparison.svelte）が共有する状態。群分けの選び方・入力・積分の結果を一つ持ち、
 // 群分けの図と比べる図が同じものを読む。計算は隣の traub.ts。
 import {
   coincidence,

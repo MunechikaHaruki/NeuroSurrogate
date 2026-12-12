@@ -1,0 +1,209 @@
+---
+description: "研究が拠る先行研究（Traub・KAM・Kistler）から、研究で使う部分だけをまとめたスライド"
+slides: true
+voice:
+  speaker: ナースロボ＿タイプＴ
+  style: ノーマル
+  speed: 1.3 # 話す速さ（1 が標準）
+  pause: 0.3 # 文と文の間の休み（秒）
+  slidePause: 1.5 # スライドをめくるときの休み（秒）
+  readings:
+    Traub: トラウブ
+    Kepler: ケプラー
+    Abbott: アボット
+    Marder: マーダー
+    Kistler: キストラー
+    KAM: カム
+    Γ: ガンマ
+    soma: ソーマ
+---
+
+<script>
+  import Refs from './sources/refs.svelte';
+  import Gates from './prior-work/gates.svelte';
+</script>
+
+# 研究が拠る先行研究のまとめ
+
+<div style="font-size: 0.8em">
+
+<Refs keys={['traub1991', 'kepler1992', 'kistler1997']} />
+
+</div>
+
+<aside>
+
+この研究が拠る3本の先行研究から、研究で使う部分だけをまとめます。
+それぞれの論文の流れは、論文ごとのスライドにあります。
+
+</aside>
+
+---
+
+## 先行研究と研究での役割
+
+| 先行研究 | 中身 | 研究での役割 |
+| --- | --- | --- |
+| [Traub et al. 1991](#traub-model) | CA3 錐体細胞の 19 区画モデル | 縮約する元のモデル |
+| [Kepler et al. 1992](#kepler-abbott-marder)（KAM） | ゲートを等価電位でまとめて変数を減らす縮約 | 比べる相手の縮約 |
+| [Kistler et al. 1997](#kistler-gerstner-van-hemmen) | 発火時刻の一致率 Γ と、揺らぐ入力電流 | 物差しと入力 |
+
+<aside class="points">
+
+- 元のモデルは Traub
+- 比べる相手は KAM、物差しは Γ
+
+</aside>
+
+<aside>
+
+研究で使う先行研究は3本です。
+縮約する元のモデルは、TraubのCA3錐体細胞のモデルです。
+比べる相手の縮約は、Kepler、Abbott、Marderの方法で、頭文字を取ってKAMと呼びます。
+縮約の良さを測る物差しと、入れる電流は、Kistlerらの論文から借ります。
+
+</aside>
+
+---
+
+## Traub モデルの単一区画（Traub et al. 1991）
+
+<div class="cols" style="grid-template-columns: 1.1fr 1fr; gap: 2cqw">
+<div style="font-size: 0.85em">
+
+$$
+C\dot V = I_{\text{ext}} - \textstyle\sum I_{\text{ion}}
+$$
+
+<small>表1 細胞体の値で書いた膜電流</small>
+
+| 電流 | $I_\text{ion}$（µA/cm²） |
+| --- | --- |
+| Na | $30\,m^2h\,(V-55)$ |
+| Ca | $4\,s^2r\,(V-80)$ |
+| K（遅延整流） | $15\,n\,(V+75)$ |
+| K（A 型） | $5\,ab\,(V+75)$ |
+| K（AHP 型） | $0.8\,q\,(V+75)$ |
+| K（C 型） | $10\,c\,\hat\chi\,(V+75)$ |
+
+</div>
+<div>
+
+$$
+\dot x = k_x(V)\,[\bar x(V)-x], \quad \hat\chi=\min(1,\tfrac{\chi}{250})
+$$
+
+<Gates name="speed" />
+
+<small>図1 ゲートの速さ $k=\alpha+\beta$（縦軸は対数）</small>
+
+</div>
+</div>
+
+<aside class="points">
+
+- 細胞体の値で 1 つの膜に
+- 状態は V・ゲート 8・Ca 系 2 の 11 個
+
+</aside>
+
+<aside>
+
+元のモデルの膜の式を、細胞体の値で1つの膜として使います。
+電流は7種で、状態は、膜電位、電位で動く8つのゲート、カルシウム系の2つの、合わせて11個です。
+右の図は、ゲートが定常値へ近づく速さです。
+mは膜電位よりずっと速く、bやrはずっと遅く、速さが何桁も違います。
+
+</aside>
+
+---
+
+## 区画ごとのチャネル（Traub et al. 1991）
+
+| 区画 | 位置 | Na・DR | A | Ca・AHP・C |
+| --- | --- | --- | --- | --- |
+| soma | 細胞体 | ○ | ○ | ○ |
+| c05・c07・c09・c11 | 細胞体の近く | ○ | | ○ |
+| ほかの 12 区画 | 樹状突起 | | | ○ |
+| c00・c18 | 両端 | | | |
+
+- 無いチャネルのゲートは電流に効かず、消しても縮約の効果にならない。KAM の重みも組めない
+
+<aside class="points">
+
+- Na と DR は細胞体のまわりだけ
+- 無いチャネルのゲートは数えない
+
+</aside>
+
+<aside>
+
+19区画では、区画ごとに持つチャネルが違います。
+ナトリウムと遅延整流のカリウムは、細胞体と、その近くの4区画だけにあり、A型のカリウムは細胞体だけにあります。
+樹状突起はカルシウム系のチャネルだけで、両端の区画はリークだけです。
+チャネルが無い区画のゲートは電流に効かないので、そこを消して状態が減っても、縮約の効果とは言えません。
+
+</aside>
+
+---
+
+## KAM の縮約（Kepler et al. 1992）
+
+$$
+\begin{aligned} &x=\bar x(v_x), && C\dot\phi=\alpha_0\big[I_{\text{ext}}-I_{\text{ion}}\big] \\ &\dot\psi_k=\sum_{i\in\Psi_k}\alpha_i\,\dot v_i, && \alpha_i=D_i\Big/\sum_{j\in\Psi_k}D_j \end{aligned}
+$$
+
+| 条件 | 破れると |
+| --- | --- |
+| $\bar x'(v_x)\neq0$ | 等価電位 $v_x=\bar x^{-1}(x)$ が決まらない |
+| まとめるゲートの $D_i$ の符号がそろう | 重み $\alpha_i$ が 0 と 1 の間に入らない |
+| ψ 群の速さがそろう（式(10)） | $\psi_k$ が群の等価電位を代表しない |
+| φ 群が膜電位より速い（式(11)） | $\alpha_0\approx1$ が崩れる |
+
+<aside class="points">
+
+- ゲートを等価電位に直してまとめる
+- 重みは膜電流への効き方 D
+
+</aside>
+
+<aside>
+
+KAMは、各ゲートを、その値を定常値に持つ電位、つまり等価電位に直します。
+膜電位と速いゲートの等価電位をφに、残りを速さの似たものどうしψにまとめます。
+ψは、まとめた等価電位の変化を、膜電流への効き方Dで重み付けして平均します。
+まとめてよいのは、表の4つの条件が成り立つときです。
+
+</aside>
+
+---
+
+## 一致率 Γ と揺らぐ入力（Kistler et al. 1997）
+
+$$
+\Gamma=\frac{N_\text{coinc}-\langle N_\text{coinc}\rangle}{\tfrac12(N_\text{orig}+N_\text{model})}\,\mathcal N^{-1}, \qquad I(t_k)=\mu+\sigma\,\xi_k\ \ (t_k=k\Delta,\ \text{間は線形補間})
+$$
+
+| 記号 | 意味 |
+| --- | --- |
+| $N_\text{orig}$、$N_\text{model}$ | 元のモデルと縮めたモデルの発火の数 |
+| $N_\text{coinc}$ | 元の発火から ±2 ms 以内にあった発火の数 |
+| $\langle N_\text{coinc}\rangle$ | でたらめに置いた発火が当たる数の平均 |
+
+- Γ は 1 で完全に一致、0 ででたらめと同じ
+
+<aside class="points">
+
+- ±2 ms 以内の一致から偶然を引く
+- 入力は乱数を直線でつないだ電流
+
+</aside>
+
+<aside>
+
+縮約の良さは、発火時刻の一致率ガンマで測ります。
+元のモデルの発火からプラスマイナス2ミリ秒以内にあった発火の数から、偶然に当たる数を引き、完全に一致したら1になるようにそろえます。
+入れる電流は、一定の間隔で正規乱数を引き、間を直線でつないだ、揺らぐ電流です。
+以上です。
+
+</aside>

@@ -1,4 +1,4 @@
-<!-- svx の report prior-work（../prior-work.svx）の、Traub で KAM を試す図。figures.svelte が図の名前 name を渡し、その図を描く：群分けを選ぶ grouping と、元モデルと縮約を同じ入力で積分して膜電位と一致率 Γ で比べる comparison。状態は state.svelte.ts の一つを図の間で共有する。 -->
+<!-- スライド kam-on-traub（../kam-on-traub.svx）の、Traub で KAM を試す図。figures.svelte が図の名前 name を渡し、その図を描く：群分けを選ぶ grouping と、元モデルと縮約を同じ入力で積分して膜電位と一致率 Γ で比べる comparison。状態は state.svelte.ts の一つを図の間で共有する。 -->
 <script lang="ts">
   import { onMount } from 'svelte';
   import { plot } from '../../../lib/draw/plot.ts';
@@ -6,7 +6,7 @@
   import { initial } from './traub.ts';
   import { ALPHA0_OPTIONS, comparison as s, DELTA, REST, duration, groupingLabel, partitionLabel, PHI_CANDIDATES, variableCount } from './state.svelte.ts';
 
-  /** 描く図の名前（prior-work.svx の Figures の name）。 */
+  /** 描く図の名前（kam-on-traub.svx の Figures の name）。 */
   let { name }: { name: string } = $props();
 
   onMount(() => s.start());

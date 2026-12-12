@@ -6,7 +6,7 @@
 <script lang="ts">
   import * as Plot from '@observablehq/plot';
   import { GATES, LENGTH, response, type ResponseSample } from './response.ts';
-  import { rates } from '../materials/prior-work/traub.ts';
+  import { rates } from '../materials/kam-on-traub/traub.ts';
   /** ref/ の図のファイル名 → URL（無いファイルは載らない）。 */
   const files = import.meta.glob('./ref/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
