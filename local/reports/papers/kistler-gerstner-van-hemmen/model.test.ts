@@ -8,12 +8,13 @@ import {
   crossingTime,
   derivative,
   fluctuatingCurrent,
+  gainCurves,
   isolatedSpike,
   runHH,
   runIF,
   runSRM,
   secondOrderSlice,
-  superpositionTraces,
+  spikeFigure,
 } from './model.ts';
 
 /** t = 10 ms から 1 ms の矩形電流を入れたときの膜電位の最大（原著 図2）。 */
@@ -66,14 +67,6 @@ describe('カーネル（§2.4）', () => {
     expect(slice[5].y).toBeCloseTo(0.01624, 5);
     expect(slice[20].y).toBeCloseTo(0.04921, 5);
   });
-
-  test('揺れの足し算の先頭は 3 本の揺れの和', () => {
-    const traces = superpositionTraces(4);
-    expect(traces.length).toBe(4);
-    const k = 22;
-    const sum = traces[1].points[k].y + traces[2].points[k].y + traces[3].points[k].y;
-    expect(traces[0].points[k].y).toBeCloseTo(sum, 12);
-  });
 });
 
 describe('入力電流と発火（§3.1）', () => {
@@ -105,5 +98,19 @@ describe('一致率 Γ（式(4.1)）', () => {
     const dynamic = runIF(current, 1000, comparePeaks, true, 3);
     expect([plain.spikes.length, plain.coincident]).toEqual([71, 23]);
     expect([dynamic.spikes.length, dynamic.coincident]).toEqual([18, 17]);
+  });
+});
+
+describe('スライドの図（図1・図3）', () => {
+  test('式(2.1) の 1 次が ϑ を越えた時刻 tᶠ は、HH の頂点の約 2.2 ms 前（原典の δ = 2.15 ms）', () => {
+    const figure = spikeFigure();
+    expect(isolatedSpike() - figure.fired).toBeCloseTo(2.2, 6);
+    expect(figure.traces.map(t => t.label)).toEqual(['HH', '静止のまわりの 1 次', '発火のまわりの 1 次']);
+    expect(figure.traces[2].points[0].x).toBeCloseTo(0, 9);
+  });
+
+  test('一定の電流での反復発火は、HH が 6〜6.5、ϑ = 4.7 mV が 3.5〜4、9 mV が 7〜7.5 µA/cm² で始まる（原典の図11）', () => {
+    const onsets = gainCurves().map(line => line.points.find(p => p.y > 0)!.x);
+    expect(onsets).toEqual([6.5, 4, 7.5]);
   });
 });

@@ -1,17 +1,20 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  REST,
   V_DOMAIN,
   alpha,
-  deviationH,
-  deviationN,
+  consistency,
   equivalentPotential,
   equivalentVelocity,
+  rampRun,
   rate,
-  recovery,
+  reboundRun,
+  reducedCurrent,
+  spikeTimes,
   steady,
   steadyPoints,
-  weightN,
-  weightedDeviation,
+  sensitivities,
+  weights,
   type Gate,
 } from './model.ts';
 
@@ -49,7 +52,7 @@ describe('equivalent potentials (§2, eq. 1)', () => {
     }
   });
 
-  test('pins the book default (h, x = 0.3, V = −40 mV)', () => {
+  test('pins the slide default (h, x = 0.3, V = −40 mV)', () => {
     const v = equivalentPotential('h', 0.3);
     expect(v).toBeCloseTo(-56.3335, 3);
     expect(equivalentVelocity('h', -40, v)).toBeCloseTo(3.3892, 3);
@@ -60,22 +63,56 @@ describe('equivalent potentials (§2, eq. 1)', () => {
       expect(equivalentVelocity(gate, -50, -50)).toBeCloseTo(0, 10);
     }
   });
+
+  test('on the ramp, v_m stays near V and v_h near v_n (Figs. 1–2)', () => {
+    const run = rampRun();
+    expect(spikeTimes(run.map(s => ({ t: s.t, v: s.V })))).toEqual([3.95, 14, 22.5]);
+    const median = (xs: number[]) => xs.sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
+    expect(median(run.map(s => Math.abs(s.vm - s.V)))).toBeLessThan(3);
+    expect(median(run.map(s => Math.abs(s.vh - s.vn)))).toBeLessThan(10);
+  });
 });
 
-describe('weighted mean and deviations (§3, eqs. 2–3)', () => {
-  test('pins the book default (v_h = −50, v_n = −30, α_h = 0.4)', () => {
-    const lever = { potentialH: -50, potentialN: -30, weightH: 0.4 };
-    expect(weightN(lever)).toBeCloseTo(0.6, 12);
-    expect(recovery(lever)).toBeCloseTo(-38, 10);
-    expect(deviationH(lever)).toBeCloseTo(-12, 10);
-    expect(deviationN(lever)).toBeCloseTo(8, 10);
+describe('two-variable reduction (§3, eqs. 6 and 9)', () => {
+  test('the resting potential balances the current and every equivalent potential sits on it', () => {
+    expect(REST).toBeCloseTo(-64.9964, 3);
+    expect(reducedCurrent(REST, REST)).toBeCloseTo(0, 8);
   });
 
-  test('weights sum to 1 and the consistency condition Σ α δ = 0 holds', () => {
-    for (const weightH of [0, 0.25, 0.4, 0.75, 1]) {
-      const lever = { potentialH: -70, potentialN: -20, weightH };
-      expect(weightH + weightN(lever)).toBeCloseTo(1, 12);
-      expect(weightedDeviation(lever)).toBeCloseTo(0, 10);
+  test('pins the weights at rest: α₀ below 1, α_h + α_n = 1', () => {
+    const w = weights(REST, REST);
+    expect(w.a0).toBeCloseTo(0.90256, 4);
+    expect(w.ah).toBeCloseTo(0.07779, 4);
+    expect(w.ah + w.an).toBeCloseTo(1, 12);
+  });
+
+  test('pins the rest-point table of the slide: m is fast with D_m < 0, h and n share the sign of D, conditions (10)(11) below 0.21', () => {
+    const d = sensitivities(REST, REST);
+    expect(d.dm).toBeLessThan(0);
+    expect(d.dh).toBeGreaterThan(0);
+    expect(d.dn).toBeGreaterThan(0);
+    const w = weights(REST, REST);
+    expect(1 - w.a0).toBeCloseTo(0.09744, 4);
+    expect(w.an).toBeCloseTo(0.92221, 4);
+    const c = consistency(REST, REST);
+    expect(c.h).toBeCloseTo(0.20177, 4);
+    expect(c.n).toBeCloseTo(0.01702, 4);
+    expect(c.m).toBeCloseTo(0.1023, 4);
+  });
+
+  test('the reduction fires one rebound spike with the full model, with positive weights throughout (Figs. 3–4)', () => {
+    const run = reboundRun();
+    const full = spikeTimes(run.map(s => ({ t: s.t, v: s.V })));
+    const reduced = spikeTimes(run.map(s => ({ t: s.t, v: s.phi })));
+    expect(full).toEqual([24.95]);
+    expect(reduced).toEqual([25.05]);
+    for (const s of run) {
+      const w = weights(s.phi, s.psi);
+      expect(w.a0).toBeGreaterThan(0);
+      expect(w.a0).toBeLessThanOrEqual(1);
+      expect(w.ah).toBeGreaterThanOrEqual(0);
+      expect(w.an).toBeGreaterThanOrEqual(0);
     }
+    expect(run.at(-1)!.phi).toBeCloseTo(REST, 0);
   });
 });

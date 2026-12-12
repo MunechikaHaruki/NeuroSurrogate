@@ -1,5 +1,5 @@
-// Kistler–Gerstner–van Hemmen（1997）の冊の計算。HH、応答カーネル、SRM、一致率 Γ、integrate-and-fire。
-// 冊（../kistler-gerstner-van-hemmen.svelte）は状態と図だけを持ち、ここを呼ぶ。
+// Kistler–Gerstner–van Hemmen（1997）のスライドの計算。HH、応答カーネル、SRM、一致率 Γ、integrate-and-fire。
+// スライドの図（./figures.svelte）は描くだけで、ここを呼ぶ。
 
 export type State = { v: number; m: number; h: number; n: number };
 export type Point = { x: number; y: number };
@@ -320,72 +320,21 @@ export function coincidenceRate(nHH: number, nModel: number, nCoincident: number
   return numerator / denominator / normalization;
 }
 
-/** 時刻 t0 に強さ 1 のパルスを入れたとき、時刻 t の揺れ ε0(t − t0)。 */
-export function response(t0: number, t: number): number {
-  const j = Math.round((t - t0) / KERNEL_STEP);
-  if (j < 0 || j > KERNEL_COUNT) return 0;
-  return EPS0[j];
-}
-
-// ---- 補足 足し算と、そのずれ ----
-
-/** 強さ 1 のパルス 1 回の揺れ ε0(s)。 */
-export function singleResponseTraces(): Trace[] {
-  const points: Point[] = [];
-  for (let t = -2; t <= 30; t += 0.1) points.push({ x: t, y: response(0, t) });
-  return [{ label: 'ε(s)', points }];
-}
-
-/** 0 ms、secondPulse ms、20 ms のパルスの揺れと、その足し算。 */
-export function superpositionTraces(secondPulse: number): Trace[] {
-  const pulses = [0, secondPulse, 20];
-  const traces: Trace[] = [];
-  const total: Point[] = [];
-  for (let k = 0; k < pulses.length; k++) {
-    const points: Point[] = [];
-    for (let t = -2; t <= 30; t += 0.1) points.push({ x: t, y: response(pulses[k], t) });
-    traces.push({ label: `${pulses[k]} ms のパルスの揺れ`, points, dash: '6 4' });
-  }
-  for (let t = -2; t <= 30; t += 0.1) {
-    let sum = 0;
-    for (const t0 of pulses) sum += response(t0, t);
-    total.push({ x: t, y: sum });
-  }
-  traces.unshift({ label: '足し算（膜電位）', points: total, dash: undefined });
-  return traces;
-}
-
-/** 0 ms と 3 ms に同じ強さ c のパルスを入れ、本物の HH と、1 回ずつの揺れの足し算を並べる。 */
-export function pairTraces(strength: number): Trace[] {
-  function current(t: number): number {
-    return pulse(t, 2, strength) + pulse(t, 5, strength);
-  }
-  const voltage = runHH(current, 32, DT);
-  const real: Point[] = [];
-  const added: Point[] = [];
-  for (let i = 0; i < voltage.length; i += 10) {
-    const t = i * DT - 2;
-    real.push({ x: t, y: voltage[i] - REST.v });
-    added.push({ x: t, y: strength * (response(0, t) + response(3, t)) });
-  }
-  return [
-    { label: '本物の HH', points: real },
-    { label: '1 回ずつの揺れの足し算', points: added, dash: '6 4' },
-  ];
-}
-
 // ---- 図1 カーネル ----
 
-/** 原著 図1。(a) η1 と、(b) 発火の Δt 後の入力への応答 ε1^(1)(Δt + t; t)。 */
+/** 原著の形式的なしきい値 ϑ [mV]（図7 の最適化の値）。η の原点と、展開が発火したとみなす高さ。 */
+export const THETA = 4.7;
+
+/** 原著 図1。(a) η1 と、(b) 発火の Δt 後の入力への応答 ε1^(1)(Δt + t; t)。線の種類は原著と同じ（∞ が実線、10.5 ms が破線、6.5 ms が点線）。 */
 export function kernelCurves(): { eta: Trace[]; eps: Trace[] } {
-  const lead = crossingTime(4.7);
+  const lead = crossingTime(THETA);
   const etaPoints: Point[] = [];
   for (let s = 0; s <= 20; s += 0.05) etaPoints.push({ x: s, y: eta(s, lead) });
   const curves: Trace[] = [];
   const offsets = [
-    { label: 'Δt = ∞（ε0）', gap: Infinity },
-    { label: 'Δt = 10.5 ms', gap: 10.5 },
-    { label: 'Δt = 6.5 ms', gap: 6.5 },
+    { label: 'Δt = ∞', gap: Infinity, dash: undefined },
+    { label: '10.5 ms', gap: 10.5, dash: '6 4' },
+    { label: '6.5 ms', gap: 6.5, dash: '2 3' },
   ];
   for (const offset of offsets) {
     const points: Point[] = [{ x: -1, y: 0 }];
@@ -393,50 +342,9 @@ export function kernelCurves(): { eta: Trace[]; eps: Trace[] } {
       const value = offset.gap === Infinity ? EPS0[j] : improvedKernel(offset.gap + j * KERNEL_STEP, j, lead);
       points.push({ x: j * KERNEL_STEP, y: value });
     }
-    curves.push({ label: offset.label, points });
+    curves.push({ label: offset.label, points, dash: offset.dash });
   }
-  return { eta: [{ label: 'η1', points: etaPoints }], eps: curves };
-}
-
-// ---- 図2 しきい値 ----
-
-/** 原著 図2。t = 10 ms から 1 ms の矩形電流（振幅 amplitude µA/cm²）を入れた膜電位。 */
-export function thresholdTraces(amplitude: number): Trace[] {
-  function current(t: number): number {
-    return t >= 10 && t < 11 ? amplitude : 0;
-  }
-  const voltage = runHH(current, 30, 0.01);
-  return [trace(`${amplitude.toFixed(2)} µA/cm²`, voltage, 0.01, 5, 30)];
-}
-
-// ---- 図3 揺らぐ電流での HH ----
-
-export type TrainFigure = { input: Trace[]; voltage: Trace[]; histogram: Trace[]; rate: number };
-
-/** 原著 図3。標準偏差 σ の揺らぐ電流で HH を 20 s 回し、入力・膜電位・発火間隔の分布・発火率を返す。 */
-export function hhTrain(noiseSigma: number): TrainFigure {
-  const duration = 20000;
-  const current = fluctuatingCurrent(noiseSigma, duration + 10, 1);
-  const voltage = runHH(current, duration, 0.025);
-  const peaks = spikePeaks(voltage, 0.025);
-  const bins = new Array(50).fill(0);
-  for (let i = 1; i < peaks.length; i++) {
-    const k = Math.floor((peaks[i] - peaks[i - 1]) / 2.5);
-    if (k < bins.length) bins[k]++;
-  }
-  const histogram: Point[] = [];
-  for (let k = 0; k < bins.length; k++) {
-    histogram.push({ x: k * 2.5, y: bins[k] });
-    histogram.push({ x: (k + 1) * 2.5, y: bins[k] });
-  }
-  const input: Point[] = [];
-  for (let t = 0; t <= 1000; t += 0.5) input.push({ x: t, y: current(t) });
-  return {
-    input: [{ label: 'I(t)', points: input }],
-    voltage: [trace('HH', voltage, 0.025, 0, 1000)],
-    histogram: [{ label: 'ISI', points: histogram }],
-    rate: peaks.length / (duration / 1000),
-  };
+  return { eta: [{ label: 'η₁', points: etaPoints }], eps: curves };
 }
 
 // ---- 図5・図6 展開の比較 ----
@@ -471,27 +379,37 @@ export function isolatedSpike(): number {
   return comparePeaks[0];
 }
 
-export type ExpansionFigure = { peak: number; overview: Trace[]; before: Trace[]; during: Trace[]; after: Trace[] };
+// ---- 図5・図6 発火のまわりの展開 ----
 
-/** 原著 図5・図6。孤立した発火の前・最中・直後で、HH と 1 次の展開を並べる。 */
-export function expansionComparison(): ExpansionFigure {
+/** 発火した時刻 t^f と、t^f からの時間で並べた線。 */
+export type SpikeFigure = { fired: number; traces: Trace[] };
+
+/**
+ * 原著 図5・図6。孤立した発火のまわりで、HH と、静止状態のまわりの 1 次の展開（式(2.1)）と、
+ * t^f から η1 と ε1^(1) を使う式(4.2) を並べる。t^f は式(2.1) の u が ϑ を下から越えた時刻で、横軸は t − t^f。
+ */
+export function spikeFigure(): SpikeFigure {
   const peak = isolatedSpike();
-  const crossing = peak - 2.15;
-  const before = [
-    trace('HH', compareVoltage, 0.025, peak - 40, peak - 3),
-    { label: '1 次の Volterra 展開（ε0）', points: expansion(peak - 40, peak - 3, null, false, 4.7), dash: '6 4' },
-  ];
-  const during = [
-    trace('HH', compareVoltage, 0.025, peak - 8, peak + 20),
-    { label: '1 次の Volterra 展開（ε0）', points: expansion(peak - 8, peak + 20, null, false, 4.7), dash: '6 4' },
-  ];
-  const after = [
-    trace('HH', compareVoltage, 0.025, peak, peak + 20),
-    { label: 'η1 + ε0', points: expansion(peak, peak + 20, crossing, false, 4.7), dash: '6 4' },
-    { label: 'η1 + ε1', points: expansion(peak, peak + 20, crossing, true, 4.7), dash: '2 3' },
-  ];
-  const overview = [trace('HH', compareVoltage, 0.025, peak - 40, peak + 20)];
-  return { peak, overview, before, during, after };
+  const from = peak - 14;
+  const to = peak + 20;
+  const rest = expansion(from, to, null, false, THETA);
+  let fired = peak;
+  for (let k = 1; k < rest.length; k++) {
+    if (rest[k - 1].y < THETA && rest[k].y >= THETA) {
+      fired = rest[k].x;
+      break;
+    }
+  }
+  const after = expansion(fired, to, fired, true, THETA);
+  const shift = (points: Point[]) => points.map(p => ({ x: p.x - fired, y: p.y }));
+  return {
+    fired,
+    traces: [
+      { label: 'HH', points: shift(trace('HH', compareVoltage, 0.025, from, to).points) },
+      { label: '静止のまわりの 1 次', points: shift(rest), dash: '6 4' },
+      { label: '発火のまわりの 1 次', points: shift(after), dash: '2 3' },
+    ],
+  };
 }
 
 // ---- 図4 2 次のカーネル ----
@@ -519,73 +437,6 @@ export function secondOrderSlice(gap: number): Point[] {
   return points;
 }
 
-/** 原著 図4。2 つ目のパルスの遅れ 0, 2, 4, 8 ms ごとの ε0^(2) の切り口。 */
-export function secondOrderTraces(): Trace[] {
-  const traces: Trace[] = [];
-  const dashes = ['', '6 4', '2 3', '8 3 2 3'];
-  const gaps = [0, 2, 4, 8];
-  for (let k = 0; k < gaps.length; k++)
-    traces.push({
-      label: `2 つ目が ${gaps[k]} ms 遅れる`,
-      points: secondOrderSlice(gaps[k]),
-      dash: dashes[k] || undefined,
-    });
-  return traces;
-}
-
-// ---- 3.2.3 しきい値 ----
-
-export type CrossingFigure = { peak: number; crossing: number; traces: Trace[] };
-
-/** §3.2.3。1 次の展開 u が ϑ = 4.7 mV を下から越えた時刻と、HH の頂点を並べる。 */
-export function thresholdCrossingFigure(): CrossingFigure {
-  const peak = isolatedSpike();
-  const expanded = expansion(peak - 15, peak + 3, null, false, 4.7);
-  let crossing = peak;
-  for (let k = 1; k < expanded.length; k++) {
-    if (expanded[k - 1].y < 4.7 && expanded[k].y >= 4.7) {
-      crossing = expanded[k].x;
-      break;
-    }
-  }
-  return {
-    peak,
-    crossing,
-    traces: [
-      trace('HH', compareVoltage, 0.025, peak - 15, peak + 3),
-      { label: '1 次の展開 u', points: expanded, dash: '6 4' },
-    ],
-  };
-}
-
-// ---- §4 の SRM のしきい値と遅れ ----
-/** σ = 3 の 10 s で格子を探して Γ が最大だった値。原著は ϑ = 4.7 mV、δ = 2.15 ms。 */
-export const gammaTheta = 4.25;
-export const gammaDelta = 3;
-
-// ---- 図7 発火率ごと ----
-export type SweepRow = { sigma: number; nHH: number; nSRM: number; coincident: number; gamma: number };
-
-/** 原著 図7。σ = 2.25〜4 で 10 s ずつ回す（原著は各 10 回の平均、ここは 1 回）。 */
-export function gammaSweep(): SweepRow[] {
-  const rows: SweepRow[] = [];
-  for (const sigma of [2.25, 2.5, 3, 3.5, 4]) {
-    const duration = 10000;
-    const current = fluctuatingCurrent(sigma, duration + 10, 2);
-    const hh = spikePeaks(runHH(current, duration, 0.025), 0.025);
-    const score = runSRM(current, duration, gammaTheta, gammaDelta, hh);
-    const nModel = score.spikes.length;
-    rows.push({
-      sigma,
-      nHH: hh.length,
-      nSRM: nModel,
-      coincident: score.coincident,
-      gamma: coincidenceRate(hh.length, nModel, score.coincident, duration),
-    });
-  }
-  return rows;
-}
-
 // ---- 図8 integrate-and-fire との比較 ----
 
 /**
@@ -596,7 +447,7 @@ export function runIF(current: Current, duration: number, reference: number[], d
   const tau = 1;
   const reset = -3;
   const base = dynamic ? 3.05 : 2.35;
-  const lead = crossingTime(4.7);
+  const lead = crossingTime(THETA);
   const dt = 0.05;
   let u = 0;
   let fired = -1e9;
@@ -631,19 +482,28 @@ export function runIF(current: Current, duration: number, reference: number[], d
   return score;
 }
 
-export type ModelRow = { label: string; gamma: number };
+// ---- 図11 一定の電流への発火率 ----
 
-/** 原著 図8。σ = 3 の 10 s で、i&f、動くしきい値の i&f*、SRM の Γ を比べる。 */
-export function modelGammas(): ModelRow[] {
-  const duration = 10000;
-  const current = fluctuatingCurrent(3, duration + 10, 3);
-  const hh = spikePeaks(runHH(current, duration, 0.025), 0.025);
-  const plain = runIF(current, duration, hh, false, gammaDelta);
-  const dynamic = runIF(current, duration, hh, true, gammaDelta);
-  const srm = runSRM(current, duration, gammaTheta, gammaDelta, hh);
-  return [
-    { label: 'i&f', gamma: coincidenceRate(hh.length, plain.spikes.length, plain.coincident, duration) },
-    { label: 'i&f*', gamma: coincidenceRate(hh.length, dynamic.spikes.length, dynamic.coincident, duration) },
-    { label: 'SRM', gamma: coincidenceRate(hh.length, srm.spikes.length, srm.coincident, duration) },
+/** 一定の電流の最初の 100 ms を除いた 500 ms の、発火の間隔の平均から求めた発火率 [Hz]。2 回より少なければ 0。 */
+function rate(spikes: number[]): number {
+  const kept = spikes.filter(t => t > 100);
+  if (kept.length < 2) return 0;
+  return (1000 * (kept.length - 1)) / (kept[kept.length - 1] - kept[0]);
+}
+
+/** 原著 図11。一定の電流 I [µA/cm²] への発火率を、HH と、しきい値 ϑ = 4.7・9 mV の式(4.2) で並べる（I は 0〜20、0.5 刻み）。 */
+export function gainCurves(): Trace[] {
+  const lines: Trace[] = [
+    { label: 'HH', points: [] },
+    { label: 'ϑ = 4.7 mV', points: [], dash: '6 4' },
+    { label: 'ϑ = 9 mV', points: [], dash: '2 3' },
   ];
+  for (let i = 0; i <= 40; i++) {
+    const level = i * 0.5;
+    const current = () => level;
+    lines[0].points.push({ x: level, y: rate(spikePeaks(runHH(current, 600, 0.025), 0.025)) });
+    lines[1].points.push({ x: level, y: rate(runSRM(current, 600, THETA, 0, null).spikes) });
+    lines[2].points.push({ x: level, y: rate(runSRM(current, 600, 9, 0, null).spikes) });
+  }
+  return lines;
 }

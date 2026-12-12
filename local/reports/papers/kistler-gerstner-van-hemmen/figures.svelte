@@ -1,206 +1,131 @@
-<!-- スライド kistler-gerstner-van-hemmen（../kistler-gerstner-van-hemmen.svx）が置く図。図の名前 name を受け、その図（操作欄とグラフ）を描く。slide ならスライドに収まるよう、操作欄のある図は左にグラフ・右に操作欄を、操作欄の無い図はグラフを横に並べる。計算は model.ts。 -->
+<!-- スライド kistler-gerstner-van-hemmen（../kistler-gerstner-van-hemmen.svx）が置く図。図の名前 name とキャプション caption を受け、線の見本、グラフ、下のキャプションを描く。グラフは決めた大きさで描いて置いた幅に引き伸ばすので、スライドの大きさによらず図の文字がスライドと同じ比で見える。計算は model.ts。 -->
 <script lang="ts">
-  import { plot } from '../../../lib/draw/plot.ts';
+  import type { Attachment } from 'svelte/attachments';
   import { lineChart } from '../../../lib/draw/charts.ts';
+  import { PALETTE } from '../../../lib/draw/palette.ts';
+  import type { Guide, Size } from '../../../lib/draw/plot.ts';
+  import { THETA, gainCurves, kernelCurves, spikeFigure, type Trace } from './model.ts';
 
-  import { expansionComparison, gammaSweep, hhTrain, kernelCurves, modelGammas, pairTraces, secondOrderTraces, singleResponseTraces, superpositionTraces, thresholdCrossingFigure, thresholdTraces, type ModelRow, type SweepRow } from './model.ts';
+  /** 描く図の名前と、図の下に添えるキャプション（文字だけ。数式の記号は Unicode で書く）。 */
+  let { name, caption }: { name: string; caption: string } = $props();
 
-  /** 描く図の名前と、スライドに置くか。 */
-  let { name, slide = false }: { name: string; slide?: boolean } = $props();
+  /** 線の色。並べた順に使う。青は投影で見にくいので使わない。 */
+  const COLORS = [PALETTE.ink, '#c26935', PALETTE.green];
+  /** グラフを描く幅 [px]（lineChart の最小）と字の大きさ [px]。スライドの半分の幅に引き伸ばすと、字が 20 pt（スライドの幅の 2.1 %）ほどに見える。 */
+  const WIDTH = 280;
+  const FONT = 13.5;
 
-  /** スライドでグラフを横に並べる、操作欄の無い図。 */
-  const SIDE_BY_SIDE = ['kernels', 'afterSpike'];
-
-  // ---- 補足 足し算と、そのずれ ----
-  let secondPulse = $state(4);
-  let pairStrength = $state(3);
-  const singleResponse = singleResponseTraces();
-  const superposition = $derived(superpositionTraces(secondPulse));
-  const pairFigure = $derived(pairTraces(pairStrength));
-
-  // ---- 図1 カーネル ----
-  const kernelFigure = kernelCurves();
-
-  // ---- 図2 しきい値 ----
-  let pulseAmplitude = $state(7.0);
-  const thresholdFigure = $derived(thresholdTraces(pulseAmplitude));
-
-  // ---- 図3 揺らぐ電流での HH ----
-  let noiseSigma = $state(3);
-  const hhFigure = $derived(hhTrain(noiseSigma));
-
-  // ---- 図4〜図6 と 3.2.3 ----
-  const secondOrderFigure = secondOrderTraces();
-  const expansionFigure = expansionComparison();
-  const thresholdCrossing = thresholdCrossingFigure();
-
-  // ---- 図7 発火率ごと ----
-  let sweepRows = $state<SweepRow[]>([]);
-
-  function computeSweep(): void {
-    sweepRows = gammaSweep();
+  /** 線に並べた順の色を付ける。 */
+  function colored(traces: Trace[]): (Trace & { color: string })[] {
+    return traces.map((t, i) => ({ ...t, color: COLORS[i % COLORS.length] }));
   }
 
-  // ---- 図8 integrate-and-fire との比較 ----
-  let modelRows = $state<ModelRow[]>([]);
-
-  function computeModels(): void {
-    modelRows = modelGammas();
+  /** グラフを幅 WIDTH・高さ height で描き、SVG を置いた幅いっぱいに引き伸ばす（文字も同じ比で大きくなる）。字は FONT にそろえる。 */
+  function fitted(make: (size: Size) => Element, height: number): Attachment<HTMLElement> {
+    return node => {
+      const svg = make({ width: WIDTH, height });
+      svg.querySelectorAll('[font-size]').forEach(text => text.setAttribute('font-size', String(FONT)));
+      svg.setAttribute('viewBox', `0 0 ${svg.getAttribute('width')} ${svg.getAttribute('height')}`);
+      svg.removeAttribute('width');
+      svg.removeAttribute('height');
+      const style = (svg as SVGElement).style;
+      style.width = '100%';
+      style.height = 'auto';
+      style.maxWidth = 'none';
+      style.display = 'block';
+      style.fontSize = `${FONT}px`;
+      node.replaceChildren(svg);
+    };
   }
+
+  const spike = $derived(name === 'spike' ? spikeFigure() : null);
+  const kernels = $derived(name === 'kernels' ? kernelCurves() : null);
+  const gain = $derived(name === 'gain' ? gainCurves() : null);
+  const thetaGuide: Guide = { label: `ϑ = ${THETA} mV`, tone: 'muted', y: [THETA] };
 </script>
 
-{#snippet impulse()}
-  <div {@attach plot(size => lineChart(size, { traces: singleResponse, xDomain: [-2, 30], yDomain: [-0.4, 1.1], xLabel: 'パルスからの時間 s (ms)', yLabel: '膜電位の揺れ (mV)' }))}></div>
+{#snippet key(traces: Trace[])}
+  {#each colored(traces) as t (t.label)}
+    <span class="sample"><svg viewBox="0 0 30 6" aria-hidden="true"><line x1="0" y1="3" x2="30" y2="3" stroke={t.color} stroke-width="2" stroke-dasharray={t.dash} /></svg>{t.label}</span>
+  {/each}
 {/snippet}
 
-{#snippet sum()}
-  <label class="control">
-    <span>2 回目のパルスの時刻<output>{`${secondPulse} ms`}</output></span>
-    <input type="range" bind:value={secondPulse} min={1} max={15} step={0.5} aria-valuetext={`${secondPulse} ms`} />
-  </label>
-  <div {@attach plot(size => lineChart(size, { traces: superposition, xDomain: [-2, 30], yDomain: [-0.4, 1.8], xLabel: 't (ms)', yLabel: '膜電位の揺れ (mV)' }))}></div>
-{/snippet}
-
-{#snippet pair()}
-  <label class="control">
-    <span>パルスの強さ<output>{`${pairStrength.toFixed(2)}`}</output></span>
-    <input type="range" bind:value={pairStrength} min={0.5} max={7} step={0.25} aria-valuetext={`${pairStrength.toFixed(2)}`} />
-  </label>
-  <div {@attach plot(size => lineChart(size, { traces: pairFigure, xDomain: [-2, 30], yDomain: [-12, 20], xLabel: 't (ms)', yLabel: '膜電位の揺れ (mV)', guides: [{ label: 'パルス', tone: 'muted', x: [0, 3] }] }))}></div>
-{/snippet}
-
-{#snippet kernels()}
-  <figure>
-    <figcaption>(a) η1</figcaption>
-    <div {@attach plot(size => lineChart(size, { traces: kernelFigure.eta, xDomain: [0, 20], xLabel: 't (ms)', yLabel: 'η1 (mV)' }))}></div>
-  </figure>
-  <figure>
-    <figcaption>(b) ε1(1)(Δt + t; t)</figcaption>
-    <div {@attach plot(size => lineChart(size, { traces: kernelFigure.eps, xDomain: [-1, 20], yDomain: [-0.3, 1.05], xLabel: 't (ms)', yLabel: 'ε1(1)' }))}></div>
-  </figure>
-{/snippet}
-
-{#snippet threshold()}
-  <label class="control">
-    <span>パルスの振幅<output>{`${pulseAmplitude.toFixed(2)} µA/cm²`}</output></span>
-    <input type="range" bind:value={pulseAmplitude} min={6.5} max={7.5} step={0.05} aria-valuetext={`${pulseAmplitude.toFixed(2)} µA/cm²`} />
-  </label>
-  <div {@attach plot(size => lineChart(size, { traces: thresholdFigure, xDomain: [5, 30], yDomain: [-12, 16], xLabel: 't (ms)', yLabel: 'v (mV)', guides: [{ label: 'パルス', tone: 'muted', x: [10, 11] }] }))}></div>
-{/snippet}
-
-{#snippet train()}
-  <label class="control">
-    <span>入力の標準偏差 σ<output>{`${noiseSigma.toFixed(2)} µA/cm²（${hhFigure.rate.toFixed(1)} Hz）`}</output></span>
-    <input type="range" bind:value={noiseSigma} min={1.5} max={5} step={0.25} aria-valuetext={`${noiseSigma.toFixed(2)} µA/cm²`} />
-  </label>
-  <figure>
-    <figcaption>入力電流（最初の 1000 ms）</figcaption>
-    <div {@attach plot(size => lineChart(size, { traces: hhFigure.input, xDomain: [0, 1000], xLabel: 't (ms)', yLabel: 'I (µA/cm²)' }))}></div>
-  </figure>
-  <figure>
-    <figcaption>(a) 膜電位（最初の 1000 ms）</figcaption>
-    <div {@attach plot(size => lineChart(size, { traces: hhFigure.voltage, xDomain: [0, 1000], xLabel: 't (ms)', yLabel: 'v (mV)' }))}></div>
-  </figure>
-  <figure>
-    <figcaption>(b) 発火間隔の分布（20 s）</figcaption>
-    <div {@attach plot(size => lineChart(size, { traces: hhFigure.histogram, xDomain: [0, 125], xLabel: 'ISI (ms)', yLabel: '回数' }))}></div>
-  </figure>
-{/snippet}
-
-{#snippet secondOrder()}
-  <div {@attach plot(size => lineChart(size, { traces: secondOrderFigure, xDomain: [0, 20], yDomain: [-0.04, 0.07], xLabel: '1 つ目のパルスからの時間 s (ms)', yLabel: 'ε0(2)' }))}></div>
-{/snippet}
-
-{#snippet during()}
-  <div {@attach plot(size => lineChart(size, { traces: expansionFigure.during, xDomain: [expansionFigure.peak - 8, expansionFigure.peak + 20], yDomain: [-20, 20], xLabel: 't (ms)', yLabel: 'v (mV)' }))}></div>
-{/snippet}
-
-{#snippet afterSpike()}
-  <div {@attach plot(size => lineChart(size, { traces: expansionFigure.overview, xDomain: [expansionFigure.peak - 40, expansionFigure.peak + 20], xLabel: 't (ms)', yLabel: 'v (mV)' }))}></div>
-  <figure>
-    <figure>
-      <figcaption>左下：発火の前</figcaption>
-      <div {@attach plot(size => lineChart(size, { traces: expansionFigure.before, xDomain: [expansionFigure.peak - 40, expansionFigure.peak - 3], yDomain: [-8, 10], xLabel: 't (ms)', yLabel: 'v (mV)' }))}></div>
-    </figure>
-    <figure>
-      <figcaption>右下：発火の直後</figcaption>
-      <div {@attach plot(size => lineChart(size, { traces: expansionFigure.after, xDomain: [expansionFigure.peak, expansionFigure.peak + 20], yDomain: [-20, 12], xLabel: 't (ms)', yLabel: 'v (mV)' }))}></div>
-    </figure>
-  </figure>
-{/snippet}
-
-{#snippet crossing()}
-  <div
-    {@attach plot(size =>
-      lineChart(size, {
-        traces: thresholdCrossing.traces,
-        xDomain: [thresholdCrossing.peak - 15, thresholdCrossing.peak + 3],
-        yDomain: [-8, 30],
-        xLabel: 't (ms)',
-        yLabel: 'v (mV)',
-        guides: [
-          { label: 'ϑ = 4.7 mV', tone: 'alert', y: [4.7] },
-          { label: '越えた時刻', tone: 'accent', x: [thresholdCrossing.crossing] },
-          { label: 'HH の頂点', tone: 'muted', x: [thresholdCrossing.peak] },
-        ],
-      }),
-    )}
-  ></div>
-{/snippet}
-
-{#snippet sweep()}
-  <button onclick={computeSweep}>計算する</button>
-  {#if sweepRows.length > 0}
-    <table>
-      <thead><tr><th>σ (µA/cm²)</th><th>N_HH</th><th>N_SRM</th><th>N_coinc</th><th>Γ</th></tr></thead>
-      <tbody>
-        {#each sweepRows as row (row.sigma)}
-          <tr><td>{row.sigma}</td><td>{row.nHH}</td><td>{row.nSRM}</td><td>{row.coincident}</td><td>{row.gamma.toFixed(3)}</td></tr>
-        {/each}
-      </tbody>
-    </table>
+<figure>
+  {#if spike}
+    <div class="key">{@render key(spike.traces)}</div>
+    <div
+      {@attach fitted(
+        size =>
+          lineChart(size, {
+            traces: colored(spike.traces),
+            xDomain: [-14, 20],
+            yDomain: [-20, 20],
+            xLabel: '発火からの時間 t − tᶠ (ms)',
+            yLabel: 'u (mV)',
+            legend: false,
+            guides: [thetaGuide, { label: 'tᶠ', tone: 'muted', x: [0] }],
+          }),
+        190,
+      )}
+    ></div>
+  {:else if kernels}
+    <div class="panels">
+      <div class="pane">
+        <div class="key"><span>(a) 強いパルスで発火させた軌道</span></div>
+        <div {@attach fitted(size => lineChart(size, { traces: colored(kernels.eta), xDomain: [0, 20], xLabel: '発火からの時間 σ (ms)', yLabel: 'η₁ (mV)', legend: false }), 110)}></div>
+      </div>
+      <div class="pane">
+        <div class="key"><span>(b) 発火の Δt 後の弱いパルスへの応答</span></div>
+        <div class="key">{@render key(kernels.eps)}</div>
+        <div {@attach fitted(size => lineChart(size, { traces: colored(kernels.eps), xDomain: [-1, 20], yDomain: [-0.3, 1.05], xLabel: 'パルスからの時間 s (ms)', yLabel: 'ε₁⁽¹⁾ (mV)', legend: false }), 110)}></div>
+      </div>
+    </div>
+  {:else if gain}
+    <div class="key">{@render key(gain)}</div>
+    <div {@attach fitted(size => lineChart(size, { traces: colored(gain), xDomain: [0, 20], yDomain: [0, 125], xLabel: '一定の電流 I (µA/cm²)', yLabel: '発火率 (Hz)', legend: false }), 190)}></div>
   {/if}
-{/snippet}
-
-{#snippet models()}
-  <button onclick={computeModels}>計算する</button>
-  {#if modelRows.length > 0}
-    <table>
-      <thead><tr><th>モデル</th><th>Γ</th></tr></thead>
-      <tbody>
-        {#each modelRows as row (row.label)}
-          <tr><td>{row.label}</td><td>{row.gamma.toFixed(3)}</td></tr>
-        {/each}
-      </tbody>
-    </table>
-  {/if}
-{/snippet}
-
-<div class={{ 'on-slide': slide && !SIDE_BY_SIDE.includes(name), 'side-by-side': slide && SIDE_BY_SIDE.includes(name) }}>
-  {#if name === 'impulse'}{@render impulse()}{:else if name === 'sum'}{@render sum()}{:else if name === 'pair'}{@render pair()}{:else if name === 'kernels'}{@render kernels()}{:else if name === 'threshold'}{@render threshold()}{:else if name === 'train'}{@render train()}{:else if name === 'secondOrder'}{@render secondOrder()}{:else if name === 'during'}{@render during()}{:else if name === 'afterSpike'}{@render afterSpike()}{:else if name === 'crossing'}{@render crossing()}{:else if name === 'sweep'}{@render sweep()}{:else if name === 'models'}{@render models()}{/if}
-</div>
+  <figcaption>{caption}</figcaption>
+</figure>
 
 <style>
-  .on-slide {
+  figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6cqw;
+  }
+  figcaption {
+    font-size: 2.1cqw;
+    line-height: 1.4;
+  }
+  .panels {
     display: grid;
-    grid-template-columns: 3fr 2fr;
-    grid-auto-flow: dense;
-    column-gap: 1.5em;
-    align-items: start;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 3cqw;
   }
-  .on-slide > :global(*) {
-    grid-column: 2;
+  /* 線の見本の段の数が違っても、グラフの下端をそろえる */
+  .pane {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.4cqw;
   }
-  .on-slide > :global(div),
-  .on-slide > :global(figure) {
-    grid-column: 1;
-    grid-row: span 6;
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 2cqw;
+    font-size: 2.1cqw;
+    line-height: 1.3;
   }
-  .side-by-side,
-  .side-by-side > :global(figure:has(> figure)) {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
-    column-gap: 1em;
+  .sample {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6cqw;
+    white-space: nowrap;
+  }
+  .sample svg {
+    width: 4cqw;
+    height: 0.8cqw;
   }
 </style>

@@ -1,14 +1,18 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  CHI_TAU,
   DENSITY,
   GATES,
+  Q_TAU,
+  SOMA,
   calciumRates,
+  crossings,
   gateCurve,
-  gateTraces,
   lFunction,
-  orderGates,
   rates,
+  simulate,
   steady,
+  tauRange,
   timeConstant,
 } from './model.ts';
 
@@ -87,11 +91,14 @@ describe('figure data', () => {
     expect(curve[40].y).toBeCloseTo(3.0259, 4);
   });
 
-  test('selected gates are put in table order', () => {
-    expect(orderGates(['c', 'm', 'h'])).toEqual(['m', 'h', 'c']);
-    const traces = gateTraces(['m', 'n']);
-    expect(traces.steady.length).toBe(2);
-    expect(traces.tau[1].label).toBe('n');
+  test('time constants span from m (about 0.04 ms) to q (1000 ms)', () => {
+    const [mMin] = tauRange('m');
+    expect(mMin).toBeGreaterThan(0.03);
+    expect(mMin).toBeLessThan(0.04);
+    for (const end of tauRange('r')) expect(end).toBeCloseTo(200, 9);
+    expect(Q_TAU[0]).toBeCloseTo(90.909, 3);
+    expect(Q_TAU[1]).toBe(1000);
+    expect(CHI_TAU).toBeCloseTo(13.333, 3);
   });
 });
 
@@ -102,5 +109,30 @@ describe('densities (Table 3)', () => {
     const soma = [];
     for (const row of DENSITY) soma.push(row[8]);
     expect(soma).toEqual([30, 4, 15, 5, 0.8, 10]);
+  });
+});
+
+describe('19 compartments (Figs. 7-9)', () => {
+  /** 尖端側 0.6λ の区画（区画 15、添字 14）。Na が無いので、0 mV を越えるのは Ca スパイク。 */
+  const DENDRITE = 14;
+
+  test('weak somatic current gives slow rhythmic bursts, each with a dendritic Ca spike', () => {
+    const ca = crossings(simulate({ compartment: SOMA, current: 0.1 }, 4000), DENDRITE);
+    expect(ca.length).toBe(3);
+    // バーストの間隔は原典の 0.3〜1.0 Hz（図10）に入る
+    const interval = ca[2] - ca[1];
+    expect(1000 / interval).toBeGreaterThan(0.3);
+    expect(1000 / interval).toBeLessThan(1.0);
+  });
+
+  test('strong somatic current gives repetitive spikes without dendritic Ca spikes after the first burst', () => {
+    const record = simulate({ compartment: SOMA, current: 0.5 }, 2000);
+    expect(crossings(record, DENDRITE).length).toBe(1);
+    expect(crossings(record, SOMA, -20).length).toBeGreaterThan(25);
+  });
+
+  test('dendritic current gives repeated dendritic Ca spikes (the predicted mode)', () => {
+    const ca = crossings(simulate({ compartment: DENDRITE, current: 1.5 }, 2000), DENDRITE);
+    expect(ca.length).toBeGreaterThan(10);
   });
 });
