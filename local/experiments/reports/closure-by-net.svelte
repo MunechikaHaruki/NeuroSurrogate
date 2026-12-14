@@ -6,7 +6,7 @@
   import { rateCurves } from '../../lib/draw/rate.ts';
   import { plot } from '../../lib/draw/plot.ts';
   import { SERIES } from '../../lib/draw/palette.ts';
-  import { eq, tex } from '../../lib/draw/tex.ts';
+  import { tex } from '../../lib/draw/tex.ts';
 
   const EXPERIMENT = 'closure-by-net';
   const KISTLER = 'kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10';

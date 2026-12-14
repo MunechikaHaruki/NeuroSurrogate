@@ -9,7 +9,7 @@ import type { Progress } from '../shared/api/experiments.ts';
 import { direct } from './lib/app/api.ts';
 
 const SETTINGS = join(import.meta.dirname, 'cli.json');
-/** ./cli.json の形。host は計算する機械（ssh と API の名前）、cover は修論の表紙の情報の YAML（local/ からのパス）、slides はスライドを開く URL。 */
+/** ./cli.json の形。host は計算する機械（ssh と API の名前）、cover は修論の表紙の情報の YAML（local/ からのパス）、slides はスライドを開く URL（# の後ろは report の名前に替える）。 */
 const Settings = z.strictObject({ host: z.string().min(1), cover: z.string().optional(), slides: z.string().optional() });
 
 /** Git の外の設定を読む。無ければ書き方を添えて投げる。 */
@@ -17,6 +17,19 @@ function settings(): z.infer<typeof Settings> {
   if (!existsSync(SETTINGS))
     throw new Error(`${SETTINGS} が無い。{ "host": "<計算する機械>", "cover": "<修論の表紙の YAML>", "slides": "<スライドの URL>" } を置く（cover と slides は省ける）`);
   return Settings.parse(JSON.parse(readFileSync(SETTINGS, 'utf8')));
+}
+
+/** 名前を省いたときのスライド（研究報告）。 */
+const DECK = 'slide';
+
+/** report の名前（reports/ からの拡張子なしのパス）のスライドの svx と、それを開く URL（settings の slides の # の後ろを、まとまりを除いた名前に替える。ビューアは report をその名前で開く）。 */
+function deck(name = DECK): { svx: string; url: string } {
+  const svx = join(import.meta.dirname, 'reports', `${name}.svx`);
+  if (!existsSync(svx)) throw new Error(`${svx} が無い`);
+  if (!/^slides: true$/m.test(readFileSync(svx, 'utf8').split(/^---$/m)[1] ?? '')) throw new Error(`${svx} はスライドでない（frontmatter に slides: true が無い）`);
+  const { slides } = settings();
+  if (!slides) throw new Error(`${SETTINGS} に slides（スライドを開く URL）が無い`);
+  return { svx, url: `${slides.split('#')[0]}#${name.split('/').at(-1)}` };
 }
 
 /** 計算する機械の API。 */
@@ -68,30 +81,45 @@ const COMMANDS: Record<string, Command> = {
     },
   },
   slides: {
-    help: 'スライドを 1 枚 1 ページの PDF にする（ビューアを置く画面と API が動いている間だけ）',
-    run: async () => {
-      const { slides } = settings();
-      if (!slides) throw new Error(`${SETTINGS} に slides（スライドを開く URL）が無い`);
-      console.log(await (await import('./reports/slide/export.ts')).exportSlides(slides));
+    args: '[report の名前]',
+    help: 'スライドを 1 枚 1 ページの PDF にして ~/Downloads/<名前>.pdf に書く（既定は slide。画面と API が動いている間だけ）',
+    most: 1,
+    run: async ([name]) => {
+      const { url } = deck(name);
+      console.log(await (await import('./reports/slide/export.ts')).exportSlides(url, name ?? DECK));
+    },
+  },
+  shots: {
+    args: '<report の名前>',
+    help: 'スライドを 1 枚ずつ reports/slide/out/shots/<名前>/<番号>.png に撮り、パスを並べる（エージェントが画面を確かめる口。画面と API が動いている間だけ）',
+    least: 1,
+    most: 1,
+    run: async ([name]) => {
+      const { url } = deck(name);
+      console.log(await (await import('./reports/slide/export.ts')).writeShots(url, name!));
     },
   },
   script: {
-    help: 'スライドの原稿を、1 枚ごとに番号と見出しを付けた文字にして ~/Downloads/slide.txt に書く（人に読んでもらうため）',
-    run: async () => {
-      const { readFileSync, writeFileSync } = await import('node:fs');
+    args: '[report の名前]',
+    help: 'スライドの原稿を、1 枚ごとに番号と見出しを付けた文字にして ~/Downloads/<名前>.txt に書く（既定は slide。人に読んでもらうため）',
+    most: 1,
+    run: async ([name]) => {
+      const { writeFileSync } = await import('node:fs');
       const { homedir } = await import('node:os');
       const { plainScript } = await import('./reports/slide/script.ts');
-      const file = join(homedir(), 'Downloads/slide.txt');
-      writeFileSync(file, plainScript(readFileSync(join(import.meta.dirname, 'reports/slide.svx'), 'utf8')));
+      const { svx } = deck(name);
+      const file = join(homedir(), `Downloads/${(name ?? DECK).split('/').at(-1)}.txt`);
+      writeFileSync(file, plainScript(readFileSync(svx, 'utf8')));
       console.log(file);
     },
   },
   video: {
-    help: 'スライドを、原稿の読み上げと焼き込んだ字幕の付いた MP4 にする（画面と API と VOICEVOX が動いている間だけ。ffmpeg を使う）',
-    run: async () => {
-      const { slides } = settings();
-      if (!slides) throw new Error(`${SETTINGS} に slides（スライドを開く URL）が無い`);
-      console.log(await (await import('./reports/slide/video.ts')).exportVideo(slides));
+    args: '[report の名前]',
+    help: 'スライドを、原稿の読み上げと焼き込んだ字幕の付いた MP4 にして ~/Downloads/<名前>.mp4 に書く（既定は slide。画面と API と VOICEVOX が動いている間だけ。ffmpeg を使う）',
+    most: 1,
+    run: async ([name]) => {
+      const { url, svx } = deck(name);
+      console.log(await (await import('./reports/slide/video.ts')).exportVideo(url, svx, name ?? DECK));
     },
   },
 };

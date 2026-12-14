@@ -1,4 +1,4 @@
-// 研究報告のスライド（../slide.svx）を、原稿の読み上げと焼き込んだ字幕の付いた動画（MP4）に綴じる。人に渡すためのもの。
+// スライド（slides: true の svx の report。既定は研究報告の ../slide.svx）を、原稿の読み上げと焼き込んだ字幕の付いた動画（MP4）に綴じる。人に渡すためのもの。
 // 進み方は画面の読み上げ（../../lib/draw/deck.svelte）と同じ：原稿の無いスライドは SILENT 秒見せ、めくったら flip 秒置いてから 1 文ずつ読む。
 // スライドの絵は ./export.ts と同じ撮り方、声は手元の VOICEVOX（../../lib/app/voice.ts）、綴じるのは ffmpeg。起こすのはエージェントの入口 ../../cli.ts の video。
 import { spawnSync } from 'node:child_process';
@@ -19,7 +19,8 @@ const FONT = Math.round(FRAME.height * 0.034);
 
 /** 途中のコマと音（Git の外）と、書き出す動画（人に渡すものなので、手元の Downloads）。 */
 const WORK = join(import.meta.dirname, 'out/video');
-const MP4 = join(homedir(), 'Downloads/slide.mp4');
+/** 書き出す動画。report の名前の末尾で置く。 */
+const mp4Of = (name: string) => join(homedir(), `Downloads/${name.split('/').at(-1)}.mp4`);
 
 /** 1 コマ：何枚目のスライドに、どの字幕を、何秒出すか。 */
 type Shot = { at: number; caption: string; seconds: number };
@@ -62,7 +63,7 @@ function buildWave(format: Buffer, pcm: Buffer): Buffer {
 /** 原稿を読んで、コマの並びと、つないだ音を作る。 */
 async function narrate(svx: string): Promise<{ shots: Shot[]; audio: Buffer }> {
   const { scripts, voice } = readScript(readFileSync(svx, 'utf8'));
-  if (!voice) throw new Error('slide.svx の frontmatter に voice が無い');
+  if (!voice) throw new Error(`${svx} の frontmatter に voice が無い`);
   const reader = narrator(voice);
   const shots: Shot[] = [];
   const parts: (Wave | number)[] = [];
@@ -121,11 +122,12 @@ async function frames(slides: Buffer[], shots: Shot[]): Promise<string[]> {
   }
 }
 
-/** スライドを開いた URL から動画を書き出し、長さと置き場の文を返す。 */
-export async function exportVideo(url: string): Promise<string> {
+/** svx（report name）のスライドを開いた URL から動画を書き出し、長さと置き場の文を返す。 */
+export async function exportVideo(url: string, svx: string, name: string): Promise<string> {
+  const mp4 = mp4Of(name);
   rmSync(WORK, { recursive: true, force: true });
   mkdirSync(WORK, { recursive: true });
-  const { shots, audio } = await narrate(join(import.meta.dirname, '../slide.svx'));
+  const { shots, audio } = await narrate(svx);
   const slides = await capture(url);
   const files = await frames(slides, shots);
   writeFileSync(join(WORK, 'audio.wav'), audio);
@@ -160,12 +162,12 @@ export async function exportVideo(url: string): Promise<string> {
       '-b:a',
       '160k',
       '-shortest',
-      MP4,
+      mp4,
     ],
     { stdio: ['ignore', 'inherit', 'pipe'], encoding: 'utf8' },
   );
   if (ffmpeg.error) throw new Error(`ffmpeg を起こせない（入っているか確かめる）：${ffmpeg.error.message}`);
   if (ffmpeg.status !== 0) throw new Error(`ffmpeg が落ちた：${ffmpeg.stderr}`);
   const seconds = shots.reduce((sum, s) => sum + s.seconds, 0);
-  return `${slides.length} 枚、${Math.floor(seconds / 60)} 分 ${Math.round(seconds % 60)} 秒を ${MP4} に書いた`;
+  return `${slides.length} 枚、${Math.floor(seconds / 60)} 分 ${Math.round(seconds % 60)} 秒を ${mp4} に書いた`;
 }

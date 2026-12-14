@@ -1,4 +1,4 @@
-<!-- svx の report adr（../adr.svx）が置く図。値は判断を決めたときの控え（./values.json）を読み、計算する機械には頼まない。speeds だけは元のモデルの式（../kam-on-traub/traub.ts）からその場で計算する。
+<!-- スライド adr（../adr.svx）が置く図。1 枚に収まるよう、行の高さを詰めて描く。値は判断を決めたときの控え（./values.json）を読み、計算する機械には頼まない。speeds だけは元のモデルの式（../kam-on-traub/traub.ts）からその場で計算する。
   name で図を選ぶ：compressors（群分けごとの PCA と AE の Γ）、training（細胞の形ごとの、学習データを変えた Γ）、groupings（細胞の形ごとの、h+n と h+n+c の Γ）、teacher（細胞の形ごとの、教師電流を変えた Γ）、currents（soma の単一区画で、入れる電流ごとの KAM と PCA + SINDy の Γ。h+n+c）、voltage（7 区画の膜電位）、speeds（ゲートの組ごとの、静止電位での速さのずれ）。 -->
 <script lang="ts">
   import * as Plot from '@observablehq/plot';
@@ -63,7 +63,7 @@
     return Plot.plot({
       ...PLOT_BASE,
       width: Math.max(280, width),
-      height: 26 * rows.length + 70,
+      height: 20 * rows.length + 64,
       marginLeft: Math.max(145, 13 * Math.max(...rows.map(r => r.length))),
       marginTop: shown.length > alive.length ? 30 : 8,
       ariaLabel: `${panel} の Γ`,
@@ -87,7 +87,7 @@
         points: (v.points as [number, number][]).map(([x, y]) => ({ x, y })),
         color: v.model === '元のモデル' ? PALETTE.ink : grouping === 'h+n' ? PALETTE.green : PALETTE.rust,
       }));
-    return responseChart({ width, height: 170 }, { traces, labels: traces.map(t => t.label), xDomain: [0, 2000], yDomain: [-95, 25], xLabel: '時間 (ms)', yLabel: 'V (mV)' });
+    return responseChart({ width, height: 150 }, { traces, labels: traces.map(t => t.label), xDomain: [0, 2000], yDomain: [-95, 25], xLabel: '時間 (ms)', yLabel: 'V (mV)' });
   }
 
   /** h・n・a・c から作れる組ごとの、入力が無いときの静止電位での速さのずれ（Kepler 1992 の式(10) の左辺の、組の中の最大）。saved は 1 本にまとめて減る状態の数で、その中で小さい順。 */
@@ -109,7 +109,7 @@
     return Plot.plot({
       ...PLOT_BASE,
       width: Math.max(280, width),
-      height: 22 * gaps.length + 50,
+      height: 18 * gaps.length + 46,
       marginLeft: 80,
       marginTop: 8,
       x: { domain: [0, 0.8], ...axis('速さのずれ（0 でそろう）'), grid: true },

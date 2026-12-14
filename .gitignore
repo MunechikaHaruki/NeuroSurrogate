@@ -26,7 +26,7 @@ node_modules/
 /local/reports/scratch/
 # 研究報告のスライドの、他人の図（論文・教科書・NeuroMorpho）。公開しないので手元の原本への link だけを置く
 /local/reports/slide/ref/
-# 研究報告のスライドを画像に撮って綴じた PDF（local/reports/slide/export.ts が書く）
+# スライドを撮った途中の画像（local/reports/slide/export.ts の shots と video.ts のコマ）
 /local/reports/slide/out/
 # 修論を組んだ PDF（local/reports/thesis/build.ts が書く）。表紙に名前と所属が入るので公開しない
 /local/reports/thesis/out/
