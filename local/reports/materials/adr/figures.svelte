@@ -1,6 +1,6 @@
 <!-- スライド adr（../adr.svx）が置く図。1 枚に収まるよう、行の高さを詰めて描く。値は判断を決めたときの控え（./values.json）を読み、計算する機械には頼まない。speeds だけは元のモデルの式（../kam-on-traub/traub.ts）からその場で計算する。
   name で図を選ぶ：compressors（群分けごとの PCA と AE の Γ）、training（細胞の形ごとの、学習データを変えた Γ）、groupings（細胞の形ごとの、h+n と h+n+c の Γ）、teacher（細胞の形ごとの、教師電流を変えた Γ）、currents（soma の単一区画で、入れる電流ごとの KAM と PCA + SINDy の Γ。h+n+c）、voltage（7 区画の膜電位）、speeds（ゲートの組ごとの、静止電位での速さのずれ）、
-  pinned（平均 15 の電流での 7 区画の膜電位。PCA + SINDy）、rhs（細胞の形ごとの、SINDy と Galerkin の Γ）、weighted（同じく Galerkin と、膜電位への効きで重み付けた Galerkin の Γ）、closure と form（平均 15 の電流での、モデルごとの Γ と張り付きと発火の数。closure は補正を足すかどうか、form は補正を足す本体）。 -->
+  pinned（平均 15 の電流での 7 区画の膜電位。PCA + SINDy）、rhs（細胞の形ごとの、SINDy と Galerkin の Γ）、closure と form（平均 15 の電流での、モデルごとの Γ と張り付きと発火の数。closure は補正を足すかどうか、form は補正を足す本体）。 -->
 <script lang="ts">
   import * as Plot from '@observablehq/plot';
   import { responseChart } from '../../../lib/draw/charts.ts';
@@ -10,7 +10,7 @@
   import values from './values.json';
 
   /** 描く図の名前（../adr.svx の Figures の name）。 */
-  let { name }: { name: 'compressors' | 'training' | 'groupings' | 'teacher' | 'currents' | 'voltage' | 'speeds' | 'pinned' | 'rhs' | 'weighted' | 'closure' | 'form' } = $props();
+  let { name }: { name: 'compressors' | 'training' | 'groupings' | 'teacher' | 'currents' | 'voltage' | 'speeds' | 'pinned' | 'rhs' | 'closure' | 'form' } = $props();
 
   /** 点 1 つ。row は行、side は色で分ける二択のどちらか、panel は左右の図。gamma の null は発散。 */
   type Dot = { row: string; side: string; panel: string; gamma: number | null };
@@ -63,7 +63,6 @@
     : name === 'currents' ? currents()
     : name === 'teacher' ? teacher()
     : name === 'rhs' ? rhs(['SINDy', 'Galerkin'])
-    : name === 'weighted' ? rhs(['Galerkin', 'Galerkin・効きで重み'])
     : groupings(),
   );
 

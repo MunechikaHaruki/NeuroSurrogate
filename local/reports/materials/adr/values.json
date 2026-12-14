@@ -179,23 +179,13 @@
  "rhs": [
   {"shape": "soma だけ", "rhs": "SINDy", "gamma": 0.948},
   {"shape": "soma だけ", "rhs": "Galerkin", "gamma": 0.948},
-  {"shape": "soma だけ", "rhs": "Galerkin・効きで重み", "gamma": 0.967},
-  {"shape": "soma だけ", "rhs": "KAM", "gamma": 0.931},
   {"shape": "c07 だけ", "rhs": "SINDy", "gamma": 0.727},
   {"shape": "c07 だけ", "rhs": "Galerkin", "gamma": 0.605},
-  {"shape": "c07 だけ", "rhs": "Galerkin・効きで重み", "gamma": 0.78},
-  {"shape": "c07 だけ", "rhs": "KAM", "gamma": 0.933},
   {"shape": "c07 + soma", "rhs": "SINDy", "gamma": 0.971},
   {"shape": "c07 + soma", "rhs": "Galerkin", "gamma": 0.941},
-  {"shape": "c07 + soma", "rhs": "Galerkin・効きで重み", "gamma": 0.971},
-  {"shape": "c07 + soma", "rhs": "KAM", "gamma": 1},
   {"shape": "soma + c09", "rhs": "SINDy", "gamma": 0.864},
   {"shape": "soma + c09", "rhs": "Galerkin", "gamma": 0.933},
-  {"shape": "soma + c09", "rhs": "Galerkin・効きで重み", "gamma": 0.968},
-  {"shape": "soma + c09", "rhs": "KAM", "gamma": 0.871},
   {"shape": "7 区画", "rhs": "SINDy", "gamma": 0.333},
-  {"shape": "7 区画", "rhs": "Galerkin", "gamma": 0.333},
-  {"shape": "7 区画", "rhs": "Galerkin・効きで重み", "gamma": 0.333},
-  {"shape": "7 区画", "rhs": "KAM", "gamma": 0.798}
+  {"shape": "7 区画", "rhs": "Galerkin", "gamma": 0.333}
  ]
 }
