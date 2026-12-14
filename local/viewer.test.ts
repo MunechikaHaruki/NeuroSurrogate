@@ -33,8 +33,9 @@ function names(dir: string): string[] {
 /** ビューアを作る場所と、そこから引いてよい場所。入口は全部、実験の画面と書き物は自分と lib/ だけ、lib/ は自分だけ。 */
 const PLACES: Record<string, string[]> = {
   'viewer.svelte': ['experiments/experiments.svelte', 'reports/', 'lib/'],
-  'experiments/experiments.svelte': ['experiments/runs/', 'lib/'],
+  'experiments/experiments.svelte': ['experiments/runs/', 'experiments/reports/', 'lib/'],
   'experiments/runs/': ['experiments/runs/', 'lib/'],
+  'experiments/reports/': ['lib/'],
   'reports/': ['reports/', 'lib/'],
   'lib/': ['lib/'],
 };
@@ -94,12 +95,13 @@ const isOriginal = (group: string, file: string) =>
 /** Svelte のページの、reports/ からのパス（拡張子なし）。 */
 const pages = () => reportsOf('.svelte');
 
-test('experiments/ holds only the declaration (config/, schema/, resolve.ts, resolved/), the way to the machine (remote.sh) and the experiment page with its parts runs/', () => {
+test('experiments/ holds only the declaration (config/, schema/, resolve.ts, resolved/), the way to the machine (remote.sh) and the experiment page with its parts runs/ and its reports/', () => {
   const entries = readdirSync(join(import.meta.dir, 'experiments')).filter(name => name !== '.DS_Store');
   expect(entries.sort()).toEqual([
     'config',
     'experiments.svelte',
     'remote.sh',
+    'reports',
     'resolve.test.ts',
     'resolve.ts',
     'resolved',
@@ -185,6 +187,12 @@ test('lib/ holds only the directories app/ (the invisible machinery) and draw/ (
     'lib/ の直下にファイルを置かない',
   ).toEqual([]);
   expect(entries.map(e => e.name).sort()).toEqual(['app', 'draw']);
+});
+
+test('experiments/reports/ holds one report per experiment of the declaration, named after its id', () => {
+  const ids = PLANS.experiments.map(e => e.id);
+  for (const name of readdirSync(join(import.meta.dir, 'experiments/reports')).filter(n => n !== '.DS_Store'))
+    expect(ids, `experiments/reports/${name} は宣言の実験の名前でない`).toContain(name.replace(/\.svelte$/, ''));
 });
 
 test('experiments/runs/ holds the parts of the experiment page, named after the screens of the API (compare, inputs, model, bench)', () => {

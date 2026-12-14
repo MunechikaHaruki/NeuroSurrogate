@@ -61,10 +61,10 @@ export function lineChart(
       grid: true,
       tickFormat: yScale === 'log' ? '~g' : undefined,
     },
-    // 凡例の色は線と同じにする（色を指定した線はその色、ほかは SERIES を順に）
+    // 凡例の色は線と同じにする（色を指定した線はその色、ほかは SERIES を順に）。線と点で同じ名前を 2 度渡しても 1 つに数える
     color: {
-      domain: traces.map(t => t.label),
-      range: traces.map((t, i) => t.color ?? SERIES[i % SERIES.length]),
+      domain: [...legendColors(traces).keys()],
+      range: [...legendColors(traces).values()],
       legend: legend ?? traces.length > 1,
     },
     marks: [
@@ -257,6 +257,15 @@ export function spikeRowChart(
     });
   }
   return chart;
+}
+
+/** 凡例の名前ごとの色。名前が最初に出た線の色（指定が無ければ SERIES を線の順に）で、出た順に並ぶ。 */
+function legendColors(traces: { label: string; color?: string }[]): Map<string, string> {
+  const colors = new Map<string, string>();
+  traces.forEach((t, i) => {
+    if (!colors.has(t.label)) colors.set(t.label, t.color ?? SERIES[i % SERIES.length]!);
+  });
+  return colors;
 }
 
 /** 線の名前の色の凡例（responseChart と同じ色の順）。刺激と応答の組の上に一度だけ置く。 */

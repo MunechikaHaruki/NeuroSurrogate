@@ -1,4 +1,4 @@
-<!-- 左の experiments を開いたページ。宣言（config/experiments.yaml）の実験 1 つをそのまま見せる：説明と設定（宣言の欄を YAML のまま、畳んでおきクリックで開く。回し直しの目安は左の目次の名前の右）、その下に比べのカード（./runs/compare.svelte：全モデル × 全系列の Γ のヒートマップ。どのタブでも同じもので、区画と重ねるモデルと詳しく見るモデルをここで選ぶ）、その下に run の置き場ごとのタブ。
+<!-- 左の experiments を開いたページ。宣言（config/experiments.yaml）の実験 1 つをそのまま見せる：説明と設定（宣言の欄を YAML のまま、畳んでおきクリックで開く。回し直しの目安は左の目次の名前の右）、その下に、実験ごとのレポートがあればそれ（./reports/<実験の id>.svelte：その実験に固有の部品の表と読み方と、選んだ線の重ね方。run は API から読む）、その下に比べのカード（./runs/compare.svelte：全モデル × 全系列の Γ のヒートマップ。どのタブでも同じもので、区画と重ねるモデルと詳しく見るモデルをここで選ぶ）、その下に run の置き場ごとのタブ。
   inputs は選んだ入力の図（./runs/inputs.svelte：選んだモデルの入力と応答 → 元のモデルの波形 → 1 組 → run の一覧）。
   model はそのモデルの組み立てと演算の回数と、その下に学習器の切り替えと学習器の中身（./runs/model.svelte。学習データのカードから学習した入力の inputs へ移れる）。学習器が 1 つでも切り替えを出す。
   bench は実験の GPU の実測の一覧（./runs/bench.svelte。今はツールの出力へのリンクだけ）。どの実験でもタブは同じ 3 つを出し、中身の無いタブはそう言う。部品は画面の口ごと（runs/<口>.svelte）で、タブはそれを並べる。実験を移っても開いているタブを保つ。 -->
@@ -26,9 +26,14 @@
   import Bench from './runs/bench.svelte';
   import { seriesTable } from '../lib/app/series.ts';
   import { hash as readHash, replaceHash } from '../lib/app/hash.svelte.ts';
-  import { untrack } from 'svelte';
+  import { untrack, type Component } from 'svelte';
+
+  /** 実験ごとのレポート（./reports/<実験の id>.svelte）。無い実験は出さない。 */
+  const REPORTS = import.meta.glob<{ default: Component }>('./reports/*.svelte', { eager: true });
 
   let { view, version, measures }: ExperimentProps = $props();
+
+  const Report = $derived(REPORTS[`./reports/${view.id}.svelte`]?.default);
 
   /** 学習の系列（モデルが学習した入力）。選ぶ前は、学習の系列でない最初の入力を開く。 */
   const trains = $derived(new Set(view.models.map(m => m.train).filter((t): t is string => t !== null)));
@@ -74,6 +79,12 @@
   <summary class="cursor-pointer">設定</summary>
   <pre class="overflow-x-auto text-sm"><code>{view.declared}</code></pre>
 </details>
+{#if Report}
+  <details id="section-report" open>
+    <summary class="cursor-pointer">レポート</summary>
+    {#key view.id}<Report />{/key}
+  </details>
+{/if}
 {#if input}
   <Compare {view} {input} {version} {measures} bind:comp bind:overlayPicked bind:overlay bind:focused onSeries={name => (chosen = name)} />
   <div class="not-prose flex flex-wrap items-end gap-1 border-b border-line" role="tablist">
