@@ -1,5 +1,6 @@
 <!-- スライド adr（../adr.svx）が置く図。1 枚に収まるよう、行の高さを詰めて描く。値は判断を決めたときの控え（./values.json）を読み、計算する機械には頼まない。speeds だけは元のモデルの式（../kam-on-traub/traub.ts）からその場で計算する。
-  name で図を選ぶ：compressors（群分けごとの PCA と AE の Γ）、training（細胞の形ごとの、学習データを変えた Γ）、groupings（細胞の形ごとの、h+n と h+n+c の Γ）、teacher（細胞の形ごとの、教師電流を変えた Γ）、currents（soma の単一区画で、入れる電流ごとの KAM と PCA + SINDy の Γ。h+n+c）、voltage（7 区画の膜電位）、speeds（ゲートの組ごとの、静止電位での速さのずれ）。 -->
+  name で図を選ぶ：compressors（群分けごとの PCA と AE の Γ）、training（細胞の形ごとの、学習データを変えた Γ）、groupings（細胞の形ごとの、h+n と h+n+c の Γ）、teacher（細胞の形ごとの、教師電流を変えた Γ）、currents（soma の単一区画で、入れる電流ごとの KAM と PCA + SINDy の Γ。h+n+c）、voltage（7 区画の膜電位）、speeds（ゲートの組ごとの、静止電位での速さのずれ）、
+  pinned（平均 15 の電流での 7 区画の膜電位。PCA + SINDy）、rhs（細胞の形ごとの、SINDy と Galerkin の Γ）、weighted（同じく Galerkin と、膜電位への効きで重み付けた Galerkin の Γ）、closure と form（平均 15 の電流での、モデルごとの Γ と張り付きと発火の数。closure は補正を足すかどうか、form は補正を足す本体）。 -->
 <script lang="ts">
   import * as Plot from '@observablehq/plot';
   import { responseChart } from '../../../lib/draw/charts.ts';
@@ -9,7 +10,7 @@
   import values from './values.json';
 
   /** 描く図の名前（../adr.svx の Figures の name）。 */
-  let { name }: { name: 'compressors' | 'training' | 'groupings' | 'teacher' | 'currents' | 'voltage' | 'speeds' } = $props();
+  let { name }: { name: 'compressors' | 'training' | 'groupings' | 'teacher' | 'currents' | 'voltage' | 'speeds' | 'pinned' | 'rhs' | 'weighted' | 'closure' | 'form' } = $props();
 
   /** 点 1 つ。row は行、side は色で分ける二択のどちらか、panel は左右の図。gamma の null は発散。 */
   type Dot = { row: string; side: string; panel: string; gamma: number | null };
@@ -50,7 +51,54 @@
     const dots = shown.map(c => ({ row: c.current, side: c.method, panel: '', gamma: c.gamma }));
     return { dots, rows: [...new Set(shown.map(c => c.current))], sides: ['KAM', 'PCA + SINDy'], panels: [''] };
   }
-  const pairs = $derived(name === 'compressors' ? compressors() : name === 'training' ? training() : name === 'currents' ? currents() : name === 'teacher' ? teacher() : groupings());
+  /** 右辺 2 つを、平均 0 の電流の細胞の形ごとに（rhs の行は soma だけから 7 区画まで、元の並び）。 */
+  function rhs(sides: [string, string]): Pairs {
+    const rows = [...new Set(values.rhs.map(r => r.shape))];
+    const dots = values.rhs.filter(r => sides.includes(r.rhs)).map(r => ({ row: r.shape, side: r.rhs, panel: '', gamma: r.gamma }));
+    return { dots, rows, sides, panels: [''] };
+  }
+  const pairs = $derived(
+    name === 'compressors' ? compressors()
+    : name === 'training' ? training()
+    : name === 'currents' ? currents()
+    : name === 'teacher' ? teacher()
+    : name === 'rhs' ? rhs(['SINDy', 'Galerkin'])
+    : name === 'weighted' ? rhs(['Galerkin', 'Galerkin・効きで重み'])
+    : groupings(),
+  );
+
+  /** closure と form で並べるモデル（上から）。 */
+  const MODELS: Record<'closure' | 'form', string[]> = {
+    closure: ['PCA + SINDy', 'Galerkin + 補正', 'KAM'],
+    form: ['Galerkin + 補正', 'KAM + 補正', 'KAM + 補正・固定', 'KAM'],
+  };
+  /** 形 1 つの、モデルごとの Γ の点と、右に張り付きと発火の数。 */
+  function modelsChart(shape: string, models: string[], width: number): Element {
+    const rows = models.map(m => values.closure.find(c => c.shape === shape && c.model === m)!);
+    const label = (r: (typeof rows)[number]) => `張り付き ${Math.round(r.stuck_ms)} ms・${r.count} 発`;
+    return Plot.plot({
+      ...PLOT_BASE,
+      width: Math.max(280, width),
+      height: 24 * rows.length + 44,
+      marginLeft: 130,
+      marginRight: 150,
+      marginTop: 8,
+      x: { domain: [0, 1], ticks: [0, 0.5, 1], ...axis('Γ'), grid: true },
+      y: { type: 'point', domain: models, label: null, padding: 0.5 },
+      marks: [
+        Plot.dot(rows, { x: 'gamma', y: 'model', r: 5, fill: r => (r.stuck_ms > 0 ? PALETTE.rust : PALETTE.green), stroke: PALETTE.paper }),
+        Plot.text(rows, { x: () => 1, y: 'model', text: label, dx: 10, textAnchor: 'start', fill: r => (r.stuck_ms > 0 ? PALETTE.rust : PALETTE.ink) }),
+      ],
+    });
+  }
+  /** 元のモデルの発火の数。 */
+  const originalCount = (shape: string) => values.closure.find(c => c.shape === shape && c.model === '元のモデル')!.count;
+
+  /** 平均 15 の電流での 7 区画の soma の膜電位（0〜520 ms）を、元のモデルと PCA + SINDy で重ねる。 */
+  function pinnedVoltage(width: number): Element {
+    const traces = values.closure_voltage.map(v => ({ label: v.model, points: (v.points as [number, number][]).map(([x, y]) => ({ x, y })), color: v.model === '元のモデル' ? PALETTE.ink : PALETTE.rust }));
+    return responseChart({ width, height: 170 }, { traces, labels: traces.map(t => t.label), xDomain: [0, 520], yDomain: [-95, 40], xLabel: '時間 (ms)', yLabel: 'V (mV)' });
+  }
 
   /** 左右の図 1 つ。行ごとに二択の点を線で結ぶ。発散は左の外に × で置く。 */
   function pairsChart({ dots, rows, sides }: Pairs, panel: string, width: number): Element {
@@ -127,6 +175,18 @@
     <p class="note"><b>{saved}</b></p>
     <div {@attach plot(({ width }) => speedsChart(width, saved))}></div>
   {/each}
+{:else if name === 'pinned'}
+  <p class="note"><b style:color={PALETTE.rust}>PCA + SINDy</b>（黒は元のモデル）</p>
+  <div {@attach plot(({ width }) => pinnedVoltage(width))}></div>
+{:else if name === 'closure' || name === 'form'}
+  <div style:display="grid" style:grid-template-columns="repeat(2, minmax(0, 1fr))" style:column-gap="2em">
+    {#each ['7 区画', '19 区画'] as shape (shape)}
+      <div>
+        <p class="note"><b>{shape}</b>（元のモデルは {originalCount(shape)} 発）</p>
+        <div {@attach plot(({ width }) => modelsChart(shape, MODELS[name], width))}></div>
+      </div>
+    {/each}
+  </div>
 {:else if name === 'voltage'}
   {#each ['h+n+c', 'h+n'] as grouping (grouping)}
     <p class="note"><b style:color={grouping === 'h+n' ? PALETTE.green : PALETTE.rust}>{grouping}</b>（黒は元のモデル）</p>
