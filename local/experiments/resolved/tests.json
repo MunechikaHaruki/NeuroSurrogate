@@ -358,14 +358,7 @@
   "_test_traub_kam": {
     "cell": "Traub",
     "form": "hybrid",
-    "data": {
-      "target": "traub19",
-      "current_type": "train",
-      "dt": 0.01,
-      "current_params": {
-        "duration": 180
-      }
-    },
+    "data": null,
     "groups": [
       {
         "gates": [

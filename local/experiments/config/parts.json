@@ -6,30 +6,12 @@
   "form": null,
   "group": {
     "gates": null,
-    "compressor": "pca",
-    "d": 1,
-    "rhs": "sindy",
+    "compressor": null,
+    "d": null,
+    "rhs": null,
     "compressor_params": {},
-    "rhs_params": {
-      "library_specs": [
-        {
-          "type": "traub_gate_forward"
-        },
-        {
-          "type": "traub_gate_backward"
-        },
-        {
-          "type": "traub_gate_forward_product"
-        },
-        {
-          "type": "traub_gate_backward_product"
-        },
-        {
-          "type": "basis"
-        }
-      ]
-    }
+    "rhs_params": {}
   },
   "input": null,
-  "train_comp": "soma"
+  "train_comp": null
 }

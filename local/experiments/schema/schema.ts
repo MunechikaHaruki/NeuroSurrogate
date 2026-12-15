@@ -1,5 +1,5 @@
-// 実験の宣言（config/experiments.yaml）。frontmatter（description）の文書と、電流の段 currents・学習の段 models・テストの段 experiments を持つ本体の文書の二つ。
-// 学習の段は 1 行が「学習器の名前 × 群分け」の名前で、名前から中身を組む（名前の文法は base.ts の groupName・learnerName。設定は全部名前に出る）。名前は宣言全体で一意。
+// 実験の宣言（config/experiments.yaml）。frontmatter（description）の文書と、電流の関数 currents・学習器の関数 learners・学習の段 models・テストの段 experiments を持つ本体の文書の二つ。
+// 学習器の関数 learners と電流の関数 currents は「<名前>(<引数>, …): 本体」の表で、学習の段 models の名前と系列の名前は、その関数の呼び出し（引数は全部書く）。名前は宣言全体で一意。
 // テストの段の実験は、学習の段のモデルを名前で引き、評価の系列 sim（名前。電流は currents の名前で引く）と GPU の実測 bench を持つ。
 // 同じものは YAML のアンカー（&名前・*名前・<<:）で使い回し、ここは上書きの規則を持たない。実験ごとに、何を回して何を見るかの一文 description を書く（測った数値は書かない）。
 // 返すのはモデルと系列を値で持つ解決済みの実験（Plan）だけで、resolve.ts と画面は宣言の形を知らない。
@@ -8,11 +8,12 @@ import { z } from 'zod';
 import {
   Patch,
   groupings,
-  Current,
+  currentFnOf,
+  fitCurrentFnOf,
+  fnsOf,
   inputOf,
-  type Currents,
+  type Fns,
   learnerFromName,
-  learnerName,
   learnerOf,
   modelFrom,
   parsed,
@@ -27,7 +28,7 @@ const Cells = z.array(z.number().int().positive().multipleOf(128)).nonempty();
 /** 測った数値の書き方。説明には書かず、結果はビューアが runs から出す。 */
 const MEASURED = /\d\s*(mV|ms|µA|%|回|分|秒)/;
 
-/** 学習の段の 1 行。`<学習器の名前>.<群分け>` か、`<学習器の名前>.{h,n,a,c}`（並べたゲートの全部の群分け）。学習器の名前の文法は base.ts の groupName・learnerName で、名前から中身を組む（learnerFromName）。 */
+/** 学習の段の 1 行。`<学習器の名前>.<群分け>` か、`<学習器の名前>.{h,n,a,c}`（並べたゲートの全部の群分け）。学習器の名前は学習器の関数の呼び出しで、名前から中身を組む（base.ts の learnerFromName）。 */
 const Trained = z.string().regex(/\.(?:[a-z+_]+|\{[a-z,]+\})$/, '<学習器の名前>.<群分け> か <学習器の名前>.{ゲート,…} でない');
 
 /** テストの段の実験の欄。description は何を回して何を見るかの一文、models は学習の段のモデルの名前の並び（`<学習器>.*` はその学習器の全部の群分け）。
@@ -70,24 +71,28 @@ export type Plan = {
 const Document = z.tuple([
   z.strictObject({ description: z.string().min(1) }),
   z.strictObject({
-    currents: z.record(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, '電流の名前は英小文字と数字を - でつなぐ'), Current),
+    currents: z.record(z.string(), z.unknown()),
+    learners: z.record(z.string(), z.unknown()),
     models: z.array(Trained).nonempty(),
     experiments: z.record(z.string(), Setting).refine(e => Object.keys(e).length > 0, 'experiments が空'),
   }),
 ]);
 
-/** 学習の段をモデルの並びにする（書いた順）。名前から学習器を組み、組んだ中身から付け直した名前が書いた名前と同じであることを確かめる（同じ中身の書き方は一つだけ）。名前が重なれば投げる。 */
-export function catalogOf(where: string, rows: string[]): Model[] {
+/** 学習の段をモデルの並びにする（書いた順）。名前から学習器を組み、書き方が一つだけであること（関数の引数を宣言の順に全部書く）と、中身の同じ学習器が二つの名前に無いことを確かめる。学習データは学習器の名前の -fit- の後ろで、電流は電流の関数の呼び出し。 */
+export function catalogOf(where: string, rows: string[], learners: Fns, currents: Fns): Model[] {
   const models: Model[] = [];
+  const contents = new Map<string, string>();
   for (const [i, row] of rows.entries()) {
     const at = `${where} の models[${i}] ${row}：`;
     const cut = row.lastIndexOf('.');
     const method = row.slice(0, cut);
     const written = row.slice(cut + 1);
-    const { model, train } = learnerFromName(method, at);
+    const { model, train } = learnerFromName(method, learners, currents, at);
     const part = learnerOf(model, train, at);
-    const named = learnerName(part, at);
-    if (named !== method) throw new Error(`${at}中身から付く名前は ${named}（書いた名前 ${method} と違う）`);
+    const content = JSON.stringify(part);
+    const same = contents.get(content);
+    if (same !== undefined && same !== method) throw new Error(`${at}学習器 ${method} と ${same} の中身が同じ（同じ学習器は一つの名前で）`);
+    contents.set(content, method);
     const list = written.startsWith('{') ? groupings(written.slice(1, -1).split(',')) : [written];
     for (const g of list) {
       const name = `${method}.${g}`;
@@ -99,7 +104,7 @@ export function catalogOf(where: string, rows: string[]): Model[] {
 }
 
 /** 解決済みの実験を組む。catalog は学習の段のモデル。回す組は 引いたモデル × 系列 の直積。 */
-export function build(where: string, id: string, setting: Setting, catalog: Model[], currents: Currents): Plan {
+export function build(where: string, id: string, setting: Setting, catalog: Model[], currents: Fns): Plan {
   const { description, models: names, sim, bench } = setting;
   const series: Record<string, Series> = {};
   for (const ref of sim) {
@@ -146,19 +151,18 @@ function yamlOf(fields: unknown): string {
 export function plansOf(doc: unknown): Plan[] {
   const where = 'config/experiments.yaml';
   const [, body] = parsed(Document, where, doc);
-  const catalog = catalogOf(where, body.models);
-  const { currents } = body;
-  const defined = Object.entries(currents).map(
-    ([name, c]) => [name, JSON.stringify([c.current_type, Object.entries(c.current_params).sort(([a], [b]) => (a < b ? -1 : 1))])] as const,
-  );
-  for (const [name, text] of defined) {
-    const same = defined.find(([other, t]) => other !== name && t === text);
-    if (same) throw new Error(`${where}：電流 ${name} と ${same[0]} の中身が同じ（同じ電流は一つの名前で）`);
-  }
+  const learners = fnsOf(body.learners, `${where} の learners`);
+  const currents = fnsOf(body.currents, `${where} の currents`);
+  const catalog = catalogOf(where, body.models, learners, currents);
   const plans = Object.entries(body.experiments).map(([id, setting]) => build(`${where} の ${id}`, id, setting, catalog, currents));
   const unused = catalog.filter(m => !plans.some(p => p.models.some(n => n.name === m.name))).map(m => m.name);
   if (unused.length > 0) throw new Error(`${where}：どの実験も引かないモデル ${unused.join(', ')}`);
-  const idle = Object.keys(currents).filter(c => !plans.some(p => Object.keys(p.series).some(s => s.includes(`-${c}-in.`))));
-  if (idle.length > 0) throw new Error(`${where}：どの系列も引かない電流 ${idle.join(', ')}`);
+  const heads = new Set(catalog.map(m => m.method.split('-fit-')[0]!.split('.')[0]));
+  const idleLearners = Object.keys(learners).filter(f => !heads.has(f));
+  if (idleLearners.length > 0) throw new Error(`${where}：どのモデルも呼ばない学習器の関数 ${idleLearners.join(', ')}`);
+  const series = plans.flatMap(p => Object.keys(p.series));
+  const called = new Set([...series.map(currentFnOf), ...catalog.map(m => fitCurrentFnOf(m.method))]);
+  const idle = Object.keys(currents).filter(c => !called.has(c));
+  if (idle.length > 0) throw new Error(`${where}：どの系列も呼ばない電流の関数 ${idle.join(', ')}`);
   return plans;
 }

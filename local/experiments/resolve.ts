@@ -9,7 +9,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TESTS, groupName, trainSeries, type ModelDecl, type Series } from './schema/base.ts';
+import { TESTS, trainSeries, type ModelDecl, type Series } from './schema/base.ts';
 import { EXPERIMENTS } from './schema/experiments.ts';
 import { hashOf, inputKey } from '../../shared/hash.ts';
 import { FORMATS, pointsOf, type Device, type Group, type Input, type Plans, type Spec } from '../../shared/spec.ts';
@@ -25,7 +25,7 @@ function trainDevice(model: ModelDecl): Device {
 
 /** モデルが学習する入力の鍵。学習の系列（単発）の元のモデルの run（runs/inputs/<鍵>/original/）が学習データ。 */
 export function trainKey(model: ModelDecl): string {
-  const [point] = pointsOf(trainSeries(model.config).series);
+  const [point] = pointsOf(trainSeries(model.config));
   const spec = simSpec(point.input, [], null);
   if (spec.kind !== 'sim') throw new Error('sim の spec でない');
   return inputKey(spec);
@@ -73,10 +73,9 @@ export function modelSpec(model: ModelDecl): Spec {
   return { ...base, parts: groups.map(group => hashOf(partSpec(model, group))) };
 }
 
-/** 学習器のファイルの名前。中身から決める：群の部分の名前（base.ts の groupName）、基準と違う学習データ（モデルの仕方の名前の -fit-…）、群の状態を小文字で + につないだもの（pca-sindy.h+n、kam.h+n、ae-sindy-d5.m+h+n+a+b+c、pca-sindy-fit-traub1-soma.h+n）。 */
-export function partName(group: Group, method = ''): string {
-  const fit = /-fit-.*$/.exec(method)?.[0] ?? '';
-  return `${groupName(group)}${fit}.${group.gates.map(gate => gate.toLowerCase()).join('+')}`;
+/** 学習器のファイルの名前：モデルの仕方の名前（学習器の関数の呼び出しと -fit-…）に、群の状態を小文字で + につないだもの（kam.h+n、sindy.compressor=pca.h+n、closure.compressor=kam.anchor=true.learn=false.h+n+c）。 */
+export function partName(group: Group, method: string): string {
+  return `${method}.${group.gates.map(gate => gate.toLowerCase()).join('+')}`;
 }
 
 /** 入力 1 本をモデル（ハッシュ）で区画 targets を置き換えて回す spec。surrogate が null なら元のモデル。1 細胞を順に進めるので CPU（GPU は 1 刻みの命令の往復で遅い）。 */

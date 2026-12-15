@@ -3,16 +3,10 @@
   "device": null,
   "kind": "sim",
   "input": {
-    "spec": {
-      "target": "traub1",
-      "dt": 0.01,
-      "stim": "soma"
-    }
+    "spec": null
   },
   "model": {
     "surrogate": null,
-    "replace_targets": [
-      "soma"
-    ]
+    "replace_targets": null
   }
 }

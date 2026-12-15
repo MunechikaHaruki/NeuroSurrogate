@@ -37,8 +37,8 @@ export type Group = {
 export type SurrogateConfig = {
   cell: string;
   form: 'hybrid' | 'sindy';
-  /** 学習データを取るシミュレーション。 */
-  data: SimSpec;
+  /** 学習データを取るシミュレーション。学習しない KAM だけのモデルは持たない（null）。 */
+  data: SimSpec | null;
   groups: Group[];
   /** 学習を 1 区画へ絞る名前。null は同じ型の全区画。 */
   train_comp: string | null;

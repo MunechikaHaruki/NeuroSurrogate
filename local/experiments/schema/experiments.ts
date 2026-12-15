@@ -1,7 +1,7 @@
 // 実験を並べる。宣言 config/experiments.yaml（形と組み立ては schema.ts、基準のファイルは base.ts）を読む。
 // ここは並べて、モデルごとの学習の系列（base.ts の trainSeries）を足し、実験の id が重ならないことを確かめるだけ。モデルと系列の名前は実験の中で一意で、実験をまたいでは同じ名前が違う中身を指してよい。
 // 手元の側の中心。resolve.ts（送る spec を組む）と画面は、ここが返す解決済みの実験だけを使う。計算する機械（../../../remote/）は読まない。
-import { trainSeries, type Series } from './base.ts';
+import { trainSeries, trainSeriesName, type Series } from './base.ts';
 import { pointsOf } from '../../../shared/spec.ts';
 import { plansOf, type Plan } from './schema.ts';
 import declared from '../config/experiments.yaml';
@@ -18,12 +18,14 @@ function sorted(value: unknown): string {
   );
 }
 
-/** 実験に、モデルが学習した入力を系列として先頭に足し、モデルごとにその系列を回す組を足す。学習データはこの系列の元のモデルの run。 */
+/** 実験に、モデルが学習した入力を系列として先頭に足し、モデルごとにその系列を回す組を足す。学習データはこの系列の元のモデルの run。学習しない KAM は足さない。 */
 export function withTraining(plan: Plan): Plan {
   const train: Record<string, Series> = {};
   const pairs: Plan['pairs'] = [];
   for (const m of plan.models) {
-    const { name, series } = trainSeries(m.config);
+    if (!m.config.data) continue;
+    const name = trainSeriesName(m.method);
+    const series = trainSeries(m.config);
     if (plan.series[name]) throw new Error(`${plan.id}：系列 ${name} は学習の系列の名前と重なる`);
     const input = sorted(pointsOf(series)[0].input);
     const same = Object.entries(plan.series).find(([, s]) => pointsOf(s).some(p => sorted(p.input) === input));

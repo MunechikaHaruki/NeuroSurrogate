@@ -2,11 +2,11 @@
 // config/models.json はモデル 1 つ（models/。細胞と形の正本）、config/parts.json は学習器 1 つ（parts/。群のゲートは群分けが、学習の入力は学習の電流が決める）、
 // config/sim.json は評価の系列 1 本の電流を除いた基準（sim/<系列>/<モデル>/。刻みなど。電流は宣言の currents だけが持つ）、config/sim.fit.json は学習の系列 1 本（sim/fit.<系列>/）。基準はそれぞれ 1 つだけで、どの指し方もそこからの差分。
 // 差分は JSON Merge Patch（RFC 7386：オブジェクトは欄ごとに重ね、null はその欄を消し、ほかは置き換える。そのため null という値は差分で書けない）で順に当て、当てた結果を送る形の型で確かめる（書ける欄は送る形が決める）。
-// 学習器とモデルは中身と一対一の名前を持ち（learnerName とその逆の learnerFromName）、評価の系列は名前と宣言の電流の段 currents から組む（inputOf）。掃引（どの電流パラメータをどの値で振るか）は送る形に無く、電流の段でパラメータの値を並びにして書く。
+// 学習器と電流は宣言の関数の表（learners・currents）から、名前に書いた呼び出しで組む（learnerFromName・inputOf）。掃引（どの電流パラメータをどの値で振るか）は送る形に無く、電流の段でパラメータの値を並びにして書く。
 // テスト専用のモデルは隣の test-models.ts が持つ。形は ../../../shared/spec.ts。綴りの確かめはここと、pytest が Python のドメインに当てて見る（remote/tests/test_surrogate.py）。
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
-import { TEST_COMMON, TEST_DECLARATIONS } from './test-models.ts';
+import { TEST_COMMON, TEST_DECLARATIONS, TEST_PART, TEST_TRAIN } from './test-models.ts';
 import type { Group, PlanSeries, SurrogateConfig } from '../../../shared/spec.ts';
 
 /** 評価の系列 1 本。電流（掃引する前）と掃引と、置き換えたモデルの側の置換範囲（置換するノード名。互換かどうかは Python が名前ごとに検証する）。
@@ -115,25 +115,39 @@ export type Part = {
   form: 'hybrid' | 'sindy';
   group: Omit<z.infer<typeof PartsFile>['group'], 'gates'>;
   train_comp: string | null;
-  data: Sim;
+  /** 学習データを取るシミュレーション。学習しない KAM は持たない。 */
+  data: Sim | null;
 };
 
 const MODELS = config('models.json');
 const PARTS = config('parts.json');
 const FIT = config('sim.fit.json');
 /** 学習の系列で置き換える区画（sim.fit.json の model.replace_targets）。 */
-const TRAIN_REPLACE = parsed(FitFile, 'config/sim.fit.json', FIT).model.replace_targets;
+const TRAIN_REPLACE = (FIT as { model: { replace_targets: [string, ...string[]] } }).model.replace_targets;
+/** 項ライブラリを使う右辺の項ライブラリ。群のゲートのレート α_x・β_x とその潜在倍と、基底（V、潜在、定数、form=sindy なら流入電流）。ゲートは学習のときに群のゲートへ絞る（Python の model.py の _own_rates）。 */
+const LIBRARY = [
+  { type: 'traub_gate_forward' },
+  { type: 'traub_gate_backward' },
+  { type: 'traub_gate_forward_product' },
+  { type: 'traub_gate_backward_product' },
+  { type: 'basis' },
+];
 
 /** 学習器を値にする。parts.json に差分 parts を、sim.fit.json に学習の電流への差分 train を、models.json に差分 models を当てて形を確かめる。where は誤りの文に出す場所、label は学習器を指す語。
  * 圧縮器と右辺の組み合わせもここで確かめる：右辺 kam は圧縮器も kam、圧縮器 kam の右辺は kam か閉包（KAM ＋ 補正）、UDE は AE と一緒に学習するので圧縮器は ae、Galerkin は PCA の向きへ射影するので圧縮器は pca、閉包は pca か kam、SINDy と閉包でない右辺は項ライブラリを持たない。 */
 export function partOf(parts: Patch, train: Patch[] = [], where = '', label = '基準', models: Patch = {}): Part {
   const at = `${where}学習器 ${label}`;
   const model = parsed(ModelsFile, `${at} のモデル${shown(models, [])}`, patched(MODELS, models));
-  const part = parsed(PartsFile, `${at}${shown(parts, [])}`, patched(PARTS, parts));
-  const fit = parsed(FitFile, `${at} の学習の系列${shown({}, train)}`, train.reduce(patched, FIT));
-  if (fit.model.replace_targets.join('+') !== TRAIN_REPLACE.join('+'))
+  const filled = patched(PARTS, parts) as { group: { rhs?: string; rhs_params?: Record<string, unknown> } };
+  if (filled.group?.rhs && USES_LIBRARY.includes(filled.group.rhs) && filled.group.rhs_params && !('library_specs' in filled.group.rhs_params))
+    filled.group.rhs_params = { library_specs: LIBRARY, ...filled.group.rhs_params };
+  const part = parsed(PartsFile, `${at}${shown(parts, [])}`, filled);
+  const fit = train.length > 0 ? parsed(FitFile, `${at} の学習の系列${shown({}, train)}`, train.reduce(patched, FIT)) : null;
+  if (fit && fit.model.replace_targets.join('+') !== TRAIN_REPLACE.join('+'))
     throw new Error(`${at}：学習の系列の置き換える区画は config/sim.fit.json で決める`);
   const { gates: _, ...group } = part.group;
+  if (group.rhs === 'kam' && fit) throw new Error(`${at}：KAM は学習しないので学習データを持たない`);
+  if (group.rhs !== 'kam' && !fit) throw new Error(`${at}：学習する学習器は学習データ（-fit-）を書く`);
   if (group.rhs === 'kam' && group.compressor !== 'kam') throw new Error(`${at}：rhs kam は compressor も kam にする`);
   if (group.compressor === 'kam' && group.rhs !== 'kam' && group.rhs !== 'closure')
     throw new Error(`${at}：compressor kam の rhs は kam か closure（KAM ＋ 補正）`);
@@ -144,7 +158,7 @@ export function partOf(parts: Patch, train: Patch[] = [], where = '', label = '�
   if (!USES_LIBRARY.includes(group.rhs) && group.rhs_params.library_specs !== undefined)
     throw new Error(`${at}：rhs ${group.rhs} は項ライブラリを持たない（rhs_params.library_specs を null で消す）`);
   const { cell, form } = model;
-  return { cell, form, group, train_comp: part.train_comp, data: fit.input.spec };
+  return { cell, form, group, train_comp: part.train_comp, data: fit ? fit.input.spec : null };
 }
 
 /** モデルの上書き 1 つ（実験の models の 1 行）。models.json への差分で、parts は parts.json への差分（群分けの群ごとに同じものを並べる）。 */
@@ -159,93 +173,104 @@ export function learnerOf(entry: ModelPatch, train: Patch[] = [], where = ''): P
 
 /** 項ライブラリを使う右辺。ほかの右辺は rhs_params.library_specs を持たない。 */
 const USES_LIBRARY = ['sindy', 'closure'];
-/** 右辺の種類が使わない設定を外した、学習器の基準の rhs_params。 */
-function baseRhsParams(rhs: string): Record<string, unknown> {
-  const { library_specs, ...rest } = (PARTS as { group: { rhs_params: Record<string, unknown> } }).group.rhs_params;
-  return USES_LIBRARY.includes(rhs) ? { library_specs, ...rest } : rest;
+
+// ---- 関数の表と呼び出し
+// 宣言の学習器の段 learners と電流の段 currents は、どちらも「関数の表」。鍵は `<名前>(<引数>, …)`（引数が無ければ `<名前>`）、値は本体で、本体の中の `$<引数>` の値が呼び出しの値に置き換わる。
+// 呼び出しは `<名前>[.<引数>=<値>]…` と書き、引数は宣言の順に全部書く（省略しない）。値は数・真偽・語、並びは + でつなぐ（1 つだけなら末尾に +）。
+
+/** 関数 1 つ。params は引数の名前（宣言の順）、body は本体。 */
+export type Fn = { name: string; params: string[]; body: unknown };
+/** 関数の表。名前 → 関数。 */
+export type Fns = Record<string, Fn>;
+
+/** 関数の表を宣言の鍵と本体から組む。 */
+export function fnsOf(table: Record<string, unknown>, where: string): Fns {
+  const fns: Fns = {};
+  for (const [key, body] of Object.entries(table)) {
+    const m = /^(?<name>[a-z0-9]+(?:-[a-z0-9]+)*)(?:\((?<params>[a-z_, ]*)\))?$/.exec(key)?.groups;
+    if (!m) throw new Error(`${where}：鍵 ${key} が <名前>(<引数>, …) でない`);
+    const params = m.params ? m.params.split(',').map(p => p.trim()).filter(p => p !== '') : [];
+    if (fns[m.name!]) throw new Error(`${where}：関数 ${m.name} が二つある`);
+    const used = new Set(JSON.stringify(body).match(/"\$[a-z_]+"/g)?.map(t => t.slice(2, -1)) ?? []);
+    const missing = params.filter(p => !used.has(p));
+    const extra = [...used].filter(p => !params.includes(p));
+    if (missing.length > 0 || extra.length > 0)
+      throw new Error(`${where}：関数 ${key} の引数と本体の $ が合わない（本体に無い引数 ${missing.join(', ') || 'なし'}、引数に無い $ ${extra.join(', ') || 'なし'}）`);
+    fns[m.name!] = { name: m.name!, params, body };
+  }
+  return fns;
 }
 
-/** 名前に書く値。数・真偽・文字列はそのまま、並びは + でつなぎ（1 つだけなら末尾に +）、null は none。 */
+/** 名前に書く値。数・真偽・語はそのまま、並びは + でつなぐ（1 つだけなら末尾に +）。 */
 function valueText(value: unknown, where: string): string {
-  if (value === null) return 'none';
   if (Array.isArray(value)) {
     if (!value.every(v => typeof v === 'string' || typeof v === 'number')) throw new Error(`${where}：並びの値 ${JSON.stringify(value)} は名前に書けない`);
     return value.length === 1 ? `${value[0]}+` : value.join('+');
   }
-  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-    const text = String(value);
-    if (/[.\-=+]/.test(text) && typeof value === 'string') throw new Error(`${where}：値 ${text} に名前の区切り（. - = +）がある`);
-    return text;
-  }
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  if (typeof value === 'string' && /^[a-z0-9_]+$/.test(value)) return value;
   throw new Error(`${where}：値 ${JSON.stringify(value)} は名前に書けない`);
 }
 /** valueText の逆。 */
 function valueOf(text: string): unknown {
-  const scalar = (t: string): unknown => (t === 'none' ? null : t === 'true' ? true : t === 'false' ? false : /^-?\d+(\.\d+)?(e-?\d+)?$/.test(t) ? Number(t) : t);
+  const scalar = (t: string): unknown => (t === 'true' ? true : t === 'false' ? false : /^-?\d+(\.\d+)?(e-?\d+)?$/.test(t) ? Number(t) : t);
   if (text.includes('+')) return text.split('+').filter(t => t !== '').map(scalar);
   return scalar(text);
 }
 
-/** 群 1 つの学習器の部分の名前：`<圧縮器>-<右辺>[-d<潜在>][.<設定>=<値>]…`（圧縮器と右辺が同じなら 1 語、潜在が 1 なら d を省く）。
- * 設定は右辺の設定 rhs_params のうち、学習器の基準（config/parts.json）から変えたものを、名前の順に並べる（例 pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11、pca-galerkin.projection=current、ae-sindy-d5）。
- * 右辺の種類が使わない設定（項ライブラリを持たない右辺の library_specs）は数えない。圧縮器の設定 compressor_params は基準のまま（名前に書けない）。 */
-export function groupName(group: Part['group'], where = ''): string {
-  const { compressor, rhs, d, rhs_params, compressor_params } = group;
-  if (Object.keys(compressor_params).length > 0) throw new Error(`${where}：圧縮器の設定 ${JSON.stringify(compressor_params)} は名前に書けない`);
-  const base = baseRhsParams(rhs);
-  const keys = [...new Set([...Object.keys(base), ...Object.keys(rhs_params)])].sort();
-  const params = keys
-    .filter(k => JSON.stringify(base[k]) !== JSON.stringify(rhs_params[k]))
-    .map(k => {
-      if (k === 'library_specs') throw new Error(`${where}：項ライブラリを基準から変えた学習器は名前に書けない`);
-      return `.${k}=${valueText(k in rhs_params ? rhs_params[k] : null, where)}`;
-    });
-  return `${compressor === rhs ? compressor : `${compressor}-${rhs}`}${d === 1 ? '' : `-d${d}`}${params.join('')}`;
+/** 本体の `$<引数>` を値に置き換える。 */
+function substituted(body: unknown, args: Record<string, unknown>): unknown {
+  if (typeof body === 'string' && body.startsWith('$')) return args[body.slice(1)];
+  if (Array.isArray(body)) return body.map(b => substituted(b, args));
+  if (body && typeof body === 'object') return Object.fromEntries(Object.entries(body).map(([k, v]) => [k, substituted(v, args)]));
+  return body;
 }
 
-/** 学習器の名前。群の部分（groupName）に、学習データが基準と違えば `-fit-<学習データの印>-<学習する区画>` を足す（fitTag。例 pca-sindy-fit-traub1-soma、pca-sindy-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma）。 */
-export function learnerName(part: Part, where = ''): string {
-  const base = partOf({});
-  const same = JSON.stringify([part.data, part.train_comp]) === JSON.stringify([base.data, base.train_comp]);
-  return same || part.group.rhs === 'kam' ? groupName(part.group, where) : `${groupName(part.group, where)}-fit-${fitTag(part.data)}-${part.train_comp ?? 'all'}`;
+/** 呼び出し `<名前>[.<引数>=<値>]…` を読み、関数の本体に値を入れたものを返す。引数を宣言の順に全部書いた形だけを受ける。 */
+export function called(text: string, fns: Fns, where: string): { fn: Fn; args: Record<string, unknown>; value: unknown } {
+  const [name, ...pairs] = text.split(/\.(?=[a-z_]+=)/);
+  const fn = fns[name!];
+  if (!fn) throw new Error(`${where}${text}：関数 ${name} が無い（${Object.keys(fns).join(', ')}）`);
+  const keys = pairs.map(p => p.split('=')[0]!);
+  if (keys.join(',') !== fn.params.join(','))
+    throw new Error(`${where}${text}：引数は ${fn.params.length > 0 ? fn.params.map(p => `.${p}=…`).join('') : '無し'} の順に全部書く`);
+  const args = Object.fromEntries(pairs.map(p => { const [k, v] = p.split(/=(.*)/s) as [string, string]; return [k, valueOf(v)]; }));
+  const canonical = `${fn.name}${fn.params.map(p => `.${p}=${valueText(args[p], where + text + '：')}`).join('')}`;
+  if (canonical !== text) throw new Error(`${where}${text}：書き方は ${canonical}`);
+  return { fn, args, value: substituted(fn.body, args) };
 }
 
-/** learnerName の逆。名前から、モデルの基準への差分 model と、学習の系列の基準への差分 train を組む。組んだ学習器にもう一度名前を付けると同じ名前に戻ることは、呼ぶ側（schema.ts の catalogOf）が確かめる。 */
-export function learnerFromName(name: string, where = ''): { model: ModelPatch; train: Patch[] } {
+/** 学習データの名前の形：`<ネット>[.<抜き出す区画>]-<電流の関数の呼び出し>-<学習する区画>`。 */
+const FIT_NAME = /^(?<target>[a-z0-9]+)(?:\.(?<comps>[a-z0-9+]+))?-(?<current>.+)-(?<comp>[a-z0-9]+)$/;
+
+/** 学習器の名前を読む。`<学習器の関数の呼び出し>[-fit-<ネット>[.<抜き出す区画>]-<電流の関数の呼び出し>-<学習する区画>]`。
+ * 学習器の関数の本体は学習器の group で、項ライブラリを持たない右辺には library_specs を外す。学習する学習器は学習データをいつも書き、学習しない KAM は書かない。 */
+export function learnerFromName(name: string, learners: Fns, currents: Fns, where = ''): { model: ModelPatch; train: Patch[] } {
   const [head, fit] = name.split('-fit-') as [string, string | undefined];
-  const [method, ...params] = head.split(/\.(?=[a-z_]+=)/);
-  const m = /^(pca|ae|kam)(?:-(sindy|ude|kam|closure|galerkin))?(?:-d(\d+))?$/.exec(method!);
-  if (!m) throw new Error(`${where}学習器の名前 ${name} の ${method} が <圧縮器>-<右辺>[-d<潜在>] でない`);
-  const [, compressor, rhs = compressor, d] = m;
-  const rhs_params: Record<string, unknown> = {};
-  for (const param of params) {
-    const [key, text] = param.split(/=(.*)/s) as [string, string];
-    rhs_params[key] = valueOf(text);
-  }
-  const removed = Object.keys((PARTS as { group: { rhs_params: Record<string, unknown> } }).group.rhs_params).filter(k => !(k in baseRhsParams(rhs!)));
-  for (const k of removed) rhs_params[k] = null;
-  const group = { compressor, rhs, ...(d ? { d: Number(d) } : {}), rhs_params };
-  if (fit === undefined) return { model: { parts: { group } }, train: [] };
-  const fm = /^(?<net>[a-z0-9]+(?:\.[a-z0-9+]+)?)(?:-(?<current>.+))?-(?<comp>[a-z0-9]+)$/.exec(fit);
-  if (!fm?.groups) throw new Error(`${where}学習器の名前 ${name} の学習データ ${fit} が <ネット>[-<電流>]-<区画> でない`);
-  const [target, comps] = fm.groups.net!.split('.') as [string, string | undefined];
-  const baseSpec = (FIT as { input: { spec: Sim } }).input.spec;
-  const spec: Record<string, unknown> = {};
-  if (target !== baseSpec.target) spec.target = target;
-  if (comps) spec.comps = comps.split('+');
-  if (fm.groups.current) {
-    const [kind, ...changes] = fm.groups.current.split(/\.(?=[a-z_]+=)/);
-    if (baseSpec.current_type.split('&').at(-1) !== kind) throw new Error(`${where}学習器の名前 ${name}：学習の電流の種類は基準の ${baseSpec.current_type} だけ書ける`);
-    const current_params: Record<string, unknown> = {};
-    for (const change of changes) {
-      const [key, text] = change.split(/=(.*)/s) as [string, string];
-      if (key === 'dt') spec.dt = valueOf(text);
-      else current_params[key] = valueOf(text);
-    }
-    if (Object.keys(current_params).length > 0) spec.current_params = current_params;
-  }
-  const train = Object.keys(spec).length > 0 ? [{ input: { spec } }] : [];
-  return { model: { parts: { group, train_comp: fm.groups.comp } }, train };
+  const group = called(head, learners, where).value as Record<string, unknown> & { rhs?: string; rhs_params?: Record<string, unknown> };
+  const rhs_params = { ...(group.rhs_params ?? {}) };
+  if (!USES_LIBRARY.includes(group.rhs ?? '')) rhs_params.library_specs = null;
+  const patch = { ...group, rhs_params };
+  if (fit === undefined) return { model: { parts: { group: patch } }, train: [] };
+  const m = FIT_NAME.exec(fit)?.groups;
+  if (!m) throw new Error(`${where}学習器の名前 ${name} の学習データ ${fit} が <ネット>[.<区画>]-<電流>-<区画> でない`);
+  const current = called(m.current!, currents, `${where}学習データの電流 `).value as Record<string, unknown>;
+  const spec = { target: m.target, ...(m.comps ? { comps: m.comps.split('+') } : {}), ...current };
+  return { model: { parts: { group: patch, train_comp: m.comp } }, train: [{ input: { spec } }] };
+}
+
+/** 学習器の名前の学習データが呼ぶ電流の関数の名前。学習データを持たなければ undefined。 */
+export function fitCurrentFnOf(method: string): string | undefined {
+  const fit = method.split('-fit-')[1];
+  return fit ? FIT_NAME.exec(fit)?.groups?.current?.split('.')[0] : undefined;
+}
+
+/** 学習器の名前の学習データの部分（`-fit-` の後ろ）から、学習の系列の名前 `fit.<ネット>-<電流の関数の呼び出し>-in.soma-sub.<学習の系列で置き換える区画>` を付ける。 */
+export function trainSeriesName(method: string): string {
+  const fit = method.split('-fit-')[1];
+  const m = fit ? FIT_NAME.exec(fit)?.groups : undefined;
+  if (!m) throw new Error(`${method} は学習データを持たない`);
+  return `fit.${m.target}${m.comps ? `.${m.comps}` : ''}-${m.current}-in.soma-sub.${TRAIN_REPLACE.join('+')}`;
 }
 
 /** ゲートの群分けを全部並べる。2 つ以上のゲートを入れた群だけを、群の中は `+`、群の間は `_` でつないで名前にし（例 h+n_a+c）、全部が 1 つずつの分け方は除く。減らす状態の少ない順、同じなら名前の順。 */
@@ -291,61 +316,47 @@ export function modelFrom(name: string, part: Part, grouping: string): ModelDecl
 
 // ---- 評価の系列
 
-/** 電流 1 つ（宣言の currents の値）。種類 current_type とパラメータ current_params。値を並びにしたパラメータは掃引で、1 つまで。 */
-export const Current = z
+/** 電流 1 つ（宣言の電流の関数 currents の本体に値を入れたもの）。種類 current_type とパラメータ current_params と刻み dt。値を並びにしたパラメータは掃引で、1 つまで。 */
+const Current = z
   .strictObject({
     current_type: z.string(),
     current_params: z.record(z.string(), z.union([z.number(), z.array(z.number()).nonempty()])),
+    dt: z.number().positive(),
   })
   .refine(c => Object.values(c.current_params).filter(Array.isArray).length <= 1, '掃引する（値を並びにした）パラメータは 1 つまで')
   .refine(c => Object.values(c.current_params).every(v => !Array.isArray(v) || new Set(v).size === v.length), '掃引の値が重なる');
-export type Current = z.infer<typeof Current>;
-/** 電流の段。名前 → 電流。系列の名前はここの名前で電流を引く。 */
-export type Currents = Record<string, Current>;
 
 /** 評価の系列 1 本の形。刺激する区画を必ず持つ。 */
 const SimFile = simFile(SimSpec.required({ stim: true }));
-/** 評価の系列の基準（config/sim.json）。電流は持たず（宣言の currents だけが持つ）、細胞・刻み・刺激する区画と、置き換える区画を持つ。 */
-const SIM = parsed(
-  simFile(SimSpec.omit({ current_type: true, current_params: true }).required({ stim: true })),
-  'config/sim.json',
-  config('sim.json'),
-);
+/** 評価の系列の基準（config/sim.json）。骨組みだけで、値は系列の名前と電流の関数が埋める。 */
+const SIM = config('sim.json') as { input: object; model: object };
 
-/** 電流の名前：種類（& の後ろ）に、基準 base から変えた値を `.<パラメータ>=<値>` で足す（消した値は none）。種類が基準と違えば値を全部書く。刻みを変えたら dt も。学習の系列の名前（基準は config/sim.fit.json）に使う。 */
-function currentName(spec: Sim, base: Sim): string {
-  const kind = spec.current_type.split('&').at(-1);
-  const from = spec.current_type === base.current_type ? base.current_params : {};
-  const keys = [...new Set([...Object.keys(from), ...Object.keys(spec.current_params)])].sort();
-  const changed = keys
-    .filter(k => from[k] !== spec.current_params[k])
-    .map(k => `${k}=${spec.current_params[k] ?? 'none'}`);
-  if (spec.dt !== base.dt) changed.push(`dt=${spec.dt}`);
-  return [kind, ...changed].join('.');
+/** 系列の名前の形：`<ネット>[.<抜き出す区画>]-<電流の関数の呼び出し>-in.<注入する区画>-sub.<置き換える区画>`。区画の並びは + でつなぐ。 */
+const SERIES_NAME = /^(?<target>[a-z0-9]+)(?:\.(?<comps>[a-z0-9+]+))?-(?<current>.+?)-in\.(?<stim>[a-z0-9]+)-sub\.(?<replace>[a-z0-9+]+)$/;
+
+/** 系列の名前が呼ぶ電流の関数の名前。 */
+export function currentFnOf(name: string): string | undefined {
+  return SERIES_NAME.exec(name)?.groups?.current?.split('.')[0];
 }
 
-/** 系列の名前の形：`<ネット>[.<抜き出す区画>]-<電流の名前>-in.<注入する区画>-sub.<置き換える区画>`。区画の並びは + でつなぐ。 */
-const SERIES_NAME = /^(?<target>[a-z0-9]+)(?:\.(?<comps>[a-z0-9+]+))?-(?<current>[a-z0-9-]+?)-in\.(?<stim>[a-z0-9]+)-sub\.(?<replace>[a-z0-9+]+)$/;
-
-/** 系列を名前から組む。ネット・抜き出す区画・注入する区画・置き換える区画は名前から、電流は名前で currents から引き、刻みは基準（config/sim.json）から。
+/** 系列を名前から組む。ネット・抜き出す区画・注入する区画・置き換える区画は名前から、電流と刻みは電流の関数 currents の呼び出しから。
  * 電流のパラメータのうち値が並びのものは掃引になる。where は誤りの文に出す場所。 */
-export function inputOf(name: string, currents: Currents, where = ''): { name: string; series: Series } {
+export function inputOf(name: string, currents: Fns, where = ''): { name: string; series: Series } {
   const m = SERIES_NAME.exec(name)?.groups;
   if (!m) throw new Error(`${where}系列 ${name} が <ネット>[.<区画>]-<電流>-in.<区画>-sub.<区画> でない`);
-  const current = currents[m.current!];
-  if (!current) throw new Error(`${where}系列 ${name}：電流 ${m.current} が currents に無い（${Object.keys(currents).join(', ')}）`);
+  const current = parsed(Current, `${where}系列 ${name} の電流`, called(m.current!, currents, `${where}系列 ${name} の電流 `).value);
   const swept = Object.entries(current.current_params).find(([, v]) => Array.isArray(v));
   const current_params = Object.fromEntries(Object.entries(current.current_params).filter(([, v]) => !Array.isArray(v))) as Record<string, number>;
   const value = {
     ...SIM,
     input: {
       spec: {
-        ...SIM.input.spec,
         target: m.target,
-        ...(m.comps ? { comps: m.comps.split('+') } : {}),
-        stim: m.stim,
         current_type: current.current_type,
+        dt: current.dt,
         current_params,
+        stim: m.stim,
+        ...(m.comps ? { comps: m.comps.split('+') } : {}),
       },
     },
     model: { ...SIM.model, replace_targets: m.replace!.split('+') },
@@ -361,35 +372,24 @@ export function inputOf(name: string, currents: Currents, where = ''): { name: s
   return { name, series: { spec, sweep, replace_targets } };
 }
 
-/** 学習の系列の名前。中身から付ける：`<ネット>-<電流>-in.<注入する区画>-sub.<置き換える区画>`。電流は currentName で、学習の基準（config/sim.fit.json）から変えた値を持つ。 */
-function trainName(series: Pick<Series, 'spec' | 'replace_targets'>): string {
-  const { spec } = series;
-  const net = spec.comps ? `${spec.target}.${spec.comps.join('+')}` : spec.target;
-  return `${net}-${currentName(spec, (FIT as { input: { spec: Sim } }).input.spec)}-in.${spec.stim ?? 'soma'}-sub.${series.replace_targets.join('+')}`;
+/** モデルの学習の系列。学習用の電流（config.data）を単発で回す入力で、その元のモデルの run が学習器の学習データになる。置き換える区画は sim.fit.json の model.replace_targets。名前は呼ぶ側が学習器の名前から付ける（trainSeriesName）。 */
+export function trainSeries(config: SurrogateConfig): Series {
+  if (!config.data) throw new Error('学習しない KAM は学習の系列を持たない');
+  return { spec: config.data, sweep: null, replace_targets: TRAIN_REPLACE };
 }
 
-/** モデルの学習の系列。学習用の電流（config.data）を単発で回す入力で、その元のモデルの run が学習器の学習データになる。置き換える区画は sim.fit.json の model.replace_targets。
- * 名前は頭に fit. を付け、学習器の基準の電流から変えた値を持つ（fit.traub1-train-in.soma-sub.soma）。 */
-export function trainSeries(config: SurrogateConfig): { name: string; series: Series } {
-  const series: Series = { spec: config.data, sweep: null, replace_targets: TRAIN_REPLACE };
-  return { name: `fit.${trainName(series)}`, series };
-}
 
-/** 学習データの印。学習の系列の名前のうちネットと電流の部分で、電流が学習の基準（config/sim.fit.json）のままなら電流を省く（traub1、traub19.c05+c07+soma、traub19-train.duration=1000）。学習器の名前の -fit- の後ろに付く。 */
-export function fitTag(data: Sim): string {
-  const net = data.comps ? `${data.target}.${data.comps.join('+')}` : data.target;
-  const current = currentName(data, (FIT as { input: { spec: Sim } }).input.spec);
-  return current === 'train' ? net : `${net}-${current}`;
-}
-
-/** 基準のファイルを読み込むときに確かめる。 */
-partOf({});
-
-/** テスト専用のモデル。学習器の基準に差分を重ね、テストの共通の差分（学習の電流を縮める）を最後に当てる。 */
+/** テスト専用のモデル。学習器の共通の基準に差分を重ね、学習の電流は共通の基準にテストの差分と共通の差分（学習の電流を縮める）を当てる。学習しない KAM は学習データを持たない。 */
 export const TESTS: Record<string, ModelDecl> = {};
 for (const [name, { grouping, train, models, ...parts }] of Object.entries(TEST_DECLARATIONS))
   TESTS[name] = modelFrom(
     name,
-    partOf(parts, [...(train ? [train] : []), TEST_COMMON], `テスト ${name} の `, name, models),
+    partOf(
+      patched(TEST_PART, parts) as Patch,
+      (parts as { group?: { rhs?: string } }).group?.rhs === 'kam' ? [] : [TEST_TRAIN, ...(train ? [train] : []), TEST_COMMON],
+      `テスト ${name} の `,
+      name,
+      models,
+    ),
     grouping,
   );

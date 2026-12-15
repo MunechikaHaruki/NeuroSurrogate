@@ -196,10 +196,10 @@ def test_exact_parts_give_the_slope_of_the_original() -> None:
     ],
 )
 def test_declared_fit_and_replace_finitely(name: str) -> None:
-    """学習した入力で置き換えて回すと有限に走る (短い学習の質までは見ない)。"""
+    """学習した入力 (学習しない KAM は短い定常電流) で置き換えて回すと有限に走る (短い学習の質までは見ない)。"""
     s = fit_declared(name)
-    assert s.config.data is not None
-    run = replace(s, s.config.data.run_input(), ["soma"])
+    spec = s.config.data if s.config.data is not None else _dc("traub19", value=5.0, duration=100.0)
+    run = replace(s, spec.run_input(), ["soma"])
     assert np.isfinite(potential(simulate(run), 0)).all()
     cell = surrogate_cell(s)
     latents = [z for group in s.config.groups for z in group_latents(group)]

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { TESTS, groupsOf, inputOf, learnerName, learnerOf, modelFrom, partOf, trainSeries } from './schema/base.ts';
+import { TESTS, fnsOf, groupsOf, inputOf, learnerOf, modelFrom, partOf, trainSeries } from './schema/base.ts';
 import { hashOf, inputKey } from '../../shared/hash.ts';
 import { pointsOf } from '../../shared/spec.ts';
 import { modelSpec, partSpec, resolved, stale, simSpec, trainKey } from './resolve.ts';
@@ -7,26 +7,35 @@ import { EXPERIMENTS, withTraining } from './schema/experiments.ts';
 import { build, catalogOf } from './schema/schema.ts';
 
 /** 宣言の models の 1 行と同じ書き方の、モデルの上書き。 */
-const KAM_PART = { group: { compressor: 'kam', rhs: 'kam', rhs_params: { library_specs: null } } };
 const L = {
-  kam: { parts: KAM_PART },
-  'pca-sindy': { parts: { group: { compressor: 'pca' } } },
-  'pca-sindy-d2': { parts: { group: { compressor: 'pca', d: 2 } } },
-  'ae-sindy': { parts: { group: { compressor: 'ae' } } },
+  kam: { parts: { group: { compressor: 'kam', d: 1, rhs: 'kam' } } },
+  'pca-sindy': { parts: { group: { compressor: 'pca', d: 1, rhs: 'sindy' }, train_comp: 'soma' } },
+  'pca-sindy-d2': { parts: { group: { compressor: 'pca', d: 2, rhs: 'sindy' }, train_comp: 'soma' } },
+  'ae-sindy': { parts: { group: { compressor: 'ae', d: 1, rhs: 'sindy' }, train_comp: 'soma' } },
 };
+/** 学習の電流（19 区画に学習電流）。 */
+const TRAIN = { input: { spec: { target: 'traub19', current_type: 'train', dt: 0.01, current_params: { duration: 9000 } } } };
+/** 学習器を組む。KAM は学習データを持たない。 */
+const learner = (name: keyof typeof L) => learnerOf(L[name], name === 'kam' ? [] : [TRAIN]);
+const F = '-fit-traub19-train.duration=9000-soma';
 
 /** ここだけの小さな実験 x（学習の系列を足す前）。特定の動きはこれで確かめ、宣言（EXPERIMENTS）は全部の実験に共通の規則だけに使う（宣言の条件を変えても落ちないように）。 */
 const STEADY = 'traub1-two-in.soma-sub.soma';
-/** ここだけの電流の段。 */
-const CURRENTS = {
-  one: { current_type: 'lin&steady', current_params: { duration: 300, silence_duration: 10 } },
-  two: { current_type: 'lin&steady', current_params: { duration: 300, silence_duration: 10, value: [0, 10] } },
-};
+/** ここだけの関数の表。 */
+const CURRENTS = fnsOf(
+  {
+    one: { current_type: 'lin&steady', current_params: { duration: 300, silence_duration: 10 }, dt: 0.01 },
+    two: { current_type: 'lin&steady', current_params: { duration: 300, silence_duration: 10, value: [0, 10] }, dt: 0.01 },
+    'train(duration)': { current_type: 'train', current_params: { duration: '$duration' }, dt: 0.01 },
+  },
+  'resolve.test',
+);
+const LEARNERS = fnsOf({ kam: { compressor: 'kam', d: 1, rhs: 'kam' }, 'pca-sindy': { compressor: 'pca', d: 1, rhs: 'sindy' } }, 'resolve.test');
 const SMALL = build(
   'resolve.test',
   'x',
-  { description: 'd', models: ['kam.h+n', 'pca-sindy.h+n'], sim: [STEADY], bench: { series: [STEADY], cells: [4], ncu: false } },
-  catalogOf('resolve.test', ['kam.h+n', 'pca-sindy.h+n']),
+  { description: 'd', models: ['kam.h+n', `pca-sindy${F}.h+n`], sim: [STEADY], bench: { series: [STEADY], cells: [4], ncu: false } },
+  catalogOf('resolve.test', ['kam.h+n', `pca-sindy${F}.h+n`], LEARNERS, CURRENTS),
   CURRENTS,
 );
 
@@ -44,8 +53,8 @@ test('the model hash does not depend on the order the config was written in', ()
 });
 
 test('a learner is shared by every model that has its group, whatever the other groups are', () => {
-  const alone = modelFrom('pca-sindy.h+n', learnerOf(L['pca-sindy']), 'h+n');
-  const paired = modelFrom('pca-sindy.h+n_a+c', learnerOf(L['pca-sindy']), 'h+n_a+c');
+  const alone = modelFrom('pca-sindy.h+n', learner('pca-sindy'), 'h+n');
+  const paired = modelFrom('pca-sindy.h+n_a+c', learner('pca-sindy'), 'h+n_a+c');
   expect(hashOf(partSpec(paired, paired.config.groups[0]))).toBe(hashOf(partSpec(alone, alone.config.groups[0])));
   const model = modelSpec(paired);
   if (model.kind !== 'model') throw new Error('model でない');
@@ -53,14 +62,14 @@ test('a learner is shared by every model that has its group, whatever the other 
 });
 
 test('a KAM group is a learner with no training input, shared by every model that has the same group, and KAM is not mixed with trained learners', () => {
-  const kam = modelFrom('kam.h+n_a+c', learnerOf(L['kam']), 'h+n_a+c');
+  const kam = modelFrom('kam.h+n_a+c', learner('kam'), 'h+n_a+c');
   const model = modelSpec(kam);
   if (model.kind !== 'model') throw new Error('model でない');
   expect(model.parts).toHaveLength(2);
   const part = partSpec(kam, kam.config.groups[0]);
   if (part.kind !== 'part') throw new Error('part でない');
   expect([part.input, part.train_comp, part.device]).toEqual([undefined, undefined, 'cpu']);
-  const alone = modelFrom('kam.h+n', learnerOf(L['kam']), 'h+n');
+  const alone = modelFrom('kam.h+n', learner('kam'), 'h+n');
   expect(hashOf(partSpec(alone, alone.config.groups[0]))).toBe(hashOf(part));
   expect(Object.keys(resolved(withTraining(SMALL))).some(path => path.startsWith('x/parts/kam.'))).toBe(true);
   const mixed = {
@@ -80,6 +89,7 @@ test('the training data is the original run of a training series the experiment 
     for (const [path, spec] of Object.entries(files))
       if (spec.kind === 'sim' && spec.model === null) originals.set(inputKey(spec), path);
     for (const m of plan.models) {
+      if (!m.config.data) continue;
       const original = originals.get(trainKey(m));
       expect(original, `${plan.id} の ${m.name} の学習の入力を回さない`).toBeDefined();
       expect(files[original!.replace('/original/', `/${m.name}/`)]).toBeDefined();
@@ -127,7 +137,7 @@ test('a GPU bench assigns the points of its series to the cells in the declared 
 });
 
 test('a series with a point equal to a training input is refused', () => {
-  const { series: train } = trainSeries(SMALL.models[0].config);
+  const train = trainSeries(SMALL.models[1]!.config);
   const { duration, ...rest } = train.spec.current_params;
   const clash = { ...train, spec: { ...train.spec, current_params: rest }, sweep: { param: 'duration', values: [duration] } };
   expect(() => withTraining({ ...SMALL, series: { ...SMALL.series, clash } })).toThrow(/学習の入力と同じ/);
@@ -138,32 +148,32 @@ test('a model lays one learner over each group of a grouping', () => {
     ['H', 'N'],
     ['A', 'C'],
   ]);
-  const kam = modelFrom('kam.h+n_a+c', learnerOf(L['kam']), 'h+n_a+c').config;
+  const kam = modelFrom('kam.h+n_a+c', learner('kam'), 'h+n_a+c').config;
   expect(kam.groups.map(g => [g.gates, g.compressor, g.rhs, g.d])).toEqual([
     [['H', 'N'], 'kam', 'kam', 1],
     [['A', 'C'], 'kam', 'kam', 1],
   ]);
   expect(
-    modelFrom('pca-sindy.h+n', learnerOf(L['pca-sindy']), 'h+n').config.groups[0].rhs_params.library_specs?.length,
+    modelFrom('pca-sindy.h+n', learner('pca-sindy'), 'h+n').config.groups[0].rhs_params.library_specs?.length,
   ).toBeGreaterThan(0);
-  const pca = modelFrom('pca-sindy.h+n', learnerOf(L['pca-sindy']), 'h+n');
-  const ae = modelFrom('ae-sindy.h+n', learnerOf(L['ae-sindy']), 'h+n');
+  const pca = modelFrom('pca-sindy.h+n', learner('pca-sindy'), 'h+n');
+  const ae = modelFrom('ae-sindy.h+n', learner('ae-sindy'), 'h+n');
   expect(hashOf(modelSpec(pca))).not.toBe(hashOf(modelSpec(ae)));
   expect([
     partSpec(ae, ae.config.groups[0]).device,
     partSpec(TESTS._test_hh_ae, TESTS._test_hh_ae.config.groups[0]).device,
   ]).toEqual(['gpu', 'cpu']);
-  expect(modelFrom('d2', learnerOf(L['pca-sindy-d2']), 'h+n').config.groups[0].d).toBe(2);
+  expect(modelFrom('d2', learner('pca-sindy-d2'), 'h+n').config.groups[0].d).toBe(2);
   expect(() => partOf({ group: { d: 'two' } })).toThrow();
   expect(() => groupsOf('h+n_a')).toThrow();
 });
 
-test('a learner is named from what it holds, and its compressor and right-hand side must fit together', () => {
-  for (const [name, entry] of Object.entries(L)) expect(learnerName(learnerOf(entry))).toBe(name);
-  expect(learnerName(learnerOf({ parts: { group: { compressor: 'ae', d: 5 } } }))).toBe('ae-sindy-d5');
-  expect(() => learnerOf({ parts: { group: { compressor: 'kam' } } })).toThrow(/KAM/);
-  expect(() => learnerOf({ parts: { group: { compressor: 'kam', rhs: 'kam' } } })).toThrow(/項ライブラリ/);
-  expect(() => learnerOf({ parts: { group: { rhs: 'ude', rhs_params: { library_specs: null } } } })).toThrow(/UDE/);
+test("a learner's compressor and right-hand side must fit together", () => {
+  expect(() => learnerOf({ parts: { group: { compressor: 'kam', d: 1, rhs: 'sindy' } } }, [TRAIN])).toThrow(/KAM/);
+  expect(() => learnerOf({ parts: { group: { compressor: 'kam', d: 1, rhs: 'kam', rhs_params: { library_specs: [{ type: 'basis' }] } } } })).toThrow(/項ライブラリ/);
+  expect(() => learnerOf({ parts: { group: { compressor: 'pca', d: 1, rhs: 'ude' } } }, [TRAIN])).toThrow(/UDE/);
+  expect(() => learnerOf(L['pca-sindy'], [])).toThrow(/学習データ/);
+  expect(() => learnerOf(L.kam, [TRAIN])).toThrow(/KAM は学習しない/);
 });
 
 test('a series is built from its name: net and the compartments it cuts out, a current from the current table, where it injects and what it replaces', () => {
@@ -172,10 +182,10 @@ test('a series is built from its name: net and the compartments it cuts out, a c
   expect(cut.replace_targets).toEqual(['c07', 'soma']);
   expect(inputOf('traub19-one-in.c05-sub.soma', CURRENTS).series.spec.stim).toBe('c05');
   expect(() => inputOf('traub19.c07-one-in.soma-sub.c07', CURRENTS)).toThrow(/comps に入れていない/);
-  expect(() => inputOf('traub19-three-in.soma-sub.soma', CURRENTS)).toThrow(/currents に無い/);
+  expect(() => inputOf('traub19-three-in.soma-sub.soma', CURRENTS)).toThrow(/関数 three が無い/);
   expect(() => inputOf('traub19-one.duration=100-in.soma-sub.soma', CURRENTS)).toThrow();
-  // 学習の系列は fit. を頭に付け、学習器の基準の電流から変えた値を持つ
-  expect(Object.keys(withTraining(SMALL).series)[0]).toBe('fit.traub19-train-in.soma-sub.soma');
+  // 学習の系列は fit. を頭に付け、学習器の名前の学習データ（ネットと電流の関数の呼び出し）を持つ。KAM は学習の系列を持たない
+  expect(Object.keys(withTraining(SMALL).series)[0]).toBe('fit.traub19-train.duration=9000-in.soma-sub.soma');
 });
 
 test('resolved/ holds exactly the spec.json files the declarations send, so a change to them shows in the diff', () => {

@@ -1,6 +1,10 @@
-// テスト専用のモデルの宣言。学習器の基準（config/parts.json）に差分を、モデルの基準（config/models.json）に models を、学習の系列の基準（config/sim.fit.json）に train を重ね、群分け grouping で並べる（base.ts の partOf と modelFrom）。
+// テスト専用のモデルの宣言。学習器の共通の基準 TEST_PART に差分を、モデルの基準（config/models.json）に models を、学習の電流の共通の基準 TEST_TRAIN に train を重ね、群分け grouping で並べる（base.ts の partOf と modelFrom）。
 // どのテストにも最後に TEST_COMMON（学習の電流を 180 ms に縮める）を当てる。名前は _test_ で始め、どの実験にも入れない。tests/ と resolve.test.ts が名前で引く。
 
+/** テストのモデルの学習器の共通の基準（学習器の基準 config/parts.json は骨組みだけなので、ここで埋める）。PCA と SINDy、潜在 1 本、soma で学習。 */
+export const TEST_PART = { group: { compressor: 'pca', d: 1, rhs: 'sindy' }, train_comp: 'soma' };
+/** テストのモデルの学習の電流の共通の基準（学習の系列の基準 config/sim.fit.json は骨組みだけなので、ここで埋める）。19 区画に学習用の電流。 */
+export const TEST_TRAIN = { input: { spec: { target: 'traub19', current_type: 'train', dt: 0.01, current_params: { duration: 9000 } } } };
 /** どのテストのモデルにも最後に当てる差分。学習の電流を 180 ms に縮める。 */
 export const TEST_COMMON = { input: { spec: { current_params: { duration: 180 } } } };
 
