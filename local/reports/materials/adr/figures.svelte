@@ -1,16 +1,15 @@
-<!-- スライド adr（../adr.svx）が置く図。1 枚に収まるよう、行の高さを詰めて描く。値は判断を決めたときの控え（./values.json）を読み、計算する機械には頼まない。speeds だけは元のモデルの式（../kam-on-traub/traub.ts）からその場で計算する。
-  name で図を選ぶ：compressors（群分けごとの PCA と AE の Γ）、training（細胞の形ごとの、学習データを変えた Γ）、groupings（細胞の形ごとの、h+n と h+n+c の Γ）、teacher（細胞の形ごとの、教師電流を変えた Γ）、currents（soma の単一区画で、入れる電流ごとの KAM と PCA + SINDy の Γ。h+n+c）、voltage（7 区画の膜電位）、speeds（ゲートの組ごとの、静止電位での速さのずれ）、
-  pinned（平均 15 の電流での 7 区画の膜電位。PCA + SINDy）、rhs（細胞の形ごとの、SINDy と Galerkin の Γ）、closure と form（平均 15 の電流での、モデルごとの Γ と張り付きと発火の数。closure は補正を足すかどうか、form は補正を足す本体）。 -->
+<!-- スライド adr（../adr.svx）が置く図。1 枚に収まるよう、行の高さを詰めて描く。値は判断を決めたときの控え（./values.json）を読み、計算する機械には頼まない。
+  name で図を選ぶ：compressors（群分けごとの PCA と AE の Γ）、training（細胞の形ごとの、学習データを変えた Γ）、
+  pinned（平均 15 の電流での 7 区画の膜電位。PCA + SINDy）。 -->
 <script lang="ts">
   import * as Plot from '@observablehq/plot';
   import { responseChart } from '../../../lib/draw/charts.ts';
   import { PALETTE } from '../../../lib/draw/palette.ts';
   import { axis, plot, PLOT_BASE } from '../../../lib/draw/plot.ts';
-  import { equilibria, groupCriteria, type GateName } from '../kam-on-traub/traub.ts';
   import values from './values.json';
 
   /** 描く図の名前（../adr.svx の Figures の name）。 */
-  let { name }: { name: 'compressors' | 'training' | 'groupings' | 'teacher' | 'currents' | 'voltage' | 'speeds' | 'pinned' | 'rhs' | 'closure' | 'form' } = $props();
+  let { name }: { name: 'compressors' | 'training' | 'pinned' } = $props();
 
   /** 点 1 つ。row は行、side は色で分ける二択のどちらか、panel は左右の図。gamma の null は発散。 */
   type Dot = { row: string; side: string; panel: string; gamma: number | null };
@@ -37,61 +36,10 @@
     const dots = values.training.map(t => ({ row: shapeRow(t.shape), side: t.source, panel: t.grouping, gamma: t.gamma }));
     return { dots, rows: shapes, sides: ['soma の単一区画', '19 区画の中の soma'], panels: ['h+n', 'h+n+c'] };
   }
-  function groupings(): Pairs {
-    const dots = values.groupings.map(g => ({ row: shapeRow(g.shape), side: g.grouping, panel: g.method, gamma: g.gamma }));
-    return { dots, rows: shapes, sides: ['h+n+c', 'h+n'], panels: ['PCA + SINDy', 'KAM'] };
-  }
-  function teacher(): Pairs {
-    const dots = values.teacher.map(t => ({ row: shapeRow(t.shape), side: t.teacher, panel: t.grouping, gamma: t.gamma }));
-    return { dots, rows: shapes, sides: ['Kistler の揺らぐ電流', '基準の学習電流'], panels: ['h+n', 'h+n+c'] };
-  }
-  /** 電流ごとの KAM と PCA + SINDy。どちらも発火しない電流（gamma が null で発散でない）は比べられないので除く。 */
-  function currents(): Pairs {
-    const shown = values.currents.filter(c => c.gamma !== null || c.diverged);
-    const dots = shown.map(c => ({ row: c.current, side: c.method, panel: '', gamma: c.gamma }));
-    return { dots, rows: [...new Set(shown.map(c => c.current))], sides: ['KAM', 'PCA + SINDy'], panels: [''] };
-  }
-  /** 右辺 2 つを、平均 0 の電流の細胞の形ごとに（rhs の行は soma だけから 7 区画まで、元の並び）。 */
-  function rhs(sides: [string, string]): Pairs {
-    const rows = [...new Set(values.rhs.map(r => r.shape))];
-    const dots = values.rhs.filter(r => sides.includes(r.rhs)).map(r => ({ row: r.shape, side: r.rhs, panel: '', gamma: r.gamma }));
-    return { dots, rows, sides, panels: [''] };
-  }
   const pairs = $derived(
     name === 'compressors' ? compressors()
-    : name === 'training' ? training()
-    : name === 'currents' ? currents()
-    : name === 'teacher' ? teacher()
-    : name === 'rhs' ? rhs(['SINDy', 'Galerkin'])
-    : groupings(),
+    : training(),
   );
-
-  /** closure と form で並べるモデル（上から）。 */
-  const MODELS: Record<'closure' | 'form', string[]> = {
-    closure: ['PCA + SINDy', 'Galerkin + 補正', 'KAM'],
-    form: ['Galerkin + 補正', 'KAM + 補正', 'KAM + 補正・固定', 'KAM'],
-  };
-  /** 形 1 つの、モデルごとの Γ の点と、右に張り付きと発火の数。 */
-  function modelsChart(shape: string, models: string[], width: number): Element {
-    const rows = models.map(m => values.closure.find(c => c.shape === shape && c.model === m)!);
-    const label = (r: (typeof rows)[number]) => `張り付き ${Math.round(r.stuck_ms)} ms・${r.count} 発`;
-    return Plot.plot({
-      ...PLOT_BASE,
-      width: Math.max(280, width),
-      height: 24 * rows.length + 44,
-      marginLeft: 130,
-      marginRight: 150,
-      marginTop: 8,
-      x: { domain: [0, 1], ticks: [0, 0.5, 1], ...axis('Γ'), grid: true },
-      y: { type: 'point', domain: models, label: null, padding: 0.5 },
-      marks: [
-        Plot.dot(rows, { x: 'gamma', y: 'model', r: 5, fill: r => (r.stuck_ms > 0 ? PALETTE.rust : PALETTE.green), stroke: PALETTE.paper }),
-        Plot.text(rows, { x: () => 1, y: 'model', text: label, dx: 10, textAnchor: 'start', fill: r => (r.stuck_ms > 0 ? PALETTE.rust : PALETTE.ink) }),
-      ],
-    });
-  }
-  /** 元のモデルの発火の数。 */
-  const originalCount = (shape: string) => values.closure.find(c => c.shape === shape && c.model === '元のモデル')!.count;
 
   /** 平均 15 の電流での 7 区画の soma の膜電位（0〜520 ms）を、元のモデルと PCA + SINDy で重ねる。 */
   function pinnedVoltage(width: number): Element {
@@ -125,72 +73,11 @@
     });
   }
 
-  /** 7 区画の soma の膜電位を、元のモデルと群分け 1 つで重ねる。 */
-  function voltage(grouping: string, width: number): Element {
-    const traces = values.voltage
-      .filter(v => v.model === '元のモデル' || v.model === grouping)
-      .map(v => ({
-        label: v.model,
-        points: (v.points as [number, number][]).map(([x, y]) => ({ x, y })),
-        color: v.model === '元のモデル' ? PALETTE.ink : grouping === 'h+n' ? PALETTE.green : PALETTE.rust,
-      }));
-    return responseChart({ width, height: 150 }, { traces, labels: traces.map(t => t.label), xDomain: [0, 2000], yDomain: [-95, 25], xLabel: '時間 (ms)', yLabel: 'V (mV)' });
-  }
-
-  /** h・n・a・c から作れる組ごとの、入力が無いときの静止電位での速さのずれ（Kepler 1992 の式(10) の左辺の、組の中の最大）。saved は 1 本にまとめて減る状態の数で、その中で小さい順。 */
-  function speedGaps(): { group: string; gap: number; saved: string }[] {
-    const gates: GateName[] = ['h', 'n', 'a', 'c'];
-    const rest = equilibria(0)[0]!;
-    const gaps: { group: string; gap: number; saved: string }[] = [];
-    for (let mask = 1; mask < 1 << gates.length; mask++) {
-      const group = gates.filter((_, i) => mask & (1 << i));
-      if (group.length > 1) gaps.push({ group: group.join('+'), gap: Math.max(...groupCriteria(group, rest).consistency), saved: `${group.length - 1} 本減る` });
-    }
-    return gaps.sort((a, b) => a.saved.localeCompare(b.saved) || a.gap - b.gap);
-  }
-
-  /** 速さのずれの横棒を、減る状態の数 saved の組だけで描く。比べている h+n と h+n+c だけ色を付ける。 */
-  function speedsChart(width: number, saved: string): Element {
-    const gaps = speedGaps().filter(g => g.saved === saved);
-    const color = (g: { group: string }) => (g.group === 'h+n' ? PALETTE.green : g.group === 'h+n+c' ? PALETTE.rust : PALETTE.neutral);
-    return Plot.plot({
-      ...PLOT_BASE,
-      width: Math.max(280, width),
-      height: 18 * gaps.length + 46,
-      marginLeft: 80,
-      marginTop: 8,
-      x: { domain: [0, 0.8], ...axis('速さのずれ（0 でそろう）'), grid: true },
-      y: { domain: gaps.map(g => g.group), label: null },
-      marks: [
-        Plot.barX(gaps, { x: 'gap', y: 'group', fill: color, insetTop: 3, insetBottom: 3 }),
-        Plot.text(gaps, { x: 'gap', y: 'group', text: g => g.gap.toFixed(2), dx: 6, textAnchor: 'start', fill: PALETTE.ink }),
-      ],
-    });
-  }
 </script>
 
-{#if name === 'speeds'}
-  {#each [...new Set(speedGaps().map(g => g.saved))] as saved (saved)}
-    <p class="note"><b>{saved}</b></p>
-    <div {@attach plot(({ width }) => speedsChart(width, saved))}></div>
-  {/each}
-{:else if name === 'pinned'}
+{#if name === 'pinned'}
   <p class="note"><b style:color={PALETTE.rust}>PCA + SINDy</b>（黒は元のモデル）</p>
   <div {@attach plot(({ width }) => pinnedVoltage(width))}></div>
-{:else if name === 'closure' || name === 'form'}
-  <div style:display="grid" style:grid-template-columns="repeat(2, minmax(0, 1fr))" style:column-gap="2em">
-    {#each ['7 区画', '19 区画'] as shape (shape)}
-      <div>
-        <p class="note"><b>{shape}</b>（元のモデルは {originalCount(shape)} 発）</p>
-        <div {@attach plot(({ width }) => modelsChart(shape, MODELS[name], width))}></div>
-      </div>
-    {/each}
-  </div>
-{:else if name === 'voltage'}
-  {#each ['h+n+c', 'h+n'] as grouping (grouping)}
-    <p class="note"><b style:color={grouping === 'h+n' ? PALETTE.green : PALETTE.rust}>{grouping}</b>（黒は元のモデル）</p>
-    <div {@attach plot(({ width }) => voltage(grouping, width))}></div>
-  {/each}
 {:else}
   <p class="note">
     {#each pairs.sides as side, i (side)}<span style:color={COLORS[i]} style:margin-right="1.2em">● {side}</span>{/each}
