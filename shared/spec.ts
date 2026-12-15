@@ -42,8 +42,6 @@ export type SurrogateConfig = {
   groups: Group[];
   /** 学習を 1 区画へ絞る名前。null は同じ型の全区画。 */
   train_comp: string | null;
-  /** 膜電位へ吸収するゲート（KAM の φ 群、α₀ = 1）。V での定常値に置き、状態を持たない。書かなければ無い。 */
-  absorbed?: string[];
 };
 
 /**
@@ -84,8 +82,6 @@ export type Spec =
       kind: 'model';
       cell: string;
       form: SurrogateConfig['form'];
-      /** 膜電位へ吸収するゲート。書かなければ無い。 */
-      absorbed?: string[];
       /** 学習器（runs/parts/）のハッシュの並び（群の順）。 */
       parts: string[];
     }

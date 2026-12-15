@@ -8,13 +8,12 @@ export type ModelRequest = { experiment: string; model: string; part?: string; c
 export type ModelReply = { model: ModelView; learner: Learner | null };
 /** 組んだ 1 刻みの演算の回数の 1 行。op は演算（exp・div・pm・mul）、diff は置換系 − 元のモデル。 */
 export type CostRow = { op: string; surrogate: number; original: number; diff: number };
-/** モデル 1 本（モデルの run）。cell・form・absorbed は組み立て、parts は組んだ学習器の名前（群の順）、cost は組んだ 1 刻みの演算の回数（まだ回していなければ null）。 */
+/** モデル 1 本（モデルの run）。cell・form は組み立て、parts は組んだ学習器の名前（群の順）、cost は組んだ 1 刻みの演算の回数（まだ回していなければ null）。 */
 export type ModelView = {
   model: string;
   run: { state: State; run: string };
   cell: string;
   form: string;
-  absorbed: string[];
   parts: string[];
   cost: CostRow[] | null;
 };

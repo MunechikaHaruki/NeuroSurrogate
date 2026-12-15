@@ -73,7 +73,6 @@ def assemble(runs: Path, model: dict) -> Surrogate:
         {
             **base.to_dict(),
             "groups": [p["group"] for p in parts],
-            "absorbed": model.get("absorbed", []),
         }
     )
     learned = [joblib.load(runs / "parts" / key / PART_FILE) for key in model["parts"]]

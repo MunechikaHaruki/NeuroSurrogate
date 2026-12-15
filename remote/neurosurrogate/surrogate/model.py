@@ -30,8 +30,6 @@ from ..physics.cells import (
 from ..physics.kam import (
     KamCompressor,
     KamRhs,
-    absorbed,
-    absorbed_cost,
 )
 from ..physics.simulate import (
     EvalSeries,
@@ -74,8 +72,6 @@ class Config:
     data: SimSpec | None  # 学習データを取るシミュレーション (群が KAM だけなら無い)
     groups: list[Group]
     train_comp: str | None = None  # 学習を 1 区画へ絞る名前 (None は同じ型の全区画)
-    # 膜電位へ吸収するゲート (KAM の φ 群)。V での定常値に置き、状態を持たない
-    absorbed: list[str] = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, d: dict) -> "Config":
@@ -85,7 +81,6 @@ class Config:
             data=SimSpec.from_dict(d["data"]) if d.get("data") is not None else None,
             groups=[Group(**g) for g in d["groups"]],
             train_comp=d.get("train_comp"),
-            absorbed=d.get("absorbed", []),
         )
         config._check()
         return config
@@ -97,21 +92,14 @@ class Config:
             "data": self.data.to_dict() if self.data is not None else None,
             "groups": [g.__dict__ for g in self.groups],
             "train_comp": self.train_comp,
-            **({"absorbed": self.absorbed} if self.absorbed else {}),
         }
 
     def _check(self) -> None:
         learned = [g for group in self.groups for g in group.gates]
-        removed = learned + self.absorbed
-        if unknown := [g for g in removed if g not in self.cell_type.states]:
+        if unknown := [g for g in learned if g not in self.cell_type.states]:
             raise ValueError(f"{self.cell} に無い状態: {unknown}")
-        if len(set(removed)) != len(removed):
-            raise ValueError(f"群と吸収が重なっている: {removed}")
-        voltage = self.cell_type.rates or {}
-        if outside := [g for g in self.absorbed if g not in voltage]:
-            raise ValueError(f"電位だけで動くゲートでないと吸収できない: {outside}")
-        if self.absorbed and self.form != "hybrid":
-            raise ValueError("膜電位への吸収は hybrid だけ")
+        if len(set(learned)) != len(learned):
+            raise ValueError(f"群が重なっている: {learned}")
         for group in self.groups:
             if group.rhs == "ude" and group.compressor != "ae":
                 raise ValueError("ude は encoder・decoder を更新するので compressor=ae")
@@ -142,7 +130,7 @@ class Config:
     @property
     def physics(self) -> list[str]:
         """元の式のまま解く状態 (型の states の並び)。"""
-        removed = {g for group in self.groups for g in group.gates} | set(self.absorbed)
+        removed = {g for group in self.groups for g in group.gates}
         return [n for n in self.cell_type.states if n not in removed]
 
     def positions(self, group: Group) -> list[int]:
@@ -471,7 +459,7 @@ def fit(config_dict: dict) -> Surrogate:
     config = Config.from_dict(config_dict)
     data = simulate(config.data.run_input()) if config.data is not None else None
     alone = [
-        Config.from_dict({**config_dict, "groups": [group.__dict__], "absorbed": []})
+        Config.from_dict({**config_dict, "groups": [group.__dict__]})
         for group in config.groups
     ]
     parts = [fit_group(c, c.groups[0], data) for c in alone]
@@ -530,10 +518,9 @@ def surrogate_cell(s: Surrogate) -> CellType:
             (group.gates, start, start + group.d, compressor.decode, _rhs_fn(rhs))
         )
     n_latent = sum(group.d for group in config.groups)
-    name_of, phi = cell.name, config.absorbed
 
     def hybrid_kernel(p, u, v, x):
-        s = absorbed(name_of, phi, p, v)
+        s = {}
         for gates, a, b, decode, _ in blocks:
             values = decode(x[a:b])
             for j, gate in enumerate(gates):
@@ -562,8 +549,7 @@ def surrogate_cell(s: Surrogate) -> CellType:
         inits=inits,
         opcost=learned
         + cell.dv_cost
-        + total([cell.costs[n] for n in physics])
-        + absorbed_cost(name_of, phi),
+        + total([cell.costs[n] for n in physics]),
     )
 
 
@@ -585,10 +571,9 @@ def surrogate_column_cell(s: Surrogate, comp: Compartment) -> ColumnCell:
             raise NotImplementedError(f"{name} の圧縮器は GPU のカーネルに載らない")
         decode, dz = compressor.decode_columns, _rhs_columns(rhs)
         blocks.append((group.gates, latent, decode, dz))
-    name_of, phi = cell.name, config.absorbed
 
     def kernel(p, u, v, st):
-        s_ = absorbed(name_of, phi, p, v)
+        s_ = {}
         for gates, latent, decode, _ in blocks:
             for gate, value in zip(gates, decode([st[n] for n in latent]), strict=True):
                 s_[gate] = value
@@ -714,8 +699,7 @@ def latent_slopes(
 
     正解は各群の圧縮器で写した潜在の前進差分 (シミュレータの前進 Euler と同じ向き。
     最後の時刻は nan)、学習器はサロゲートの右辺がその時刻の潜在と状態に返す dz/dt。
-    右辺に渡す状態は置換系の kernel と同じく、群のゲートを潜在から作り直し、吸収した
-    ゲートを V での定常値にし、残りは元のモデルの値。
+    右辺に渡す状態は置換系の kernel と同じく、群のゲートを潜在から作り直し、残りは元のモデルの値。
     膜電位も同定する form=sindy は右辺が流入電流を読むので、ここでは扱わない (None)。
     """
     config, cell = s.config, s.config.cell_type
@@ -736,7 +720,6 @@ def latent_slopes(
 
     def one(zt, vt, xt):
         st = {name: xt[i] for i, name in enumerate(cell.states)}
-        st |= absorbed(cell.name, config.absorbed, params, vt)
         for gates, a, b, decode, _ in blocks:
             values = decode(zt[a:b])
             for j, gate in enumerate(gates):

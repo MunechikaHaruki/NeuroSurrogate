@@ -10,7 +10,6 @@ import { build } from './schema/schema.ts';
 const KAM_PART = { group: { compressor: 'kam', rhs: 'kam', rhs_params: { library_specs: null } } };
 const L = {
   kam: { parts: KAM_PART },
-  'kam-absorb-m': { parts: KAM_PART, absorbed: ['M'] },
   'pca-sindy': { parts: { group: { compressor: 'pca' } } },
   'pca-sindy-d2': { parts: { group: { compressor: 'pca', d: 2 } } },
   'ae-sindy': { parts: { group: { compressor: 'ae' } } },
@@ -42,10 +41,7 @@ test('the model hash does not depend on the order the config was written in', ()
 test('a learner is shared by every model that has its group, whatever the other groups are', () => {
   const alone = modelFrom('pca-sindy.h+n', learnerOf(L['pca-sindy']), 'h+n');
   const paired = modelFrom('pca-sindy.h+n_a+c', learnerOf(L['pca-sindy']), 'h+n_a+c');
-  const absorbed = modelFrom('kam-absorb-m.h+n', learnerOf(L['kam-absorb-m']), 'h+n');
-  const kam = modelFrom('kam.h+n', learnerOf(L['kam']), 'h+n');
   expect(hashOf(partSpec(paired, paired.config.groups[0]))).toBe(hashOf(partSpec(alone, alone.config.groups[0])));
-  expect(hashOf(modelSpec(absorbed))).not.toBe(hashOf(modelSpec(kam)));
   const model = modelSpec(paired);
   if (model.kind !== 'model') throw new Error('model でない');
   expect(model.parts).toHaveLength(2);
@@ -157,9 +153,6 @@ test('a model lays one learner over each group of a grouping', () => {
   expect(modelFrom('d2', learnerOf(L['pca-sindy-d2']), 'h+n').config.groups[0].d).toBe(2);
   expect(() => partOf({ group: { d: 'two' } })).toThrow();
   expect(() => groupsOf('h+n_a')).toThrow();
-  expect(modelFrom('kam-absorb-m.h+n', learnerOf(L['kam-absorb-m']), 'h+n').config.absorbed).toEqual(['M']);
-  expect('absorbed' in modelFrom('kam.h+n', learnerOf(L['kam']), 'h+n').config).toBe(false);
-  expect(() => modelFrom('kam-absorb-m.m+h', learnerOf(L['kam-absorb-m']), 'm+h')).toThrow();
 });
 
 test('a learner is named from what it holds, and its compressor and right-hand side must fit together', () => {

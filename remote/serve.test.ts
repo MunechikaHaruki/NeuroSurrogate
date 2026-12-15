@@ -376,7 +376,6 @@ test('the model screen gives how the model is built, the op cost and, unless ask
     model: 'm',
     cell: 'HodgkinHuxley',
     form: 'hybrid',
-    absorbed: [],
     run: { state: 'done' },
   });
   expect(reply.model.parts).toHaveLength(1);

@@ -113,7 +113,7 @@ export function build(where: string, id: string, setting: Setting): Plan {
       if (kam && fit !== fits[0]) continue;
       const method = fits.length > 1 && !kam && !isBase(entry, part, where) ? `${learnerName(part)}-fit-${part.data.target}-${part.train_comp ?? 'all'}` : learnerName(part);
       if (methods.includes(method))
-        throw new Error(`${where}：学習器 ${method} が二つある（名前は圧縮器・右辺・潜在の次元・吸収と、fits が二つ以上なら基準と違う学習データから付く）`);
+        throw new Error(`${where}：学習器 ${method} が二つある（名前は圧縮器・右辺・潜在の次元と、fits が二つ以上なら基準と違う学習データから付く）`);
       methods.push(method);
       for (const g of groupingList) models.push({ ...modelFrom(`${method}.${g}`, part, g), method, grouping: g });
     }

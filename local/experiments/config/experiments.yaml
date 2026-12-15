@@ -10,7 +10,6 @@ experiments:
     description: "ゲート h, n, a, c の全部の群分けを KAM・PCA・AE で縮約し、Kistler 1997 の揺らぐ電流 1 本で元のモデルの発火をどこまで再現するかをざっと比べる（電流ごとの詳しい振る舞いは別の実験で見る）。物差しは coincidence factor Γ（±Δ 以内で一致した発火の数を、偶然の一致を引いて正規化したもの。[Kistler et al. 1997](https://doi.org/10.1152/jn.1997.77.5.2390)）。"
     models:
       - &kam { parts: &kam-part { group: { compressor: kam, rhs: kam, rhs_params: { library_specs: null } } } }
-      - { parts: *kam-part, absorbed: [M] }
       - &pca { parts: { group: { compressor: pca } } }
       - &ae { parts: { group: { compressor: ae } } }
     groupings: { all: [h, n, a, c] }

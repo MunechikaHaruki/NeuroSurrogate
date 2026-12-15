@@ -2,8 +2,7 @@
 
 学習せず、元の区画の式から組む。群のゲートは定常値 x̄_i(ψ) で作り直し、ψ は
 dψ/dt = Σ_i D_i ẋ_i / Σ_j D_j x̄_j'(ψ)、D_i = ∂(dV/dt)/∂x_i で動かす (Kepler 1992 の
-式(6)の重みで ẋ_i を等価電位の速さへ写したもの)。φ 群 (膜電位への吸収) のゲートは
-状態を持たず、V での定常値 x̄_i(V) に置く (重み α₀ = 1。φ 群を速いゲートとみなす)。
+式(6)の重みで ẋ_i を等価電位の速さへ写したもの)。
 サロゲートの群の圧縮器と右辺 (kam) として使い、学習した圧縮と同じ段取りで比べる。
 導き方は Kepler, Abbott & Marder 1992 (https://doi.org/10.1007/BF00197717)。
 """
@@ -34,16 +33,6 @@ def _steady(cell: str, gate: str, p):
         return opening / (opening - closing)
 
     return steady
-
-
-def absorbed(cell: str, gates: list[str], p, v) -> dict:
-    """φ 群のゲートを膜電位 v での定常値にする (状態の名前 → 値)。"""
-    return {gate: _steady(cell, gate, p)(v) for gate in gates}
-
-
-def absorbed_cost(cell: str, gates: list[str]) -> OpCost:
-    """φ 群の演算コスト: ゲートごとに v でのレートの組と x̄ の割り算。"""
-    return total([_steady_cost(cell, g) for g in gates])
 
 
 def _steady_cost(cell: str, gate: str) -> OpCost:

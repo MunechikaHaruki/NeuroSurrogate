@@ -33,11 +33,9 @@ export function modelOf(plan: PlanEntry, name: string): PlanModel {
   return model;
 }
 
-/** まとめて減らした状態の数。群ごとに ゲートの数 − 潜在の本数 の和と、膜電位へ吸収したゲートの数。 */
+/** まとめて減らした状態の数。群ごとに ゲートの数 − 潜在の本数 の和。 */
 export function reducedOf(model: PlanModel): number {
-  let reduced = (model.config.absorbed ?? []).length;
-  for (const g of model.config.groups) reduced += g.gates.length - g.d;
-  return reduced;
+  return model.config.groups.reduce((sum, g) => sum + g.gates.length - g.d, 0);
 }
 
 /** 系列の刺激が入る区間 [ms]（最初の点の入力で読む。duration を掃引しても決まる）。前後の silence_duration は電流が 0 の無刺激の区間で、掃引の 0 の点とは別のもの。 */

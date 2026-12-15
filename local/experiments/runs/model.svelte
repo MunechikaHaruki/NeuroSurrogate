@@ -1,5 +1,5 @@
 <!-- model の画面。実験のページが model のタブに置き、口 model の答えを一度に頼んで縦に並べる。縮約の系統によらない共通の層：
-  モデルの組み立て（cell type・形・膜電位へ吸収したゲートと、組んだ学習器と学習した入力の名前）と、組んだ 1 刻みの演算の回数、
+  モデルの組み立て（cell type・形と、組んだ学習器と学習した入力の名前）と、組んだ 1 刻みの演算の回数、
   その下に学習器の切り替えと学習器のカード（cell type・形・群のゲート・潜在、学習した入力と使うモデル）、さらにその下を系統ごとの部品に任せる：
   学習した縮約（PCA・AE と SINDy・UDE）は ./model/learned.svelte（学習データのカードから学習した入力の inputs へ移れる）、KAM は ./model/kam.svelte。ここは系統の中身を知らない。
   原系との比べ（入力の系列での発火の一致）は入力の画面（inputs.svelte）が持ち、ここは入力の名前だけ。 -->
@@ -76,7 +76,6 @@
       <tbody>
         <tr><th scope="row" class="pr-4 !text-left">cell type</th><td class="font-mono">{m.cell}</td></tr>
         <tr><th scope="row" class="pr-4 !text-left">形</th><td class="font-mono">{m.form}</td></tr>
-        <tr><th scope="row" class="pr-4 !text-left">膜電位へ吸収</th><td class="font-mono">{m.absorbed.length > 0 ? m.absorbed.join('・') : '無し'}</td></tr>
         {#if train}<tr><th scope="row" class="pr-4 !text-left">学習した入力</th><td><span class="font-mono">{train}</span></td></tr>{/if}
         <tr
           ><th scope="row" class="pr-4 !text-left">学習器</th><td

@@ -44,7 +44,6 @@ export function model(ctx: Context, request: ModelRequest): ModelReply {
       run: { state: run.state, run: run.id },
       cell: spec.cell,
       form: spec.form,
-      absorbed: spec.absorbed ?? [],
       parts: built.parts.map(p => p.name),
       cost: done ? costRows(ctx.files.json<Record<string, number>>(run.id, RUN.summary)) : null,
     },

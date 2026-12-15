@@ -62,14 +62,13 @@ export function partSpec(model: ModelDecl, group: Group): Spec {
 /** モデルの spec。組むだけなので CPU。学習器の並び（群の順）を持つ。KAM と学習した学習器を混ぜたモデルは投げる。 */
 export function modelSpec(model: ModelDecl): Spec {
   kamModel(model);
-  const { cell, form, absorbed, groups } = model.config;
+  const { cell, form, groups } = model.config;
   const base = {
     format: FORMATS.model,
     device: 'cpu' as const,
     kind: 'model' as const,
     cell,
     form,
-    ...(absorbed ? { absorbed } : {}),
   };
   return { ...base, parts: groups.map(group => hashOf(partSpec(model, group))) };
 }

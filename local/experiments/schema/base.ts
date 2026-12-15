@@ -78,18 +78,15 @@ type Sim = z.infer<typeof SimSpec>;
 /** resolve が埋める欄。基準では null。 */
 const FILLED = z.null();
 
-/** モデル 1 つの基準の形（config/models.json。resolved/ の models/ の spec の形）。absorbed は膜電位へ吸収するゲート（大文字の状態の名前、`["M"]`）。 */
-const ModelsFile = z
-  .strictObject({
+/** モデル 1 つの基準の形（config/models.json。resolved/ の models/ の spec の形）。 */
+const ModelsFile = z.strictObject({
     format: FILLED,
     device: FILLED,
     kind: z.literal('model'),
     cell: z.string(),
     form: z.enum(['hybrid', 'sindy']),
-    absorbed: z.array(z.string()).nonempty().optional(),
     parts: FILLED,
-  })
-  .refine(m => m.absorbed === undefined || m.form === 'hybrid', 'absorbed は hybrid だけ');
+  });
 /** 学習器 1 つの基準の形（config/parts.json。resolved/ の parts/ の spec の形）。cell・form はモデルから、群のゲートは群分けから、学習の入力は学習の系列から埋まる。 */
 const PartsFile = z.strictObject({
   format: FILLED,
@@ -122,14 +119,13 @@ function simFile<S extends z.ZodType>(spec: S) {
 }
 const FitFile = simFile(SimSpec);
 
-/** 学習器 1 つ。モデルの細胞と形、学習器の群（ゲートを除く）と学習区画、学習の入力の電流 data、吸収するゲート absorbed。 */
+/** 学習器 1 つ。モデルの細胞と形、学習器の群（ゲートを除く）と学習区画、学習の入力の電流 data。 */
 export type Part = {
   cell: string;
   form: 'hybrid' | 'sindy';
   group: Omit<z.infer<typeof PartsFile>['group'], 'gates'>;
   train_comp: string | null;
   data: Sim;
-  absorbed?: string[];
 };
 
 const MODELS = config('models.json');
@@ -157,8 +153,8 @@ export function partOf(parts: Patch, train: Patch[] = [], where = '', label = '�
   if (group.rhs === 'closure' && group.compressor === 'ae') throw new Error(`${at}：閉包の compressor は pca か kam`);
   if (group.rhs !== 'sindy' && group.rhs !== 'closure' && group.rhs_params.library_specs !== undefined)
     throw new Error(`${at}：rhs ${group.rhs} は項ライブラリを持たない（rhs_params.library_specs を null で消す）`);
-  const { cell, form, absorbed } = model;
-  return { cell, form, group, train_comp: part.train_comp, data: fit.input.spec, ...(absorbed ? { absorbed } : {}) };
+  const { cell, form } = model;
+  return { cell, form, group, train_comp: part.train_comp, data: fit.input.spec };
 }
 
 /** モデルの上書き 1 つ（実験の models の 1 行）。models.json への差分で、parts は parts.json への差分（群分けの群ごとに同じものを並べる）。 */
@@ -176,14 +172,13 @@ export function rhsTag(rhsParams: Record<string, unknown>): string {
   return `${rhsParams.projection === 'current' ? '-current' : ''}${rhsParams.learn_compressor ? '-learn' : ''}${rhsParams.anchor ? '-anchor' : ''}`;
 }
 
-/** 学習器の名前。中身から付ける：`<圧縮器>-<右辺>[-current][-learn][-anchor][-d<潜在>][-absorb-<ゲート>]`（圧縮器と右辺が同じなら 1 語、右辺の設定は rhsTag、潜在が 1 なら d を省く。例 kam、kam-absorb-m、kam-closure、pca-sindy、pca-galerkin-current、pca-closure-learn、ae-sindy-d5）。
+/** 学習器の名前。中身から付ける：`<圧縮器>-<右辺>[-current][-learn][-anchor][-d<潜在>]`（圧縮器と右辺が同じなら 1 語、右辺の設定は rhsTag、潜在が 1 なら d を省く。例 kam、kam-closure、pca-sindy、pca-galerkin-current、pca-closure-learn、ae-sindy-d5）。
  * 名前に出ない設定（学習の長さ、項ライブラリなど）だけが違う学習器は同じ名前になり、実験の中で重なれば落ちる。 */
 export function learnerName(part: Part): string {
   const { compressor, rhs, d, rhs_params } = part.group;
   const method = `${compressor === rhs ? compressor : `${compressor}-${rhs}`}${rhsTag(rhs_params)}`;
   const latent = d === 1 ? '' : `-d${d}`;
-  const absorbed = part.absorbed ? `-absorb-${part.absorbed.map(g => g.toLowerCase()).join('+')}` : '';
-  return `${method}${latent}${absorbed}`;
+  return `${method}${latent}`;
 }
 
 /** ゲートの群分けを全部並べる。2 つ以上のゲートを入れた群だけを、群の中は `+`、群の間は `_` でつないで名前にし（例 h+n_a+c）、全部が 1 つずつの分け方は除く。減らす状態の少ない順、同じなら名前の順。 */
@@ -222,13 +217,9 @@ export function groupsOf(grouping: string): string[][] {
 
 /** 学習器を群分けの群の数だけ並べてモデルにする。どの群も同じ学習器の設定で、ゲートだけが違う。name は表示の名前で、同一性には入らない。 */
 export function modelFrom(name: string, part: Part, grouping: string): ModelDecl {
-  const shared = groupsOf(grouping)
-    .flat()
-    .filter(g => part.absorbed?.includes(g));
-  if (shared.length > 0) throw new Error(`${name} は ${shared.join('・')} を群と吸収の両方に入れている`);
   const groups: Group[] = groupsOf(grouping).map(gates => ({ gates, ...part.group }));
-  const { cell, form, data, train_comp, absorbed } = part;
-  return { name, config: { cell, form, data, groups, train_comp, ...(absorbed ? { absorbed } : {}) } };
+  const { cell, form, data, train_comp } = part;
+  return { name, config: { cell, form, data, groups, train_comp } };
 }
 
 // ---- 評価の系列

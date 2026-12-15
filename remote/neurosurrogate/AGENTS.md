@@ -38,9 +38,9 @@ flowchart RL
   physics_simulate --> physics_currents
   run --> bench
   store --> surrogate_model
+  surrogate_closure --> physics_kam
   surrogate_closure --> surrogate_sindy
   surrogate_compress --> physics_cells
-  surrogate_model --> physics_kam
   surrogate_model --> physics_simulate
   surrogate_model --> surrogate_closure
   surrogate_model --> surrogate_ude
@@ -87,8 +87,7 @@ Kepler–Abbott–Marder の縮約。群のゲートを 1 本の等価電位 ψ 
 ```text
 学習せず、元の区画の式から組む。群のゲートは定常値 x̄_i(ψ) で作り直し、ψ は
 dψ/dt = Σ_i D_i ẋ_i / Σ_j D_j x̄_j'(ψ)、D_i = ∂(dV/dt)/∂x_i で動かす (Kepler 1992 の
-式(6)の重みで ẋ_i を等価電位の速さへ写したもの)。φ 群 (膜電位への吸収) のゲートは
-状態を持たず、V での定常値 x̄_i(V) に置く (重み α₀ = 1。φ 群を速いゲートとみなす)。
+式(6)の重みで ẋ_i を等価電位の速さへ写したもの)。
 サロゲートの群の圧縮器と右辺 (kam) として使い、学習した圧縮と同じ段取りで比べる。
 導き方は Kepler, Abbott & Marder 1992 (https://doi.org/10.1007/BF00197717)。
 ```
@@ -125,7 +124,7 @@ SINDy の右辺: 項ライブラリの疎な線形結合を疎回帰で同定す
 
 ## surrogate/closure.py
 
-Galerkin 閉包の右辺: dz/dt = Galerkin の項 + SINDy と同じ項ライブラリの補正。
+閉包の右辺: dz/dt = 土台の項 + SINDy と同じ項ライブラリの補正。
 
 ```text
 Galerkin の項は、潜在 z から decode したゲートを元のゲートの式に入れ、PCA の向きへ
@@ -134,6 +133,12 @@ Galerkin の項は、潜在 z から decode したゲートを元のゲートの
 膜電位が元のモデルの膜電位に重なるように、勾配法で決める。各点の dz/dt に合わせる
 SINDy は Galerkin にほぼ落ちるので、合わせる相手を観測できる膜電位の軌道にする。
 補正を持たない (correction が None) ものは Galerkin の項だけの右辺 (学習しない)。
+射影の向き projection は、PCA の向き ("pca") か、KAM と同じく各ゲートの膜電位への
+効き D_i = ∂(dV/dt)/∂x_i で重み付けたもの ("current"。潜在 1 本だけ)。
+土台 base は Galerkin の項 ("galerkin") か、KAM の dψ/dt ("kam"。圧縮器も KAM)。
+anchor なら補正に (ψ − V) を掛け、ψ = V (落ち着いた状態) で補正が 0 になるようにする
+(KAM の土台だけ。落ち着き先は KAM と同じになり、補正は発火の途中の遅れだけを直す)。
+fit_closure は係数の木 (補正の xi と、PCA の向きも学ぶなら向きと中心) をまとめて決める。
 走らせるネットを組むのは model.py で、ここは右辺の形と学習の繰り返しだけを持つ。
 ```
 
@@ -227,7 +232,7 @@ spec の種類は 4 つ (`kind`)。学習の入力の元のモデル → 学習�
           `input` と `train_comp` を持たず、`cell` と `group` だけで決まる。
           置き場は `runs/parts/<ハッシュ>/`
 - `model` 学習器の並びを組んだモデル。`parts` は学習器のハッシュの並び (群の順)、
-          `cell`・`form`・`absorbed`。学習はせず、組んだ演算コストを書く。
+          `cell`・`form`。学習はせず、組んだ演算コストを書く。
           置き場は `runs/models/<ハッシュ>/`
 - `sim`   入力 × モデルのシミュレーション。`input` は電流 1 本 (`{spec}`。掃引は
           手元が点ごとの入力に開いて送る)。`model` は
