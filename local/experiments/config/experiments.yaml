@@ -7,11 +7,10 @@ description: 実験の宣言。実験ごとの説明と、学習器・群分け�
 # モデルと系列の名前は中身から付き（AGENTS.md）、bench の series は系列の名前で指す。同じものは YAML のアンカー（&名前・*名前・<<:）で使い回す。
 experiments:
   all-groupings-1comp:
-    description: "ゲート h, n, a, c の全部の群分けを KAM・PCA・AE で縮約し、Kistler 1997 の揺らぐ電流 1 本で元のモデルの発火をどこまで再現するかをざっと比べる（電流ごとの詳しい振る舞いは別の実験で見る）。物差しは coincidence factor Γ（±Δ 以内で一致した発火の数を、偶然の一致を引いて正規化したもの。[Kistler et al. 1997](https://doi.org/10.1152/jn.1997.77.5.2390)）。"
+    description: "ゲート h, n, a, c の全部の群分けを KAM・PCA で縮約し、Kistler 1997 の揺らぐ電流 1 本で元のモデルの発火をどこまで再現するかをざっと比べる（電流ごとの詳しい振る舞いは別の実験で見る）。物差しは coincidence factor Γ（±Δ 以内で一致した発火の数を、偶然の一致を引いて正規化したもの。[Kistler et al. 1997](https://doi.org/10.1152/jn.1997.77.5.2390)）。"
     models:
-      - &kam { parts: &kam-part { group: { compressor: kam, rhs: kam, rhs_params: { library_specs: null } } } }
+      - &kam { parts: { group: { compressor: kam, rhs: kam, rhs_params: { library_specs: null } } } }
       - &pca { parts: { group: { compressor: pca } } }
-      - &ae { parts: { group: { compressor: ae } } }
     groupings: { all: [h, n, a, c] }
     sim:
       - input: { spec: { current_type: random&kistler, current_params: { duration: 2000, mean: 0, seed: 0, sigma: 20 } } }
@@ -91,7 +90,7 @@ experiments:
       - *steady
   test:
     description: "エージェントが自由に回し、条件を変えて、できた run と画面を確かめるための実験。形式やコードを変えたらまず回す。学習データが短いので、結果は研究の根拠にしない。KAM・PCA・AE を 2 つの学習器を持つ h+n_a+c に縮約し、19 区画の Na と DR を持つ 5 区画を置き換えて短い定常電流の 2 点で回し、同じ系列を、元のモデルと KAM と PCA は GPU でも測る（ncu も。AE は GPU のカーネルに載らない）。"
-    models: [*kam, *pca, *ae]
+    models: [*kam, *pca, { parts: { group: { compressor: ae } } }]
     fits: [{ sim.fit: { input: { spec: { current_params: { duration: 1000 } } } } }]
     groupings: [h+n_a+c]
     sim:
