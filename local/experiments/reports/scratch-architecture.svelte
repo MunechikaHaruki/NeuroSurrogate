@@ -1,4 +1,4 @@
-<!-- 実験 closure-by-net のレポート（実験のページが共通の図の上に置く）。部品の表と読み方に、スライドの「細胞の形を変えた場合」（reports/slide/results.svelte の net）と同じ 4 つの形と電流の線を、閉包を足して並べる。値は実験 closure-by-net（limits-by-net と同じ形と電流）。h+n+c。 -->
+<!-- 実験 scratch-architecture のレポート（実験のページが共通の図の上に置く）。部品の表と読み方に、スライドの「細胞の形を変えた場合」（reports/slide/results.svelte の net）と同じ 4 つの形と電流の線を、閉包を足して並べる。値は実験 scratch-architecture（limits-by-net と同じ形と電流）。h+n+c。 -->
 <script lang="ts">
   import type { InputsReply } from '../../../shared/api/inputs.ts';
   import { ask } from '../../lib/app/api.ts';
@@ -8,7 +8,7 @@
   import { SERIES } from '../../lib/draw/palette.ts';
   import { tex } from '../../lib/draw/tex.ts';
 
-  const EXPERIMENT = 'closure-by-net';
+  const EXPERIMENT = 'scratch-architecture';
   const KISTLER = 'kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10';
   /** 多区画は同じ揺らぎの平均を 15 μA/cm² にずらす（元のモデルが soma だけの形と同じくらい発火する強さ）。 */
   const KISTLER_15 = 'kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10';

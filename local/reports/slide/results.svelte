@@ -1,7 +1,7 @@
 <!--
   研究報告のスライド（../slide.svx）の結果の図。API（limits-by-current の h+n+c）から読んで、ビューアと同じ計算でスライド向けに描く。
   name で図を選ぶ：vram（gpu-memory の並列数ごとの 1 細胞あたりの VRAM）、if（過分極から脱分極への切り替えと、定常電流の電流 1 点の膜電位と i-f カーブ）、
-  tests（テスト電流の Kistler の揺らぐ電流と準周期の電流への応答）、net と closure（closure-by-net の区画を増やした 2 つの形の応答と、張り付き・Γ・発火の数の表。closure は補正を足したモデルも並べる）、coef（学習した係数の表）、space（ゲート空間の 3D）、field（(V, z) 平面の dz/dt の左右）。
+  tests（テスト電流の Kistler の揺らぐ電流と準周期の電流への応答）、net と closure（scratch-architecture の区画を増やした 2 つの形の応答と、張り付き・Γ・発火の数の表。closure は補正を足したモデルも並べる）、coef（学習した係数の表）、space（ゲート空間の 3D）、field（(V, z) 平面の dz/dt の左右）。
   図は小さい幅で描いて SVG ごと引き伸ばすので、文字もスライドの幅に合わせて大きくなる。
 -->
 <script lang="ts">
@@ -53,7 +53,7 @@
 
   /** 区画を増やした図と補正の図で見せる、区画を増やした 2 つの形（入力、使った区画、置き換えた Na と DR を持つ 5 区画、呼び名）。
    * 電流はどちらも Kistler の揺らぐ電流（σ=20）の平均を 15 にずらしたもの（平均 0 では元のモデルがほとんど発火しない）を soma に入れる。補正と同じ入力なので、補正の実験から読む。 */
-  const CLOSURE = 'closure-by-net';
+  const CLOSURE = 'scratch-architecture';
   const KISTLER_15 = 'kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10';
   /** その電流で走らせる長さ [ms]。張り付きは、この長さに対する割合で見せる。 */
   const NET_DURATION = Number(/duration=(\d+)/.exec(KISTLER_15)![1]);
