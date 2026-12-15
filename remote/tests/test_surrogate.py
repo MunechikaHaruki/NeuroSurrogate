@@ -71,13 +71,24 @@ def fit_declared(name: str) -> Surrogate:
     return fit(declared_config(name))
 
 
-def _dc(target: str, value: float = 3.0, duration: float = 40.0) -> SimSpec:
+def _dc(
+    target: str,
+    value: float = 3.0,
+    duration: float = 40.0,
+    comps: list[str] | None = None,
+) -> SimSpec:
     return SimSpec(
         target=target,
         current_type="lin&steady",
         dt=0.01,
         current_params={"silence_duration": 10.0, "duration": duration, "value": value},
+        comps=comps,
     )
+
+
+def _soma(value: float = 3.0, duration: float = 40.0) -> SimSpec:
+    """Traub の 19 区画から soma だけを抜き出した単一区画への DC 注入。"""
+    return _dc("traub19", value=value, duration=duration, comps=["soma"])
 
 
 # --- 恒等サロゲート: 圧縮を恒等、右辺を真の式にすると元のモデルと一致する --------
@@ -120,12 +131,16 @@ class _Exact:
         return OpCost()
 
 
-# 区画の型 → その型の soma 1 区画のネット。
-_SINGLE = {"HodgkinHuxley": "hh", "Traub": "traub1"}
+# 区画の型 → その型の soma 1 区画 (ネットと抜き出す区画)。Traub は 19 区画から soma を抜き出す。
+_SINGLE: dict[str, tuple[str, list[str] | None]] = {
+    "HodgkinHuxley": ("hh", None),
+    "Traub": ("traub19", ["soma"]),
+}
 
 
 def _identity_surrogate(cell: str, groups: list[list[str]]) -> Surrogate:
-    data = {"target": _SINGLE[cell], "current_type": "train", "dt": 0.01}
+    target, comps = _SINGLE[cell]
+    data = {"target": target, "current_type": "train", "dt": 0.01, "comps": comps}
     config = Config.from_dict(
         {
             "cell": cell,
@@ -134,7 +149,7 @@ def _identity_surrogate(cell: str, groups: list[list[str]]) -> Surrogate:
             "groups": [{"gates": g, "compressor": "pca", "d": len(g)} for g in groups],
         }
     )
-    node = NETS[_SINGLE[cell]].nodes[0]
+    node = (NETS[target].sub(comps) if comps else NETS[target]).nodes[0]
     init = node.init
     parts = []
     for gates in groups:
@@ -158,7 +173,8 @@ def test_any_grouping_with_exact_parts_reproduces_the_original(cell, groups) -> 
     """どんな群分けでも、恒等の圧縮と真の右辺なら元のモデルと同じ電位になる。
     群の並べ直しと、元の式で解く状態の組み立てにずれが無いことの担保。"""
     s = _identity_surrogate(cell, groups)
-    spec = _dc(_SINGLE[cell], value=10.0)
+    target, comps = _SINGLE[cell]
+    spec = _dc(target, value=10.0, comps=comps)
     original = potential(simulate(spec.run_input()), 0)
     replaced = potential(simulate(replace(s, spec.run_input(), ["soma"])), 0)
     np.testing.assert_allclose(replaced, original, rtol=0, atol=1e-9)
@@ -168,7 +184,7 @@ def test_exact_parts_give_the_slope_of_the_original() -> None:
     """恒等の圧縮と真の右辺なら、学習器の右辺は元のモデルの潜在の傾き (前進差分) と
     一致する。右辺へ渡す状態の組み立てと潜在の並びの担保。"""
     s = _identity_surrogate("Traub", [["N", "H"], ["A", "C"]])
-    spec = _dc("traub1", value=10.0)
+    spec = _soma(value=10.0)
     slopes = latent_slopes(
         s, simulate(spec.run_input()), 0, spec.net.nodes[0].resolved_params
     )
@@ -237,7 +253,7 @@ def test_two_groups_keep_their_latents_apart() -> None:
 def test_kam_keeps_the_rest_state_and_the_spike_count() -> None:
     """KAM は静止状態で ψ = V かつ動かず、DC 入力で元のモデルと同じ回数発火する。"""
     s = fit_declared("_test_traub_kam")
-    spec = _dc("traub1", value=5.0, duration=100.0)
+    spec = _soma(value=5.0, duration=100.0)
     rest = CELLS["Traub"].inits(spec.net.nodes[0].resolved_params)
     for (compressor, rhs), group in zip(s.parts, s.config.groups, strict=True):
         assert compressor.gate_inits == pytest.approx([rest[0]], abs=1e-6)
@@ -480,7 +496,7 @@ def test_resolved_series_resolve() -> None:
 def test_the_column_kernel_matches_the_cell_kernel(name: str) -> None:
     """GPU 用の右辺 (名前 → 値) は、置換に使う区画の右辺と同じ値を返す。"""
     s = fit_declared(name)
-    spec = _dc("traub1", value=5.0, duration=50.0)
+    spec = _soma(value=5.0, duration=50.0)
     run = replace(s, spec.run_input(), ["soma"])
     comp = run.net.nodes[0]
     column = surrogate_column_cell(s, comp)
@@ -518,7 +534,7 @@ def test_a_column_does_not_carry_states_that_its_channels_do_not_use() -> None:
 
 def test_the_original_column_kernel_matches_the_cell_kernel() -> None:
     """元のモデルの GPU 用の右辺は、区画の右辺と同じ値を返し、潜在を持たない。"""
-    comp = NETS["traub1"].nodes[0]
+    comp = NETS["traub19"].sub(["soma"]).nodes[0]
     column = column_cell(comp)
     x = np.asarray(comp.init[1:], dtype=np.float64)
     dv, ds = comp.type.kernel(comp.resolved_params, 5.0, -50.0, jnp.asarray(x))
@@ -554,7 +570,7 @@ def test_closure_starts_from_galerkin_and_learns_finitely() -> None:
     )
     zero = rhs.with_xi(np.zeros_like(rhs.xi)).rhs()(z, v, st, params)
     assert np.allclose(np.asarray(zero), np.asarray(galerkin))
-    run = replace(s, _dc("traub1", value=5.0).run_input(), ["soma"])
+    run = replace(s, _soma(value=5.0).run_input(), ["soma"])
     assert np.all(np.isfinite(simulate(run)["vars"].to_numpy()))
 
 
@@ -572,7 +588,7 @@ def test_galerkin_is_the_closure_without_its_correction() -> None:
     params = node.resolved_params
     zero = closure.with_xi(np.zeros_like(closure.xi)).rhs()(z, v, st, params)
     assert np.allclose(np.asarray(rhs.rhs()(z, v, st, params)), np.asarray(zero))
-    run = replace(s, _dc("traub1", value=5.0).run_input(), ["soma"])
+    run = replace(s, _soma(value=5.0).run_input(), ["soma"])
     assert np.all(np.isfinite(simulate(run)["vars"].to_numpy()))
 
 
@@ -615,7 +631,7 @@ def test_kam_closure_starts_from_kam() -> None:
     zero = rhs.with_xi(np.zeros_like(rhs.xi)).rhs()(z, v, st, p)
     kam = KamRhs("Traub", rhs.gates).rhs()(z, v, st, p)
     assert np.allclose(np.asarray(zero), np.asarray(kam))
-    run = replace(s, _dc("traub1", value=5.0).run_input(), ["soma"])
+    run = replace(s, _soma(value=5.0).run_input(), ["soma"])
     assert np.all(np.isfinite(simulate(run)["vars"].to_numpy()))
 
 
@@ -627,7 +643,7 @@ def test_closure_learning_the_pca_keeps_it_orthonormal() -> None:
     assert np.allclose(w @ w.T, np.eye(len(w)), atol=1e-5)
     assert np.allclose(np.asarray(rhs.components), w)
     assert all(np.isfinite(v) for v in rhs.losses.values())
-    run = replace(s, _dc("traub1", value=5.0).run_input(), ["soma"])
+    run = replace(s, _soma(value=5.0).run_input(), ["soma"])
     assert np.all(np.isfinite(simulate(run)["vars"].to_numpy()))
 
 

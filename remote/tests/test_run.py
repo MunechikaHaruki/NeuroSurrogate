@@ -174,7 +174,8 @@ def _unreplaceable() -> dict:
     """hh で学習した run では置換できない traub の系列。"""
     return {
         "spec": {
-            "target": "traub1",
+            "target": "traub19",
+            "comps": ["soma"],
             "current_type": "lin&steady",
             "dt": 0.01,
             "current_params": {"duration": 20.0, "value": 3.0},

@@ -4,12 +4,15 @@
   "kind": "sim",
   "input": {
     "spec": {
-      "target": "traub1",
+      "target": "traub19",
       "current_type": "train",
       "dt": 0.01,
       "current_params": {
         "duration": 9000
-      }
+      },
+      "comps": [
+        "soma"
+      ]
     }
   },
   "model": null

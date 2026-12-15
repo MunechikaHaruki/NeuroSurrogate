@@ -16,18 +16,28 @@ const CURRENT_TABLE = {
   'train(duration)': { current_type: 'train', current_params: { duration: '$duration' }, dt: 0.01 },
   'train-seed(duration, seed)': { current_type: 'train', current_params: { duration: '$duration', seed: '$seed' }, dt: 0.01 },
 };
+/** ここだけのネットの表（宣言の nets と同じ書き方）。 */
+const NETS = {
+  traub1: { target: 'traub19', comps: ['soma'] as [string], stim: 'soma', replace_targets: ['soma'] as [string] },
+  traub19soma: { target: 'traub19', stim: 'soma', replace_targets: ['soma'] as [string] },
+  traub19NaDR: { target: 'traub19', stim: 'soma', replace_targets: ['c05', 'c07', 'soma', 'c09', 'c11'] as [string, ...string[]] },
+  traub19c07soma: { target: 'traub19', comps: ['c07', 'soma'] as [string, ...string[]], stim: 'soma', replace_targets: ['c07', 'soma'] as [string, ...string[]] },
+  traub19c05: { target: 'traub19', stim: 'c05', replace_targets: ['soma'] as [string] },
+  traub19c07out: { target: 'traub19', comps: ['c07'] as [string], stim: 'soma', replace_targets: ['c07'] as [string] },
+  traub19somac00: { target: 'traub19', stim: 'soma', replace_targets: ['soma', 'c00'] as [string, ...string[]] },
+};
 /** 学習するモデルの学習データ（19 区画の soma に学習電流）。 */
-const F = '-fit-traub19-train.duration=9000-soma';
+const F = '-fit-traub19soma-train.duration=9000-soma';
 /** partOf に直に渡す学習の電流と、学習器の群。 */
 const TRAIN = { input: { spec: { target: 'traub19', current_type: 'train', dt: 0.01, current_params: { duration: 9000 } } } };
 const MODEL = { cell: 'Traub', form: 'hybrid' };
 const LEARNERS = fnsOf(LEARNER_TABLE, 'test');
 const CURRENTS = fnsOf(CURRENT_TABLE, 'test');
-const STEADY = 'traub1-steady.value=0+5-in.soma-sub.soma';
+const STEADY = 'traub1-steady.value=0+5';
 
 /** 学習の段を組み、テストの段の実験を 1 つ組む。rows は宣言の models の行（モデルの名前）。 */
 const plan = (rows: string[], setting: Record<string, unknown>) =>
-  build('test', 't', { description: 'd', sim: [STEADY], ...setting } as never, catalogOf('test', rows, LEARNERS, CURRENTS), CURRENTS);
+  build('test', 't', { description: 'd', sim: [STEADY], ...setting } as never, catalogOf('test', rows, LEARNERS, CURRENTS, NETS), CURRENTS, NETS);
 
 test('an experiment runs the product of its models, groupings and series', () => {
   const built = plan(
@@ -47,8 +57,8 @@ test('an experiment runs the product of its models, groupings and series', () =>
     [`pca-sindy-d2${F}`, 'a+c', 2],
   ]);
   expect(built.series[STEADY].sweep).toEqual({ param: 'value', values: [0, 5] });
-  const single = plan([`pca-sindy${F}.h+n`], { models: [`pca-sindy${F}.h+n`], sim: ['traub1-one-in.soma-sub.soma'] });
-  expect(single.series['traub1-one-in.soma-sub.soma'].sweep).toBeNull();
+  const single = plan([`pca-sindy${F}.h+n`], { models: [`pca-sindy${F}.h+n`], sim: ['traub1-one'] });
+  expect(single.series['traub1-one'].sweep).toBeNull();
 });
 
 test('every grouping of the gates can be spanned', () => {
@@ -69,8 +79,8 @@ test('a diff is a JSON merge patch: objects merge field by field, null removes a
 });
 
 test('a model is a call of a learner function: every argument written in order, and only the canonical writing is accepted', () => {
-  const cat = (rows: string[]) => catalogOf('test', rows, LEARNERS, CURRENTS);
-  const [short] = cat(['pca-sindy-fit-traub19-train-seed.duration=1000.seed=2-soma.h+n']);
+  const cat = (rows: string[]) => catalogOf('test', rows, LEARNERS, CURRENTS, NETS);
+  const [short] = cat(['pca-sindy-fit-traub19soma-train-seed.duration=1000.seed=2-soma.h+n']);
   expect(short!.config.data).toMatchObject({ target: 'traub19', current_params: { duration: 1000, seed: 2 } });
   const [closure] = cat([`closure.compressor=kam.anchor=true${F}.h+n`]);
   expect(closure!.config.groups[0]).toMatchObject({ compressor: 'kam', rhs: 'closure', rhs_params: { anchor: true, targets: ['soma'] } });
@@ -83,13 +93,14 @@ test('a model is a call of a learner function: every argument written in order, 
   expect(() => cat(['sindy.h+n'])).toThrow(/関数 sindy が無い/);
   // 学習する学習器は学習データをいつも書き、KAM には書けない。学習データの電流も関数の呼び出し
   expect(() => cat(['pca-sindy.h+n'])).toThrow(/学習データ/);
-  expect(() => cat(['pca-sindy-fit-traub19-soma.h+n'])).toThrow(/でない/);
-  expect(() => cat(['pca-sindy-fit-traub19-train-soma.h+n'])).toThrow(/順に全部/);
+  expect(() => cat(['pca-sindy-fit-traub19soma-soma.h+n'])).toThrow(/でない/);
+  expect(() => cat(['pca-sindy-fit-traub19soma-train-soma.h+n'])).toThrow(/順に全部/);
+  expect(() => cat(['pca-sindy-fit-nowhere-train.duration=9000-soma.h+n'])).toThrow(/nets に無い/);
   expect(() => cat(['kam-fit-traub1-train.duration=9000-soma.h+n'])).toThrow(/KAM/);
   // 中身の同じ学習器を二つの名前で書くと落ちる
   expect(() => cat([`pca-sindy${F}.h+n`, `galerkin.projection=pca${F}.h+n`, `pca-sindy${F}.a+c`])).not.toThrow();
   expect(() =>
-    catalogOf('test', [`a${F}.h+n`, `b${F}.h+n`], fnsOf({ a: { cell: 'Traub', form: 'hybrid', compressor: 'pca', d: 1, rhs: 'sindy' }, b: { cell: 'Traub', form: 'hybrid', compressor: 'pca', d: 1, rhs: 'sindy' } }, 'test'), CURRENTS),
+    catalogOf('test', [`a${F}.h+n`, `b${F}.h+n`], fnsOf({ a: { cell: 'Traub', form: 'hybrid', compressor: 'pca', d: 1, rhs: 'sindy' }, b: { cell: 'Traub', form: 'hybrid', compressor: 'pca', d: 1, rhs: 'sindy' } }, 'test'), CURRENTS, NETS),
   ).toThrow(/中身が同じ/);
   expect(() => cat(['kam.h+n', 'kam.h+n'])).toThrow(/二つ/);
   // 関数の鍵と本体の $ が合わなければ落ちる
@@ -106,7 +117,7 @@ test('a diff may only write what the sent shape has, and errors name where they 
   expect(() => partOf({ cell: 'Traub' })).toThrow();
   // 学習の入力は電流だけを持ち、置き換える区画は書けない
   expect(() => partOf({ group: { compressor: 'pca', d: 1, rhs: 'sindy' } }, [TRAIN, { model: { replace_targets: ['c05'] } }], '', 'x', MODEL)).toThrow(/学習の系列/);
-  expect(inputOf('traub1-one-in.soma-sub.soma', CURRENTS).series.spec.current_params).toEqual({ duration: 300, silence_duration: 10 });
+  expect(inputOf('traub1-one', NETS, CURRENTS).series.spec.current_params).toEqual({ duration: 300, silence_duration: 10 });
 });
 
 test('the declaration file lists whole experiments with a description in the written order, and anything else is refused', () => {
@@ -115,7 +126,8 @@ test('the declaration file lists whole experiments with a description in the wri
     models: unknown = ['kam.h+n'],
     currents: unknown = { 'steady(value)': CURRENT_TABLE['steady(value)'] },
     learners: unknown = { kam: LEARNER_TABLE.kam },
-  ) => [{ description: 'test' }, { currents, learners, models, experiments }];
+    nets: unknown = { traub1: NETS.traub1 },
+  ) => [{ description: 'test' }, { nets, currents, learners, models, experiments }];
   const one = { description: 'd', models: ['kam.h+n'], sim: [STEADY] };
   expect(plansOf(doc({ b: one, a: one })).map(p => [p.id, p.description])).toEqual([
     ['b', 'd'],
@@ -133,11 +145,13 @@ test('the declaration file lists whole experiments with a description in the wri
     doc({ e: one }, ['kam.h+n', 'kam.a+c']),
     doc({ e: one }, [{ model: {}, groupings: ['h+n'] }]),
     [{ description: 'test' }, { models: ['kam.h+n'], experiments: { e: one } }],
+    doc({ e: one }, ['kam.h+n'], undefined, undefined, { traub1: NETS.traub1, traub19soma: NETS.traub19soma }),
+    doc({ e: one }, ['kam.h+n'], undefined, undefined, { 'traub-1': NETS.traub1 }),
     doc({ e: one }, ['kam.h+n'], { ...CURRENT_TABLE }),
-    doc({ e: { ...one, sim: ['traub1-steady.value=0+0-in.soma-sub.soma'] } }),
-    doc({ e: { ...one, sim: ['traub1-steady.value=0-in.soma-sub.soma', 'traub1-steady.value=0.duration=1-in.soma-sub.soma'] } }),
+    doc({ e: { ...one, sim: ['traub1-steady.value=0+0'] } }),
+    doc({ e: { ...one, sim: ['traub1-steady.value=0', 'traub1-steady.value=0.duration=1'] } }),
     doc({ e: { ...one, sim: [{ sweep: { value: [0] } }] } }),
-    [{ description: 'x', extra: 1 }, { currents: CURRENT_TABLE, learners: LEARNER_TABLE, models: ['kam.h+n'], experiments: { e: one } }],
+    [{ description: 'x', extra: 1 }, { nets: { traub1: NETS.traub1 }, currents: CURRENT_TABLE, learners: LEARNER_TABLE, models: ['kam.h+n'], experiments: { e: one } }],
   ];
   for (const w of wrong) expect(() => plansOf(w)).toThrow();
 });
@@ -145,10 +159,10 @@ test('the declaration file lists whole experiments with a description in the wri
 test('series that differ only in what they replace share the current, and series names are unique', () => {
   const built = plan(['kam.h+n'], {
     models: ['kam.h+n'],
-    sim: ['traub19-one-in.soma-sub.soma', 'traub19-one-in.soma-sub.c05+c07+soma+c09+c11'],
+    sim: ['traub19soma-one', 'traub19NaDR-one'],
   });
-  expect(Object.keys(built.series)).toEqual(['traub19-one-in.soma-sub.soma', 'traub19-one-in.soma-sub.c05+c07+soma+c09+c11']);
-  expect(built.series['traub19-one-in.soma-sub.soma'].spec).toEqual(built.series['traub19-one-in.soma-sub.c05+c07+soma+c09+c11'].spec);
+  expect(Object.keys(built.series)).toEqual(['traub19soma-one', 'traub19NaDR-one']);
+  expect(built.series['traub19soma-one'].spec).toEqual(built.series['traub19NaDR-one'].spec);
   expect(() => plan(['kam.h+n'], { models: ['kam.h+n'], sim: [STEADY, STEADY] })).toThrow(/二つ/);
 });
 
@@ -170,19 +184,19 @@ test('a learner names its training data by net, current call and compartment, an
     'kam.h+n',
     `pca-sindy${F}.h+n`,
     'pca-sindy-fit-traub1-train.duration=9000-soma.h+n',
-    'pca-sindy-fit-traub19-train.duration=9000-c07.h+n',
-    'pca-sindy-fit-traub19.c07+soma-train.duration=9000-soma.h+n',
-  ], LEARNERS, CURRENTS);
+    'pca-sindy-fit-traub19soma-train.duration=9000-c07.h+n',
+    'pca-sindy-fit-traub19c07soma-train.duration=9000-soma.h+n',
+  ], LEARNERS, CURRENTS, NETS);
   expect(catalog.map(m => m.method)).toEqual([
     'kam',
     `pca-sindy${F}`,
     'pca-sindy-fit-traub1-train.duration=9000-soma',
-    'pca-sindy-fit-traub19-train.duration=9000-c07',
-    'pca-sindy-fit-traub19.c07+soma-train.duration=9000-soma',
+    'pca-sindy-fit-traub19soma-train.duration=9000-c07',
+    'pca-sindy-fit-traub19c07soma-train.duration=9000-soma',
   ]);
-  expect(catalog.find(m => m.method === 'pca-sindy-fit-traub19-train.duration=9000-c07')!.config.train_comp).toBe('c07');
-  expect(catalog.find(m => m.method === 'pca-sindy-fit-traub1-train.duration=9000-soma')!.config.data?.target).toBe('traub1');
-  expect(catalog.find(m => m.method === 'pca-sindy-fit-traub19.c07+soma-train.duration=9000-soma')!.config.data?.comps).toEqual(['c07', 'soma']);
+  expect(catalog.find(m => m.method === 'pca-sindy-fit-traub19soma-train.duration=9000-c07')!.config.train_comp).toBe('c07');
+  expect(catalog.find(m => m.method === 'pca-sindy-fit-traub1-train.duration=9000-soma')!.config.data).toMatchObject({ target: 'traub19', comps: ['soma'] });
+  expect(catalog.find(m => m.method === 'pca-sindy-fit-traub19c07soma-train.duration=9000-soma')!.config.data?.comps).toEqual(['c07', 'soma']);
   expect(catalog.find(m => m.method === 'kam')!.config.data).toBeNull();
 });
 

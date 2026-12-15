@@ -1,23 +1,21 @@
-// 入力の選び方の表。系列の名前（`<ネット>-<電流>-in.<注入する区画>-sub.<置き換える区画>`、名前の付け方は宣言の AGENTS.md）を欄に分け、
+// 入力の選び方の表。系列の名前（`<ネットの鍵>-<電流>`、ネットの鍵は細胞・注入する区画・置き換える区画をまとめたもの。名前の付け方は宣言の AGENTS.md）を欄に分け、
 // 実験の入力どうしで違う欄だけを列にする。電流は、全部の入力で同じ値（`.<パラメータ>=<値>`）を落とす。学習の系列は比べる相手に入れない。
 
 /** 系列の名前の欄。 */
-export type SeriesParts = { net: string; current: string; stim: string; targets: string };
+export type SeriesParts = { net: string; current: string };
 /** 表の 1 行。cells は heads と同じ順の文字。 */
 export type SeriesRow = { name: string; train: boolean; cells: string[] };
 
 const HEADS: { key: keyof SeriesParts; label: string }[] = [
   { key: 'net', label: 'ネット' },
   { key: 'current', label: '電流' },
-  { key: 'stim', label: '注入' },
-  { key: 'targets', label: '置き換える区画' },
 ];
 
-/** 系列の名前を欄に分ける。形に合わなければ null（電流の値には − が入りうるので、前と後ろから区切る）。 */
+/** 系列の名前を欄に分ける。形に合わなければ null（ネットの鍵は英数字だけで、学習の系列は頭に fit. が付く。電流の値には − が入りうるので、最初の - で区切る）。 */
 export function partsOf(name: string): SeriesParts | null {
-  const match = /^([^-]+)-(.+)-in\.([^-]+)-sub\.([^-]+)$/.exec(name);
+  const match = /^((?:fit\.)?[A-Za-z0-9]+)-(.+)$/.exec(name);
   if (!match) return null;
-  return { net: match[1], current: match[2], stim: match[3], targets: match[4] };
+  return { net: match[1], current: match[2] };
 }
 
 /** 電流の名前から、全部の入力で同じ `<パラメータ>=<値>` を落とす。種類（先頭）は残す。 */

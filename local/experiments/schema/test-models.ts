@@ -70,31 +70,31 @@ export const TEST_DECLARATIONS: Record<
   /** Galerkin に補正を足し、膜電位の窓で係数を決める経路。速さのため単一区画で、窓と回数を切り詰める。 */
   _test_traub_closure: {
     grouping: 'n+h',
-    train: { input: { spec: { target: 'traub1' } } },
+    train: { input: { spec: { comps: ['soma'] } } },
     group: { rhs: 'closure', rhs_params: { steps: 3, window_ms: 1, batch: 4 } },
   },
   /** KAM の右辺に補正を足し、膜電位の窓で係数を決める経路（KAM ＋ 補正）。 */
   _test_traub_kam_closure: {
     grouping: 'n+h',
-    train: { input: { spec: { target: 'traub1' } } },
+    train: { input: { spec: { comps: ['soma'] } } },
     group: { compressor: 'kam', rhs: 'closure', rhs_params: { steps: 3, window_ms: 1, batch: 4 } },
   },
   /** KAM ＋ 補正で、補正に (ψ − V) を掛けて落ち着いた状態で 0 にする経路。 */
   _test_traub_kam_anchor: {
     grouping: 'n+h',
-    train: { input: { spec: { target: 'traub1' } } },
+    train: { input: { spec: { comps: ['soma'] } } },
     group: { compressor: 'kam', rhs: 'closure', rhs_params: { steps: 3, window_ms: 1, batch: 4, anchor: true } },
   },
   /** 閉包の補正の係数と一緒に、PCA の向きと中心も膜電位の窓で学ぶ経路。 */
   _test_traub_closure_learn: {
     grouping: 'n+h',
-    train: { input: { spec: { target: 'traub1' } } },
+    train: { input: { spec: { comps: ['soma'] } } },
     group: { rhs: 'closure', rhs_params: { steps: 3, window_ms: 1, batch: 4, learn_compressor: true } },
   },
   /** 補正を持たない Galerkin だけの右辺。学習するのは PCA だけ。 */
   _test_traub_galerkin: {
     grouping: 'n+h',
-    train: { input: { spec: { target: 'traub1' } } },
+    train: { input: { spec: { comps: ['soma'] } } },
     group: { rhs: 'galerkin', rhs_params: { library_specs: null } },
   },
   /** encoder・decoder と潜在方程式（NN）を同じロスで学習する経路。項ライブラリは持たない。 */

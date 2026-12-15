@@ -1,5 +1,6 @@
 // 実験の宣言（config/experiments.yaml）。frontmatter（description）の文書と、電流の関数 currents・学習器の関数 learners・学習の段 models・テストの段 experiments を持つ本体の文書の二つ。
 // 学習器の関数 learners と電流の関数 currents は「<名前>(<引数>, …): 本体」の表で、学習の段 models の名前と系列の名前は、その関数の呼び出し（引数は全部書く）。名前は宣言全体で一意。
+// ネットの表 nets は、回す細胞・注入する区画・置き換える区画をまとめた鍵の表で、系列の名前と学習データが鍵で引く。
 // テストの段の実験は、学習の段のモデルを名前で引き、評価の系列 sim（名前。電流は currents の名前で引く）と GPU の実測 bench を持つ。
 // 同じものは YAML のアンカー（&名前・*名前・<<:）で使い回し、ここは上書きの規則を持たない。実験ごとに、何を回して何を見るかの一文 description を書く（測った数値は書かない）。
 // 返すのはモデルと系列を値で持つ解決済みの実験（Plan）だけで、resolve.ts と画面は宣言の形を知らない。
@@ -10,6 +11,11 @@ import {
   groupings,
   currentFnOf,
   fitCurrentFnOf,
+  fitNetOf,
+  netKeyOf,
+  NetBody,
+  NetKey,
+  type Nets,
   fnsOf,
   inputOf,
   type Fns,
@@ -32,7 +38,7 @@ const MEASURED = /\d\s*(mV|ms|µA|%|回|分|秒)/;
 const Trained = z.string().regex(/\.(?:[a-z+_]+|\{[a-z,]+\})$/, '<学習器の名前>.<群分け> か <学習器の名前>.{ゲート,…} でない');
 
 /** テストの段の実験の欄。description は何を回して何を見るかの一文、models は学習の段のモデルの名前の並び（`<学習器>.*` はその学習器の全部の群分け）。
- * sim は評価の系列の名前の並び（`<ネット>[.<区画>]-<電流>-in.<区画>-sub.<区画>`。電流は currents の名前。base.ts の inputOf）。
+ * sim は評価の系列の名前の並び（`<ネットの鍵>-<電流の関数の呼び出し>`。base.ts の inputOf）。
  * bench は GPU の実測で、系列 series（名前）ごとに元のモデルとモデル models（名前。省けば全部。GPU のカーネルに載らない AE を外すとき書く）を細胞の数 cells で測る（ncu なら Nsight Compute で 1 刻みのカーネルも）。 */
 const Setting = z.strictObject({
   description: z
@@ -71,6 +77,7 @@ export type Plan = {
 const Document = z.tuple([
   z.strictObject({ description: z.string().min(1) }),
   z.strictObject({
+    nets: z.record(NetKey, NetBody),
     currents: z.record(z.string(), z.unknown()),
     learners: z.record(z.string(), z.unknown()),
     models: z.array(Trained).nonempty(),
@@ -79,7 +86,7 @@ const Document = z.tuple([
 ]);
 
 /** 学習の段をモデルの並びにする（書いた順）。名前から学習器を組み、書き方が一つだけであること（関数の引数を宣言の順に全部書く）と、中身の同じ学習器が二つの名前に無いことを確かめる。学習データは学習器の名前の -fit- の後ろで、電流は電流の関数の呼び出し。 */
-export function catalogOf(where: string, rows: string[], learners: Fns, currents: Fns): Model[] {
+export function catalogOf(where: string, rows: string[], learners: Fns, currents: Fns, nets: Nets): Model[] {
   const models: Model[] = [];
   const contents = new Map<string, string>();
   for (const [i, row] of rows.entries()) {
@@ -87,7 +94,7 @@ export function catalogOf(where: string, rows: string[], learners: Fns, currents
     const cut = row.lastIndexOf('.');
     const method = row.slice(0, cut);
     const written = row.slice(cut + 1);
-    const { model, train } = learnerFromName(method, learners, currents, at);
+    const { model, train } = learnerFromName(method, learners, currents, nets, at);
     const part = learnerOf(model, train, at);
     const content = JSON.stringify(part);
     const same = contents.get(content);
@@ -104,13 +111,13 @@ export function catalogOf(where: string, rows: string[], learners: Fns, currents
 }
 
 /** 解決済みの実験を組む。catalog は学習の段のモデル。回す組は 引いたモデル × 系列 の直積。 */
-export function build(where: string, id: string, setting: Setting, catalog: Model[], currents: Fns): Plan {
+export function build(where: string, id: string, setting: Setting, catalog: Model[], currents: Fns, nets: Nets): Plan {
   const { description, models: names, sim, bench } = setting;
   const series: Record<string, Series> = {};
   for (const ref of sim) {
-    const { name, series: value } = inputOf(ref, currents, `${where}：`);
+    const { name, series: value } = inputOf(ref, nets, currents, `${where}：`);
     if (series[name])
-      throw new Error(`${where}：系列 ${name} が二つある（名前は細胞・電流の種類・置き換える区画から付く）`);
+      throw new Error(`${where}：系列 ${name} が二つある（名前はネットの鍵と電流から付く）`);
     series[name] = value;
   }
   const models = names.flatMap(name => {
@@ -153,8 +160,8 @@ export function plansOf(doc: unknown): Plan[] {
   const [, body] = parsed(Document, where, doc);
   const learners = fnsOf(body.learners, `${where} の learners`);
   const currents = fnsOf(body.currents, `${where} の currents`);
-  const catalog = catalogOf(where, body.models, learners, currents);
-  const plans = Object.entries(body.experiments).map(([id, setting]) => build(`${where} の ${id}`, id, setting, catalog, currents));
+  const catalog = catalogOf(where, body.models, learners, currents, body.nets);
+  const plans = Object.entries(body.experiments).map(([id, setting]) => build(`${where} の ${id}`, id, setting, catalog, currents, body.nets));
   const unused = catalog.filter(m => !plans.some(p => p.models.some(n => n.name === m.name))).map(m => m.name);
   if (unused.length > 0) throw new Error(`${where}：どの実験も引かないモデル ${unused.join(', ')}`);
   const heads = new Set(catalog.map(m => m.method.split('-fit-')[0]!.split('.')[0]));
@@ -164,5 +171,8 @@ export function plansOf(doc: unknown): Plan[] {
   const called = new Set([...series.map(currentFnOf), ...catalog.map(m => fitCurrentFnOf(m.method))]);
   const idle = Object.keys(currents).filter(c => !called.has(c));
   if (idle.length > 0) throw new Error(`${where}：どの系列も呼ばない電流の関数 ${idle.join(', ')}`);
+  const netsUsed = new Set([...series.map(netKeyOf), ...catalog.map(m => fitNetOf(m.method))]);
+  const idleNets = Object.keys(body.nets).filter(n => !netsUsed.has(n));
+  if (idleNets.length > 0) throw new Error(`${where}：どの系列も学習データも引かないネット ${idleNets.join(', ')}`);
   return plans;
 }

@@ -12,24 +12,23 @@
   const KISTLER = 'kistler.mean=0.sigma=20';
   /** 多区画は同じ揺らぎの平均を 15 μA/cm² にずらす（元のモデルが soma だけの形と同じくらい発火する強さ）。 */
   const KISTLER_15 = 'kistler.mean=15.sigma=20';
-  const NA_DR = 'c05+c07+soma+c09+c11';
   /** 並べるモデルを部品の名前で書く。a は圧縮（z ↔ ゲート）、b は右辺（z の動かし方）、data は学習に使った細胞。 */
   const ROWS: { model: string; a: string; b: string; data: string }[] = [
     { model: 'kam.h+n+c', a: 'KAM', b: 'KAM', data: '' },
-    { model: 'sindy.compressor=pca-fit-traub19-train.duration=9000-soma.h+n+c', a: 'PCA', b: 'SINDy', data: '' },
-    { model: 'sindy.compressor=pca-fit-traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-soma.h+n+c', a: 'PCA', b: 'SINDy', data: '7 区画' },
-    { model: 'galerkin.projection=pca-fit-traub19-train.duration=9000-soma.h+n+c', a: 'PCA', b: 'Galerkin', data: '' },
-    { model: 'galerkin.projection=pca-fit-traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-soma.h+n+c', a: 'PCA', b: 'Galerkin', data: '7 区画' },
-    { model: 'galerkin.projection=current-fit-traub19-train.duration=9000-soma.h+n+c', a: 'PCA', b: 'KAM 流の平均', data: '' },
-    { model: 'galerkin.projection=current-fit-traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-soma.h+n+c', a: 'PCA', b: 'KAM 流の平均', data: '7 区画' },
-    { model: 'closure.compressor=pca.anchor=false.learn=false-fit-traub19-train.duration=9000-soma.h+n+c', a: 'PCA', b: 'Galerkin + SINDy 補正', data: '' },
-    { model: 'closure.compressor=pca.anchor=false.learn=false-fit-traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-soma.h+n+c', a: 'PCA', b: 'Galerkin + SINDy 補正', data: '7 区画' },
-    { model: 'closure.compressor=pca.anchor=false.learn=true-fit-traub19-train.duration=9000-soma.h+n+c', a: 'PCA（向きも学ぶ）', b: 'Galerkin + SINDy 補正', data: '' },
-    { model: 'closure.compressor=pca.anchor=false.learn=true-fit-traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-soma.h+n+c', a: 'PCA（向きも学ぶ）', b: 'Galerkin + SINDy 補正', data: '7 区画' },
-    { model: 'closure.compressor=kam.anchor=false.learn=false-fit-traub19-train.duration=9000-soma.h+n+c', a: 'KAM', b: 'KAM + SINDy 補正', data: '' },
-    { model: 'closure.compressor=kam.anchor=false.learn=false-fit-traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-soma.h+n+c', a: 'KAM', b: 'KAM + SINDy 補正', data: '7 区画' },
-    { model: 'closure.compressor=kam.anchor=true.learn=false-fit-traub19-train.duration=9000-soma.h+n+c', a: 'KAM', b: 'KAM + (ψ − V)・SINDy 補正', data: '' },
-    { model: 'closure.compressor=kam.anchor=true.learn=false-fit-traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-soma.h+n+c', a: 'KAM', b: 'KAM + (ψ − V)・SINDy 補正', data: '7 区画' },
+    { model: 'sindy.compressor=pca-fit-traub19NaDR-train.duration=9000-soma.h+n+c', a: 'PCA', b: 'SINDy', data: '' },
+    { model: 'sindy.compressor=pca-fit-traub7NaDR-train.duration=9000-soma.h+n+c', a: 'PCA', b: 'SINDy', data: '7 区画' },
+    { model: 'galerkin.projection=pca-fit-traub19NaDR-train.duration=9000-soma.h+n+c', a: 'PCA', b: 'Galerkin', data: '' },
+    { model: 'galerkin.projection=pca-fit-traub7NaDR-train.duration=9000-soma.h+n+c', a: 'PCA', b: 'Galerkin', data: '7 区画' },
+    { model: 'galerkin.projection=current-fit-traub19NaDR-train.duration=9000-soma.h+n+c', a: 'PCA', b: 'KAM 流の平均', data: '' },
+    { model: 'galerkin.projection=current-fit-traub7NaDR-train.duration=9000-soma.h+n+c', a: 'PCA', b: 'KAM 流の平均', data: '7 区画' },
+    { model: 'closure.compressor=pca.anchor=false.learn=false-fit-traub19NaDR-train.duration=9000-soma.h+n+c', a: 'PCA', b: 'Galerkin + SINDy 補正', data: '' },
+    { model: 'closure.compressor=pca.anchor=false.learn=false-fit-traub7NaDR-train.duration=9000-soma.h+n+c', a: 'PCA', b: 'Galerkin + SINDy 補正', data: '7 区画' },
+    { model: 'closure.compressor=pca.anchor=false.learn=true-fit-traub19NaDR-train.duration=9000-soma.h+n+c', a: 'PCA（向きも学ぶ）', b: 'Galerkin + SINDy 補正', data: '' },
+    { model: 'closure.compressor=pca.anchor=false.learn=true-fit-traub7NaDR-train.duration=9000-soma.h+n+c', a: 'PCA（向きも学ぶ）', b: 'Galerkin + SINDy 補正', data: '7 区画' },
+    { model: 'closure.compressor=kam.anchor=false.learn=false-fit-traub19NaDR-train.duration=9000-soma.h+n+c', a: 'KAM', b: 'KAM + SINDy 補正', data: '' },
+    { model: 'closure.compressor=kam.anchor=false.learn=false-fit-traub7NaDR-train.duration=9000-soma.h+n+c', a: 'KAM', b: 'KAM + SINDy 補正', data: '7 区画' },
+    { model: 'closure.compressor=kam.anchor=true.learn=false-fit-traub19NaDR-train.duration=9000-soma.h+n+c', a: 'KAM', b: 'KAM + (ψ − V)・SINDy 補正', data: '' },
+    { model: 'closure.compressor=kam.anchor=true.learn=false-fit-traub7NaDR-train.duration=9000-soma.h+n+c', a: 'KAM', b: 'KAM + (ψ − V)・SINDy 補正', data: '7 区画' },
   ];
   const label = (r: (typeof ROWS)[number]) => (r.b.startsWith(r.a) ? r.b : `${r.a} + ${r.b}`) + (r.data ? `（${r.data}で学習）` : '');
   const LABELS: Record<string, string> = Object.fromEntries(ROWS.map(r => [r.model, label(r)]));
@@ -38,26 +37,20 @@
     ...Object.fromEntries([['', SERIES[0]], ...MODELS.map((m, i) => [m, SERIES[(i + 1) % SERIES.length]])]),
     // 今比べる線は見分けやすい色に固定する
     'kam.h+n+c': '#e07b00',
-    'galerkin.projection=pca-fit-traub19-train.duration=9000-soma.h+n+c': '#2a9d8f',
-    'galerkin.projection=current-fit-traub19-train.duration=9000-soma.h+n+c': '#7b2cbf',
-    'closure.compressor=pca.anchor=false.learn=false-fit-traub19-train.duration=9000-soma.h+n+c': '#e9a3c9',
-    'closure.compressor=pca.anchor=false.learn=false-fit-traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-soma.h+n+c': '#d62828',
-    'closure.compressor=pca.anchor=false.learn=true-fit-traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-soma.h+n+c': '#1d4ed8',
-    'closure.compressor=kam.anchor=false.learn=false-fit-traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-soma.h+n+c': '#2a9d8f',
-    'closure.compressor=kam.anchor=true.learn=false-fit-traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-soma.h+n+c': '#7b2cbf',
+    'galerkin.projection=pca-fit-traub19NaDR-train.duration=9000-soma.h+n+c': '#2a9d8f',
+    'galerkin.projection=current-fit-traub19NaDR-train.duration=9000-soma.h+n+c': '#7b2cbf',
+    'closure.compressor=pca.anchor=false.learn=false-fit-traub19NaDR-train.duration=9000-soma.h+n+c': '#e9a3c9',
+    'closure.compressor=pca.anchor=false.learn=false-fit-traub7NaDR-train.duration=9000-soma.h+n+c': '#d62828',
+    'closure.compressor=pca.anchor=false.learn=true-fit-traub7NaDR-train.duration=9000-soma.h+n+c': '#1d4ed8',
+    'closure.compressor=kam.anchor=false.learn=false-fit-traub7NaDR-train.duration=9000-soma.h+n+c': '#2a9d8f',
+    'closure.compressor=kam.anchor=true.learn=false-fit-traub7NaDR-train.duration=9000-soma.h+n+c': '#7b2cbf',
   };
   /** 出すモデル（チェックで切り替える）。 */
-  let shown = $state<string[]>([
-    'kam.h+n+c',
-    'closure.compressor=kam.anchor=false.learn=false-fit-traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-soma.h+n+c',
-    'closure.compressor=pca.anchor=false.learn=false-fit-traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-soma.h+n+c',
-    'closure.compressor=kam.anchor=true.learn=false-fit-traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-soma.h+n+c',
-  ]);
+  let shown = $state<string[]>(['kam.h+n+c', 'closure.compressor=kam.anchor=false.learn=false-fit-traub7NaDR-train.duration=9000-soma.h+n+c', 'closure.compressor=pca.anchor=false.learn=false-fit-traub7NaDR-train.duration=9000-soma.h+n+c', 'closure.compressor=kam.anchor=true.learn=false-fit-traub7NaDR-train.duration=9000-soma.h+n+c']);
   const SHAPES = [
-    { input: `traub19.soma-${KISTLER}-in.soma-sub.soma`, title: 'soma だけ' },
-    { input: `traub19.c07-${KISTLER}-in.c07-sub.c07`, title: '樹状突起 c07 だけ' },
-    { input: `traub19.c05+c06+c07+soma+c09+c10+c11-${KISTLER_15}-in.soma-sub.${NA_DR}`, title: 'soma を挟む 7 区画（平均 15）' },
-    { input: `traub19-${KISTLER_15}-in.soma-sub.${NA_DR}`, title: '19 区画全部（平均 15）' },
+    { input: `traub1-${KISTLER}`, title: 'soma だけ' },
+    { input: `traub7NaDR-${KISTLER_15}`, title: 'soma を挟む 7 区画（平均 15）' },
+    { input: `traub19NaDR-${KISTLER_15}`, title: '19 区画全部（平均 15）' },
   ];
   /** 張り付き（発火のあと 0〜−30 mV に留まる所）が起きる最初の 160 ms と、スライドと同じ 520 ms。 */
   const WINDOWS: { label: string; range: [number, number] }[] = [
@@ -68,8 +61,8 @@
   const WINDOW: [number, number] = [0, 520];
 
   /** i-f カーブ：soma の単一区画に定常電流を入れた掃引。並べるのは 3 本だけ。 */
-  const STEADY = 'traub19.soma-steady.duration=300.value=0+2.5+5+7.5+10-in.soma-sub.soma';
-  const IF_MODELS = ['kam.h+n+c', 'sindy.compressor=pca-fit-traub19-train.duration=9000-soma.h+n+c', 'closure.compressor=pca.anchor=false.learn=false-fit-traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-soma.h+n+c'];
+  const STEADY = 'traub1-steady.duration=300.value=0+2.5+5+7.5+10';
+  const IF_MODELS = ['kam.h+n+c', 'sindy.compressor=pca-fit-traub19NaDR-train.duration=9000-soma.h+n+c', 'closure.compressor=pca.anchor=false.learn=false-fit-traub7NaDR-train.duration=9000-soma.h+n+c'];
   let rate = $state.raw<InputsReply | string>();
   $effect(() => {
     ask('inputs', { experiment: EXPERIMENT, input: STEADY, models: IF_MODELS }).then(
@@ -92,10 +85,7 @@
       ];
     });
     const values = r.input.values;
-    return lineChart(
-      { width, height: 260 },
-      { traces, xDomain: [values[0], values[values.length - 1]], yDomain: [0, top * 1.1], xLabel: `注入電流 (${r.input.unit})`, yLabel: '発火率 (Hz)' },
-    );
+    return lineChart({ width, height: 260 }, { traces, xDomain: [values[0], values[values.length - 1]], yDomain: [0, top * 1.1], xLabel: `注入電流 (${r.input.unit})`, yLabel: '発火率 (Hz)' });
   }
 
   let replies = $state.raw<InputsReply[] | string>();
@@ -129,13 +119,10 @@
 
 <div class="flex flex-col gap-4">
   <h2>細胞の形を変えた場合：z の動かし方を変えたモデル</h2>
-  <p>
-    スライドの「細胞の形を変えた場合」と同じ 4 つの形。電流は同じ揺らぎ（σ = 20）だが、7 区画と 19 区画は平均を 0 から 15 μA/cm² にずらした。平均 0 では樹状突起に電流が逃げ、元のモデルが 7 区画で 5 回、19 区画で 1 回しか発火しないため、元のモデルが soma だけの形（31 回）と同じくらい発火する強さにした（7 区画 32 回、19 区画 35 回）。減らすゲートは h・n・c の 3 つを z 1 本にまとめる。
-  </p>
+  <p>スライドの「細胞の形を変えた場合」と同じ 4 つの形。電流は同じ揺らぎ（σ = 20）だが、7 区画と 19 区画は平均を 0 から 15 μA/cm² にずらした。平均 0 では樹状突起に電流が逃げ、元のモデルが 7 区画で 5 回、19 区画で 1 回しか発火しないため、元のモデルが soma だけの形（31 回）と同じくらい発火する強さにした（7 区画 32 回、19 区画 35 回）。減らすゲートは h・n・c の 3 つを z 1 本にまとめる。</p>
   <h3>モデルの作り</h3>
   <p>
-    Na と DR を持つ区画を置き換え、その区画のゲート {@html tex`h, n, c`} を 1 本の {@html tex`z`} で持つ。膜電位 {@html tex`V`} とほかのゲートは元の式のまま解く。
-    モデルは「圧縮」と「右辺」の 2 つの部品でできている。
+    Na と DR を持つ区画を置き換え、その区画のゲート {@html tex`h, n, c`} を 1 本の {@html tex`z`} で持つ。膜電位 {@html tex`V`} とほかのゲートは元の式のまま解く。 モデルは「圧縮」と「右辺」の 2 つの部品でできている。
   </p>
   <table class="text-sm [&_td]:pr-5 [&_td]:text-left [&_th]:pr-5 [&_th]:text-left">
     <thead><tr><th>部品</th><th>種類</th><th>式</th><th>中身</th></tr></thead>
@@ -221,7 +208,7 @@
         <div>
           <figure class="m-0">
             <div {@attach plot(({ width }) => chart(width, list[i]!, on, WINDOWS[windowIndex].range))}></div>
-          <figcaption class="text-center text-sm">{shape.title}</figcaption>
+            <figcaption class="text-center text-sm">{shape.title}</figcaption>
           </figure>
           <table class="text-sm [&_td]:pr-5 [&_td]:text-left [&_th]:pr-5 [&_th]:text-left">
             <thead><tr><th>モデル</th><th>張り付き（ms）</th><th>Γ</th><th>発火の数</th></tr></thead>
@@ -253,4 +240,3 @@
     <p>（読んでいる）</p>
   {/if}
 </div>
-

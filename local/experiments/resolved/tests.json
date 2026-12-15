@@ -389,12 +389,15 @@
     "cell": "Traub",
     "form": "hybrid",
     "data": {
-      "target": "traub1",
+      "target": "traub19",
       "current_type": "train",
       "dt": 0.01,
       "current_params": {
         "duration": 180
-      }
+      },
+      "comps": [
+        "soma"
+      ]
     },
     "groups": [
       {
@@ -436,12 +439,15 @@
     "cell": "Traub",
     "form": "hybrid",
     "data": {
-      "target": "traub1",
+      "target": "traub19",
       "current_type": "train",
       "dt": 0.01,
       "current_params": {
         "duration": 180
-      }
+      },
+      "comps": [
+        "soma"
+      ]
     },
     "groups": [
       {
@@ -483,12 +489,15 @@
     "cell": "Traub",
     "form": "hybrid",
     "data": {
-      "target": "traub1",
+      "target": "traub19",
       "current_type": "train",
       "dt": 0.01,
       "current_params": {
         "duration": 180
-      }
+      },
+      "comps": [
+        "soma"
+      ]
     },
     "groups": [
       {
@@ -531,12 +540,15 @@
     "cell": "Traub",
     "form": "hybrid",
     "data": {
-      "target": "traub1",
+      "target": "traub19",
       "current_type": "train",
       "dt": 0.01,
       "current_params": {
         "duration": 180
-      }
+      },
+      "comps": [
+        "soma"
+      ]
     },
     "groups": [
       {
@@ -579,12 +591,15 @@
     "cell": "Traub",
     "form": "hybrid",
     "data": {
-      "target": "traub1",
+      "target": "traub19",
       "current_type": "train",
       "dt": 0.01,
       "current_params": {
         "duration": 180
-      }
+      },
+      "comps": [
+        "soma"
+      ]
     },
     "groups": [
       {
