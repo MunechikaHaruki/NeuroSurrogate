@@ -22,8 +22,8 @@ function sorted(value: unknown): string {
 export function withTraining(plan: Plan): Plan {
   const train: Record<string, Series> = {};
   for (const m of plan.models) {
-    if (!m.config.data) continue;
-    const name = trainSeriesName(m.method);
+    if (!m.config.data || !m.fit) continue;
+    const name = trainSeriesName(m.fit);
     const series = trainSeries(m.config);
     if (plan.series[name]) throw new Error(`${plan.id}：系列 ${name} は学習の系列の名前と重なる`);
     const input = sorted(pointsOf(series)[0].input);

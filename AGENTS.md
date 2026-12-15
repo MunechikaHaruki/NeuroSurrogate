@@ -14,7 +14,7 @@ HH 型マルチコンパートメントニューロンの一部ノードを SIND
 
 | 中身 | 場所 |
 | --- | --- |
-| 人が書いて確かめる宣言（resolved/ の spec と同じ形の骨組み：モデル `models.json`・学習器 `parts.json`・系列 `sim.json` と、値を全部持つ宣言 `experiments.yaml`：電流の関数・学習器の関数と、その呼び出しの名前で書く学習の段（モデル）とテストの段（実験）） | `local/experiments/config/` |
+| 人が書いて確かめる宣言（resolved/ の spec と同じ形の骨組み：モデル `models.json`・学習器 `parts.json`・系列 `sim.json` と、値を全部持つ宣言 `experiments.yaml`：ネットの表・電流の関数・モデルの関数と、その呼び出しの名前で書く実験） | `local/experiments/config/` |
 | API に送る前処理の TS。宣言を解く部品（基準のファイルを読んで差分を当て、系列とモデルの形を持つ `base.ts`、宣言から解決済みの実験を組む `schema.ts`、並べる `experiments.ts`） | `local/experiments/schema/` |
 | 送る spec を宣言から組んで `local/experiments/resolved/` に書く、古くないか確かめる（入口の write・check・names） | `local/experiments/resolve.ts` |
 | 手元の側の通信。計算する機械へ ssh でコードを送り、イメージを用意して API を立て、段取りとテストを回す script（入口の up・run・runs・test・fetch） | `local/experiments/remote.sh` |

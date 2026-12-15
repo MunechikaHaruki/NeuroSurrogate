@@ -21,11 +21,11 @@
       ],
       "methods": [
         "kam",
-        "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)"
+        "sindy(compressor=pca,net=traub19soma,duration=9000)"
       ],
       "models": [
         {
-          "name": "kam.a+c",
+          "name": "kam(grouping=a+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -46,10 +46,11 @@
             "train_comps": null
           },
           "method": "kam",
-          "grouping": "a+c"
+          "grouping": "a+c",
+          "fit": null
         },
         {
-          "name": "kam.h+a",
+          "name": "kam(grouping=h+a)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -70,10 +71,11 @@
             "train_comps": null
           },
           "method": "kam",
-          "grouping": "h+a"
+          "grouping": "h+a",
+          "fit": null
         },
         {
-          "name": "kam.h+c",
+          "name": "kam(grouping=h+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -94,10 +96,11 @@
             "train_comps": null
           },
           "method": "kam",
-          "grouping": "h+c"
+          "grouping": "h+c",
+          "fit": null
         },
         {
-          "name": "kam.h+n",
+          "name": "kam(grouping=h+n)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -118,10 +121,11 @@
             "train_comps": null
           },
           "method": "kam",
-          "grouping": "h+n"
+          "grouping": "h+n",
+          "fit": null
         },
         {
-          "name": "kam.n+a",
+          "name": "kam(grouping=n+a)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -142,10 +146,11 @@
             "train_comps": null
           },
           "method": "kam",
-          "grouping": "n+a"
+          "grouping": "n+a",
+          "fit": null
         },
         {
-          "name": "kam.n+c",
+          "name": "kam(grouping=n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -166,10 +171,11 @@
             "train_comps": null
           },
           "method": "kam",
-          "grouping": "n+c"
+          "grouping": "n+c",
+          "fit": null
         },
         {
-          "name": "kam.h+a_n+c",
+          "name": "kam(grouping=h+a_n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -201,10 +207,11 @@
             "train_comps": null
           },
           "method": "kam",
-          "grouping": "h+a_n+c"
+          "grouping": "h+a_n+c",
+          "fit": null
         },
         {
-          "name": "kam.h+a+c",
+          "name": "kam(grouping=h+a+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -226,10 +233,11 @@
             "train_comps": null
           },
           "method": "kam",
-          "grouping": "h+a+c"
+          "grouping": "h+a+c",
+          "fit": null
         },
         {
-          "name": "kam.h+c_n+a",
+          "name": "kam(grouping=h+c_n+a)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -261,10 +269,11 @@
             "train_comps": null
           },
           "method": "kam",
-          "grouping": "h+c_n+a"
+          "grouping": "h+c_n+a",
+          "fit": null
         },
         {
-          "name": "kam.h+n_a+c",
+          "name": "kam(grouping=h+n_a+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -296,10 +305,11 @@
             "train_comps": null
           },
           "method": "kam",
-          "grouping": "h+n_a+c"
+          "grouping": "h+n_a+c",
+          "fit": null
         },
         {
-          "name": "kam.h+n+a",
+          "name": "kam(grouping=h+n+a)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -321,10 +331,11 @@
             "train_comps": null
           },
           "method": "kam",
-          "grouping": "h+n+a"
+          "grouping": "h+n+a",
+          "fit": null
         },
         {
-          "name": "kam.h+n+c",
+          "name": "kam(grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -346,10 +357,11 @@
             "train_comps": null
           },
           "method": "kam",
-          "grouping": "h+n+c"
+          "grouping": "h+n+c",
+          "fit": null
         },
         {
-          "name": "kam.n+a+c",
+          "name": "kam(grouping=n+a+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -371,10 +383,11 @@
             "train_comps": null
           },
           "method": "kam",
-          "grouping": "n+a+c"
+          "grouping": "n+a+c",
+          "fit": null
         },
         {
-          "name": "kam.h+n+a+c",
+          "name": "kam(grouping=h+n+a+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -397,10 +410,11 @@
             "train_comps": null
           },
           "method": "kam",
-          "grouping": "h+n+a+c"
+          "grouping": "h+n+a+c",
+          "fit": null
         },
         {
-          "name": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).a+c",
+          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=a+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -416,400 +430,6 @@
             "groups": [
               {
                 "gates": [
-                  "A",
-                  "C"
-                ],
-                "compressor": "pca",
-                "d": 1,
-                "rhs": "sindy",
-                "compressor_params": {},
-                "rhs_params": {
-                  "library_specs": [
-                    {
-                      "type": "traub_gate_forward"
-                    },
-                    {
-                      "type": "traub_gate_backward"
-                    },
-                    {
-                      "type": "traub_gate_forward_product"
-                    },
-                    {
-                      "type": "traub_gate_backward_product"
-                    },
-                    {
-                      "type": "basis"
-                    }
-                  ]
-                }
-              }
-            ],
-            "train_comps": [
-              "soma"
-            ]
-          },
-          "method": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)",
-          "grouping": "a+c"
-        },
-        {
-          "name": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+a",
-          "config": {
-            "cell": "Traub",
-            "form": "hybrid",
-            "data": {
-              "target": "traub19",
-              "current_type": "train",
-              "dt": 0.01,
-              "current_params": {
-                "duration": 9000
-              },
-              "stim": "soma"
-            },
-            "groups": [
-              {
-                "gates": [
-                  "H",
-                  "A"
-                ],
-                "compressor": "pca",
-                "d": 1,
-                "rhs": "sindy",
-                "compressor_params": {},
-                "rhs_params": {
-                  "library_specs": [
-                    {
-                      "type": "traub_gate_forward"
-                    },
-                    {
-                      "type": "traub_gate_backward"
-                    },
-                    {
-                      "type": "traub_gate_forward_product"
-                    },
-                    {
-                      "type": "traub_gate_backward_product"
-                    },
-                    {
-                      "type": "basis"
-                    }
-                  ]
-                }
-              }
-            ],
-            "train_comps": [
-              "soma"
-            ]
-          },
-          "method": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)",
-          "grouping": "h+a"
-        },
-        {
-          "name": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+c",
-          "config": {
-            "cell": "Traub",
-            "form": "hybrid",
-            "data": {
-              "target": "traub19",
-              "current_type": "train",
-              "dt": 0.01,
-              "current_params": {
-                "duration": 9000
-              },
-              "stim": "soma"
-            },
-            "groups": [
-              {
-                "gates": [
-                  "H",
-                  "C"
-                ],
-                "compressor": "pca",
-                "d": 1,
-                "rhs": "sindy",
-                "compressor_params": {},
-                "rhs_params": {
-                  "library_specs": [
-                    {
-                      "type": "traub_gate_forward"
-                    },
-                    {
-                      "type": "traub_gate_backward"
-                    },
-                    {
-                      "type": "traub_gate_forward_product"
-                    },
-                    {
-                      "type": "traub_gate_backward_product"
-                    },
-                    {
-                      "type": "basis"
-                    }
-                  ]
-                }
-              }
-            ],
-            "train_comps": [
-              "soma"
-            ]
-          },
-          "method": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)",
-          "grouping": "h+c"
-        },
-        {
-          "name": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n",
-          "config": {
-            "cell": "Traub",
-            "form": "hybrid",
-            "data": {
-              "target": "traub19",
-              "current_type": "train",
-              "dt": 0.01,
-              "current_params": {
-                "duration": 9000
-              },
-              "stim": "soma"
-            },
-            "groups": [
-              {
-                "gates": [
-                  "H",
-                  "N"
-                ],
-                "compressor": "pca",
-                "d": 1,
-                "rhs": "sindy",
-                "compressor_params": {},
-                "rhs_params": {
-                  "library_specs": [
-                    {
-                      "type": "traub_gate_forward"
-                    },
-                    {
-                      "type": "traub_gate_backward"
-                    },
-                    {
-                      "type": "traub_gate_forward_product"
-                    },
-                    {
-                      "type": "traub_gate_backward_product"
-                    },
-                    {
-                      "type": "basis"
-                    }
-                  ]
-                }
-              }
-            ],
-            "train_comps": [
-              "soma"
-            ]
-          },
-          "method": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)",
-          "grouping": "h+n"
-        },
-        {
-          "name": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).n+a",
-          "config": {
-            "cell": "Traub",
-            "form": "hybrid",
-            "data": {
-              "target": "traub19",
-              "current_type": "train",
-              "dt": 0.01,
-              "current_params": {
-                "duration": 9000
-              },
-              "stim": "soma"
-            },
-            "groups": [
-              {
-                "gates": [
-                  "N",
-                  "A"
-                ],
-                "compressor": "pca",
-                "d": 1,
-                "rhs": "sindy",
-                "compressor_params": {},
-                "rhs_params": {
-                  "library_specs": [
-                    {
-                      "type": "traub_gate_forward"
-                    },
-                    {
-                      "type": "traub_gate_backward"
-                    },
-                    {
-                      "type": "traub_gate_forward_product"
-                    },
-                    {
-                      "type": "traub_gate_backward_product"
-                    },
-                    {
-                      "type": "basis"
-                    }
-                  ]
-                }
-              }
-            ],
-            "train_comps": [
-              "soma"
-            ]
-          },
-          "method": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)",
-          "grouping": "n+a"
-        },
-        {
-          "name": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).n+c",
-          "config": {
-            "cell": "Traub",
-            "form": "hybrid",
-            "data": {
-              "target": "traub19",
-              "current_type": "train",
-              "dt": 0.01,
-              "current_params": {
-                "duration": 9000
-              },
-              "stim": "soma"
-            },
-            "groups": [
-              {
-                "gates": [
-                  "N",
-                  "C"
-                ],
-                "compressor": "pca",
-                "d": 1,
-                "rhs": "sindy",
-                "compressor_params": {},
-                "rhs_params": {
-                  "library_specs": [
-                    {
-                      "type": "traub_gate_forward"
-                    },
-                    {
-                      "type": "traub_gate_backward"
-                    },
-                    {
-                      "type": "traub_gate_forward_product"
-                    },
-                    {
-                      "type": "traub_gate_backward_product"
-                    },
-                    {
-                      "type": "basis"
-                    }
-                  ]
-                }
-              }
-            ],
-            "train_comps": [
-              "soma"
-            ]
-          },
-          "method": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)",
-          "grouping": "n+c"
-        },
-        {
-          "name": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+a_n+c",
-          "config": {
-            "cell": "Traub",
-            "form": "hybrid",
-            "data": {
-              "target": "traub19",
-              "current_type": "train",
-              "dt": 0.01,
-              "current_params": {
-                "duration": 9000
-              },
-              "stim": "soma"
-            },
-            "groups": [
-              {
-                "gates": [
-                  "H",
-                  "A"
-                ],
-                "compressor": "pca",
-                "d": 1,
-                "rhs": "sindy",
-                "compressor_params": {},
-                "rhs_params": {
-                  "library_specs": [
-                    {
-                      "type": "traub_gate_forward"
-                    },
-                    {
-                      "type": "traub_gate_backward"
-                    },
-                    {
-                      "type": "traub_gate_forward_product"
-                    },
-                    {
-                      "type": "traub_gate_backward_product"
-                    },
-                    {
-                      "type": "basis"
-                    }
-                  ]
-                }
-              },
-              {
-                "gates": [
-                  "N",
-                  "C"
-                ],
-                "compressor": "pca",
-                "d": 1,
-                "rhs": "sindy",
-                "compressor_params": {},
-                "rhs_params": {
-                  "library_specs": [
-                    {
-                      "type": "traub_gate_forward"
-                    },
-                    {
-                      "type": "traub_gate_backward"
-                    },
-                    {
-                      "type": "traub_gate_forward_product"
-                    },
-                    {
-                      "type": "traub_gate_backward_product"
-                    },
-                    {
-                      "type": "basis"
-                    }
-                  ]
-                }
-              }
-            ],
-            "train_comps": [
-              "soma"
-            ]
-          },
-          "method": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)",
-          "grouping": "h+a_n+c"
-        },
-        {
-          "name": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+a+c",
-          "config": {
-            "cell": "Traub",
-            "form": "hybrid",
-            "data": {
-              "target": "traub19",
-              "current_type": "train",
-              "dt": 0.01,
-              "current_params": {
-                "duration": 9000
-              },
-              "stim": "soma"
-            },
-            "groups": [
-              {
-                "gates": [
-                  "H",
                   "A",
                   "C"
                 ],
@@ -842,11 +462,65 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)",
-          "grouping": "h+a+c"
+          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "grouping": "a+c",
+          "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+c_n+a",
+          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+a)",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "current_type": "train",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 9000
+              },
+              "stim": "soma"
+            },
+            "groups": [
+              {
+                "gates": [
+                  "H",
+                  "A"
+                ],
+                "compressor": "pca",
+                "d": 1,
+                "rhs": "sindy",
+                "compressor_params": {},
+                "rhs_params": {
+                  "library_specs": [
+                    {
+                      "type": "traub_gate_forward"
+                    },
+                    {
+                      "type": "traub_gate_backward"
+                    },
+                    {
+                      "type": "traub_gate_forward_product"
+                    },
+                    {
+                      "type": "traub_gate_backward_product"
+                    },
+                    {
+                      "type": "basis"
+                    }
+                  ]
+                }
+              }
+            ],
+            "train_comps": [
+              "soma"
+            ]
+          },
+          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "grouping": "h+a",
+          "fit": "traub19soma-train(duration=9000)"
+        },
+        {
+          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -888,46 +562,18 @@
                     }
                   ]
                 }
-              },
-              {
-                "gates": [
-                  "N",
-                  "A"
-                ],
-                "compressor": "pca",
-                "d": 1,
-                "rhs": "sindy",
-                "compressor_params": {},
-                "rhs_params": {
-                  "library_specs": [
-                    {
-                      "type": "traub_gate_forward"
-                    },
-                    {
-                      "type": "traub_gate_backward"
-                    },
-                    {
-                      "type": "traub_gate_forward_product"
-                    },
-                    {
-                      "type": "traub_gate_backward_product"
-                    },
-                    {
-                      "type": "basis"
-                    }
-                  ]
-                }
               }
             ],
             "train_comps": [
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)",
-          "grouping": "h+c_n+a"
+          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "grouping": "h+c",
+          "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n_a+c",
+          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -969,6 +615,383 @@
                     }
                   ]
                 }
+              }
+            ],
+            "train_comps": [
+              "soma"
+            ]
+          },
+          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "grouping": "h+n",
+          "fit": "traub19soma-train(duration=9000)"
+        },
+        {
+          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=n+a)",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "current_type": "train",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 9000
+              },
+              "stim": "soma"
+            },
+            "groups": [
+              {
+                "gates": [
+                  "N",
+                  "A"
+                ],
+                "compressor": "pca",
+                "d": 1,
+                "rhs": "sindy",
+                "compressor_params": {},
+                "rhs_params": {
+                  "library_specs": [
+                    {
+                      "type": "traub_gate_forward"
+                    },
+                    {
+                      "type": "traub_gate_backward"
+                    },
+                    {
+                      "type": "traub_gate_forward_product"
+                    },
+                    {
+                      "type": "traub_gate_backward_product"
+                    },
+                    {
+                      "type": "basis"
+                    }
+                  ]
+                }
+              }
+            ],
+            "train_comps": [
+              "soma"
+            ]
+          },
+          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "grouping": "n+a",
+          "fit": "traub19soma-train(duration=9000)"
+        },
+        {
+          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=n+c)",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "current_type": "train",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 9000
+              },
+              "stim": "soma"
+            },
+            "groups": [
+              {
+                "gates": [
+                  "N",
+                  "C"
+                ],
+                "compressor": "pca",
+                "d": 1,
+                "rhs": "sindy",
+                "compressor_params": {},
+                "rhs_params": {
+                  "library_specs": [
+                    {
+                      "type": "traub_gate_forward"
+                    },
+                    {
+                      "type": "traub_gate_backward"
+                    },
+                    {
+                      "type": "traub_gate_forward_product"
+                    },
+                    {
+                      "type": "traub_gate_backward_product"
+                    },
+                    {
+                      "type": "basis"
+                    }
+                  ]
+                }
+              }
+            ],
+            "train_comps": [
+              "soma"
+            ]
+          },
+          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "grouping": "n+c",
+          "fit": "traub19soma-train(duration=9000)"
+        },
+        {
+          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+a_n+c)",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "current_type": "train",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 9000
+              },
+              "stim": "soma"
+            },
+            "groups": [
+              {
+                "gates": [
+                  "H",
+                  "A"
+                ],
+                "compressor": "pca",
+                "d": 1,
+                "rhs": "sindy",
+                "compressor_params": {},
+                "rhs_params": {
+                  "library_specs": [
+                    {
+                      "type": "traub_gate_forward"
+                    },
+                    {
+                      "type": "traub_gate_backward"
+                    },
+                    {
+                      "type": "traub_gate_forward_product"
+                    },
+                    {
+                      "type": "traub_gate_backward_product"
+                    },
+                    {
+                      "type": "basis"
+                    }
+                  ]
+                }
+              },
+              {
+                "gates": [
+                  "N",
+                  "C"
+                ],
+                "compressor": "pca",
+                "d": 1,
+                "rhs": "sindy",
+                "compressor_params": {},
+                "rhs_params": {
+                  "library_specs": [
+                    {
+                      "type": "traub_gate_forward"
+                    },
+                    {
+                      "type": "traub_gate_backward"
+                    },
+                    {
+                      "type": "traub_gate_forward_product"
+                    },
+                    {
+                      "type": "traub_gate_backward_product"
+                    },
+                    {
+                      "type": "basis"
+                    }
+                  ]
+                }
+              }
+            ],
+            "train_comps": [
+              "soma"
+            ]
+          },
+          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "grouping": "h+a_n+c",
+          "fit": "traub19soma-train(duration=9000)"
+        },
+        {
+          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+a+c)",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "current_type": "train",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 9000
+              },
+              "stim": "soma"
+            },
+            "groups": [
+              {
+                "gates": [
+                  "H",
+                  "A",
+                  "C"
+                ],
+                "compressor": "pca",
+                "d": 1,
+                "rhs": "sindy",
+                "compressor_params": {},
+                "rhs_params": {
+                  "library_specs": [
+                    {
+                      "type": "traub_gate_forward"
+                    },
+                    {
+                      "type": "traub_gate_backward"
+                    },
+                    {
+                      "type": "traub_gate_forward_product"
+                    },
+                    {
+                      "type": "traub_gate_backward_product"
+                    },
+                    {
+                      "type": "basis"
+                    }
+                  ]
+                }
+              }
+            ],
+            "train_comps": [
+              "soma"
+            ]
+          },
+          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "grouping": "h+a+c",
+          "fit": "traub19soma-train(duration=9000)"
+        },
+        {
+          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+c_n+a)",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "current_type": "train",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 9000
+              },
+              "stim": "soma"
+            },
+            "groups": [
+              {
+                "gates": [
+                  "H",
+                  "C"
+                ],
+                "compressor": "pca",
+                "d": 1,
+                "rhs": "sindy",
+                "compressor_params": {},
+                "rhs_params": {
+                  "library_specs": [
+                    {
+                      "type": "traub_gate_forward"
+                    },
+                    {
+                      "type": "traub_gate_backward"
+                    },
+                    {
+                      "type": "traub_gate_forward_product"
+                    },
+                    {
+                      "type": "traub_gate_backward_product"
+                    },
+                    {
+                      "type": "basis"
+                    }
+                  ]
+                }
+              },
+              {
+                "gates": [
+                  "N",
+                  "A"
+                ],
+                "compressor": "pca",
+                "d": 1,
+                "rhs": "sindy",
+                "compressor_params": {},
+                "rhs_params": {
+                  "library_specs": [
+                    {
+                      "type": "traub_gate_forward"
+                    },
+                    {
+                      "type": "traub_gate_backward"
+                    },
+                    {
+                      "type": "traub_gate_forward_product"
+                    },
+                    {
+                      "type": "traub_gate_backward_product"
+                    },
+                    {
+                      "type": "basis"
+                    }
+                  ]
+                }
+              }
+            ],
+            "train_comps": [
+              "soma"
+            ]
+          },
+          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "grouping": "h+c_n+a",
+          "fit": "traub19soma-train(duration=9000)"
+        },
+        {
+          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n_a+c)",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "current_type": "train",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 9000
+              },
+              "stim": "soma"
+            },
+            "groups": [
+              {
+                "gates": [
+                  "H",
+                  "N"
+                ],
+                "compressor": "pca",
+                "d": 1,
+                "rhs": "sindy",
+                "compressor_params": {},
+                "rhs_params": {
+                  "library_specs": [
+                    {
+                      "type": "traub_gate_forward"
+                    },
+                    {
+                      "type": "traub_gate_backward"
+                    },
+                    {
+                      "type": "traub_gate_forward_product"
+                    },
+                    {
+                      "type": "traub_gate_backward_product"
+                    },
+                    {
+                      "type": "basis"
+                    }
+                  ]
+                }
               },
               {
                 "gates": [
@@ -1004,11 +1027,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)",
-          "grouping": "h+n_a+c"
+          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "grouping": "h+n_a+c",
+          "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+a",
+          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+a)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -1057,11 +1081,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)",
-          "grouping": "h+n+a"
+          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "grouping": "h+n+a",
+          "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -1110,11 +1135,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)",
-          "grouping": "h+n+c"
+          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "grouping": "h+n+c",
+          "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).n+a+c",
+          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=n+a+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -1163,11 +1189,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)",
-          "grouping": "n+a+c"
+          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "grouping": "n+a+c",
+          "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+a+c",
+          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+a+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -1217,8 +1244,9 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)",
-          "grouping": "h+n+a+c"
+          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "grouping": "h+n+a+c",
+          "fit": "traub19soma-train(duration=9000)"
         }
       ],
       "series": {
@@ -1262,120 +1290,120 @@
       },
       "pairs": [
         {
-          "model": "kam.a+c",
+          "model": "kam(grouping=a+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+a",
+          "model": "kam(grouping=h+a)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+c",
+          "model": "kam(grouping=h+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+n",
+          "model": "kam(grouping=h+n)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.n+a",
+          "model": "kam(grouping=n+a)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.n+c",
+          "model": "kam(grouping=n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+a_n+c",
+          "model": "kam(grouping=h+a_n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+a+c",
+          "model": "kam(grouping=h+a+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+c_n+a",
+          "model": "kam(grouping=h+c_n+a)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+n_a+c",
+          "model": "kam(grouping=h+n_a+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+n+a",
+          "model": "kam(grouping=h+n+a)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+n+c",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.n+a+c",
+          "model": "kam(grouping=n+a+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+n+a+c",
+          "model": "kam(grouping=h+n+a+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).a+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=a+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+a",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+a)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).n+a",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=n+a)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+a_n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+a_n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+a+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+a+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+c_n+a",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+c_n+a)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n_a+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n_a+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+a",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+a)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).n+a+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=n+a+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+a+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+a+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         }
       ],
       "benches": [],
-      "declared": "models: [kam.*, sindy(compressor=pca)-fit-traub19soma-train(duration=9000).*]\nsim:\n  - traub1-kistler(mean=0,sigma=20)\n"
+      "declared": "models:\n  - kam(grouping=a+c)\n  - kam(grouping=h+a)\n  - kam(grouping=h+c)\n  - kam(grouping=h+n)\n  - kam(grouping=n+a)\n  - kam(grouping=n+c)\n  - kam(grouping=h+a_n+c)\n  - kam(grouping=h+a+c)\n  - kam(grouping=h+c_n+a)\n  - kam(grouping=h+n_a+c)\n  - kam(grouping=h+n+a)\n  - kam(grouping=h+n+c)\n  - kam(grouping=n+a+c)\n  - kam(grouping=h+n+a+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=a+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+a)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=n+a)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=n+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+a_n+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+a+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+c_n+a)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n_a+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+a)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=n+a+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+a+c)\nsim:\n  - traub1-kistler(mean=0,sigma=20)\n"
     },
     {
       "id": "limits-by-current",
@@ -1385,11 +1413,11 @@
       ],
       "methods": [
         "kam",
-        "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)"
+        "sindy(compressor=pca,net=traub19soma,duration=9000)"
       ],
       "models": [
         {
-          "name": "kam.h+n+c",
+          "name": "kam(grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -1411,10 +1439,11 @@
             "train_comps": null
           },
           "method": "kam",
-          "grouping": "h+n+c"
+          "grouping": "h+n+c",
+          "fit": null
         },
         {
-          "name": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -1463,8 +1492,9 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)",
-          "grouping": "h+n+c"
+          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "grouping": "h+n+c",
+          "fit": "traub19soma-train(duration=9000)"
         }
       ],
       "series": {
@@ -1626,56 +1656,56 @@
       },
       "pairs": [
         {
-          "model": "kam.h+n+c",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         },
         {
-          "model": "kam.h+n+c",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub1-kistler(mean=0,sigma=10+15+20)"
         },
         {
-          "model": "kam.h+n+c",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub1-release"
         },
         {
-          "model": "kam.h+n+c",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub1-switch"
         },
         {
-          "model": "kam.h+n+c",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub1-quasi"
         },
         {
-          "model": "kam.h+n+c",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub1-train-seed(duration=2000,seed=1)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-kistler(mean=0,sigma=10+15+20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-release"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-switch"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-quasi"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-train-seed(duration=2000,seed=1)"
         }
       ],
       "benches": [],
-      "declared": "models: [kam.h+n+c, sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c]\nsim:\n  - traub1-steady(duration=300,value=0+2.5+5+7.5+10)\n  - traub1-kistler(mean=0,sigma=10+15+20)\n  - traub1-release\n  - traub1-switch\n  - traub1-quasi\n  - traub1-train-seed(duration=2000,seed=1)\n"
+      "declared": "models:\n  - kam(grouping=h+n+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)\nsim:\n  - traub1-steady(duration=300,value=0+2.5+5+7.5+10)\n  - traub1-kistler(mean=0,sigma=10+15+20)\n  - traub1-release\n  - traub1-switch\n  - traub1-quasi\n  - traub1-train-seed(duration=2000,seed=1)\n"
     },
     {
       "id": "limits-by-net",
@@ -1686,11 +1716,11 @@
       ],
       "methods": [
         "kam",
-        "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)"
+        "sindy(compressor=pca,net=traub19soma,duration=9000)"
       ],
       "models": [
         {
-          "name": "kam.h+n+c",
+          "name": "kam(grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -1712,10 +1742,11 @@
             "train_comps": null
           },
           "method": "kam",
-          "grouping": "h+n+c"
+          "grouping": "h+n+c",
+          "fit": null
         },
         {
-          "name": "kam.h+n",
+          "name": "kam(grouping=h+n)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -1736,10 +1767,11 @@
             "train_comps": null
           },
           "method": "kam",
-          "grouping": "h+n"
+          "grouping": "h+n",
+          "fit": null
         },
         {
-          "name": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -1788,11 +1820,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)",
-          "grouping": "h+n+c"
+          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "grouping": "h+n+c",
+          "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n",
+          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -1840,8 +1873,9 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)",
-          "grouping": "h+n"
+          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "grouping": "h+n",
+          "fit": "traub19soma-train(duration=9000)"
         }
       ],
       "series": {
@@ -1966,72 +2000,72 @@
       },
       "pairs": [
         {
-          "model": "kam.h+n+c",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+n+c",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+n+c",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+n+c",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+n",
+          "model": "kam(grouping=h+n)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+n",
+          "model": "kam(grouping=h+n)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+n",
+          "model": "kam(grouping=h+n)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+n",
+          "model": "kam(grouping=h+n)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         }
       ],
       "benches": [],
-      "declared": "models: [kam.h+n+c, kam.h+n, sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c, sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n]\nsim:\n  - traub1-kistler(mean=0,sigma=20)\n  - traub3-kistler(mean=0,sigma=20)\n  - traub7NaDR-kistler(mean=0,sigma=20)\n  - traub19NaDR-kistler(mean=0,sigma=20)\n"
+      "declared": "models:\n  - kam(grouping=h+n+c)\n  - kam(grouping=h+n)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n)\nsim:\n  - traub1-kistler(mean=0,sigma=20)\n  - traub3-kistler(mean=0,sigma=20)\n  - traub7NaDR-kistler(mean=0,sigma=20)\n  - traub19NaDR-kistler(mean=0,sigma=20)\n"
     },
     {
       "id": "limits-by-fit",
@@ -2041,13 +2075,13 @@
       ],
       "methods": [
         "kam",
-        "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)",
-        "sindy(compressor=pca)-fit-traub1-train(duration=9000)",
-        "sindy(compressor=pca)-fit-traub19c07-train(duration=9000)"
+        "sindy(compressor=pca,net=traub19soma,duration=9000)",
+        "sindy(compressor=pca,net=traub1,duration=9000)",
+        "sindy(compressor=pca,net=traub19c07,duration=9000)"
       ],
       "models": [
         {
-          "name": "kam.h+n+c",
+          "name": "kam(grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -2069,10 +2103,11 @@
             "train_comps": null
           },
           "method": "kam",
-          "grouping": "h+n+c"
+          "grouping": "h+n+c",
+          "fit": null
         },
         {
-          "name": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -2121,11 +2156,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)",
-          "grouping": "h+n+c"
+          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "grouping": "h+n+c",
+          "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca)-fit-traub1-train(duration=9000).h+n+c",
+          "name": "sindy(compressor=pca,net=traub1,duration=9000,grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -2177,11 +2213,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca)-fit-traub1-train(duration=9000)",
-          "grouping": "h+n+c"
+          "method": "sindy(compressor=pca,net=traub1,duration=9000)",
+          "grouping": "h+n+c",
+          "fit": "traub1-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca)-fit-traub19c07-train(duration=9000).h+n+c",
+          "name": "sindy(compressor=pca,net=traub19c07,duration=9000,grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -2230,8 +2267,9 @@
               "c07"
             ]
           },
-          "method": "sindy(compressor=pca)-fit-traub19c07-train(duration=9000)",
-          "grouping": "h+n+c"
+          "method": "sindy(compressor=pca,net=traub19c07,duration=9000)",
+          "grouping": "h+n+c",
+          "fit": "traub19c07-train(duration=9000)"
         }
       ],
       "series": {
@@ -2389,72 +2427,72 @@
       },
       "pairs": [
         {
-          "model": "kam.h+n+c",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+n+c",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+n+c",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+n+c",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub1-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub1,duration=9000,grouping=h+n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub1-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub1,duration=9000,grouping=h+n+c)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub1-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub1,duration=9000,grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub1-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub1,duration=9000,grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19c07-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19c07,duration=9000,grouping=h+n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19c07-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19c07,duration=9000,grouping=h+n+c)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19c07-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19c07,duration=9000,grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19c07-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19c07,duration=9000,grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         }
       ],
       "benches": [],
-      "declared": "models: [kam.h+n+c, sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c, sindy(compressor=pca)-fit-traub1-train(duration=9000).h+n+c, sindy(compressor=pca)-fit-traub19c07-train(duration=9000).h+n+c]\nsim:\n  - traub1-kistler(mean=0,sigma=20)\n  - traub3-kistler(mean=0,sigma=20)\n  - traub7NaDR-kistler(mean=0,sigma=20)\n  - traub19NaDR-kistler(mean=0,sigma=20)\n"
+      "declared": "models:\n  - kam(grouping=h+n+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)\n  - sindy(compressor=pca,net=traub1,duration=9000,grouping=h+n+c)\n  - sindy(compressor=pca,net=traub19c07,duration=9000,grouping=h+n+c)\nsim:\n  - traub1-kistler(mean=0,sigma=20)\n  - traub3-kistler(mean=0,sigma=20)\n  - traub7NaDR-kistler(mean=0,sigma=20)\n  - traub19NaDR-kistler(mean=0,sigma=20)\n"
     },
     {
       "id": "gpu-memory",
@@ -2464,11 +2502,11 @@
       ],
       "methods": [
         "kam",
-        "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)"
+        "sindy(compressor=pca,net=traub19soma,duration=9000)"
       ],
       "models": [
         {
-          "name": "kam.h+n+c",
+          "name": "kam(grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -2490,10 +2528,11 @@
             "train_comps": null
           },
           "method": "kam",
-          "grouping": "h+n+c"
+          "grouping": "h+n+c",
+          "fit": null
         },
         {
-          "name": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -2542,8 +2581,9 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)",
-          "grouping": "h+n+c"
+          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "grouping": "h+n+c",
+          "fit": "traub19soma-train(duration=9000)"
         }
       ],
       "series": {
@@ -2586,11 +2626,11 @@
       },
       "pairs": [
         {
-          "model": "kam.h+n+c",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub19NaDR-steady(duration=100,value=10)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub19NaDR-steady(duration=100,value=10)"
         }
       ],
@@ -2607,8 +2647,8 @@
           "ncu": true
         },
         {
-          "name": "kam.h+n+c@traub19NaDR-steady(duration=100,value=10)",
-          "model": "kam.h+n+c",
+          "name": "kam(grouping=h+n+c)@traub19NaDR-steady(duration=100,value=10)",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub19NaDR-steady(duration=100,value=10)",
           "cells": [
             128,
@@ -2618,8 +2658,8 @@
           "ncu": true
         },
         {
-          "name": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c@traub19NaDR-steady(duration=100,value=10)",
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)@traub19NaDR-steady(duration=100,value=10)",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub19NaDR-steady(duration=100,value=10)",
           "cells": [
             128,
@@ -2629,7 +2669,7 @@
           "ncu": true
         }
       ],
-      "declared": "models: [kam.h+n+c, sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c]\nsim:\n  - traub19NaDR-steady(duration=100,value=10)\nbench:\n  series:\n    - traub19NaDR-steady(duration=100,value=10)\n  cells: [128, 1024, 1048576]\n  ncu: true\n"
+      "declared": "models:\n  - kam(grouping=h+n+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)\nsim:\n  - traub19NaDR-steady(duration=100,value=10)\nbench:\n  series:\n    - traub19NaDR-steady(duration=100,value=10)\n  cells: [128, 1024, 1048576]\n  ncu: true\n"
     },
     {
       "id": "scratch-architecture",
@@ -2639,24 +2679,24 @@
       ],
       "methods": [
         "kam",
-        "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)",
-        "sindy(compressor=pca)-fit-traub7soma-train(duration=9000)",
-        "galerkin(projection=pca)-fit-traub19soma-train(duration=9000)",
-        "galerkin(projection=pca)-fit-traub7soma-train(duration=9000)",
-        "galerkin(projection=current)-fit-traub19soma-train(duration=9000)",
-        "galerkin(projection=current)-fit-traub7soma-train(duration=9000)",
-        "closure(compressor=pca,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000)",
-        "closure(compressor=pca,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000)",
-        "closure(compressor=pca,anchor=false,learn=true)-fit-traub19NaDR-train(duration=9000)",
-        "closure(compressor=pca,anchor=false,learn=true)-fit-traub7NaDR-train(duration=9000)",
-        "closure(compressor=kam,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000)",
-        "closure(compressor=kam,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000)",
-        "closure(compressor=kam,anchor=true,learn=false)-fit-traub19NaDR-train(duration=9000)",
-        "closure(compressor=kam,anchor=true,learn=false)-fit-traub7NaDR-train(duration=9000)"
+        "sindy(compressor=pca,net=traub19soma,duration=9000)",
+        "sindy(compressor=pca,net=traub7soma,duration=9000)",
+        "galerkin(projection=pca,net=traub19soma)",
+        "galerkin(projection=pca,net=traub7soma)",
+        "galerkin(projection=current,net=traub19soma)",
+        "galerkin(projection=current,net=traub7soma)",
+        "closure(compressor=pca,anchor=false,learn=false,net=traub19NaDR)",
+        "closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)",
+        "closure(compressor=pca,anchor=false,learn=true,net=traub19NaDR)",
+        "closure(compressor=pca,anchor=false,learn=true,net=traub7NaDR)",
+        "closure(compressor=kam,anchor=false,learn=false,net=traub19NaDR)",
+        "closure(compressor=kam,anchor=false,learn=false,net=traub7NaDR)",
+        "closure(compressor=kam,anchor=true,learn=false,net=traub19NaDR)",
+        "closure(compressor=kam,anchor=true,learn=false,net=traub7NaDR)"
       ],
       "models": [
         {
-          "name": "kam.h+n+c",
+          "name": "kam(grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -2678,10 +2718,11 @@
             "train_comps": null
           },
           "method": "kam",
-          "grouping": "h+n+c"
+          "grouping": "h+n+c",
+          "fit": null
         },
         {
-          "name": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -2730,11 +2771,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000)",
-          "grouping": "h+n+c"
+          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "grouping": "h+n+c",
+          "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca)-fit-traub7soma-train(duration=9000).h+n+c",
+          "name": "sindy(compressor=pca,net=traub7soma,duration=9000,grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -2792,11 +2834,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca)-fit-traub7soma-train(duration=9000)",
-          "grouping": "h+n+c"
+          "method": "sindy(compressor=pca,net=traub7soma,duration=9000)",
+          "grouping": "h+n+c",
+          "fit": "traub7soma-train(duration=9000)"
         },
         {
-          "name": "galerkin(projection=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "name": "galerkin(projection=pca,net=traub19soma)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -2829,11 +2872,12 @@
               "soma"
             ]
           },
-          "method": "galerkin(projection=pca)-fit-traub19soma-train(duration=9000)",
-          "grouping": "h+n+c"
+          "method": "galerkin(projection=pca,net=traub19soma)",
+          "grouping": "h+n+c",
+          "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "galerkin(projection=pca)-fit-traub7soma-train(duration=9000).h+n+c",
+          "name": "galerkin(projection=pca,net=traub7soma)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -2875,11 +2919,12 @@
               "soma"
             ]
           },
-          "method": "galerkin(projection=pca)-fit-traub7soma-train(duration=9000)",
-          "grouping": "h+n+c"
+          "method": "galerkin(projection=pca,net=traub7soma)",
+          "grouping": "h+n+c",
+          "fit": "traub7soma-train(duration=9000)"
         },
         {
-          "name": "galerkin(projection=current)-fit-traub19soma-train(duration=9000).h+n+c",
+          "name": "galerkin(projection=current,net=traub19soma)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -2912,11 +2957,12 @@
               "soma"
             ]
           },
-          "method": "galerkin(projection=current)-fit-traub19soma-train(duration=9000)",
-          "grouping": "h+n+c"
+          "method": "galerkin(projection=current,net=traub19soma)",
+          "grouping": "h+n+c",
+          "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "galerkin(projection=current)-fit-traub7soma-train(duration=9000).h+n+c",
+          "name": "galerkin(projection=current,net=traub7soma)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -2958,11 +3004,12 @@
               "soma"
             ]
           },
-          "method": "galerkin(projection=current)-fit-traub7soma-train(duration=9000)",
-          "grouping": "h+n+c"
+          "method": "galerkin(projection=current,net=traub7soma)",
+          "grouping": "h+n+c",
+          "fit": "traub7soma-train(duration=9000)"
         },
         {
-          "name": "closure(compressor=pca,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "name": "closure(compressor=pca,anchor=false,learn=false,net=traub19NaDR)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -3018,11 +3065,12 @@
               "c11"
             ]
           },
-          "method": "closure(compressor=pca,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000)",
-          "grouping": "h+n+c"
+          "method": "closure(compressor=pca,anchor=false,learn=false,net=traub19NaDR)",
+          "grouping": "h+n+c",
+          "fit": "traub19NaDR-train(duration=9000)"
         },
         {
-          "name": "closure(compressor=pca,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "name": "closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -3087,11 +3135,12 @@
               "c11"
             ]
           },
-          "method": "closure(compressor=pca,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000)",
-          "grouping": "h+n+c"
+          "method": "closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)",
+          "grouping": "h+n+c",
+          "fit": "traub7NaDR-train(duration=9000)"
         },
         {
-          "name": "closure(compressor=pca,anchor=false,learn=true)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "name": "closure(compressor=pca,anchor=false,learn=true,net=traub19NaDR)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -3147,11 +3196,12 @@
               "c11"
             ]
           },
-          "method": "closure(compressor=pca,anchor=false,learn=true)-fit-traub19NaDR-train(duration=9000)",
-          "grouping": "h+n+c"
+          "method": "closure(compressor=pca,anchor=false,learn=true,net=traub19NaDR)",
+          "grouping": "h+n+c",
+          "fit": "traub19NaDR-train(duration=9000)"
         },
         {
-          "name": "closure(compressor=pca,anchor=false,learn=true)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "name": "closure(compressor=pca,anchor=false,learn=true,net=traub7NaDR)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -3216,11 +3266,12 @@
               "c11"
             ]
           },
-          "method": "closure(compressor=pca,anchor=false,learn=true)-fit-traub7NaDR-train(duration=9000)",
-          "grouping": "h+n+c"
+          "method": "closure(compressor=pca,anchor=false,learn=true,net=traub7NaDR)",
+          "grouping": "h+n+c",
+          "fit": "traub7NaDR-train(duration=9000)"
         },
         {
-          "name": "closure(compressor=kam,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "name": "closure(compressor=kam,anchor=false,learn=false,net=traub19NaDR)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -3276,11 +3327,12 @@
               "c11"
             ]
           },
-          "method": "closure(compressor=kam,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000)",
-          "grouping": "h+n+c"
+          "method": "closure(compressor=kam,anchor=false,learn=false,net=traub19NaDR)",
+          "grouping": "h+n+c",
+          "fit": "traub19NaDR-train(duration=9000)"
         },
         {
-          "name": "closure(compressor=kam,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "name": "closure(compressor=kam,anchor=false,learn=false,net=traub7NaDR)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -3345,11 +3397,12 @@
               "c11"
             ]
           },
-          "method": "closure(compressor=kam,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000)",
-          "grouping": "h+n+c"
+          "method": "closure(compressor=kam,anchor=false,learn=false,net=traub7NaDR)",
+          "grouping": "h+n+c",
+          "fit": "traub7NaDR-train(duration=9000)"
         },
         {
-          "name": "closure(compressor=kam,anchor=true,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "name": "closure(compressor=kam,anchor=true,learn=false,net=traub19NaDR)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -3405,11 +3458,12 @@
               "c11"
             ]
           },
-          "method": "closure(compressor=kam,anchor=true,learn=false)-fit-traub19NaDR-train(duration=9000)",
-          "grouping": "h+n+c"
+          "method": "closure(compressor=kam,anchor=true,learn=false,net=traub19NaDR)",
+          "grouping": "h+n+c",
+          "fit": "traub19NaDR-train(duration=9000)"
         },
         {
-          "name": "closure(compressor=kam,anchor=true,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "name": "closure(compressor=kam,anchor=true,learn=false,net=traub7NaDR)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -3474,8 +3528,9 @@
               "c11"
             ]
           },
-          "method": "closure(compressor=kam,anchor=true,learn=false)-fit-traub7NaDR-train(duration=9000)",
-          "grouping": "h+n+c"
+          "method": "closure(compressor=kam,anchor=true,learn=false,net=traub7NaDR)",
+          "grouping": "h+n+c",
+          "fit": "traub7NaDR-train(duration=9000)"
         }
       ],
       "series": {
@@ -3754,428 +3809,428 @@
       },
       "pairs": [
         {
-          "model": "kam.h+n+c",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+n+c",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+n+c",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+n+c",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam.h+n+c",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "kam.h+n+c",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "kam.h+n+c",
+          "model": "kam(grouping=h+n+c)",
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub7soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub7soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub7soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub7soma,duration=9000,grouping=h+n+c)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub7soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub7soma,duration=9000,grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub7soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub7soma,duration=9000,grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub7soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub7soma,duration=9000,grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub7soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub7soma,duration=9000,grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub7soma-train(duration=9000).h+n+c",
+          "model": "sindy(compressor=pca,net=traub7soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         },
         {
-          "model": "galerkin(projection=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=pca,net=traub19soma)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "galerkin(projection=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=pca,net=traub19soma)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "galerkin(projection=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=pca,net=traub19soma)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "galerkin(projection=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=pca,net=traub19soma)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "galerkin(projection=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=pca,net=traub19soma)",
           "series": "traub7NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "galerkin(projection=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=pca,net=traub19soma)",
           "series": "traub19NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "galerkin(projection=pca)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=pca,net=traub19soma)",
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         },
         {
-          "model": "galerkin(projection=pca)-fit-traub7soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=pca,net=traub7soma)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "galerkin(projection=pca)-fit-traub7soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=pca,net=traub7soma)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "galerkin(projection=pca)-fit-traub7soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=pca,net=traub7soma)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "galerkin(projection=pca)-fit-traub7soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=pca,net=traub7soma)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "galerkin(projection=pca)-fit-traub7soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=pca,net=traub7soma)",
           "series": "traub7NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "galerkin(projection=pca)-fit-traub7soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=pca,net=traub7soma)",
           "series": "traub19NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "galerkin(projection=pca)-fit-traub7soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=pca,net=traub7soma)",
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         },
         {
-          "model": "galerkin(projection=current)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=current,net=traub19soma)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "galerkin(projection=current)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=current,net=traub19soma)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "galerkin(projection=current)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=current,net=traub19soma)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "galerkin(projection=current)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=current,net=traub19soma)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "galerkin(projection=current)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=current,net=traub19soma)",
           "series": "traub7NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "galerkin(projection=current)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=current,net=traub19soma)",
           "series": "traub19NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "galerkin(projection=current)-fit-traub19soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=current,net=traub19soma)",
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         },
         {
-          "model": "galerkin(projection=current)-fit-traub7soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=current,net=traub7soma)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "galerkin(projection=current)-fit-traub7soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=current,net=traub7soma)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "galerkin(projection=current)-fit-traub7soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=current,net=traub7soma)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "galerkin(projection=current)-fit-traub7soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=current,net=traub7soma)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "galerkin(projection=current)-fit-traub7soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=current,net=traub7soma)",
           "series": "traub7NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "galerkin(projection=current)-fit-traub7soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=current,net=traub7soma)",
           "series": "traub19NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "galerkin(projection=current)-fit-traub7soma-train(duration=9000).h+n+c",
+          "model": "galerkin(projection=current,net=traub7soma)",
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=false,net=traub19NaDR)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=false,net=traub19NaDR)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=false,net=traub19NaDR)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=false,net=traub19NaDR)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=false,net=traub19NaDR)",
           "series": "traub7NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=false,net=traub19NaDR)",
           "series": "traub19NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=false,net=traub19NaDR)",
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)",
           "series": "traub7NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)",
           "series": "traub19NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)",
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=true)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=true,net=traub19NaDR)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=true)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=true,net=traub19NaDR)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=true)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=true,net=traub19NaDR)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=true)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=true,net=traub19NaDR)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=true)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=true,net=traub19NaDR)",
           "series": "traub7NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=true)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=true,net=traub19NaDR)",
           "series": "traub19NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=true)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=true,net=traub19NaDR)",
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=true)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=true,net=traub7NaDR)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=true)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=true,net=traub7NaDR)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=true)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=true,net=traub7NaDR)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=true)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=true,net=traub7NaDR)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=true)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=true,net=traub7NaDR)",
           "series": "traub7NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=true)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=true,net=traub7NaDR)",
           "series": "traub19NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "closure(compressor=pca,anchor=false,learn=true)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=pca,anchor=false,learn=true,net=traub7NaDR)",
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         },
         {
-          "model": "closure(compressor=kam,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=false,learn=false,net=traub19NaDR)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=false,learn=false,net=traub19NaDR)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=false,learn=false,net=traub19NaDR)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=false,learn=false,net=traub19NaDR)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=false,learn=false,net=traub19NaDR)",
           "series": "traub7NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=false,learn=false,net=traub19NaDR)",
           "series": "traub19NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=false,learn=false,net=traub19NaDR)",
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         },
         {
-          "model": "closure(compressor=kam,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=false,learn=false,net=traub7NaDR)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=false,learn=false,net=traub7NaDR)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=false,learn=false,net=traub7NaDR)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=false,learn=false,net=traub7NaDR)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=false,learn=false,net=traub7NaDR)",
           "series": "traub7NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=false,learn=false,net=traub7NaDR)",
           "series": "traub19NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=false,learn=false,net=traub7NaDR)",
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         },
         {
-          "model": "closure(compressor=kam,anchor=true,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=true,learn=false,net=traub19NaDR)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=true,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=true,learn=false,net=traub19NaDR)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=true,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=true,learn=false,net=traub19NaDR)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=true,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=true,learn=false,net=traub19NaDR)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=true,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=true,learn=false,net=traub19NaDR)",
           "series": "traub7NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=true,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=true,learn=false,net=traub19NaDR)",
           "series": "traub19NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=true,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=true,learn=false,net=traub19NaDR)",
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         },
         {
-          "model": "closure(compressor=kam,anchor=true,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=true,learn=false,net=traub7NaDR)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=true,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=true,learn=false,net=traub7NaDR)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=true,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=true,learn=false,net=traub7NaDR)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=true,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=true,learn=false,net=traub7NaDR)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=true,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=true,learn=false,net=traub7NaDR)",
           "series": "traub7NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=true,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=true,learn=false,net=traub7NaDR)",
           "series": "traub19NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "closure(compressor=kam,anchor=true,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c",
+          "model": "closure(compressor=kam,anchor=true,learn=false,net=traub7NaDR)",
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         }
       ],
       "benches": [],
-      "declared": "models:\n  - kam.h+n+c\n  - sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c\n  - sindy(compressor=pca)-fit-traub7soma-train(duration=9000).h+n+c\n  - galerkin(projection=pca)-fit-traub19soma-train(duration=9000).h+n+c\n  - galerkin(projection=pca)-fit-traub7soma-train(duration=9000).h+n+c\n  - galerkin(projection=current)-fit-traub19soma-train(duration=9000).h+n+c\n  - galerkin(projection=current)-fit-traub7soma-train(duration=9000).h+n+c\n  - closure(compressor=pca,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c\n  - closure(compressor=pca,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c\n  - closure(compressor=pca,anchor=false,learn=true)-fit-traub19NaDR-train(duration=9000).h+n+c\n  - closure(compressor=pca,anchor=false,learn=true)-fit-traub7NaDR-train(duration=9000).h+n+c\n  - closure(compressor=kam,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c\n  - closure(compressor=kam,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c\n  - closure(compressor=kam,anchor=true,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c\n  - closure(compressor=kam,anchor=true,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c\nsim:\n  - traub1-kistler(mean=0,sigma=20)\n  - traub3-kistler(mean=0,sigma=20)\n  - traub7NaDR-kistler(mean=0,sigma=20)\n  - traub19NaDR-kistler(mean=0,sigma=20)\n  - traub7NaDR-kistler(mean=15,sigma=20)\n  - traub19NaDR-kistler(mean=15,sigma=20)\n  - traub1-steady(duration=300,value=0+2.5+5+7.5+10)\n"
+      "declared": "models:\n  - kam(grouping=h+n+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)\n  - sindy(compressor=pca,net=traub7soma,duration=9000,grouping=h+n+c)\n  - galerkin(projection=pca,net=traub19soma)\n  - galerkin(projection=pca,net=traub7soma)\n  - galerkin(projection=current,net=traub19soma)\n  - galerkin(projection=current,net=traub7soma)\n  - closure(compressor=pca,anchor=false,learn=false,net=traub19NaDR)\n  - closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)\n  - closure(compressor=pca,anchor=false,learn=true,net=traub19NaDR)\n  - closure(compressor=pca,anchor=false,learn=true,net=traub7NaDR)\n  - closure(compressor=kam,anchor=false,learn=false,net=traub19NaDR)\n  - closure(compressor=kam,anchor=false,learn=false,net=traub7NaDR)\n  - closure(compressor=kam,anchor=true,learn=false,net=traub19NaDR)\n  - closure(compressor=kam,anchor=true,learn=false,net=traub7NaDR)\nsim:\n  - traub1-kistler(mean=0,sigma=20)\n  - traub3-kistler(mean=0,sigma=20)\n  - traub7NaDR-kistler(mean=0,sigma=20)\n  - traub19NaDR-kistler(mean=0,sigma=20)\n  - traub7NaDR-kistler(mean=15,sigma=20)\n  - traub19NaDR-kistler(mean=15,sigma=20)\n  - traub1-steady(duration=300,value=0+2.5+5+7.5+10)\n"
     },
     {
       "id": "test",
@@ -4185,12 +4240,12 @@
       ],
       "methods": [
         "kam",
-        "sindy(compressor=pca)-fit-traub19soma-train(duration=1000)",
-        "sindy(compressor=ae)-fit-traub19soma-train(duration=1000)"
+        "sindy(compressor=pca,net=traub19soma,duration=1000)",
+        "sindy(compressor=ae,net=traub19soma,duration=1000)"
       ],
       "models": [
         {
-          "name": "kam.h+n_a+c",
+          "name": "kam(grouping=h+n_a+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -4222,10 +4277,11 @@
             "train_comps": null
           },
           "method": "kam",
-          "grouping": "h+n_a+c"
+          "grouping": "h+n_a+c",
+          "fit": null
         },
         {
-          "name": "sindy(compressor=pca)-fit-traub19soma-train(duration=1000).h+n_a+c",
+          "name": "sindy(compressor=pca,net=traub19soma,duration=1000,grouping=h+n_a+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -4302,11 +4358,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca)-fit-traub19soma-train(duration=1000)",
-          "grouping": "h+n_a+c"
+          "method": "sindy(compressor=pca,net=traub19soma,duration=1000)",
+          "grouping": "h+n_a+c",
+          "fit": "traub19soma-train(duration=1000)"
         },
         {
-          "name": "sindy(compressor=ae)-fit-traub19soma-train(duration=1000).h+n_a+c",
+          "name": "sindy(compressor=ae,net=traub19soma,duration=1000,grouping=h+n_a+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -4383,8 +4440,9 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=ae)-fit-traub19soma-train(duration=1000)",
-          "grouping": "h+n_a+c"
+          "method": "sindy(compressor=ae,net=traub19soma,duration=1000)",
+          "grouping": "h+n_a+c",
+          "fit": "traub19soma-train(duration=1000)"
         }
       ],
       "series": {
@@ -4432,15 +4490,15 @@
       },
       "pairs": [
         {
-          "model": "kam.h+n_a+c",
+          "model": "kam(grouping=h+n_a+c)",
           "series": "traub19NaDR-steady(duration=100,value=0+10)"
         },
         {
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=1000).h+n_a+c",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=1000,grouping=h+n_a+c)",
           "series": "traub19NaDR-steady(duration=100,value=0+10)"
         },
         {
-          "model": "sindy(compressor=ae)-fit-traub19soma-train(duration=1000).h+n_a+c",
+          "model": "sindy(compressor=ae,net=traub19soma,duration=1000,grouping=h+n_a+c)",
           "series": "traub19NaDR-steady(duration=100,value=0+10)"
         }
       ],
@@ -4455,8 +4513,8 @@
           "ncu": true
         },
         {
-          "name": "kam.h+n_a+c@traub19NaDR-steady(duration=100,value=0+10)",
-          "model": "kam.h+n_a+c",
+          "name": "kam(grouping=h+n_a+c)@traub19NaDR-steady(duration=100,value=0+10)",
+          "model": "kam(grouping=h+n_a+c)",
           "series": "traub19NaDR-steady(duration=100,value=0+10)",
           "cells": [
             1024
@@ -4464,8 +4522,8 @@
           "ncu": true
         },
         {
-          "name": "sindy(compressor=pca)-fit-traub19soma-train(duration=1000).h+n_a+c@traub19NaDR-steady(duration=100,value=0+10)",
-          "model": "sindy(compressor=pca)-fit-traub19soma-train(duration=1000).h+n_a+c",
+          "name": "sindy(compressor=pca,net=traub19soma,duration=1000,grouping=h+n_a+c)@traub19NaDR-steady(duration=100,value=0+10)",
+          "model": "sindy(compressor=pca,net=traub19soma,duration=1000,grouping=h+n_a+c)",
           "series": "traub19NaDR-steady(duration=100,value=0+10)",
           "cells": [
             1024
@@ -4473,7 +4531,7 @@
           "ncu": true
         }
       ],
-      "declared": "models: [kam.h+n_a+c, sindy(compressor=pca)-fit-traub19soma-train(duration=1000).h+n_a+c, sindy(compressor=ae)-fit-traub19soma-train(duration=1000).h+n_a+c]\nsim:\n  - traub19NaDR-steady(duration=100,value=0+10)\nbench:\n  series:\n    - traub19NaDR-steady(duration=100,value=0+10)\n  models: [kam.h+n_a+c, sindy(compressor=pca)-fit-traub19soma-train(duration=1000).h+n_a+c]\n  cells: [1024]\n  ncu: true\n"
+      "declared": "models:\n  - kam(grouping=h+n_a+c)\n  - sindy(compressor=pca,net=traub19soma,duration=1000,grouping=h+n_a+c)\n  - sindy(compressor=ae,net=traub19soma,duration=1000,grouping=h+n_a+c)\nsim:\n  - traub19NaDR-steady(duration=100,value=0+10)\nbench:\n  series:\n    - traub19NaDR-steady(duration=100,value=0+10)\n  models:\n    - kam(grouping=h+n_a+c)\n    - sindy(compressor=pca,net=traub19soma,duration=1000,grouping=h+n_a+c)\n  cells: [1024]\n  ncu: true\n"
     }
   ]
 }

@@ -116,7 +116,7 @@ export function pointsOf(series: Pick<PlanSeries, 'spec' | 'sweep'>): { name: st
     input: { spec: { ...spec, current_params: { ...spec.current_params, [sweep.param]: value } } },
   }));
 }
-/** 宣言のモデル 1 つ。name は `<仕方>.<群分け>`、method と grouping はその仕方と群分けの名前。 */
+/** 宣言のモデル 1 つ。name はモデルの関数の呼び出し、method はそこから群分けの引数を除いたもの、grouping は群分けの名前。 */
 export type PlanModel = { name: string; method: string; grouping: string; config: SurrogateConfig };
 /** 宣言の GPU の実測 1 つ。model が null なら元のモデル。 */
 export type PlanBench = { name: string; model: string | null; series: string; cells: number[]; ncu: boolean };

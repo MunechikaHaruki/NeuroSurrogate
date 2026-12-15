@@ -4,7 +4,7 @@ import { hashOf, inputKey } from '../../shared/hash.ts';
 import { pointsOf } from '../../shared/spec.ts';
 import { modelSpec, partSpec, resolved, stale, simSpec, trainKey } from './resolve.ts';
 import { EXPERIMENTS, withTraining } from './schema/experiments.ts';
-import { build, catalogOf } from './schema/schema.ts';
+import { build } from './schema/schema.ts';
 
 /** 宣言の models の 1 行と同じ書き方の、モデルの上書き。 */
 const L = {
@@ -17,7 +17,6 @@ const L = {
 const TRAIN = { input: { spec: { target: 'traub19', current_type: 'train', dt: 0.01, current_params: { duration: 9000 } } } };
 /** 学習器を組む。KAM は学習データを持たない。 */
 const learner = (name: keyof typeof L) => learnerOf(L[name], name === 'kam' ? [] : [TRAIN]);
-const F = '-fit-traub19soma-train(duration=9000)';
 /** ここだけのネットの表。 */
 const NETS = {
   traub1: { target: 'traub19', comps: ['soma'] as [string], stim: 'soma', replace_targets: ['soma'] as [string] },
@@ -39,18 +38,27 @@ const CURRENTS = fnsOf(
   },
   'resolve.test',
 );
-const LEARNERS = fnsOf(
+/** ここだけのモデルの関数の表。 */
+const MODELS = fnsOf(
   {
-    kam: { cell: 'Traub', form: 'hybrid', compressor: 'kam', d: 1, rhs: 'kam' },
-    'pca-sindy': { cell: 'Traub', form: 'hybrid', compressor: 'pca', d: 1, rhs: 'sindy' },
+    kam: { cell: 'Traub', form: 'hybrid', grouping: 'h+n', compressor: 'kam', d: 1, rhs: 'kam' },
+    'pca-sindy': {
+      cell: 'Traub',
+      form: 'hybrid',
+      grouping: 'h+n',
+      compressor: 'pca',
+      d: 1,
+      rhs: 'sindy',
+      fit: { net: 'traub19soma', current: 'train(duration=9000)' },
+    },
   },
   'resolve.test',
 );
 const SMALL = build(
   'resolve.test',
   'x',
-  { description: 'd', models: ['kam.h+n', `pca-sindy${F}.h+n`], sim: [STEADY], bench: { series: [STEADY], cells: [4], ncu: false } },
-  catalogOf('resolve.test', ['kam.h+n', `pca-sindy${F}.h+n`], LEARNERS, CURRENTS, NETS),
+  { description: 'd', models: ['kam', 'pca-sindy'], sim: [STEADY], bench: { series: [STEADY], cells: [4], ncu: false } },
+  MODELS,
   CURRENTS,
   NETS,
 );

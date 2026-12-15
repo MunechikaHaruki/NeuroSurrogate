@@ -2,7 +2,7 @@
 // config/models.json はモデル 1 つ（models/。細胞と形の正本）、config/parts.json は学習器 1 つ（parts/。群のゲートは群分けが、学習の入力は学習の電流が決める）、
 // config/sim.json は系列 1 本の骨組み（sim/<系列>/<モデル>/。評価の系列も学習の系列も同じ形。値は宣言の名前と電流の関数が埋める）。骨組みはそれぞれ 1 つだけで、宣言の名前と関数の表から値を組んで重ねる。
 // 差分は JSON Merge Patch（RFC 7386：オブジェクトは欄ごとに重ね、null はその欄を消し、ほかは置き換える。そのため null という値は差分で書けない）で順に当て、当てた結果を送る形の型で確かめる（書ける欄は送る形が決める）。
-// 学習器と電流は宣言の関数の表（learners・currents）から、名前に書いた呼び出しで組む（learnerFromName・inputOf）。掃引（どの電流パラメータをどの値で振るか）は送る形に無く、電流の段でパラメータの値を並びにして書く。
+// モデルと電流は宣言の関数の表（models・currents）から、名前に書いた呼び出しで組む（modelOf・inputOf）。掃引（どの電流パラメータをどの値で振るか）は送る形に無く、電流の段でパラメータの値を並びにして書く。
 // テスト専用のモデルは隣の test-models.ts が持つ。形は ../../../shared/spec.ts。綴りの確かめはここと、pytest が Python のドメインに当てて見る（remote/tests/test_surrogate.py）。
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
@@ -13,7 +13,7 @@ import type { Group, PlanSeries, SurrogateConfig } from '../../../shared/spec.ts
  * 送る spec では、掃引の点ごとの入力（run の置き場の inputs/<鍵>/）と、範囲（列の名前の @ の後ろ）に分かれる。 */
 export type Series = PlanSeries;
 
-/** モデル 1 つの宣言。name はモデルの名前（実験の中の `<学習器の名前>.<群分け>` かテストの名前）で、同一性には入らない。config は群ごとの学習器の設定と、それらを組む形。 */
+/** モデル 1 つの宣言。name はモデルの名前（実験の中のモデルの関数の呼び出しかテストの名前）で、同一性には入らない。config は群ごとの学習器の設定と、それらを組む形。 */
 export type ModelDecl = { name: string; config: SurrogateConfig };
 
 /** 宣言を形に当てる。誤りはどこの何かが分かる一文にする。 */
@@ -122,7 +122,7 @@ export type Part = {
 
 const MODELS = config('models.json');
 const PARTS = config('parts.json');
-/** 学習の入力の骨組み。値は学習の電流への差分（学習器の名前の学習データ）が埋める。 */
+/** 学習の入力の骨組み。値は学習の電流への差分（モデルの関数の学習データ）が埋める。 */
 const FIT = { input: { spec: null } };
 /** 項ライブラリを使う右辺の項ライブラリ。群のゲートのレート α_x・β_x とその潜在倍と、基底（V、潜在、定数、form=sindy なら流入電流）。ゲートは学習のときに群のゲートへ絞る（Python の model.py の _own_rates）。 */
 const LIBRARY = [
@@ -151,7 +151,7 @@ export function partOf(parts: Patch, train: Patch[] = [], where = '', label = '�
     train.length > 0 ? parsed(FitFile, `${at} の学習の系列${shown({}, train)}`, train.reduce(patched, FIT)) : null;
   const { gates: _, ...group } = part.group;
   if (group.rhs === 'kam' && fit) throw new Error(`${at}：KAM は学習しないので学習データを持たない`);
-  if (group.rhs !== 'kam' && !fit) throw new Error(`${at}：学習する学習器は学習データ（-fit-）を書く`);
+  if (group.rhs !== 'kam' && !fit) throw new Error(`${at}：学習する学習器は学習データ（fit）を書く`);
   if (group.rhs === 'kam' && group.compressor !== 'kam') throw new Error(`${at}：rhs kam は compressor も kam にする`);
   if (group.compressor === 'kam' && group.rhs !== 'kam' && group.rhs !== 'closure')
     throw new Error(`${at}：compressor kam の rhs は kam か closure（KAM ＋ 補正）`);
@@ -172,7 +172,7 @@ export function partOf(parts: Patch, train: Patch[] = [], where = '', label = '�
 export const ModelPatch = z.looseObject({ parts: Patch.optional() });
 export type ModelPatch = z.infer<typeof ModelPatch>;
 
-/** モデルの上書きを学習器の値にする。train は学習の入力への差分（学習器の名前の学習データ）。 */
+/** モデルの上書きを学習器の値にする。train は学習の入力への差分（モデルの関数の学習データ）。 */
 export function learnerOf(entry: ModelPatch, train: Patch[] = [], where = ''): Part {
   const { parts = {}, ...models } = entry;
   return partOf(parts, train, where, JSON.stringify(entry), models);
@@ -182,7 +182,7 @@ export function learnerOf(entry: ModelPatch, train: Patch[] = [], where = ''): P
 const USES_LIBRARY = ['sindy', 'closure'];
 
 // ---- 関数の表と呼び出し
-// 宣言の学習器の段 learners と電流の段 currents は、どちらも「関数の表」。鍵は `<名前>(<引数>, …)`（引数が無ければ `<名前>`）、値は本体で、本体の中の `$<引数>` の値が呼び出しの値に置き換わる。
+// 宣言のモデルの段 models と電流の段 currents は、どちらも「関数の表」。鍵は `<名前>(<引数>, …)`（引数が無ければ `<名前>`）、値は本体で、本体の中の `$<引数>` の値が呼び出しの値に置き換わる。
 // 呼び出しは `<名前>(<引数>=<値>,…)`（引数が無ければ `<名前>`）と書き、引数は宣言の順に全部書く（省略しない。空白は入れない）。値は数・真偽・語、並びは + でつなぐ（1 つだけなら末尾に +）。
 
 /** 関数 1 つ。params は引数の名前（宣言の順）、body は本体。 */
@@ -205,8 +205,8 @@ export function fnsOf(table: Record<string, unknown>, where: string): Fns {
     if (fns[m.name!]) throw new Error(`${where}：関数 ${m.name} が二つある`);
     const used = new Set(
       JSON.stringify(body)
-        .match(/"\$[a-z_]+"/g)
-        ?.map(t => t.slice(2, -1)) ?? [],
+        .match(/\$[a-z_]+/g)
+        ?.map(t => t.slice(1)) ?? [],
     );
     const missing = params.filter(p => !used.has(p));
     const extra = [...used].filter(p => !params.includes(p));
@@ -227,7 +227,7 @@ function valueText(value: unknown, where: string): string {
     return value.length === 1 ? `${value[0]}+` : value.join('+');
   }
   if (typeof value === 'number' || typeof value === 'boolean') return String(value);
-  if (typeof value === 'string' && /^[a-z0-9_]+$/.test(value)) return value;
+  if (typeof value === 'string' && /^[A-Za-z0-9_]+$/.test(value)) return value;
   throw new Error(`${where}：値 ${JSON.stringify(value)} は名前に書けない`);
 }
 /** valueText の逆。 */
@@ -242,9 +242,10 @@ function valueOf(text: string): unknown {
   return scalar(text);
 }
 
-/** 本体の `$<引数>` を値に置き換える。 */
+/** 本体の `$<引数>` を値に置き換える。値まるごとの `$<引数>` は値そのものに、文の中の `$<引数>`（`train(duration=$duration)`）は名前に書く形の値に。 */
 function substituted(body: unknown, args: Record<string, unknown>): unknown {
-  if (typeof body === 'string' && body.startsWith('$')) return args[body.slice(1)];
+  if (typeof body === 'string' && /^\$[a-z_]+$/.test(body)) return args[body.slice(1)];
+  if (typeof body === 'string') return body.replace(/\$([a-z_]+)/g, (_, k: string) => valueText(args[k], body));
   if (Array.isArray(body)) return body.map(b => substituted(b, args));
   if (body && typeof body === 'object')
     return Object.fromEntries(Object.entries(body).map(([k, v]) => [k, substituted(v, args)]));
@@ -303,54 +304,65 @@ function netOf(key: string, nets: Nets, where: string): z.infer<typeof NetBody> 
   return net;
 }
 
-/** 学習データの名前の形：`<ネットの鍵>-<電流の関数の呼び出し>`（評価の系列の名前と同じ形）。 */
-const FIT_NAME = /^(?<net>[A-Za-z0-9]+)-(?<current>.+)$/;
+// ---- モデルの関数
+// 宣言のモデルの段 models は関数の表で、本体はモデル 1 つの全部：細胞 cell と形 form、群分け grouping（群の中のゲートは +、群どうしは _。h+n_a+c）、
+// 学習器の圧縮器 compressor・潜在の本数 d・右辺 rhs とその設定、学習データ fit（ネットの鍵 net と、教師電流の電流の関数の呼び出し current）。学習しない KAM は fit を持たない。
+// 実験はモデルを関数の呼び出しで引き、呼び出しがそのままモデルの名前になる。
 
-/** 学習器の名前を読む。`<学習器の関数の呼び出し>[-fit-<ネットの鍵>-<電流の関数の呼び出し>]`。
- * 学習器の関数の本体は、モデルの細胞 cell と形 form と、学習器の group で、項ライブラリを持たない右辺には library_specs を外す。学習する学習器は学習データをいつも書き、学習しない KAM は書かない。
- * 学習データはネットの細胞・抜き出す区画・注入する区画で回し、学習に使う区画はネットの置き換える区画（圧縮と右辺はその区画のゲートの軌道で、閉包の補正はその区画の膜電位で学ぶ）。 */
-export function learnerFromName(
-  name: string,
-  learners: Fns,
-  currents: Fns,
-  nets: Nets,
-  where = '',
-): { model: ModelPatch; train: Patch[] } {
-  const [head, fit] = name.split('-fit-') as [string, string | undefined];
-  const { cell, form, ...group } = called(head, learners, where).value as Record<string, unknown> & {
-    rhs?: string;
-    rhs_params?: Record<string, unknown>;
-  };
+/** モデルの関数の本体。grouping は群分けの名前（引数から入ると + で分かれた並びになるので、+ でつなぎ直す）。 */
+const ModelBody = z.strictObject({
+  cell: z.string(),
+  form: z.enum(['hybrid', 'sindy']),
+  grouping: z.union([z.string(), z.array(z.string()).nonempty()]).transform(g => (Array.isArray(g) ? g.join('+') : g)),
+  compressor: z.string(),
+  d: z.number().int().positive(),
+  rhs: z.string(),
+  compressor_params: z.record(z.string(), z.unknown()).optional(),
+  rhs_params: z.record(z.string(), z.unknown()).optional(),
+  fit: z.strictObject({ net: z.string(), current: z.string() }).optional(),
+});
+
+/** 宣言のモデル 1 つ。name はモデルの関数の呼び出し、method は呼び出しから群分けの引数を除いたもの（群分けを引数に持たなければ呼び出しのまま。画面の行の名前と、学習器の置き場の名前）、
+ * grouping は群分けの名前、fit は学習データの `<ネットの鍵>-<電流の関数の呼び出し>`（学習の系列の名前。学習しない KAM は null）。 */
+export type ModelOf = ModelDecl & { method: string; grouping: string; fit: string | null };
+
+/** モデルの関数の呼び出しを値にする。学習データは鍵の細胞・抜き出す区画・注入する区画で教師電流を回し、学習には鍵の置き換える区画の全部を使う。項ライブラリを持たない右辺には library_specs を外す。 */
+export function modelOf(call: string, models: Fns, currents: Fns, nets: Nets, where = ''): ModelOf {
+  const { fn, args, value } = called(call, models, where);
+  const body = parsed(ModelBody, `${where}モデル ${call}`, value);
+  const { cell, form, grouping, fit, ...group } = body;
   const rhs_params = { ...(group.rhs_params ?? {}) };
-  if (!USES_LIBRARY.includes(group.rhs ?? '')) rhs_params.library_specs = null;
+  if (!USES_LIBRARY.includes(group.rhs)) rhs_params.library_specs = null;
   const patch = { ...group, rhs_params };
-  if (fit === undefined) return { model: { cell, form, parts: { group: patch } }, train: [] };
-  const m = FIT_NAME.exec(fit)?.groups;
-  if (!m) throw new Error(`${where}学習器の名前 ${name} の学習データ ${fit} が <ネットの鍵>-<電流> でない`);
-  const net = netOf(m.net!, nets, `${where}学習データの `);
-  const current = called(m.current!, currents, `${where}学習データの電流 `).value as Record<string, unknown>;
-  const spec = { target: net.target, ...(net.comps ? { comps: net.comps } : {}), stim: net.stim, ...current };
-  return { model: { cell, form, parts: { group: patch, train_comps: net.replace_targets } }, train: [{ input: { spec } }] };
+  let train: Patch[] = [];
+  let parts: Record<string, unknown> = { group: patch };
+  if (fit) {
+    const net = netOf(fit.net, nets, `${where}モデル ${call} の学習データの `);
+    const current = called(fit.current, currents, `${where}モデル ${call} の教師電流 `).value as Record<string, unknown>;
+    const spec = { target: net.target, ...(net.comps ? { comps: net.comps } : {}), stim: net.stim, ...current };
+    train = [{ input: { spec } }];
+    parts = { ...parts, train_comps: net.replace_targets };
+  }
+  const part = learnerOf({ cell, form, parts }, train, `${where}モデル ${call} の `);
+  const rest = fn.params.filter(p => p !== 'grouping');
+  const method = !fn.params.includes('grouping')
+    ? call
+    : rest.length === 0
+      ? fn.name
+      : `${fn.name}(${rest.map(p => `${p}=${valueText(args[p], call)}`).join(',')})`;
+  return { ...modelFrom(call, part, grouping), method, grouping, fit: fit ? `${fit.net}-${fit.current}` : null };
 }
 
-/** 学習器の名前の学習データが呼ぶ電流の関数の名前。学習データを持たなければ undefined。 */
-export function fitCurrentFnOf(method: string): string | undefined {
-  const fit = method.split('-fit-')[1];
-  return fit ? FIT_NAME.exec(fit)?.groups?.current?.split('(')[0] : undefined;
+/** モデルの関数の呼び出しの学習データが引くネットの鍵と電流の関数の名前（使わない鍵と電流の関数を見つけるため）。 */
+export function fitRefsOf(fit: string | null): { net?: string; current?: string } {
+  if (!fit) return {};
+  const cut = fit.indexOf('-');
+  return { net: fit.slice(0, cut), current: fit.slice(cut + 1).split('(')[0] };
 }
 
-/** 学習器の名前の学習データが引くネットの鍵。学習データを持たなければ undefined。 */
-export function fitNetOf(method: string): string | undefined {
-  const fit = method.split('-fit-')[1];
-  return fit ? FIT_NAME.exec(fit)?.groups?.net : undefined;
-}
-
-/** 学習器の名前の学習データの部分（`-fit-` の後ろ）から、学習の系列の名前 `fit.<ネットの鍵>-<電流の関数の呼び出し>` を付ける。 */
-export function trainSeriesName(method: string): string {
-  const fit = method.split('-fit-')[1];
-  const m = fit ? FIT_NAME.exec(fit)?.groups : undefined;
-  if (!m) throw new Error(`${method} は学習データを持たない`);
-  return `fit.${m.net}-${m.current}`;
+/** 学習の系列の名前 `fit.<ネットの鍵>-<電流の関数の呼び出し>`。 */
+export function trainSeriesName(fit: string): string {
+  return `fit.${fit}`;
 }
 
 /** ゲートの群分けを全部並べる。2 つ以上のゲートを入れた群だけを、群の中は `+`、群の間は `_` でつないで名前にし（例 h+n_a+c）、全部が 1 つずつの分け方は除く。減らす状態の少ない順、同じなら名前の順。 */
@@ -471,7 +483,7 @@ export function inputOf(name: string, nets: Nets, currents: Fns, where = ''): { 
   return { name, series: { spec, sweep, replace_targets } };
 }
 
-/** モデルの学習の系列。学習用の電流（config.data）を単発で回す入力で、その元のモデルの run が学習器の学習データになる。モデルはこの系列では回さない（学習の電流で確かめたい実験は sim に系列として書く）ので、置き換える区画は学習に使う区画を形の上で持つだけ。名前は呼ぶ側が学習器の名前から付ける（trainSeriesName）。 */
+/** モデルの学習の系列。学習用の電流（config.data）を単発で回す入力で、その元のモデルの run が学習器の学習データになる。モデルはこの系列では回さない（学習の電流で確かめたい実験は sim に系列として書く）ので、置き換える区画は学習に使う区画を形の上で持つだけ。名前は呼ぶ側がモデルの学習データから付ける（trainSeriesName）。 */
 export function trainSeries(config: SurrogateConfig): Series {
   if (!config.data) throw new Error('学習しない KAM は学習の系列を持たない');
   if (!config.train_comps) throw new Error('学習の系列は学習に使う区画を持つ');

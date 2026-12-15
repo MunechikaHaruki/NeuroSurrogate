@@ -27,12 +27,12 @@
 
   /** 図にする実験とモデルと入力。 */
   const EXPERIMENT = 'limits-by-current';
-  const MODEL = 'sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c';
+  const MODEL = 'sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)';
   const STEADY = 'traub1-steady(duration=300,value=0+2.5+5+7.5+10)';
   /** 膜電位を重ねて見せる、定常電流の掃引の点の値 [μA/cm²]。 */
   const SHOWN_CURRENT = 7.5;
   /** 列の名前 → スライドでの呼び名。 */
-  const LABELS: Record<string, string> = { 'kam.h+n+c': 'KAM', 'sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c': 'PCA + SINDy' };
+  const LABELS: Record<string, string> = { 'kam(grouping=h+n+c)': 'KAM', 'sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)': 'PCA + SINDy' };
 
   /** 定常電流の膜電位を描く範囲 [ms]（1 発ごとのずれが見えればよい）。 */
   const STEADY_WINDOW: [number, number] = [0, 100];
@@ -64,9 +64,9 @@
   ];
   /** 補正の図で並べる列と呼び名（補正は 7 区画の細胞で学んだもの）。 */
   const CLOSURE_LABELS: Record<string, string> = {
-    'kam.h+n+c': 'KAM',
-    'sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c': 'PCA + SINDy',
-    'closure(compressor=pca,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c': 'Galerkin + 補正',
+    'kam(grouping=h+n+c)': 'KAM',
+    'sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)': 'PCA + SINDy',
+    'closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)': 'Galerkin + 補正',
   };
   /** 列の呼び名。 */
   const labelOf = (m: string) => LABELS[m] ?? CLOSURE_LABELS[m] ?? m;
@@ -232,7 +232,7 @@
   }
 
   /** 棒の下に置く、モデルの短い呼び名。 */
-  const SHORT: Record<string, string> = { 'kam.h+n+c': 'KAM', 'sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c': 'SINDy' };
+  const SHORT: Record<string, string> = { 'kam(grouping=h+n+c)': 'KAM', 'sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)': 'SINDy' };
   /** 1 細胞あたりの VRAM の内訳。 */
   const STATE = '持ち越す状態';
   const KERNEL = 'カーネルのコードと定数';
