@@ -1,14 +1,17 @@
 <!-- スライド kam-on-traub（../kam-on-traub.svx）が置く図。図の名前 name を受け、その場で計算する図を描く：入力の電流は inputs.svelte、
-  Traub で KAM を試す群分けと比較は comparison.svelte（both は比べを左、群分けを右に並べる）。群分けと比較は、スライドに収まるよう左に図と表、右に操作欄を置く。 -->
+  Traub で KAM を試す群分けと比較は comparison.svelte、群分けごとの i-f カーブは ifcurve.svelte（both は比べを左、群分けを右に並べる）。群分けと比較は、スライドに収まるよう左に図と表、右に操作欄を置く。 -->
 <script lang="ts">
   import Inputs from './inputs.svelte';
   import Comparison from './comparison.svelte';
+  import IfCurve from './ifcurve.svelte';
 
   let { name }: { name: string } = $props();
 </script>
 
 {#if name === 'inputs'}
   <Inputs />
+{:else if name === 'if'}
+  <div class="if"><IfCurve /></div>
 {:else if name === 'both'}
   <div class="both">
     <div class="pane"><Comparison name="comparison" /></div>
@@ -23,6 +26,10 @@
 {/if}
 
 <style>
+  .if {
+    font-size: 0.75em;
+    --plot-height: 420;
+  }
   /* 比べ（左）と群分け（右）を 1 枚に並べる */
   .both {
     display: grid;

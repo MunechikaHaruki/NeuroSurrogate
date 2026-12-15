@@ -56,12 +56,14 @@
   // ---- 区画と密度（図1・表3）----
   /** 密度の列。DENSITY の行と同じ並び（Na, Ca, DR, A, AHP, C）で、K の 4 つは見出しをまとめる。 */
   const COLUMNS = ['Na', 'Ca', 'DR', 'A', 'AHP', 'C'];
+  /** 列ごとの電流に掛かるゲートの積（式(2)・表1）。見出しの下の段に置く。 */
+  const GATES = ['m²h', 's²r', 'n', 'ab', 'q', 'c'];
   /** 図の座標（viewBox）。幅 W が置いた幅 STRUCTURE_SHOWN [cqw] にあたる。 */
   const STRUCTURE_SHOWN = 38;
   const W = 500;
   const U = W / STRUCTURE_SHOWN; // 1cqw にあたる座標
   const FONT = TEXT * U;
-  const TOP = 2.6 * FONT;
+  const TOP = 3.7 * FONT;
   const ROW = 1.3 * U;
   const H = TOP + 19 * ROW + 2.2 * FONT;
   const STRIP_X = 142;
@@ -204,15 +206,19 @@
 {/snippet}
 
 {#snippet structure()}
-  <svg viewBox="0 0 {W} {H}" style="width: {STRUCTURE_SHOWN}cqw; display: block" role="img" aria-label="19 区画の列と、区画ごとの電流の密度">
+  <svg viewBox="0 0 {W} {H}" style="width: {STRUCTURE_SHOWN}cqw; display: block" role="img" aria-label="19 区画の列と、区画ごとの最大コンダクタンス">
     <g font-size={FONT} fill={PALETTE.ink}>
       <!-- 見出し：K の 4 つはまとめる -->
-      <text x={COLUMN_X + COLUMN_W * 0.5} y={TOP - 1.4 * FONT} text-anchor="middle">Na</text>
-      <text x={COLUMN_X + COLUMN_W * 1.5} y={TOP - 1.4 * FONT} text-anchor="middle">Ca</text>
-      <text x={COLUMN_X + COLUMN_W * 4} y={TOP - 1.4 * FONT} text-anchor="middle">K</text>
-      <line x1={COLUMN_X + COLUMN_W * 2 + 6} x2={COLUMN_X + COLUMN_W * 6 - 6} y1={TOP - 1.15 * FONT} y2={TOP - 1.15 * FONT} stroke={PALETTE.ink} stroke-width="1.5" />
+      <text x={COLUMN_X + COLUMN_W * 0.5} y={TOP - 2.5 * FONT} text-anchor="middle">Na</text>
+      <text x={COLUMN_X + COLUMN_W * 1.5} y={TOP - 2.5 * FONT} text-anchor="middle">Ca</text>
+      <text x={COLUMN_X + COLUMN_W * 4} y={TOP - 2.5 * FONT} text-anchor="middle">K</text>
+      <line x1={COLUMN_X + COLUMN_W * 2 + 6} x2={COLUMN_X + COLUMN_W * 6 - 6} y1={TOP - 2.25 * FONT} y2={TOP - 2.25 * FONT} stroke={PALETTE.ink} stroke-width="1.5" />
       {#each COLUMNS.slice(2) as column, j (column)}
-        <text x={COLUMN_X + COLUMN_W * (j + 2.5)} y={TOP - 0.25 * FONT} text-anchor="middle">{column}</text>
+        <text x={COLUMN_X + COLUMN_W * (j + 2.5)} y={TOP - 1.35 * FONT} text-anchor="middle">{column}</text>
+      {/each}
+      <!-- 見出しの下の段：その電流に掛かるゲート -->
+      {#each GATES as gates, j (gates)}
+        <text x={COLUMN_X + COLUMN_W * (j + 0.5)} y={TOP - 0.25 * FONT} text-anchor="middle" font-style="italic">{gates}</text>
       {/each}
       <!-- 細胞体の行の地 -->
       <rect x={STRIP_X - 26} y={rowY(SOMA)} width={W - STRIP_X + 26} height={ROW} fill={PALETTE.line} opacity="0.6" />
