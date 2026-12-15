@@ -4,7 +4,7 @@ import { hashOf, inputKey } from '../../shared/hash.ts';
 import { pointsOf } from '../../shared/spec.ts';
 import { modelSpec, partSpec, resolved, stale, simSpec, trainKey } from './resolve.ts';
 import { EXPERIMENTS, withTraining } from './schema/experiments.ts';
-import { build } from './schema/schema.ts';
+import { build, catalogOf } from './schema/schema.ts';
 
 /** 宣言の models の 1 行と同じ書き方の、モデルの上書き。 */
 const KAM_PART = { group: { compressor: 'kam', rhs: 'kam', rhs_params: { library_specs: null } } };
@@ -16,14 +16,19 @@ const L = {
 };
 
 /** ここだけの小さな実験 x（学習の系列を足す前）。特定の動きはこれで確かめ、宣言（EXPERIMENTS）は全部の実験に共通の規則だけに使う（宣言の条件を変えても落ちないように）。 */
-const STEADY = 'traub1-steady-in.soma-sub.soma';
-const SMALL = build('resolve.test', 'x', {
-  description: 'd',
-  models: [L.kam, L['pca-sindy']],
-  groupings: ['h+n'],
-  sim: [{ sweep: { value: [0, 10] } }],
-  bench: { series: [STEADY], cells: [4], ncu: false },
-});
+const STEADY = 'traub1-two-in.soma-sub.soma';
+/** ここだけの電流の段。 */
+const CURRENTS = {
+  one: { current_type: 'lin&steady', current_params: { duration: 300, silence_duration: 10 } },
+  two: { current_type: 'lin&steady', current_params: { duration: 300, silence_duration: 10, value: [0, 10] } },
+};
+const SMALL = build(
+  'resolve.test',
+  'x',
+  { description: 'd', models: ['kam.h+n', 'pca-sindy.h+n'], sim: [STEADY], bench: { series: [STEADY], cells: [4], ncu: false } },
+  catalogOf('resolve.test', ['kam.h+n', 'pca-sindy.h+n']),
+  CURRENTS,
+);
 
 test('the model hash does not depend on the order the config was written in', () => {
   const train = TESTS._test_hh_sindy;
@@ -91,8 +96,8 @@ test('an experiment holds one file per distinct learner', () => {
 });
 
 test('series that differ only in what they replace send the same input', () => {
-  const soma = inputOf({ input: { spec: { target: 'traub19' } } }).series;
-  const all = inputOf({ input: { spec: { target: 'traub19' } }, model: { replace_targets: ['soma', 'c00'] } }).series;
+  const soma = inputOf('traub19-one-in.soma-sub.soma', CURRENTS).series;
+  const all = inputOf('traub19-one-in.soma-sub.soma+c00', CURRENTS).series;
   const [a, b] = [soma, all].map(s => simSpec(pointsOf(s)[0].input, s.replace_targets, 't'));
   if (a.kind !== 'sim' || b.kind !== 'sim') throw new Error('sim でない');
   expect(a.input).toEqual(b.input);
@@ -100,19 +105,17 @@ test('series that differ only in what they replace send the same input', () => {
 });
 
 test('a sweep opens into one input per value, named <param>=<value>, and a series without one is the single point', () => {
-  const swept = inputOf({ sweep: { value: [0, 2.5] } }).series;
+  const swept = inputOf(STEADY, CURRENTS).series;
   expect(pointsOf(swept).map(p => [p.name, p.input.spec.current_params.value])).toEqual([
     ['value=0', 0],
-    ['value=2.5', 2.5],
+    ['value=10', 10],
   ]);
-  expect(pointsOf(inputOf({}).series).map(p => p.name)).toEqual(['single']);
+  expect(pointsOf(inputOf('traub1-one-in.soma-sub.soma', CURRENTS).series).map(p => p.name)).toEqual(['single']);
   const paths = Object.keys(resolved(withTraining(SMALL)));
   expect(paths.filter(p => p.includes(`/sim/${STEADY}/original/`))).toEqual([
     `x/sim/${STEADY}/original/value=0.json`,
     `x/sim/${STEADY}/original/value=10.json`,
   ]);
-  expect(() => inputOf({ sweep: { value: [0], sigma: [1] } })).toThrow();
-  expect(() => inputOf({ sweep: { duration: [100] } })).toThrow(/current_params/);
   expect(() => partOf({ sweep: { value: [0] } })).toThrow();
 });
 
@@ -163,29 +166,14 @@ test('a learner is named from what it holds, and its compressor and right-hand s
   expect(() => learnerOf({ parts: { group: { rhs: 'ude', rhs_params: { library_specs: null } } } })).toThrow(/UDE/);
 });
 
-test('a series is named from what it holds: net with its compartment count, current with the values changed from the base, where it injects and what it replaces', () => {
-  expect(inputOf({}).name).toBe('traub1-steady-in.soma-sub.soma');
-  expect(
-    inputOf({
-      input: { spec: { target: 'traub19', comps: ['c07', 'soma'] } },
-      model: { replace_targets: ['c07', 'soma'] },
-    }).name,
-  ).toBe('traub19.c07+soma-steady-in.soma-sub.c07+soma');
-  expect(() => inputOf({ input: { spec: { target: 'traub19', comps: ['c07'] } } })).toThrow(/comps に入れていない/);
-  expect(inputOf({ input: { spec: { target: 'traub19' } }, model: { replace_targets: ['c05', 'soma'] } }).name).toBe(
-    'traub19-steady-in.soma-sub.c05+soma',
-  );
-  expect(inputOf({ input: { spec: { target: 'traub19', stim: 'c05' } } }).name).toBe('traub19-steady-in.c05-sub.soma');
-  expect(inputOf({ input: { spec: { current_params: { duration: 100 } } } }).name).toBe(
-    'traub1-steady.duration=100-in.soma-sub.soma',
-  );
-  expect(inputOf({ input: { spec: { current_params: { silence_duration: null } } } }).name).toBe(
-    'traub1-steady.silence_duration=none-in.soma-sub.soma',
-  );
-  // 種類が基準と違えば値を全部書く
-  expect(inputOf({ input: { spec: { current_type: 'random&kistler' } }, sweep: { sigma: [10] } }).name).toBe(
-    'traub1-kistler.duration=300.silence_duration=10-in.soma-sub.soma',
-  );
+test('a series is built from its name: net and the compartments it cuts out, a current from the current table, where it injects and what it replaces', () => {
+  const cut = inputOf('traub19.c07+soma-one-in.soma-sub.c07+soma', CURRENTS).series;
+  expect(cut.spec).toMatchObject({ target: 'traub19', comps: ['c07', 'soma'], stim: 'soma', current_type: 'lin&steady', dt: 0.01 });
+  expect(cut.replace_targets).toEqual(['c07', 'soma']);
+  expect(inputOf('traub19-one-in.c05-sub.soma', CURRENTS).series.spec.stim).toBe('c05');
+  expect(() => inputOf('traub19.c07-one-in.soma-sub.c07', CURRENTS)).toThrow(/comps に入れていない/);
+  expect(() => inputOf('traub19-three-in.soma-sub.soma', CURRENTS)).toThrow(/currents に無い/);
+  expect(() => inputOf('traub19-one.duration=100-in.soma-sub.soma', CURRENTS)).toThrow();
   // 学習の系列は fit. を頭に付け、学習器の基準の電流から変えた値を持つ
   expect(Object.keys(withTraining(SMALL).series)[0]).toBe('fit.traub19-train-in.soma-sub.soma');
 });

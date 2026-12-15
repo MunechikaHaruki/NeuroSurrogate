@@ -1,15 +1,17 @@
-// 実験の宣言（config/experiments.yaml）。frontmatter（description）の文書と、実験の並び experiments の文書の二つ。
-// 実験は欄を全部自分で書く。欄の名前は上書きする基準のファイルの名前（models・sim）で、中身はその基準への差分。基準に無いのは群分け groupings、学習データ fits、掃引 sweep、GPU の実測 bench だけ。モデルと系列の名前は中身から付く（learnerName・seriesName）。実験どうしで同じものは YAML のアンカー（&名前・*名前・<<:）で使い回し、ここは上書きの規則を持たない。
-// 書ける欄はここの Setting、差分に書ける欄は送る形（base.ts の型）が決める。実験ごとに、何を回して何を見るかの一文 description を書く（測った数値は書かない）。
+// 実験の宣言（config/experiments.yaml）。frontmatter（description）の文書と、電流の段 currents・学習の段 models・テストの段 experiments を持つ本体の文書の二つ。
+// 学習の段は 1 行が「学習器の名前 × 群分け」の名前で、名前から中身を組む（名前の文法は base.ts の groupName・learnerName。設定は全部名前に出る）。名前は宣言全体で一意。
+// テストの段の実験は、学習の段のモデルを名前で引き、評価の系列 sim（名前。電流は currents の名前で引く）と GPU の実測 bench を持つ。
+// 同じものは YAML のアンカー（&名前・*名前・<<:）で使い回し、ここは上書きの規則を持たない。実験ごとに、何を回して何を見るかの一文 description を書く（測った数値は書かない）。
 // 返すのはモデルと系列を値で持つ解決済みの実験（Plan）だけで、resolve.ts と画面は宣言の形を知らない。
 import { Document as YamlDocument, isScalar, visit } from 'yaml';
 import { z } from 'zod';
 import {
   Patch,
-  SeriesRef,
   groupings,
+  Current,
   inputOf,
-  ModelPatch,
+  type Currents,
+  learnerFromName,
   learnerName,
   learnerOf,
   modelFrom,
@@ -25,28 +27,19 @@ const Cells = z.array(z.number().int().positive().multipleOf(128)).nonempty();
 /** 測った数値の書き方。説明には書かず、結果はビューアが runs から出す。 */
 const MEASURED = /\d\s*(mV|ms|µA|%|回|分|秒)/;
 
-/** 学習データ 1 つ。sim.fit は学習の系列の基準への差分、train_comp は学習する区画。どちらも省けば基準のまま。 */
-const Fit = z.strictObject({ 'sim.fit': Patch.optional(), train_comp: z.string().optional() });
-type Fit = z.infer<typeof Fit>;
+/** 学習の段の 1 行。`<学習器の名前>.<群分け>` か、`<学習器の名前>.{h,n,a,c}`（並べたゲートの全部の群分け）。学習器の名前の文法は base.ts の groupName・learnerName で、名前から中身を組む（learnerFromName）。 */
+const Trained = z.string().regex(/\.(?:[a-z+_]+|\{[a-z,]+\})$/, '<学習器の名前>.<群分け> か <学習器の名前>.{ゲート,…} でない');
 
-/** 実験の欄。description は何を回して何を見るかの一文、models はモデルの基準（config/models.json）への差分の並びで、その parts は学習器の基準（config/parts.json）への差分。
- * fits は学習データの並びで、各要素は学習の系列の基準（config/sim.fit.json）への差分 sim.fit と学習する区画 train_comp（parts.json の train_comp を上書き）。書かなければ基準の 1 つ。
- * 学習する縮約は fits の要素ごとに 1 つずつの学習器になり、KAM は学習しないので最初の要素の 1 つだけ。
- * groupings は群分けの名前の並びか `{ all: ゲート }`（その全部の群分け）、sim は評価の系列の基準（config/sim.json）への差分（電流 input.spec、置き換える区画 model.replace_targets）に掃引 sweep を添えたもの。
- * bench の series は系列の名前（中身から付いたもの）。
- * bench は GPU の実測で、系列 series ごとに元のモデルとモデル models（名前。省けば全部。GPU のカーネルに載らない AE を外すとき書く）を細胞の数 cells で測る（ncu なら Nsight Compute で 1 刻みのカーネルも）。 */
+/** テストの段の実験の欄。description は何を回して何を見るかの一文、models は学習の段のモデルの名前の並び（`<学習器>.*` はその学習器の全部の群分け）。
+ * sim は評価の系列の名前の並び（`<ネット>[.<区画>]-<電流>-in.<区画>-sub.<区画>`。電流は currents の名前。base.ts の inputOf）。
+ * bench は GPU の実測で、系列 series（名前）ごとに元のモデルとモデル models（名前。省けば全部。GPU のカーネルに載らない AE を外すとき書く）を細胞の数 cells で測る（ncu なら Nsight Compute で 1 刻みのカーネルも）。 */
 const Setting = z.strictObject({
   description: z
     .string()
     .min(1)
     .refine(d => !MEASURED.test(d), '説明に測った数値がある（結果はビューアが出す）'),
-  models: z.array(ModelPatch).nonempty(),
-  fits: z.array(Fit).nonempty().optional(),
-  groupings: z.union([
-    z.array(z.string()).nonempty(),
-    z.strictObject({ all: z.array(z.string().length(1)).nonempty() }),
-  ]),
-  sim: z.array(SeriesRef).nonempty(),
+  models: z.array(z.string()).nonempty(),
+  sim: z.array(z.string()).nonempty(),
   bench: z.strictObject({ series: z.array(z.string()).nonempty(), models: z.array(z.string()).nonempty().optional(), cells: Cells, ncu: z.boolean() }).optional(),
 });
 export type Setting = z.infer<typeof Setting>;
@@ -77,48 +70,52 @@ export type Plan = {
 const Document = z.tuple([
   z.strictObject({ description: z.string().min(1) }),
   z.strictObject({
+    currents: z.record(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, '電流の名前は英小文字と数字を - でつなぐ'), Current),
+    models: z.array(Trained).nonempty(),
     experiments: z.record(z.string(), Setting).refine(e => Object.keys(e).length > 0, 'experiments が空'),
   }),
 ]);
 
-/** 学習器の学習データ（学習の電流と学習する区画）が、そのモデルの上書きを基準の学習データで解いたものと同じか。書き方でなく中身で比べる。 */
-function isBase(entry: ModelPatch, part: Part, where: string): boolean {
-  const base = learnerOf(entry, [], `${where}：`);
-  return JSON.stringify([base.data, base.train_comp]) === JSON.stringify([part.data, part.train_comp]);
+/** 学習の段をモデルの並びにする（書いた順）。名前から学習器を組み、組んだ中身から付け直した名前が書いた名前と同じであることを確かめる（同じ中身の書き方は一つだけ）。名前が重なれば投げる。 */
+export function catalogOf(where: string, rows: string[]): Model[] {
+  const models: Model[] = [];
+  for (const [i, row] of rows.entries()) {
+    const at = `${where} の models[${i}] ${row}：`;
+    const cut = row.lastIndexOf('.');
+    const method = row.slice(0, cut);
+    const written = row.slice(cut + 1);
+    const { model, train } = learnerFromName(method, at);
+    const part = learnerOf(model, train, at);
+    const named = learnerName(part, at);
+    if (named !== method) throw new Error(`${at}中身から付く名前は ${named}（書いた名前 ${method} と違う）`);
+    const list = written.startsWith('{') ? groupings(written.slice(1, -1).split(',')) : [written];
+    for (const g of list) {
+      const name = `${method}.${g}`;
+      if (models.some(m => m.name === name)) throw new Error(`${at}モデル ${name} が二つある`);
+      models.push({ ...modelFrom(name, part, g), method, grouping: g });
+    }
+  }
+  return models;
 }
 
-/** モデルの上書きに、学習データの学習する区画を重ねる。 */
-function withFit(entry: ModelPatch, fit: Fit): ModelPatch {
-  if (fit.train_comp === undefined) return entry;
-  return { ...entry, parts: { ...(entry.parts ?? {}), train_comp: fit.train_comp } };
-}
-
-/** 解決済みの実験を組む。回す組は 学習器（仕方 × 学習データ）× 群分け × 系列 の直積。 */
-export function build(where: string, id: string, setting: Setting): Plan {
-  const { description, models: entries, fits = [{}], groupings: grouping, sim, bench } = setting;
-  const groupingList = Array.isArray(grouping) ? grouping : groupings(grouping.all);
+/** 解決済みの実験を組む。catalog は学習の段のモデル。回す組は 引いたモデル × 系列 の直積。 */
+export function build(where: string, id: string, setting: Setting, catalog: Model[], currents: Currents): Plan {
+  const { description, models: names, sim, bench } = setting;
   const series: Record<string, Series> = {};
   for (const ref of sim) {
-    const { name, series: value } = inputOf(ref, `${where}：`);
+    const { name, series: value } = inputOf(ref, currents, `${where}：`);
     if (series[name])
       throw new Error(`${where}：系列 ${name} が二つある（名前は細胞・電流の種類・置き換える区画から付く）`);
     series[name] = value;
   }
-  const models: Model[] = [];
-  const methods: string[] = [];
-  for (const entry of entries) {
-    for (const fit of fits) {
-      const part = learnerOf(withFit(entry, fit), fit['sim.fit'] ? [fit['sim.fit']] : [], `${where}：`);
-      const kam = part.group.rhs === 'kam';
-      if (kam && fit !== fits[0]) continue;
-      const method = fits.length > 1 && !kam && !isBase(entry, part, where) ? `${learnerName(part)}-fit-${part.data.target}-${part.train_comp ?? 'all'}` : learnerName(part);
-      if (methods.includes(method))
-        throw new Error(`${where}：学習器 ${method} が二つある（名前は圧縮器・右辺・潜在の次元と、fits が二つ以上なら基準と違う学習データから付く）`);
-      methods.push(method);
-      for (const g of groupingList) models.push({ ...modelFrom(`${method}.${g}`, part, g), method, grouping: g });
-    }
-  }
-  if (new Set(models.map(m => m.name)).size !== models.length) throw new Error(`${where}：モデルの名前が重なる`);
+  const models = names.flatMap(name => {
+    const found = name.endsWith('.*') ? catalog.filter(m => m.method === name.slice(0, -2)) : catalog.filter(m => m.name === name);
+    if (found.length === 0) throw new Error(`${where}：モデル ${name} が学習の段に無い`);
+    return found;
+  });
+  if (new Set(models.map(m => m.name)).size !== models.length) throw new Error(`${where}：同じモデルを二つ引いている`);
+  const groupingList = [...new Set(models.map(m => m.grouping))];
+  const methods = [...new Set(models.map(m => m.method))];
   const pairs = models.flatMap(m => Object.keys(series).map(s => ({ model: m.name, series: s })));
   const benches: Bench[] = [];
   const measured = bench?.models ?? models.map(m => m.name);
@@ -145,9 +142,23 @@ function yamlOf(fields: unknown): string {
   return doc.toString({ lineWidth: 0, flowCollectionPadding: false });
 }
 
-/** 宣言を解決済みの実験の並びにする（書いた順）。doc は宣言の YAML を読んだ二つの文書。 */
+/** 宣言を解決済みの実験の並びにする（書いた順）。doc は宣言の YAML を読んだ二つの文書。学習の段のモデルで、どの実験も引かないものがあれば投げる。 */
 export function plansOf(doc: unknown): Plan[] {
   const where = 'config/experiments.yaml';
   const [, body] = parsed(Document, where, doc);
-  return Object.entries(body.experiments).map(([id, setting]) => build(`${where} の ${id}`, id, setting));
+  const catalog = catalogOf(where, body.models);
+  const { currents } = body;
+  const defined = Object.entries(currents).map(
+    ([name, c]) => [name, JSON.stringify([c.current_type, Object.entries(c.current_params).sort(([a], [b]) => (a < b ? -1 : 1))])] as const,
+  );
+  for (const [name, text] of defined) {
+    const same = defined.find(([other, t]) => other !== name && t === text);
+    if (same) throw new Error(`${where}：電流 ${name} と ${same[0]} の中身が同じ（同じ電流は一つの名前で）`);
+  }
+  const plans = Object.entries(body.experiments).map(([id, setting]) => build(`${where} の ${id}`, id, setting, catalog, currents));
+  const unused = catalog.filter(m => !plans.some(p => p.models.some(n => n.name === m.name))).map(m => m.name);
+  if (unused.length > 0) throw new Error(`${where}：どの実験も引かないモデル ${unused.join(', ')}`);
+  const idle = Object.keys(currents).filter(c => !plans.some(p => Object.keys(p.series).some(s => s.includes(`-${c}-in.`))));
+  if (idle.length > 0) throw new Error(`${where}：どの系列も引かない電流 ${idle.join(', ')}`);
+  return plans;
 }

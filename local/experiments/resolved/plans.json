@@ -1292,17 +1292,17 @@
             "soma"
           ]
         },
-        "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma": {
+        "traub1-kistler-in.soma-sub.soma": {
           "spec": {
             "target": "traub1",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 0,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "soma"
           },
@@ -1427,119 +1427,119 @@
         },
         {
           "model": "kam.a+c",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "kam.h+a",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "kam.h+c",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "kam.h+n",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "kam.n+a",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "kam.n+c",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "kam.h+a_n+c",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "kam.h+a+c",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "kam.h+c_n+a",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "kam.h+n_a+c",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "kam.h+n+a",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "kam.n+a+c",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "kam.h+n+a+c",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy.a+c",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy.h+a",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy.h+c",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy.h+n",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy.n+a",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy.n+c",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy.h+a_n+c",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy.h+a+c",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy.h+c_n+a",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy.h+n_a+c",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy.h+n+a",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy.n+a+c",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy.h+n+a+c",
-          "series": "traub1-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub1-kistler-in.soma-sub.soma"
         }
       ],
       "benches": [],
-      "declared": "models:\n  - parts:\n      group:\n        compressor: kam\n        rhs: kam\n        rhs_params: {library_specs: null}\n  - parts:\n      group: {compressor: pca}\ngroupings:\n  all: [h, n, a, c]\nsim:\n  - input:\n      spec:\n        current_type: random&kistler\n        current_params: {duration: 2000, mean: 0, seed: 0, sigma: 20}\n"
+      "declared": "models: [kam.*, pca-sindy.*]\nsim: [traub1-kistler-in.soma-sub.soma]\n"
     },
     {
       "id": "limits-by-current",
@@ -1656,8 +1656,8 @@
             "current_type": "lin&steady",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
-              "duration": 300
+              "duration": 300,
+              "silence_duration": 10
             },
             "stim": "soma",
             "comps": [
@@ -1678,16 +1678,16 @@
             "soma"
           ]
         },
-        "traub19.soma-kistler.duration=2000.mean=0.seed=0.silence_duration=10-in.soma-sub.soma": {
+        "traub19.soma-kistler-sigma-in.soma-sub.soma": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 0,
-              "seed": 0
+              "seed": 0,
+              "silence_duration": 10
             },
             "stim": "soma",
             "comps": [
@@ -1706,16 +1706,16 @@
             "soma"
           ]
         },
-        "traub19.soma-release.duration=60.hold=12.silence_duration=10.value=-3.33-in.soma-sub.soma": {
+        "traub19.soma-release-in.soma-sub.soma": {
           "spec": {
             "target": "traub19",
             "current_type": "release",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 60,
-              "value": -3.33,
-              "hold": 12
+              "hold": 12,
+              "silence_duration": 10,
+              "value": -3.33
             },
             "stim": "soma",
             "comps": [
@@ -1727,17 +1727,17 @@
             "soma"
           ]
         },
-        "traub19.soma-switch.after=5.before=-6.67.duration=70.hold=10.silence_duration=10-in.soma-sub.soma": {
+        "traub19.soma-switch-in.soma-sub.soma": {
           "spec": {
             "target": "traub19",
             "current_type": "switch",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
-              "duration": 70,
-              "before": -6.67,
               "after": 5,
-              "hold": 10
+              "before": -6.67,
+              "duration": 70,
+              "hold": 10,
+              "silence_duration": 10
             },
             "stim": "soma",
             "comps": [
@@ -1749,17 +1749,17 @@
             "soma"
           ]
         },
-        "traub19.soma-quasi.amplitude=5.duration=520.mean=5.period=80.silence_duration=10-in.soma-sub.soma": {
+        "traub19.soma-quasi-in.soma-sub.soma": {
           "spec": {
             "target": "traub19",
             "current_type": "periodic&quasi",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
+              "amplitude": 5,
               "duration": 520,
               "mean": 5,
-              "amplitude": 5,
-              "period": 80
+              "period": 80,
+              "silence_duration": 10
             },
             "stim": "soma",
             "comps": [
@@ -1771,7 +1771,7 @@
             "soma"
           ]
         },
-        "traub19.soma-train.duration=2000.seed=1-in.soma-sub.soma": {
+        "traub19.soma-train-seed1-in.soma-sub.soma": {
           "spec": {
             "target": "traub19",
             "current_type": "train",
@@ -1806,23 +1806,23 @@
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.silence_duration=10-in.soma-sub.soma"
+          "series": "traub19.soma-kistler-sigma-in.soma-sub.soma"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.soma-release.duration=60.hold=12.silence_duration=10.value=-3.33-in.soma-sub.soma"
+          "series": "traub19.soma-release-in.soma-sub.soma"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.soma-switch.after=5.before=-6.67.duration=70.hold=10.silence_duration=10-in.soma-sub.soma"
+          "series": "traub19.soma-switch-in.soma-sub.soma"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.soma-quasi.amplitude=5.duration=520.mean=5.period=80.silence_duration=10-in.soma-sub.soma"
+          "series": "traub19.soma-quasi-in.soma-sub.soma"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.soma-train.duration=2000.seed=1-in.soma-sub.soma"
+          "series": "traub19.soma-train-seed1-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy.h+n+c",
@@ -1830,27 +1830,27 @@
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.silence_duration=10-in.soma-sub.soma"
+          "series": "traub19.soma-kistler-sigma-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.soma-release.duration=60.hold=12.silence_duration=10.value=-3.33-in.soma-sub.soma"
+          "series": "traub19.soma-release-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.soma-switch.after=5.before=-6.67.duration=70.hold=10.silence_duration=10-in.soma-sub.soma"
+          "series": "traub19.soma-switch-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.soma-quasi.amplitude=5.duration=520.mean=5.period=80.silence_duration=10-in.soma-sub.soma"
+          "series": "traub19.soma-quasi-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.soma-train.duration=2000.seed=1-in.soma-sub.soma"
+          "series": "traub19.soma-train-seed1-in.soma-sub.soma"
         }
       ],
       "benches": [],
-      "declared": "models:\n  - parts:\n      group:\n        compressor: kam\n        rhs: kam\n        rhs_params: {library_specs: null}\n  - parts:\n      group: {compressor: pca}\ngroupings: [h+n+c]\nsim:\n  - sweep:\n      value: [0, 2.5, 5, 7.5, 10]\n    input:\n      spec:\n        target: traub19\n        comps: [soma]\n  - sweep:\n      sigma: [10, 15, 20]\n    input:\n      spec:\n        target: traub19\n        comps: [soma]\n        current_type: random&kistler\n        current_params: {duration: 2000, mean: 0, seed: 0}\n  - input:\n      spec:\n        target: traub19\n        comps: [soma]\n        current_type: release\n        current_params: {duration: 60, value: -3.33, hold: 12}\n  - input:\n      spec:\n        target: traub19\n        comps: [soma]\n        current_type: switch\n        current_params: {duration: 70, before: -6.67, after: 5, hold: 10}\n  - input:\n      spec:\n        target: traub19\n        comps: [soma]\n        current_type: periodic&quasi\n        current_params: {duration: 520, mean: 5, amplitude: 5, period: 80}\n  - input:\n      spec:\n        target: traub19\n        comps: [soma]\n        current_type: train\n        current_params: {silence_duration: null, duration: 2000, seed: 1}\n"
+      "declared": "models: [kam.h+n+c, pca-sindy.h+n+c]\nsim: [traub19.soma-steady-in.soma-sub.soma, traub19.soma-kistler-sigma-in.soma-sub.soma, traub19.soma-release-in.soma-sub.soma, traub19.soma-switch-in.soma-sub.soma, traub19.soma-quasi-in.soma-sub.soma, traub19.soma-train-seed1-in.soma-sub.soma]\n"
     },
     {
       "id": "limits-by-net",
@@ -2042,17 +2042,17 @@
             "soma"
           ]
         },
-        "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma": {
+        "traub19.soma-kistler-in.soma-sub.soma": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 0,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "soma",
             "comps": [
@@ -2064,17 +2064,17 @@
             "soma"
           ]
         },
-        "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07": {
+        "traub19.c07-kistler-in.c07-sub.c07": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 0,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "c07",
             "comps": [
@@ -2086,17 +2086,17 @@
             "c07"
           ]
         },
-        "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09": {
+        "traub19.c09-kistler-in.c09-sub.c09": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 0,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "c09",
             "comps": [
@@ -2108,17 +2108,17 @@
             "c09"
           ]
         },
-        "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma": {
+        "traub19.c07+soma-kistler-in.soma-sub.c07+soma": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 0,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "soma",
             "comps": [
@@ -2132,17 +2132,17 @@
             "soma"
           ]
         },
-        "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09": {
+        "traub19.soma+c09-kistler-in.soma-sub.soma+c09": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 0,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "soma",
             "comps": [
@@ -2156,17 +2156,17 @@
             "c09"
           ]
         },
-        "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11": {
+        "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 0,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "soma",
             "comps": [
@@ -2188,17 +2188,17 @@
             "c11"
           ]
         },
-        "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11": {
+        "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 0,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "soma"
           },
@@ -2231,119 +2231,119 @@
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub19.soma-kistler-in.soma-sub.soma"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07"
+          "series": "traub19.c07-kistler-in.c07-sub.c07"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09"
+          "series": "traub19.c09-kistler-in.c09-sub.c09"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma"
+          "series": "traub19.c07+soma-kistler-in.soma-sub.c07+soma"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09"
+          "series": "traub19.soma+c09-kistler-in.soma-sub.soma+c09"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "kam.h+n",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub19.soma-kistler-in.soma-sub.soma"
         },
         {
           "model": "kam.h+n",
-          "series": "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07"
+          "series": "traub19.c07-kistler-in.c07-sub.c07"
         },
         {
           "model": "kam.h+n",
-          "series": "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09"
+          "series": "traub19.c09-kistler-in.c09-sub.c09"
         },
         {
           "model": "kam.h+n",
-          "series": "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma"
+          "series": "traub19.c07+soma-kistler-in.soma-sub.c07+soma"
         },
         {
           "model": "kam.h+n",
-          "series": "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09"
+          "series": "traub19.soma+c09-kistler-in.soma-sub.soma+c09"
         },
         {
           "model": "kam.h+n",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "kam.h+n",
-          "series": "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub19.soma-kistler-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07"
+          "series": "traub19.c07-kistler-in.c07-sub.c07"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09"
+          "series": "traub19.c09-kistler-in.c09-sub.c09"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma"
+          "series": "traub19.c07+soma-kistler-in.soma-sub.c07+soma"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09"
+          "series": "traub19.soma+c09-kistler-in.soma-sub.soma+c09"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "pca-sindy.h+n",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub19.soma-kistler-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy.h+n",
-          "series": "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07"
+          "series": "traub19.c07-kistler-in.c07-sub.c07"
         },
         {
           "model": "pca-sindy.h+n",
-          "series": "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09"
+          "series": "traub19.c09-kistler-in.c09-sub.c09"
         },
         {
           "model": "pca-sindy.h+n",
-          "series": "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma"
+          "series": "traub19.c07+soma-kistler-in.soma-sub.c07+soma"
         },
         {
           "model": "pca-sindy.h+n",
-          "series": "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09"
+          "series": "traub19.soma+c09-kistler-in.soma-sub.soma+c09"
         },
         {
           "model": "pca-sindy.h+n",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "pca-sindy.h+n",
-          "series": "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         }
       ],
       "benches": [],
-      "declared": "models:\n  - parts:\n      group:\n        compressor: kam\n        rhs: kam\n        rhs_params: {library_specs: null}\n  - parts:\n      group: {compressor: pca}\ngroupings: [h+n+c, h+n]\nsim:\n  - input:\n      spec:\n        current_params: {duration: 2000, mean: 0, seed: 0, sigma: 20}\n        current_type: random&kistler\n        target: traub19\n        comps: [soma]\n  - input:\n      spec:\n        current_params: {duration: 2000, mean: 0, seed: 0, sigma: 20}\n        current_type: random&kistler\n        target: traub19\n        comps: [c07]\n        stim: c07\n    model:\n      replace_targets: [c07]\n  - input:\n      spec:\n        current_params: {duration: 2000, mean: 0, seed: 0, sigma: 20}\n        current_type: random&kistler\n        target: traub19\n        comps: [c09]\n        stim: c09\n    model:\n      replace_targets: [c09]\n  - input:\n      spec:\n        current_params: {duration: 2000, mean: 0, seed: 0, sigma: 20}\n        current_type: random&kistler\n        target: traub19\n        comps: [c07, soma]\n    model:\n      replace_targets: [c07, soma]\n  - input:\n      spec:\n        current_params: {duration: 2000, mean: 0, seed: 0, sigma: 20}\n        current_type: random&kistler\n        target: traub19\n        comps: [soma, c09]\n    model:\n      replace_targets: [soma, c09]\n  - input:\n      spec:\n        current_params: {duration: 2000, mean: 0, seed: 0, sigma: 20}\n        current_type: random&kistler\n        target: traub19\n        comps: [c05, c06, c07, soma, c09, c10, c11]\n    model:\n      replace_targets: [c05, c07, soma, c09, c11]\n  - input:\n      spec:\n        target: traub19\n        current_type: random&kistler\n        current_params: {duration: 2000, mean: 0, seed: 0, sigma: 20}\n    model:\n      replace_targets: [c05, c07, soma, c09, c11]\n"
+      "declared": "models: [kam.h+n+c, kam.h+n, pca-sindy.h+n+c, pca-sindy.h+n]\nsim: [traub19.soma-kistler-in.soma-sub.soma, traub19.c07-kistler-in.c07-sub.c07, traub19.c09-kistler-in.c09-sub.c09, traub19.c07+soma-kistler-in.soma-sub.c07+soma, traub19.soma+c09-kistler-in.soma-sub.soma+c09, traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11, traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11]\n"
     },
     {
       "id": "limits-by-fit",
@@ -2570,17 +2570,17 @@
             "soma"
           ]
         },
-        "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma": {
+        "traub19.soma-kistler-in.soma-sub.soma": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 0,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "soma",
             "comps": [
@@ -2592,17 +2592,17 @@
             "soma"
           ]
         },
-        "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07": {
+        "traub19.c07-kistler-in.c07-sub.c07": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 0,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "c07",
             "comps": [
@@ -2614,17 +2614,17 @@
             "c07"
           ]
         },
-        "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09": {
+        "traub19.c09-kistler-in.c09-sub.c09": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 0,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "c09",
             "comps": [
@@ -2636,17 +2636,17 @@
             "c09"
           ]
         },
-        "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma": {
+        "traub19.c07+soma-kistler-in.soma-sub.c07+soma": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 0,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "soma",
             "comps": [
@@ -2660,17 +2660,17 @@
             "soma"
           ]
         },
-        "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09": {
+        "traub19.soma+c09-kistler-in.soma-sub.soma+c09": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 0,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "soma",
             "comps": [
@@ -2684,17 +2684,17 @@
             "c09"
           ]
         },
-        "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11": {
+        "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 0,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "soma",
             "comps": [
@@ -2716,17 +2716,17 @@
             "c11"
           ]
         },
-        "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11": {
+        "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 0,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "soma"
           },
@@ -2759,119 +2759,119 @@
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub19.soma-kistler-in.soma-sub.soma"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07"
+          "series": "traub19.c07-kistler-in.c07-sub.c07"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09"
+          "series": "traub19.c09-kistler-in.c09-sub.c09"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma"
+          "series": "traub19.c07+soma-kistler-in.soma-sub.c07+soma"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09"
+          "series": "traub19.soma+c09-kistler-in.soma-sub.soma+c09"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub19.soma-kistler-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07"
+          "series": "traub19.c07-kistler-in.c07-sub.c07"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09"
+          "series": "traub19.c09-kistler-in.c09-sub.c09"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma"
+          "series": "traub19.c07+soma-kistler-in.soma-sub.c07+soma"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09"
+          "series": "traub19.soma+c09-kistler-in.soma-sub.soma+c09"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "pca-sindy-fit-traub1-soma.h+n+c",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub19.soma-kistler-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy-fit-traub1-soma.h+n+c",
-          "series": "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07"
+          "series": "traub19.c07-kistler-in.c07-sub.c07"
         },
         {
           "model": "pca-sindy-fit-traub1-soma.h+n+c",
-          "series": "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09"
+          "series": "traub19.c09-kistler-in.c09-sub.c09"
         },
         {
           "model": "pca-sindy-fit-traub1-soma.h+n+c",
-          "series": "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma"
+          "series": "traub19.c07+soma-kistler-in.soma-sub.c07+soma"
         },
         {
           "model": "pca-sindy-fit-traub1-soma.h+n+c",
-          "series": "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09"
+          "series": "traub19.soma+c09-kistler-in.soma-sub.soma+c09"
         },
         {
           "model": "pca-sindy-fit-traub1-soma.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "pca-sindy-fit-traub1-soma.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "pca-sindy-fit-traub19-c07.h+n+c",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub19.soma-kistler-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy-fit-traub19-c07.h+n+c",
-          "series": "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07"
+          "series": "traub19.c07-kistler-in.c07-sub.c07"
         },
         {
           "model": "pca-sindy-fit-traub19-c07.h+n+c",
-          "series": "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09"
+          "series": "traub19.c09-kistler-in.c09-sub.c09"
         },
         {
           "model": "pca-sindy-fit-traub19-c07.h+n+c",
-          "series": "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma"
+          "series": "traub19.c07+soma-kistler-in.soma-sub.c07+soma"
         },
         {
           "model": "pca-sindy-fit-traub19-c07.h+n+c",
-          "series": "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09"
+          "series": "traub19.soma+c09-kistler-in.soma-sub.soma+c09"
         },
         {
           "model": "pca-sindy-fit-traub19-c07.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "pca-sindy-fit-traub19-c07.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         }
       ],
       "benches": [],
-      "declared": "models:\n  - parts:\n      group:\n        compressor: kam\n        rhs: kam\n        rhs_params: {library_specs: null}\n  - parts:\n      group: {compressor: pca}\nfits:\n  - {}\n  - sim.fit:\n      input:\n        spec: {target: traub1}\n  - {train_comp: c07}\ngroupings: [h+n+c]\nsim:\n  - input:\n      spec:\n        current_params: {duration: 2000, mean: 0, seed: 0, sigma: 20}\n        current_type: random&kistler\n        target: traub19\n        comps: [soma]\n  - input:\n      spec:\n        current_params: {duration: 2000, mean: 0, seed: 0, sigma: 20}\n        current_type: random&kistler\n        target: traub19\n        comps: [c07]\n        stim: c07\n    model:\n      replace_targets: [c07]\n  - input:\n      spec:\n        current_params: {duration: 2000, mean: 0, seed: 0, sigma: 20}\n        current_type: random&kistler\n        target: traub19\n        comps: [c09]\n        stim: c09\n    model:\n      replace_targets: [c09]\n  - input:\n      spec:\n        current_params: {duration: 2000, mean: 0, seed: 0, sigma: 20}\n        current_type: random&kistler\n        target: traub19\n        comps: [c07, soma]\n    model:\n      replace_targets: [c07, soma]\n  - input:\n      spec:\n        current_params: {duration: 2000, mean: 0, seed: 0, sigma: 20}\n        current_type: random&kistler\n        target: traub19\n        comps: [soma, c09]\n    model:\n      replace_targets: [soma, c09]\n  - input:\n      spec:\n        current_params: {duration: 2000, mean: 0, seed: 0, sigma: 20}\n        current_type: random&kistler\n        target: traub19\n        comps: [c05, c06, c07, soma, c09, c10, c11]\n    model:\n      replace_targets: [c05, c07, soma, c09, c11]\n  - input:\n      spec:\n        target: traub19\n        current_type: random&kistler\n        current_params: {duration: 2000, mean: 0, seed: 0, sigma: 20}\n    model:\n      replace_targets: [c05, c07, soma, c09, c11]\n"
+      "declared": "models: [kam.h+n+c, pca-sindy.h+n+c, pca-sindy-fit-traub1-soma.h+n+c, pca-sindy-fit-traub19-c07.h+n+c]\nsim: [traub19.soma-kistler-in.soma-sub.soma, traub19.c07-kistler-in.c07-sub.c07, traub19.c09-kistler-in.c09-sub.c09, traub19.c07+soma-kistler-in.soma-sub.c07+soma, traub19.soma+c09-kistler-in.soma-sub.soma+c09, traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11, traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11]\n"
     },
     {
       "id": "gpu-memory",
@@ -2982,14 +2982,14 @@
             "soma"
           ]
         },
-        "traub19-steady.duration=100-in.soma-sub.c05+c07+soma+c09+c11": {
+        "traub19-steady-short-in.soma-sub.c05+c07+soma+c09+c11": {
           "spec": {
             "target": "traub19",
             "current_type": "lin&steady",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
-              "duration": 100
+              "duration": 100,
+              "silence_duration": 10
             },
             "stim": "soma"
           },
@@ -3014,18 +3014,18 @@
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19-steady.duration=100-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19-steady-short-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19-steady.duration=100-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19-steady-short-in.soma-sub.c05+c07+soma+c09+c11"
         }
       ],
       "benches": [
         {
-          "name": "original@traub19-steady.duration=100-in.soma-sub.c05+c07+soma+c09+c11",
+          "name": "original@traub19-steady-short-in.soma-sub.c05+c07+soma+c09+c11",
           "model": null,
-          "series": "traub19-steady.duration=100-in.soma-sub.c05+c07+soma+c09+c11",
+          "series": "traub19-steady-short-in.soma-sub.c05+c07+soma+c09+c11",
           "cells": [
             128,
             1024,
@@ -3034,9 +3034,9 @@
           "ncu": true
         },
         {
-          "name": "kam.h+n+c@traub19-steady.duration=100-in.soma-sub.c05+c07+soma+c09+c11",
+          "name": "kam.h+n+c@traub19-steady-short-in.soma-sub.c05+c07+soma+c09+c11",
           "model": "kam.h+n+c",
-          "series": "traub19-steady.duration=100-in.soma-sub.c05+c07+soma+c09+c11",
+          "series": "traub19-steady-short-in.soma-sub.c05+c07+soma+c09+c11",
           "cells": [
             128,
             1024,
@@ -3045,9 +3045,9 @@
           "ncu": true
         },
         {
-          "name": "pca-sindy.h+n+c@traub19-steady.duration=100-in.soma-sub.c05+c07+soma+c09+c11",
+          "name": "pca-sindy.h+n+c@traub19-steady-short-in.soma-sub.c05+c07+soma+c09+c11",
           "model": "pca-sindy.h+n+c",
-          "series": "traub19-steady.duration=100-in.soma-sub.c05+c07+soma+c09+c11",
+          "series": "traub19-steady-short-in.soma-sub.c05+c07+soma+c09+c11",
           "cells": [
             128,
             1024,
@@ -3056,7 +3056,7 @@
           "ncu": true
         }
       ],
-      "declared": "models:\n  - parts:\n      group:\n        compressor: kam\n        rhs: kam\n        rhs_params: {library_specs: null}\n  - parts:\n      group: {compressor: pca}\ngroupings: [h+n+c]\nsim:\n  - input:\n      spec:\n        target: traub19\n        current_params: {duration: 100}\n    model:\n      replace_targets: [c05, c07, soma, c09, c11]\nbench:\n  series: [traub19-steady.duration=100-in.soma-sub.c05+c07+soma+c09+c11]\n  cells: [128, 1024, 1048576]\n  ncu: true\n"
+      "declared": "models: [kam.h+n+c, pca-sindy.h+n+c]\nsim: [traub19-steady-short-in.soma-sub.c05+c07+soma+c09+c11]\nbench:\n  series: [traub19-steady-short-in.soma-sub.c05+c07+soma+c09+c11]\n  cells: [128, 1024, 1048576]\n  ncu: true\n"
     },
     {
       "id": "scratch-architecture",
@@ -3067,19 +3067,19 @@
       "methods": [
         "kam",
         "pca-sindy",
-        "pca-sindy-fit-traub19-soma",
+        "pca-sindy-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma",
         "pca-galerkin",
-        "pca-galerkin-fit-traub19-soma",
-        "pca-galerkin-current",
-        "pca-galerkin-current-fit-traub19-soma",
-        "pca-closure",
-        "pca-closure-fit-traub19-soma",
-        "pca-closure-learn",
-        "pca-closure-learn-fit-traub19-soma",
-        "kam-closure",
-        "kam-closure-fit-traub19-soma",
-        "kam-closure-anchor",
-        "kam-closure-anchor-fit-traub19-soma"
+        "pca-galerkin-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma",
+        "pca-galerkin.projection=current",
+        "pca-galerkin.projection=current-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma",
+        "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11",
+        "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma",
+        "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11",
+        "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma",
+        "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11",
+        "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma",
+        "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11",
+        "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma"
       ],
       "models": [
         {
@@ -3165,7 +3165,7 @@
           "grouping": "h+n+c"
         },
         {
-          "name": "pca-sindy-fit-traub19-soma.h+n+c",
+          "name": "pca-sindy-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -3220,7 +3220,7 @@
             ],
             "train_comp": "soma"
           },
-          "method": "pca-sindy-fit-traub19-soma",
+          "method": "pca-sindy-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma",
           "grouping": "h+n+c"
         },
         {
@@ -3256,7 +3256,7 @@
           "grouping": "h+n+c"
         },
         {
-          "name": "pca-galerkin-fit-traub19-soma.h+n+c",
+          "name": "pca-galerkin-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -3293,11 +3293,11 @@
             ],
             "train_comp": "soma"
           },
-          "method": "pca-galerkin-fit-traub19-soma",
+          "method": "pca-galerkin-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma",
           "grouping": "h+n+c"
         },
         {
-          "name": "pca-galerkin-current.h+n+c",
+          "name": "pca-galerkin.projection=current.h+n+c",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -3327,11 +3327,11 @@
             ],
             "train_comp": "soma"
           },
-          "method": "pca-galerkin-current",
+          "method": "pca-galerkin.projection=current",
           "grouping": "h+n+c"
         },
         {
-          "name": "pca-galerkin-current-fit-traub19-soma.h+n+c",
+          "name": "pca-galerkin.projection=current-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -3370,11 +3370,11 @@
             ],
             "train_comp": "soma"
           },
-          "method": "pca-galerkin-current-fit-traub19-soma",
+          "method": "pca-galerkin.projection=current-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma",
           "grouping": "h+n+c"
         },
         {
-          "name": "pca-closure.h+n+c",
+          "name": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -3415,24 +3415,24 @@
                       "type": "basis"
                     }
                   ],
+                  "lr": 0.0001,
                   "targets": [
                     "c05",
                     "c07",
                     "soma",
                     "c09",
                     "c11"
-                  ],
-                  "lr": 0.0001
+                  ]
                 }
               }
             ],
             "train_comp": "soma"
           },
-          "method": "pca-closure",
+          "method": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11",
           "grouping": "h+n+c"
         },
         {
-          "name": "pca-closure-fit-traub19-soma.h+n+c",
+          "name": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -3482,24 +3482,24 @@
                       "type": "basis"
                     }
                   ],
+                  "lr": 0.0001,
                   "targets": [
                     "c05",
                     "c07",
                     "soma",
                     "c09",
                     "c11"
-                  ],
-                  "lr": 0.0001
+                  ]
                 }
               }
             ],
             "train_comp": "soma"
           },
-          "method": "pca-closure-fit-traub19-soma",
+          "method": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma",
           "grouping": "h+n+c"
         },
         {
-          "name": "pca-closure-learn.h+n+c",
+          "name": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -3540,25 +3540,25 @@
                       "type": "basis"
                     }
                   ],
+                  "learn_compressor": true,
+                  "lr": 0.0001,
                   "targets": [
                     "c05",
                     "c07",
                     "soma",
                     "c09",
                     "c11"
-                  ],
-                  "lr": 0.0001,
-                  "learn_compressor": true
+                  ]
                 }
               }
             ],
             "train_comp": "soma"
           },
-          "method": "pca-closure-learn",
+          "method": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11",
           "grouping": "h+n+c"
         },
         {
-          "name": "pca-closure-learn-fit-traub19-soma.h+n+c",
+          "name": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -3608,25 +3608,25 @@
                       "type": "basis"
                     }
                   ],
+                  "learn_compressor": true,
+                  "lr": 0.0001,
                   "targets": [
                     "c05",
                     "c07",
                     "soma",
                     "c09",
                     "c11"
-                  ],
-                  "lr": 0.0001,
-                  "learn_compressor": true
+                  ]
                 }
               }
             ],
             "train_comp": "soma"
           },
-          "method": "pca-closure-learn-fit-traub19-soma",
+          "method": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma",
           "grouping": "h+n+c"
         },
         {
-          "name": "kam-closure.h+n+c",
+          "name": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -3667,24 +3667,24 @@
                       "type": "basis"
                     }
                   ],
+                  "lr": 0.0001,
                   "targets": [
                     "c05",
                     "c07",
                     "soma",
                     "c09",
                     "c11"
-                  ],
-                  "lr": 0.0001
+                  ]
                 }
               }
             ],
             "train_comp": "soma"
           },
-          "method": "kam-closure",
+          "method": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11",
           "grouping": "h+n+c"
         },
         {
-          "name": "kam-closure-fit-traub19-soma.h+n+c",
+          "name": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -3734,24 +3734,24 @@
                       "type": "basis"
                     }
                   ],
+                  "lr": 0.0001,
                   "targets": [
                     "c05",
                     "c07",
                     "soma",
                     "c09",
                     "c11"
-                  ],
-                  "lr": 0.0001
+                  ]
                 }
               }
             ],
             "train_comp": "soma"
           },
-          "method": "kam-closure-fit-traub19-soma",
+          "method": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma",
           "grouping": "h+n+c"
         },
         {
-          "name": "kam-closure-anchor.h+n+c",
+          "name": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -3792,25 +3792,25 @@
                       "type": "basis"
                     }
                   ],
+                  "anchor": true,
+                  "lr": 0.0001,
                   "targets": [
                     "c05",
                     "c07",
                     "soma",
                     "c09",
                     "c11"
-                  ],
-                  "lr": 0.0001,
-                  "anchor": true
+                  ]
                 }
               }
             ],
             "train_comp": "soma"
           },
-          "method": "kam-closure-anchor",
+          "method": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11",
           "grouping": "h+n+c"
         },
         {
-          "name": "kam-closure-anchor-fit-traub19-soma.h+n+c",
+          "name": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -3860,21 +3860,21 @@
                       "type": "basis"
                     }
                   ],
+                  "anchor": true,
+                  "lr": 0.0001,
                   "targets": [
                     "c05",
                     "c07",
                     "soma",
                     "c09",
                     "c11"
-                  ],
-                  "lr": 0.0001,
-                  "anchor": true
+                  ]
                 }
               }
             ],
             "train_comp": "soma"
           },
-          "method": "kam-closure-anchor-fit-traub19-soma",
+          "method": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma",
           "grouping": "h+n+c"
         }
       ],
@@ -3916,17 +3916,17 @@
             "soma"
           ]
         },
-        "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma": {
+        "traub19.soma-kistler-in.soma-sub.soma": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 0,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "soma",
             "comps": [
@@ -3938,17 +3938,17 @@
             "soma"
           ]
         },
-        "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07": {
+        "traub19.c07-kistler-in.c07-sub.c07": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 0,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "c07",
             "comps": [
@@ -3960,17 +3960,17 @@
             "c07"
           ]
         },
-        "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09": {
+        "traub19.c09-kistler-in.c09-sub.c09": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 0,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "c09",
             "comps": [
@@ -3982,17 +3982,17 @@
             "c09"
           ]
         },
-        "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma": {
+        "traub19.c07+soma-kistler-in.soma-sub.c07+soma": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 0,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "soma",
             "comps": [
@@ -4006,17 +4006,17 @@
             "soma"
           ]
         },
-        "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09": {
+        "traub19.soma+c09-kistler-in.soma-sub.soma+c09": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 0,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "soma",
             "comps": [
@@ -4030,17 +4030,17 @@
             "c09"
           ]
         },
-        "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11": {
+        "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 0,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "soma",
             "comps": [
@@ -4062,17 +4062,17 @@
             "c11"
           ]
         },
-        "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11": {
+        "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 0,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "soma"
           },
@@ -4085,17 +4085,17 @@
             "c11"
           ]
         },
-        "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11": {
+        "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 15,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "soma",
             "comps": [
@@ -4117,17 +4117,17 @@
             "c11"
           ]
         },
-        "traub19-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11": {
+        "traub19-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11": {
           "spec": {
             "target": "traub19",
             "current_type": "random&kistler",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
               "duration": 2000,
               "mean": 15,
               "seed": 0,
-              "sigma": 20
+              "sigma": 20,
+              "silence_duration": 10
             },
             "stim": "soma"
           },
@@ -4146,8 +4146,8 @@
             "current_type": "lin&steady",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
-              "duration": 300
+              "duration": 300,
+              "silence_duration": 10
             },
             "stim": "soma",
             "comps": [
@@ -4179,7 +4179,7 @@
           "series": "fit.traub19-train-in.soma-sub.soma"
         },
         {
-          "model": "pca-sindy-fit-traub19-soma.h+n+c",
+          "model": "pca-sindy-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
           "series": "fit.traub19.c05+c06+c07+soma+c09+c10+c11-train-in.soma-sub.soma"
         },
         {
@@ -4187,84 +4187,84 @@
           "series": "fit.traub19-train-in.soma-sub.soma"
         },
         {
-          "model": "pca-galerkin-fit-traub19-soma.h+n+c",
+          "model": "pca-galerkin-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
           "series": "fit.traub19.c05+c06+c07+soma+c09+c10+c11-train-in.soma-sub.soma"
         },
         {
-          "model": "pca-galerkin-current.h+n+c",
+          "model": "pca-galerkin.projection=current.h+n+c",
           "series": "fit.traub19-train-in.soma-sub.soma"
         },
         {
-          "model": "pca-galerkin-current-fit-traub19-soma.h+n+c",
+          "model": "pca-galerkin.projection=current-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
           "series": "fit.traub19.c05+c06+c07+soma+c09+c10+c11-train-in.soma-sub.soma"
         },
         {
-          "model": "pca-closure.h+n+c",
+          "model": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
           "series": "fit.traub19-train-in.soma-sub.soma"
         },
         {
-          "model": "pca-closure-fit-traub19-soma.h+n+c",
+          "model": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
           "series": "fit.traub19.c05+c06+c07+soma+c09+c10+c11-train-in.soma-sub.soma"
         },
         {
-          "model": "pca-closure-learn.h+n+c",
+          "model": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
           "series": "fit.traub19-train-in.soma-sub.soma"
         },
         {
-          "model": "pca-closure-learn-fit-traub19-soma.h+n+c",
+          "model": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
           "series": "fit.traub19.c05+c06+c07+soma+c09+c10+c11-train-in.soma-sub.soma"
         },
         {
-          "model": "kam-closure.h+n+c",
+          "model": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
           "series": "fit.traub19-train-in.soma-sub.soma"
         },
         {
-          "model": "kam-closure-fit-traub19-soma.h+n+c",
+          "model": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
           "series": "fit.traub19.c05+c06+c07+soma+c09+c10+c11-train-in.soma-sub.soma"
         },
         {
-          "model": "kam-closure-anchor.h+n+c",
+          "model": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
           "series": "fit.traub19-train-in.soma-sub.soma"
         },
         {
-          "model": "kam-closure-anchor-fit-traub19-soma.h+n+c",
+          "model": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
           "series": "fit.traub19.c05+c06+c07+soma+c09+c10+c11-train-in.soma-sub.soma"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub19.soma-kistler-in.soma-sub.soma"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07"
+          "series": "traub19.c07-kistler-in.c07-sub.c07"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09"
+          "series": "traub19.c09-kistler-in.c09-sub.c09"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma"
+          "series": "traub19.c07+soma-kistler-in.soma-sub.c07+soma"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09"
+          "series": "traub19.soma+c09-kistler-in.soma-sub.soma+c09"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "kam.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "kam.h+n+c",
@@ -4272,567 +4272,567 @@
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub19.soma-kistler-in.soma-sub.soma"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07"
+          "series": "traub19.c07-kistler-in.c07-sub.c07"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09"
+          "series": "traub19.c09-kistler-in.c09-sub.c09"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma"
+          "series": "traub19.c07+soma-kistler-in.soma-sub.c07+soma"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09"
+          "series": "traub19.soma+c09-kistler-in.soma-sub.soma+c09"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "pca-sindy.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "pca-sindy.h+n+c",
           "series": "traub19.soma-steady-in.soma-sub.soma"
         },
         {
-          "model": "pca-sindy-fit-traub19-soma.h+n+c",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "model": "pca-sindy-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.soma-kistler-in.soma-sub.soma"
         },
         {
-          "model": "pca-sindy-fit-traub19-soma.h+n+c",
-          "series": "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07"
+          "model": "pca-sindy-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c07-kistler-in.c07-sub.c07"
         },
         {
-          "model": "pca-sindy-fit-traub19-soma.h+n+c",
-          "series": "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09"
+          "model": "pca-sindy-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c09-kistler-in.c09-sub.c09"
         },
         {
-          "model": "pca-sindy-fit-traub19-soma.h+n+c",
-          "series": "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma"
+          "model": "pca-sindy-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c07+soma-kistler-in.soma-sub.c07+soma"
         },
         {
-          "model": "pca-sindy-fit-traub19-soma.h+n+c",
-          "series": "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09"
+          "model": "pca-sindy-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.soma+c09-kistler-in.soma-sub.soma+c09"
         },
         {
-          "model": "pca-sindy-fit-traub19-soma.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-sindy-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-sindy-fit-traub19-soma.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-sindy-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-sindy-fit-traub19-soma.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-sindy-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-sindy-fit-traub19-soma.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-sindy-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-sindy-fit-traub19-soma.h+n+c",
+          "model": "pca-sindy-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
           "series": "traub19.soma-steady-in.soma-sub.soma"
         },
         {
           "model": "pca-galerkin.h+n+c",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "series": "traub19.soma-kistler-in.soma-sub.soma"
         },
         {
           "model": "pca-galerkin.h+n+c",
-          "series": "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07"
+          "series": "traub19.c07-kistler-in.c07-sub.c07"
         },
         {
           "model": "pca-galerkin.h+n+c",
-          "series": "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09"
+          "series": "traub19.c09-kistler-in.c09-sub.c09"
         },
         {
           "model": "pca-galerkin.h+n+c",
-          "series": "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma"
+          "series": "traub19.c07+soma-kistler-in.soma-sub.c07+soma"
         },
         {
           "model": "pca-galerkin.h+n+c",
-          "series": "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09"
+          "series": "traub19.soma+c09-kistler-in.soma-sub.soma+c09"
         },
         {
           "model": "pca-galerkin.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "pca-galerkin.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "pca-galerkin.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "pca-galerkin.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
           "model": "pca-galerkin.h+n+c",
           "series": "traub19.soma-steady-in.soma-sub.soma"
         },
         {
-          "model": "pca-galerkin-fit-traub19-soma.h+n+c",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "model": "pca-galerkin-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.soma-kistler-in.soma-sub.soma"
         },
         {
-          "model": "pca-galerkin-fit-traub19-soma.h+n+c",
-          "series": "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07"
+          "model": "pca-galerkin-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c07-kistler-in.c07-sub.c07"
         },
         {
-          "model": "pca-galerkin-fit-traub19-soma.h+n+c",
-          "series": "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09"
+          "model": "pca-galerkin-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c09-kistler-in.c09-sub.c09"
         },
         {
-          "model": "pca-galerkin-fit-traub19-soma.h+n+c",
-          "series": "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma"
+          "model": "pca-galerkin-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c07+soma-kistler-in.soma-sub.c07+soma"
         },
         {
-          "model": "pca-galerkin-fit-traub19-soma.h+n+c",
-          "series": "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09"
+          "model": "pca-galerkin-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.soma+c09-kistler-in.soma-sub.soma+c09"
         },
         {
-          "model": "pca-galerkin-fit-traub19-soma.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-galerkin-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-galerkin-fit-traub19-soma.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-galerkin-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-galerkin-fit-traub19-soma.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-galerkin-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-galerkin-fit-traub19-soma.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-galerkin-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-galerkin-fit-traub19-soma.h+n+c",
+          "model": "pca-galerkin-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
           "series": "traub19.soma-steady-in.soma-sub.soma"
         },
         {
-          "model": "pca-galerkin-current.h+n+c",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "model": "pca-galerkin.projection=current.h+n+c",
+          "series": "traub19.soma-kistler-in.soma-sub.soma"
         },
         {
-          "model": "pca-galerkin-current.h+n+c",
-          "series": "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07"
+          "model": "pca-galerkin.projection=current.h+n+c",
+          "series": "traub19.c07-kistler-in.c07-sub.c07"
         },
         {
-          "model": "pca-galerkin-current.h+n+c",
-          "series": "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09"
+          "model": "pca-galerkin.projection=current.h+n+c",
+          "series": "traub19.c09-kistler-in.c09-sub.c09"
         },
         {
-          "model": "pca-galerkin-current.h+n+c",
-          "series": "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma"
+          "model": "pca-galerkin.projection=current.h+n+c",
+          "series": "traub19.c07+soma-kistler-in.soma-sub.c07+soma"
         },
         {
-          "model": "pca-galerkin-current.h+n+c",
-          "series": "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09"
+          "model": "pca-galerkin.projection=current.h+n+c",
+          "series": "traub19.soma+c09-kistler-in.soma-sub.soma+c09"
         },
         {
-          "model": "pca-galerkin-current.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-galerkin.projection=current.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-galerkin-current.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-galerkin.projection=current.h+n+c",
+          "series": "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-galerkin-current.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-galerkin.projection=current.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-galerkin-current.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-galerkin.projection=current.h+n+c",
+          "series": "traub19-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-galerkin-current.h+n+c",
+          "model": "pca-galerkin.projection=current.h+n+c",
           "series": "traub19.soma-steady-in.soma-sub.soma"
         },
         {
-          "model": "pca-galerkin-current-fit-traub19-soma.h+n+c",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "model": "pca-galerkin.projection=current-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.soma-kistler-in.soma-sub.soma"
         },
         {
-          "model": "pca-galerkin-current-fit-traub19-soma.h+n+c",
-          "series": "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07"
+          "model": "pca-galerkin.projection=current-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c07-kistler-in.c07-sub.c07"
         },
         {
-          "model": "pca-galerkin-current-fit-traub19-soma.h+n+c",
-          "series": "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09"
+          "model": "pca-galerkin.projection=current-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c09-kistler-in.c09-sub.c09"
         },
         {
-          "model": "pca-galerkin-current-fit-traub19-soma.h+n+c",
-          "series": "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma"
+          "model": "pca-galerkin.projection=current-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c07+soma-kistler-in.soma-sub.c07+soma"
         },
         {
-          "model": "pca-galerkin-current-fit-traub19-soma.h+n+c",
-          "series": "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09"
+          "model": "pca-galerkin.projection=current-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.soma+c09-kistler-in.soma-sub.soma+c09"
         },
         {
-          "model": "pca-galerkin-current-fit-traub19-soma.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-galerkin.projection=current-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-galerkin-current-fit-traub19-soma.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-galerkin.projection=current-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-galerkin-current-fit-traub19-soma.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-galerkin.projection=current-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-galerkin-current-fit-traub19-soma.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-galerkin.projection=current-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-galerkin-current-fit-traub19-soma.h+n+c",
+          "model": "pca-galerkin.projection=current-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
           "series": "traub19.soma-steady-in.soma-sub.soma"
         },
         {
-          "model": "pca-closure.h+n+c",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "model": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.soma-kistler-in.soma-sub.soma"
         },
         {
-          "model": "pca-closure.h+n+c",
-          "series": "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07"
+          "model": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.c07-kistler-in.c07-sub.c07"
         },
         {
-          "model": "pca-closure.h+n+c",
-          "series": "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09"
+          "model": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.c09-kistler-in.c09-sub.c09"
         },
         {
-          "model": "pca-closure.h+n+c",
-          "series": "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma"
+          "model": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.c07+soma-kistler-in.soma-sub.c07+soma"
         },
         {
-          "model": "pca-closure.h+n+c",
-          "series": "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09"
+          "model": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.soma+c09-kistler-in.soma-sub.soma+c09"
         },
         {
-          "model": "pca-closure.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-closure.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-closure.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-closure.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-closure.h+n+c",
+          "model": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
           "series": "traub19.soma-steady-in.soma-sub.soma"
         },
         {
-          "model": "pca-closure-fit-traub19-soma.h+n+c",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "model": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.soma-kistler-in.soma-sub.soma"
         },
         {
-          "model": "pca-closure-fit-traub19-soma.h+n+c",
-          "series": "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07"
+          "model": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c07-kistler-in.c07-sub.c07"
         },
         {
-          "model": "pca-closure-fit-traub19-soma.h+n+c",
-          "series": "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09"
+          "model": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c09-kistler-in.c09-sub.c09"
         },
         {
-          "model": "pca-closure-fit-traub19-soma.h+n+c",
-          "series": "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma"
+          "model": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c07+soma-kistler-in.soma-sub.c07+soma"
         },
         {
-          "model": "pca-closure-fit-traub19-soma.h+n+c",
-          "series": "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09"
+          "model": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.soma+c09-kistler-in.soma-sub.soma+c09"
         },
         {
-          "model": "pca-closure-fit-traub19-soma.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-closure-fit-traub19-soma.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-closure-fit-traub19-soma.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-closure-fit-traub19-soma.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-closure-fit-traub19-soma.h+n+c",
+          "model": "pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
           "series": "traub19.soma-steady-in.soma-sub.soma"
         },
         {
-          "model": "pca-closure-learn.h+n+c",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "model": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.soma-kistler-in.soma-sub.soma"
         },
         {
-          "model": "pca-closure-learn.h+n+c",
-          "series": "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07"
+          "model": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.c07-kistler-in.c07-sub.c07"
         },
         {
-          "model": "pca-closure-learn.h+n+c",
-          "series": "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09"
+          "model": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.c09-kistler-in.c09-sub.c09"
         },
         {
-          "model": "pca-closure-learn.h+n+c",
-          "series": "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma"
+          "model": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.c07+soma-kistler-in.soma-sub.c07+soma"
         },
         {
-          "model": "pca-closure-learn.h+n+c",
-          "series": "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09"
+          "model": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.soma+c09-kistler-in.soma-sub.soma+c09"
         },
         {
-          "model": "pca-closure-learn.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-closure-learn.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-closure-learn.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-closure-learn.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-closure-learn.h+n+c",
+          "model": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
           "series": "traub19.soma-steady-in.soma-sub.soma"
         },
         {
-          "model": "pca-closure-learn-fit-traub19-soma.h+n+c",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "model": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.soma-kistler-in.soma-sub.soma"
         },
         {
-          "model": "pca-closure-learn-fit-traub19-soma.h+n+c",
-          "series": "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07"
+          "model": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c07-kistler-in.c07-sub.c07"
         },
         {
-          "model": "pca-closure-learn-fit-traub19-soma.h+n+c",
-          "series": "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09"
+          "model": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c09-kistler-in.c09-sub.c09"
         },
         {
-          "model": "pca-closure-learn-fit-traub19-soma.h+n+c",
-          "series": "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma"
+          "model": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c07+soma-kistler-in.soma-sub.c07+soma"
         },
         {
-          "model": "pca-closure-learn-fit-traub19-soma.h+n+c",
-          "series": "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09"
+          "model": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.soma+c09-kistler-in.soma-sub.soma+c09"
         },
         {
-          "model": "pca-closure-learn-fit-traub19-soma.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-closure-learn-fit-traub19-soma.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-closure-learn-fit-traub19-soma.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-closure-learn-fit-traub19-soma.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-closure-learn-fit-traub19-soma.h+n+c",
+          "model": "pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
           "series": "traub19.soma-steady-in.soma-sub.soma"
         },
         {
-          "model": "kam-closure.h+n+c",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "model": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.soma-kistler-in.soma-sub.soma"
         },
         {
-          "model": "kam-closure.h+n+c",
-          "series": "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07"
+          "model": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.c07-kistler-in.c07-sub.c07"
         },
         {
-          "model": "kam-closure.h+n+c",
-          "series": "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09"
+          "model": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.c09-kistler-in.c09-sub.c09"
         },
         {
-          "model": "kam-closure.h+n+c",
-          "series": "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma"
+          "model": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.c07+soma-kistler-in.soma-sub.c07+soma"
         },
         {
-          "model": "kam-closure.h+n+c",
-          "series": "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09"
+          "model": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.soma+c09-kistler-in.soma-sub.soma+c09"
         },
         {
-          "model": "kam-closure.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "kam-closure.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "kam-closure.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "kam-closure.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "kam-closure.h+n+c",
+          "model": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
           "series": "traub19.soma-steady-in.soma-sub.soma"
         },
         {
-          "model": "kam-closure-fit-traub19-soma.h+n+c",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "model": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.soma-kistler-in.soma-sub.soma"
         },
         {
-          "model": "kam-closure-fit-traub19-soma.h+n+c",
-          "series": "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07"
+          "model": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c07-kistler-in.c07-sub.c07"
         },
         {
-          "model": "kam-closure-fit-traub19-soma.h+n+c",
-          "series": "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09"
+          "model": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c09-kistler-in.c09-sub.c09"
         },
         {
-          "model": "kam-closure-fit-traub19-soma.h+n+c",
-          "series": "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma"
+          "model": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c07+soma-kistler-in.soma-sub.c07+soma"
         },
         {
-          "model": "kam-closure-fit-traub19-soma.h+n+c",
-          "series": "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09"
+          "model": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.soma+c09-kistler-in.soma-sub.soma+c09"
         },
         {
-          "model": "kam-closure-fit-traub19-soma.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "kam-closure-fit-traub19-soma.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "kam-closure-fit-traub19-soma.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "kam-closure-fit-traub19-soma.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "kam-closure-fit-traub19-soma.h+n+c",
+          "model": "kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
           "series": "traub19.soma-steady-in.soma-sub.soma"
         },
         {
-          "model": "kam-closure-anchor.h+n+c",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "model": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.soma-kistler-in.soma-sub.soma"
         },
         {
-          "model": "kam-closure-anchor.h+n+c",
-          "series": "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07"
+          "model": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.c07-kistler-in.c07-sub.c07"
         },
         {
-          "model": "kam-closure-anchor.h+n+c",
-          "series": "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09"
+          "model": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.c09-kistler-in.c09-sub.c09"
         },
         {
-          "model": "kam-closure-anchor.h+n+c",
-          "series": "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma"
+          "model": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.c07+soma-kistler-in.soma-sub.c07+soma"
         },
         {
-          "model": "kam-closure-anchor.h+n+c",
-          "series": "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09"
+          "model": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.soma+c09-kistler-in.soma-sub.soma+c09"
         },
         {
-          "model": "kam-closure-anchor.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "kam-closure-anchor.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "kam-closure-anchor.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "kam-closure-anchor.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
+          "series": "traub19-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "kam-closure-anchor.h+n+c",
+          "model": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c",
           "series": "traub19.soma-steady-in.soma-sub.soma"
         },
         {
-          "model": "kam-closure-anchor-fit-traub19-soma.h+n+c",
-          "series": "traub19.soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma"
+          "model": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.soma-kistler-in.soma-sub.soma"
         },
         {
-          "model": "kam-closure-anchor-fit-traub19-soma.h+n+c",
-          "series": "traub19.c07-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c07-sub.c07"
+          "model": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c07-kistler-in.c07-sub.c07"
         },
         {
-          "model": "kam-closure-anchor-fit-traub19-soma.h+n+c",
-          "series": "traub19.c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.c09-sub.c09"
+          "model": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c09-kistler-in.c09-sub.c09"
         },
         {
-          "model": "kam-closure-anchor-fit-traub19-soma.h+n+c",
-          "series": "traub19.c07+soma-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c07+soma"
+          "model": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c07+soma-kistler-in.soma-sub.c07+soma"
         },
         {
-          "model": "kam-closure-anchor-fit-traub19-soma.h+n+c",
-          "series": "traub19.soma+c09-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.soma+c09"
+          "model": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.soma+c09-kistler-in.soma-sub.soma+c09"
         },
         {
-          "model": "kam-closure-anchor-fit-traub19-soma.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "kam-closure-anchor-fit-traub19-soma.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=0.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "kam-closure-anchor-fit-traub19-soma.h+n+c",
-          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19.c05+c06+c07+soma+c09+c10+c11-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "kam-closure-anchor-fit-traub19-soma.h+n+c",
-          "series": "traub19-kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
+          "series": "traub19-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "kam-closure-anchor-fit-traub19-soma.h+n+c",
+          "model": "kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c",
           "series": "traub19.soma-steady-in.soma-sub.soma"
         }
       ],
       "benches": [],
-      "declared": "models:\n  - parts:\n      group:\n        compressor: kam\n        rhs: kam\n        rhs_params: {library_specs: null}\n  - parts:\n      group: {compressor: pca}\n  - parts:\n      group:\n        compressor: pca\n        rhs: galerkin\n        rhs_params: {library_specs: null}\n  - parts:\n      group:\n        compressor: pca\n        rhs: galerkin\n        rhs_params: {library_specs: null, projection: current}\n  - parts:\n      group:\n        compressor: pca\n        rhs: closure\n        rhs_params:\n          targets: [c05, c07, soma, c09, c11]\n          lr: 0.0001\n  - parts:\n      group:\n        compressor: pca\n        rhs: closure\n        rhs_params:\n          targets: [c05, c07, soma, c09, c11]\n          lr: 0.0001\n          learn_compressor: true\n  - parts:\n      group:\n        compressor: kam\n        rhs: closure\n        rhs_params:\n          targets: [c05, c07, soma, c09, c11]\n          lr: 0.0001\n  - parts:\n      group:\n        compressor: kam\n        rhs: closure\n        rhs_params:\n          targets: [c05, c07, soma, c09, c11]\n          lr: 0.0001\n          anchor: true\nfits:\n  - {}\n  - sim.fit:\n      input:\n        spec:\n          comps: [c05, c06, c07, soma, c09, c10, c11]\ngroupings: [h+n+c]\nsim:\n  - input:\n      spec:\n        current_params: {duration: 2000, mean: 0, seed: 0, sigma: 20}\n        current_type: random&kistler\n        target: traub19\n        comps: [soma]\n  - input:\n      spec:\n        current_params: {duration: 2000, mean: 0, seed: 0, sigma: 20}\n        current_type: random&kistler\n        target: traub19\n        comps: [c07]\n        stim: c07\n    model:\n      replace_targets: [c07]\n  - input:\n      spec:\n        current_params: {duration: 2000, mean: 0, seed: 0, sigma: 20}\n        current_type: random&kistler\n        target: traub19\n        comps: [c09]\n        stim: c09\n    model:\n      replace_targets: [c09]\n  - input:\n      spec:\n        current_params: {duration: 2000, mean: 0, seed: 0, sigma: 20}\n        current_type: random&kistler\n        target: traub19\n        comps: [c07, soma]\n    model:\n      replace_targets: [c07, soma]\n  - input:\n      spec:\n        current_params: {duration: 2000, mean: 0, seed: 0, sigma: 20}\n        current_type: random&kistler\n        target: traub19\n        comps: [soma, c09]\n    model:\n      replace_targets: [soma, c09]\n  - input:\n      spec:\n        current_params: {duration: 2000, mean: 0, seed: 0, sigma: 20}\n        current_type: random&kistler\n        target: traub19\n        comps: [c05, c06, c07, soma, c09, c10, c11]\n    model:\n      replace_targets: [c05, c07, soma, c09, c11]\n  - input:\n      spec:\n        target: traub19\n        current_type: random&kistler\n        current_params: {duration: 2000, mean: 0, seed: 0, sigma: 20}\n    model:\n      replace_targets: [c05, c07, soma, c09, c11]\n  - input:\n      spec:\n        current_params: {duration: 2000, mean: 15, seed: 0, sigma: 20}\n        current_type: random&kistler\n        target: traub19\n        comps: [c05, c06, c07, soma, c09, c10, c11]\n    model:\n      replace_targets: [c05, c07, soma, c09, c11]\n  - input:\n      spec:\n        target: traub19\n        current_type: random&kistler\n        current_params: {duration: 2000, mean: 15, seed: 0, sigma: 20}\n    model:\n      replace_targets: [c05, c07, soma, c09, c11]\n  - sweep:\n      value: [0, 2.5, 5, 7.5, 10]\n    input:\n      spec:\n        target: traub19\n        comps: [soma]\n"
+      "declared": "models: [kam.h+n+c, pca-sindy.h+n+c, pca-sindy-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c, pca-galerkin.h+n+c, pca-galerkin-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c, pca-galerkin.projection=current.h+n+c, pca-galerkin.projection=current-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c, pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c, pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c, pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c, pca-closure.learn_compressor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c, kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c, kam-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c, kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11.h+n+c, kam-closure.anchor=true.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c]\nsim: [traub19.soma-kistler-in.soma-sub.soma, traub19.c07-kistler-in.c07-sub.c07, traub19.c09-kistler-in.c09-sub.c09, traub19.c07+soma-kistler-in.soma-sub.c07+soma, traub19.soma+c09-kistler-in.soma-sub.soma+c09, traub19.c05+c06+c07+soma+c09+c10+c11-kistler-in.soma-sub.c05+c07+soma+c09+c11, traub19-kistler-in.soma-sub.c05+c07+soma+c09+c11, traub19.c05+c06+c07+soma+c09+c10+c11-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11, traub19-kistler-mean15-in.soma-sub.c05+c07+soma+c09+c11, traub19.soma-steady-in.soma-sub.soma]\n"
     },
     {
       "id": "test",
@@ -4842,8 +4842,8 @@
       ],
       "methods": [
         "kam",
-        "pca-sindy",
-        "ae-sindy"
+        "pca-sindy-fit-traub19-train.duration=1000-soma",
+        "ae-sindy-fit-traub19-train.duration=1000-soma"
       ],
       "models": [
         {
@@ -4856,7 +4856,7 @@
               "current_type": "train",
               "dt": 0.01,
               "current_params": {
-                "duration": 1000
+                "duration": 9000
               }
             },
             "groups": [
@@ -4889,7 +4889,7 @@
           "grouping": "h+n_a+c"
         },
         {
-          "name": "pca-sindy.h+n_a+c",
+          "name": "pca-sindy-fit-traub19-train.duration=1000-soma.h+n_a+c",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -4963,11 +4963,11 @@
             ],
             "train_comp": "soma"
           },
-          "method": "pca-sindy",
+          "method": "pca-sindy-fit-traub19-train.duration=1000-soma",
           "grouping": "h+n_a+c"
         },
         {
-          "name": "ae-sindy.h+n_a+c",
+          "name": "ae-sindy-fit-traub19-train.duration=1000-soma.h+n_a+c",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -5041,11 +5041,25 @@
             ],
             "train_comp": "soma"
           },
-          "method": "ae-sindy",
+          "method": "ae-sindy-fit-traub19-train.duration=1000-soma",
           "grouping": "h+n_a+c"
         }
       ],
       "series": {
+        "fit.traub19-train-in.soma-sub.soma": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "train",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 9000
+            }
+          },
+          "sweep": null,
+          "replace_targets": [
+            "soma"
+          ]
+        },
         "fit.traub19-train.duration=1000-in.soma-sub.soma": {
           "spec": {
             "target": "traub19",
@@ -5060,14 +5074,14 @@
             "soma"
           ]
         },
-        "traub19-steady.duration=100-in.soma-sub.c05+c07+soma+c09+c11": {
+        "traub19-steady-short-two-in.soma-sub.c05+c07+soma+c09+c11": {
           "spec": {
             "target": "traub19",
             "current_type": "lin&steady",
             "dt": 0.01,
             "current_params": {
-              "silence_duration": 10,
-              "duration": 100
+              "duration": 100,
+              "silence_duration": 10
             },
             "stim": "soma"
           },
@@ -5090,59 +5104,59 @@
       "pairs": [
         {
           "model": "kam.h+n_a+c",
+          "series": "fit.traub19-train-in.soma-sub.soma"
+        },
+        {
+          "model": "pca-sindy-fit-traub19-train.duration=1000-soma.h+n_a+c",
           "series": "fit.traub19-train.duration=1000-in.soma-sub.soma"
         },
         {
-          "model": "pca-sindy.h+n_a+c",
-          "series": "fit.traub19-train.duration=1000-in.soma-sub.soma"
-        },
-        {
-          "model": "ae-sindy.h+n_a+c",
+          "model": "ae-sindy-fit-traub19-train.duration=1000-soma.h+n_a+c",
           "series": "fit.traub19-train.duration=1000-in.soma-sub.soma"
         },
         {
           "model": "kam.h+n_a+c",
-          "series": "traub19-steady.duration=100-in.soma-sub.c05+c07+soma+c09+c11"
+          "series": "traub19-steady-short-two-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "pca-sindy.h+n_a+c",
-          "series": "traub19-steady.duration=100-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "pca-sindy-fit-traub19-train.duration=1000-soma.h+n_a+c",
+          "series": "traub19-steady-short-two-in.soma-sub.c05+c07+soma+c09+c11"
         },
         {
-          "model": "ae-sindy.h+n_a+c",
-          "series": "traub19-steady.duration=100-in.soma-sub.c05+c07+soma+c09+c11"
+          "model": "ae-sindy-fit-traub19-train.duration=1000-soma.h+n_a+c",
+          "series": "traub19-steady-short-two-in.soma-sub.c05+c07+soma+c09+c11"
         }
       ],
       "benches": [
         {
-          "name": "original@traub19-steady.duration=100-in.soma-sub.c05+c07+soma+c09+c11",
+          "name": "original@traub19-steady-short-two-in.soma-sub.c05+c07+soma+c09+c11",
           "model": null,
-          "series": "traub19-steady.duration=100-in.soma-sub.c05+c07+soma+c09+c11",
+          "series": "traub19-steady-short-two-in.soma-sub.c05+c07+soma+c09+c11",
           "cells": [
             1024
           ],
           "ncu": true
         },
         {
-          "name": "kam.h+n_a+c@traub19-steady.duration=100-in.soma-sub.c05+c07+soma+c09+c11",
+          "name": "kam.h+n_a+c@traub19-steady-short-two-in.soma-sub.c05+c07+soma+c09+c11",
           "model": "kam.h+n_a+c",
-          "series": "traub19-steady.duration=100-in.soma-sub.c05+c07+soma+c09+c11",
+          "series": "traub19-steady-short-two-in.soma-sub.c05+c07+soma+c09+c11",
           "cells": [
             1024
           ],
           "ncu": true
         },
         {
-          "name": "pca-sindy.h+n_a+c@traub19-steady.duration=100-in.soma-sub.c05+c07+soma+c09+c11",
-          "model": "pca-sindy.h+n_a+c",
-          "series": "traub19-steady.duration=100-in.soma-sub.c05+c07+soma+c09+c11",
+          "name": "pca-sindy-fit-traub19-train.duration=1000-soma.h+n_a+c@traub19-steady-short-two-in.soma-sub.c05+c07+soma+c09+c11",
+          "model": "pca-sindy-fit-traub19-train.duration=1000-soma.h+n_a+c",
+          "series": "traub19-steady-short-two-in.soma-sub.c05+c07+soma+c09+c11",
           "cells": [
             1024
           ],
           "ncu": true
         }
       ],
-      "declared": "models:\n  - parts:\n      group:\n        compressor: kam\n        rhs: kam\n        rhs_params: {library_specs: null}\n  - parts:\n      group: {compressor: pca}\n  - parts:\n      group: {compressor: ae}\nfits:\n  - sim.fit:\n      input:\n        spec:\n          current_params: {duration: 1000}\ngroupings: [h+n_a+c]\nsim:\n  - sweep:\n      value: [0, 10]\n    input:\n      spec:\n        target: traub19\n        current_params: {duration: 100}\n    model:\n      replace_targets: [c05, c07, soma, c09, c11]\nbench:\n  series: [traub19-steady.duration=100-in.soma-sub.c05+c07+soma+c09+c11]\n  models: [kam.h+n_a+c, pca-sindy.h+n_a+c]\n  cells: [1024]\n  ncu: true\n"
+      "declared": "models: [kam.h+n_a+c, pca-sindy-fit-traub19-train.duration=1000-soma.h+n_a+c, ae-sindy-fit-traub19-train.duration=1000-soma.h+n_a+c]\nsim: [traub19-steady-short-two-in.soma-sub.c05+c07+soma+c09+c11]\nbench:\n  series: [traub19-steady-short-two-in.soma-sub.c05+c07+soma+c09+c11]\n  models: [kam.h+n_a+c, pca-sindy-fit-traub19-train.duration=1000-soma.h+n_a+c]\n  cells: [1024]\n  ncu: true\n"
     }
   ]
 }

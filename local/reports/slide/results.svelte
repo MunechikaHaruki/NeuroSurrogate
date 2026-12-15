@@ -37,12 +37,12 @@
   /** 定常電流の膜電位を描く範囲 [ms]（1 発ごとのずれが見えればよい）。 */
   const STEADY_WINDOW: [number, number] = [0, 100];
   /** 定常電流のページに添える、Kepler 1992 の図5 の過分極から脱分極への切り替えと、描く範囲 [ms]。 */
-  const SWITCH = 'traub19.soma-switch.after=5.before=-6.67.duration=70.hold=10.silence_duration=10-in.soma-sub.soma';
+  const SWITCH = 'traub19.soma-switch-in.soma-sub.soma';
   const SWITCH_WINDOW: [number, number] = [10, 45];
   /** テスト電流：Kistler 1997 の揺らぐ電流（σ の掃引の点 KISTLER_SIGMA）と、Kepler 1992 の図8 の準周期の電流。 */
-  const KISTLER = 'traub19.soma-kistler.duration=2000.mean=0.seed=0.silence_duration=10-in.soma-sub.soma';
+  const KISTLER = 'traub19.soma-kistler-sigma-in.soma-sub.soma';
   const KISTLER_SIGMA = 20;
-  const QUASI = 'traub19.soma-quasi.amplitude=5.duration=520.mean=5.period=80.silence_duration=10-in.soma-sub.soma';
+  const QUASI = 'traub19.soma-quasi-in.soma-sub.soma';
   /** 電流の図の上に添える式（研究コードの currents.py の定義どおり。準周期の式は原典に無く、図8 に似せて組んだもの）。 */
   const KISTLER_FORMULA = String.raw`I(t_k) \overset{\text{iid}}{\sim} \mathcal{N}(0, \sigma^2),\ \sigma = 20,\ t_k = 2k\ \mathrm{ms}`;
   const QUASI_FORMULA = String.raw`I(t) = 5 + \tfrac{5}{1.5}\left[\sin\tfrac{2\pi t}{80} + \tfrac{1}{2}\sin\tfrac{2\sqrt{2}\,\pi t}{80}\right]`;
@@ -54,7 +54,7 @@
   /** 区画を増やした図と補正の図で見せる、区画を増やした 2 つの形（入力、使った区画、置き換えた Na と DR を持つ 5 区画、呼び名）。
    * 電流はどちらも Kistler の揺らぐ電流（σ=20）の平均を 15 にずらしたもの（平均 0 では元のモデルがほとんど発火しない）を soma に入れる。補正と同じ入力なので、補正の実験から読む。 */
   const CLOSURE = 'scratch-architecture';
-  const KISTLER_15 = 'kistler.duration=2000.mean=15.seed=0.sigma=20.silence_duration=10';
+  const KISTLER_15 = 'kistler-mean15';
   /** その電流で走らせる長さ [ms]。張り付きは、この長さに対する割合で見せる。 */
   const NET_DURATION = Number(/duration=(\d+)/.exec(KISTLER_15)![1]);
   const NA_DR = ['c05', 'c07', 'soma', 'c09', 'c11'];
@@ -66,7 +66,7 @@
   const CLOSURE_LABELS: Record<string, string> = {
     'kam.h+n+c': 'KAM',
     'pca-sindy.h+n+c': 'PCA + SINDy',
-    'pca-closure-fit-traub19-soma.h+n+c': 'Galerkin + 補正',
+    'pca-closure.lr=0.0001.targets=c05+c07+soma+c09+c11-fit-traub19.c05+c06+c07+soma+c09+c10+c11-soma.h+n+c': 'Galerkin + 補正',
   };
   /** 列の呼び名。 */
   const labelOf = (m: string) => LABELS[m] ?? CLOSURE_LABELS[m] ?? m;

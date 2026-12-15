@@ -9,7 +9,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TESTS, rhsTag, trainSeries, type ModelDecl, type Series } from './schema/base.ts';
+import { TESTS, groupName, trainSeries, type ModelDecl, type Series } from './schema/base.ts';
 import { EXPERIMENTS } from './schema/experiments.ts';
 import { hashOf, inputKey } from '../../shared/hash.ts';
 import { FORMATS, pointsOf, type Device, type Group, type Input, type Plans, type Spec } from '../../shared/spec.ts';
@@ -73,12 +73,10 @@ export function modelSpec(model: ModelDecl): Spec {
   return { ...base, parts: groups.map(group => hashOf(partSpec(model, group))) };
 }
 
-/** 学習器のファイルの名前。中身から決める：圧縮器と右辺（同じなら 1 つ）、潜在の次元（1 でなければ）、基準と違う学習データ（モデルの仕方の名前の -fit-<ネット>-<区画>。fits が二つ以上の実験だけ）、群の状態を小文字で + につないだもの（pca-sindy.h+n、kam.h+n、ae-sindy-d5.m+h+n+a+b+c、pca-sindy-fit-traub1-soma.h+n）。 */
+/** 学習器のファイルの名前。中身から決める：群の部分の名前（base.ts の groupName）、基準と違う学習データ（モデルの仕方の名前の -fit-…）、群の状態を小文字で + につないだもの（pca-sindy.h+n、kam.h+n、ae-sindy-d5.m+h+n+a+b+c、pca-sindy-fit-traub1-soma.h+n）。 */
 export function partName(group: Group, method = ''): string {
-  const kind = group.compressor === group.rhs ? group.compressor : `${group.compressor}-${group.rhs}`;
-  const tag = rhsTag(group.rhs_params);
   const fit = /-fit-.*$/.exec(method)?.[0] ?? '';
-  return `${kind}${tag}${group.d === 1 ? '' : `-d${group.d}`}${fit}.${group.gates.map(gate => gate.toLowerCase()).join('+')}`;
+  return `${groupName(group)}${fit}.${group.gates.map(gate => gate.toLowerCase()).join('+')}`;
 }
 
 /** 入力 1 本をモデル（ハッシュ）で区画 targets を置き換えて回す spec。surrogate が null なら元のモデル。1 細胞を順に進めるので CPU（GPU は 1 刻みの命令の往復で遅い）。 */

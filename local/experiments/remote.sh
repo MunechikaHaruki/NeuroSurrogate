@@ -15,7 +15,8 @@ name=sindy
 version() {
   local head diff
   head=$(git -C "$repo" rev-parse --short=12 HEAD)
-  diff=$(cd "$repo" && (git diff HEAD; git ls-files -z --others --exclude-standard | xargs -0 -I{} sh -c 'printf "%s\n" "$1"; cat "$1"' _ {}) | shasum | cut -c1-12)
+  # 未追跡のファイルは名前と中身を順に足す（xargs -I は macOS で 255 バイトを超える名前を扱えないので、ループで読む）
+  diff=$(cd "$repo" && (git diff HEAD; git ls-files -z --others --exclude-standard | while IFS= read -r -d '' f; do printf '%s\n' "$f"; cat "$f"; done) | shasum | cut -c1-12)
   if [ -z "$(git -C "$repo" status --porcelain)" ]; then echo "$head"; else echo "$head+$diff"; fi
 }
 
