@@ -10,6 +10,7 @@
       "current_params": {
         "duration": 9000
       },
+      "stim": "soma",
       "comps": [
         "soma"
       ]

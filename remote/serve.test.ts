@@ -50,7 +50,7 @@ const PART: Spec = {
   input: TRAIN,
   cell: 'HodgkinHuxley',
   form: 'hybrid',
-  train_comp: null,
+  train_comps: null,
   group: GROUP,
 };
 const MODEL: Spec = {
@@ -93,7 +93,7 @@ const PLANS: Plans = {
           name: 'm',
           method: 'pca',
           grouping: 'h',
-          config: { cell: 'HodgkinHuxley', form: 'hybrid', data: SIM, groups: [GROUP], train_comp: null },
+          config: { cell: 'HodgkinHuxley', form: 'hybrid', data: SIM, groups: [GROUP], train_comps: null },
         },
       ],
       series: { s: { ...INPUT, sweep: null, replace_targets: ['soma'] }, w: SWEPT, v: HALF },
@@ -115,7 +115,7 @@ const PLANS: Plans = {
           name: 'n',
           method: 'kam',
           grouping: 'm+h',
-          config: { cell: 'HodgkinHuxley', form: 'hybrid', data: SIM, groups: [KAM_GROUP], train_comp: null },
+          config: { cell: 'HodgkinHuxley', form: 'hybrid', data: SIM, groups: [KAM_GROUP], train_comps: null },
         },
       ],
       series: { s: { ...INPUT, sweep: null, replace_targets: ['soma'] } },

@@ -62,7 +62,7 @@ def runs(tmp_path_factory: pytest.TempPathFactory) -> Path:
     tmp = tmp_path_factory.mktemp("runs")
     config = declared_config("_test_hh_sindy")
     _put(tmp, "inputs/T/original", _train(config))
-    shared = {k: config[k] for k in ("cell", "form", "train_comp")}
+    shared = {k: config[k] for k in ("cell", "form", "train_comps")}
     [group] = config["groups"]
     _put(tmp, "parts/P", {"kind": "part", "input": "T", **shared, "group": group})
     model = {"kind": "model", "cell": config["cell"], "form": config["form"]}

@@ -45,7 +45,7 @@ export function kamModel(model: ModelDecl): boolean {
 
 /** 群 1 つの学習器の spec。学習の入力を鍵で指す。KAM は学習しないので CPU で組み、学習の入力も学習区画も持たない。 */
 export function partSpec(model: ModelDecl, group: Group): Spec {
-  const { cell, form, train_comp } = model.config;
+  const { cell, form, train_comps } = model.config;
   if (isKam(group)) return { format: FORMATS.part, device: 'cpu', kind: 'part', cell, form, group };
   return {
     format: FORMATS.part,
@@ -55,7 +55,7 @@ export function partSpec(model: ModelDecl, group: Group): Spec {
     form,
     group,
     input: trainKey(model),
-    train_comp,
+    train_comps,
   };
 }
 

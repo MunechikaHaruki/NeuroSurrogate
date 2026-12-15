@@ -42,7 +42,9 @@
         }
       }
     ],
-    "train_comp": "soma"
+    "train_comps": [
+      "soma"
+    ]
   },
   "_test_hh_hybrid": {
     "cell": "HodgkinHuxley",
@@ -87,7 +89,9 @@
         }
       }
     ],
-    "train_comp": "soma"
+    "train_comps": [
+      "soma"
+    ]
   },
   "_test_hh_ae": {
     "cell": "HodgkinHuxley",
@@ -134,7 +138,9 @@
         }
       }
     ],
-    "train_comp": "soma"
+    "train_comps": [
+      "soma"
+    ]
   },
   "_test_traub_hybrid": {
     "cell": "Traub",
@@ -184,7 +190,9 @@
         }
       }
     ],
-    "train_comp": "soma"
+    "train_comps": [
+      "soma"
+    ]
   },
   "_test_traub_hybrid_sr_physics": {
     "cell": "Traub",
@@ -236,7 +244,9 @@
         }
       }
     ],
-    "train_comp": "soma"
+    "train_comps": [
+      "soma"
+    ]
   },
   "_test_traub_hybrid_hn": {
     "cell": "Traub",
@@ -280,7 +290,9 @@
         }
       }
     ],
-    "train_comp": "soma"
+    "train_comps": [
+      "soma"
+    ]
   },
   "_test_traub_two_groups": {
     "cell": "Traub",
@@ -353,7 +365,9 @@
         }
       }
     ],
-    "train_comp": "soma"
+    "train_comps": [
+      "soma"
+    ]
   },
   "_test_traub_kam": {
     "cell": "Traub",
@@ -383,7 +397,9 @@
         "rhs_params": {}
       }
     ],
-    "train_comp": "soma"
+    "train_comps": [
+      "soma"
+    ]
   },
   "_test_traub_closure": {
     "cell": "Traub",
@@ -433,7 +449,9 @@
         }
       }
     ],
-    "train_comp": "soma"
+    "train_comps": [
+      "soma"
+    ]
   },
   "_test_traub_kam_closure": {
     "cell": "Traub",
@@ -483,7 +501,9 @@
         }
       }
     ],
-    "train_comp": "soma"
+    "train_comps": [
+      "soma"
+    ]
   },
   "_test_traub_kam_anchor": {
     "cell": "Traub",
@@ -534,7 +554,9 @@
         }
       }
     ],
-    "train_comp": "soma"
+    "train_comps": [
+      "soma"
+    ]
   },
   "_test_traub_closure_learn": {
     "cell": "Traub",
@@ -585,7 +607,9 @@
         }
       }
     ],
-    "train_comp": "soma"
+    "train_comps": [
+      "soma"
+    ]
   },
   "_test_traub_galerkin": {
     "cell": "Traub",
@@ -614,7 +638,9 @@
         "rhs_params": {}
       }
     ],
-    "train_comp": "soma"
+    "train_comps": [
+      "soma"
+    ]
   },
   "_test_traub_ude": {
     "cell": "Traub",
@@ -657,6 +683,8 @@
         }
       }
     ],
-    "train_comp": "soma"
+    "train_comps": [
+      "soma"
+    ]
   }
 }

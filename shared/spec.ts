@@ -40,8 +40,8 @@ export type SurrogateConfig = {
   /** 学習データを取るシミュレーション。学習しない KAM だけのモデルは持たない（null）。 */
   data: SimSpec | null;
   groups: Group[];
-  /** 学習を 1 区画へ絞る名前。null は同じ型の全区画。 */
-  train_comp: string | null;
+  /** 学習に使う区画の名前（学習データのネットの置き換える区画）。null は同じ型の全区画。 */
+  train_comps: string[] | null;
 };
 
 /**
@@ -72,9 +72,9 @@ export type Spec =
       cell: string;
       form: SurrogateConfig['form'];
       group: Group;
-      /** 学習の入力の鍵（runs/inputs/<鍵>/original/ が学習データ）と、学習を絞る区画。学習しない KAM は持たない。 */
+      /** 学習の入力の鍵（runs/inputs/<鍵>/original/ が学習データ）と、学習に使う区画。学習しない KAM は持たない。 */
       input?: string;
-      train_comp?: string | null;
+      train_comps?: string[] | null;
     }
   | {
       format: number;

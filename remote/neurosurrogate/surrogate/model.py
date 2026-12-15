@@ -71,7 +71,7 @@ class Config:
     form: str  # "hybrid" | "sindy"
     data: SimSpec | None  # 学習データを取るシミュレーション (群が KAM だけなら無い)
     groups: list[Group]
-    train_comp: str | None = None  # 学習を 1 区画へ絞る名前 (None は同じ型の全区画)
+    train_comps: list[str] | None = None  # 学習に使う区画の名前 (None は同じ型の全区画)
 
     @classmethod
     def from_dict(cls, d: dict) -> "Config":
@@ -80,7 +80,7 @@ class Config:
             form=d["form"],
             data=SimSpec.from_dict(d["data"]) if d.get("data") is not None else None,
             groups=[Group(**g) for g in d["groups"]],
-            train_comp=d.get("train_comp"),
+            train_comps=list(d["train_comps"]) if d.get("train_comps") is not None else None,
         )
         config._check()
         return config
@@ -91,7 +91,7 @@ class Config:
             "form": self.form,
             "data": self.data.to_dict() if self.data is not None else None,
             "groups": [g.__dict__ for g in self.groups],
-            "train_comp": self.train_comp,
+            "train_comps": self.train_comps,
         }
 
     def _check(self) -> None:
@@ -144,10 +144,13 @@ class Config:
         return self.data.net
 
     def train_node(self) -> Compartment:
-        """params と初期値の基準にする学習区画。"""
+        """params と初期値の基準にする学習区画。学習に使う区画に学習電流を入れた区画が
+        あればそれ、無ければ並びの先頭。"""
         net = self._net()
-        if self.train_comp is not None:
-            return net.nodes[net.index(self.train_comp)]
+        if self.train_comps is not None:
+            assert self.data is not None
+            name = self.data.stim if self.data.stim in self.train_comps else self.train_comps[0]
+            return net.nodes[net.index(name)]
         return next(c for c in net.nodes if c.type.name == self.cell)
 
     def in_domain(self, comp: Compartment) -> bool:
@@ -160,8 +163,8 @@ class Config:
 
     def train_ids(self) -> list[int]:
         net = self._net()
-        if self.train_comp is not None:
-            return [net.index(self.train_comp)]
+        if self.train_comps is not None:
+            return [net.index(c) for c in self.train_comps]
         return [i for i, c in enumerate(net.nodes) if self.in_domain(c)]
 
 
@@ -251,7 +254,7 @@ def _own_rates(group: Group, params: dict) -> dict:
 def _fit_closure(
     config: Config, group: Group, compressor, data: xr.Dataset
 ) -> tuple[Any, Closure]:
-    """閉包の右辺を学習する。学習の入力のネットの targets (既定は学習区画) を置き換え、
+    """閉包の右辺を学習する。学習の入力のネットの学習に使う区画 (train_comps) を置き換え、
     窓 window_ms ごとに元のモデルの状態から走らせ、置き換えた区画の膜電位を合わせる。
 
     窓の頭の状態は、置き換えた区画の潜在を元のゲートの encode で、ほかを元のモデルの
@@ -273,7 +276,9 @@ def _fit_closure(
         raise ValueError("learn_compressor は PCA の向きと中心を学ぶので pca だけ")
     if anchor and not kam:
         raise ValueError("anchor は ψ = V で補正を 0 にするので kam だけ")
-    targets = params.pop("targets", None) or [config.train_node().name]
+    if "targets" in params:
+        raise ValueError("閉包が合わせる区画は学習に使う区画 (train_comps) で、rhs_params に targets は書けない")
+    targets = config.train_comps or [config.train_node().name]
     window_ms = float(params.pop("window_ms", 20.0))
     d, names = group.d, latent_names(group.d)
     correction = SINDy(

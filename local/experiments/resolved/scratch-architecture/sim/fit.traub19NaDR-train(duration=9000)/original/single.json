@@ -9,7 +9,8 @@
       "dt": 0.01,
       "current_params": {
         "duration": 9000
-      }
+      },
+      "stim": "soma"
     }
   },
   "model": null

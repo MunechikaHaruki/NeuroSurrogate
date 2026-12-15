@@ -9,15 +9,15 @@ import { build, catalogOf } from './schema/schema.ts';
 /** 宣言の models の 1 行と同じ書き方の、モデルの上書き。 */
 const L = {
   kam: { cell: 'Traub', form: 'hybrid', parts: { group: { compressor: 'kam', d: 1, rhs: 'kam' } } },
-  'pca-sindy': { cell: 'Traub', form: 'hybrid', parts: { group: { compressor: 'pca', d: 1, rhs: 'sindy' }, train_comp: 'soma' } },
-  'pca-sindy-d2': { cell: 'Traub', form: 'hybrid', parts: { group: { compressor: 'pca', d: 2, rhs: 'sindy' }, train_comp: 'soma' } },
-  'ae-sindy': { cell: 'Traub', form: 'hybrid', parts: { group: { compressor: 'ae', d: 1, rhs: 'sindy' }, train_comp: 'soma' } },
+  'pca-sindy': { cell: 'Traub', form: 'hybrid', parts: { group: { compressor: 'pca', d: 1, rhs: 'sindy' }, train_comps: ['soma'] } },
+  'pca-sindy-d2': { cell: 'Traub', form: 'hybrid', parts: { group: { compressor: 'pca', d: 2, rhs: 'sindy' }, train_comps: ['soma'] } },
+  'ae-sindy': { cell: 'Traub', form: 'hybrid', parts: { group: { compressor: 'ae', d: 1, rhs: 'sindy' }, train_comps: ['soma'] } },
 };
 /** 学習の電流（19 区画に学習電流）。 */
 const TRAIN = { input: { spec: { target: 'traub19', current_type: 'train', dt: 0.01, current_params: { duration: 9000 } } } };
 /** 学習器を組む。KAM は学習データを持たない。 */
 const learner = (name: keyof typeof L) => learnerOf(L[name], name === 'kam' ? [] : [TRAIN]);
-const F = '-fit-traub19soma-train(duration=9000)-soma';
+const F = '-fit-traub19soma-train(duration=9000)';
 /** ここだけのネットの表。 */
 const NETS = {
   traub1: { target: 'traub19', comps: ['soma'] as [string], stim: 'soma', replace_targets: ['soma'] as [string] },
@@ -59,7 +59,7 @@ test('the model hash does not depend on the order the config was written in', ()
   const train = TESTS._test_hh_sindy;
   const { config } = train;
   const reordered = {
-    train_comp: config.train_comp,
+    train_comps: config.train_comps,
     groups: config.groups,
     data: config.data,
     form: config.form,
@@ -84,7 +84,7 @@ test('a KAM group is a learner with no training input, shared by every model tha
   expect(model.parts).toHaveLength(2);
   const part = partSpec(kam, kam.config.groups[0]);
   if (part.kind !== 'part') throw new Error('part でない');
-  expect([part.input, part.train_comp, part.device]).toEqual([undefined, undefined, 'cpu']);
+  expect([part.input, part.train_comps, part.device]).toEqual([undefined, undefined, 'cpu']);
   const alone = modelFrom('kam.h+n', learner('kam'), 'h+n');
   expect(hashOf(partSpec(alone, alone.config.groups[0]))).toBe(hashOf(part));
   expect(Object.keys(resolved(withTraining(SMALL))).some(path => path.startsWith('x/parts/kam.'))).toBe(true);
@@ -190,6 +190,8 @@ test("a learner's compressor and right-hand side must fit together", () => {
   expect(() => learnerOf({ cell: 'Traub', form: 'hybrid', parts: { group: { compressor: 'pca', d: 1, rhs: 'ude' } } }, [TRAIN])).toThrow(/UDE/);
   expect(() => learnerOf(L['pca-sindy'], [])).toThrow(/学習データ/);
   expect(() => learnerOf(L.kam, [TRAIN])).toThrow(/KAM は学習しない/);
+  // 学習に使う区画は学習データのネットだけが決め、閉包の合わせる区画を別に書くと落ちる
+  expect(() => learnerOf({ cell: 'Traub', form: 'hybrid', parts: { group: { compressor: 'pca', d: 1, rhs: 'closure', rhs_params: { targets: ['soma'] } }, train_comps: ['soma'] } }, [TRAIN])).toThrow(/targets は書けない/);
 });
 
 test('a series is built from its name: a net key (net, the compartments it cuts out, where it injects and what it replaces) and a current from the current table', () => {

@@ -47,7 +47,7 @@ def part_config(runs: Path, part: dict) -> Config:
             "form": part["form"],
             "data": data,
             "groups": [part["group"]],
-            "train_comp": part.get("train_comp"),
+            "train_comps": part.get("train_comps"),
         }
     )
 
@@ -66,7 +66,7 @@ def assemble(runs: Path, model: dict) -> Surrogate:
     kinds = {(p["cell"], p["form"]) for p in parts}
     if kinds != {(model["cell"], model["form"])}:
         raise ValueError(f"学習器の区画の型・形がそろわない: {kinds}")
-    if len({(p.get("input"), p.get("train_comp")) for p in parts}) > 1:
+    if len({(p.get("input"), tuple(p.get("train_comps") or ())) for p in parts}) > 1:
         raise ValueError("学習器の学習の入力・学習区画がそろわない")
     base = part_config(runs, parts[0])
     config = Config.from_dict(

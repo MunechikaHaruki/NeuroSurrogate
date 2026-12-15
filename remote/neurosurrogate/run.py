@@ -10,8 +10,8 @@ spec の種類は 4 つ (`kind`)。学習の入力の元のモデル → 学習�
 `runs/inputs/<入力の鍵>/original/` がそれにあたる:
 
 - `part`  学習器 1 つ (群 1 つを潜在へまとめる圧縮器と右辺)。`input` は学習の
-          入力の鍵で、`cell`・`form`・`train_comp`・`group` で学習する。KAM は学習しないので
-          `input` と `train_comp` を持たず、`cell` と `group` だけで決まる。
+          入力の鍵で、`cell`・`form`・`train_comps`・`group` で学習する。KAM は学習しないので
+          `input` と `train_comps` を持たず、`cell` と `group` だけで決まる。
           置き場は `runs/parts/<ハッシュ>/`
 - `model` 学習器の並びを組んだモデル。`parts` は学習器のハッシュの並び (群の順)、
           `cell`・`form`。学習はせず、組んだ演算コストを書く。

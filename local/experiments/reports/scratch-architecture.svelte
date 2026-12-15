@@ -15,20 +15,20 @@
   /** 並べるモデルを部品の名前で書く。a は圧縮（z ↔ ゲート）、b は右辺（z の動かし方）、data は学習に使った細胞。 */
   const ROWS: { model: string; a: string; b: string; data: string }[] = [
     { model: 'kam.h+n+c', a: 'KAM', b: 'KAM', data: '' },
-    { model: 'sindy(compressor=pca)-fit-traub19NaDR-train(duration=9000)-soma.h+n+c', a: 'PCA', b: 'SINDy', data: '' },
-    { model: 'sindy(compressor=pca)-fit-traub7NaDR-train(duration=9000)-soma.h+n+c', a: 'PCA', b: 'SINDy', data: '7 区画' },
-    { model: 'galerkin(projection=pca)-fit-traub19NaDR-train(duration=9000)-soma.h+n+c', a: 'PCA', b: 'Galerkin', data: '' },
-    { model: 'galerkin(projection=pca)-fit-traub7NaDR-train(duration=9000)-soma.h+n+c', a: 'PCA', b: 'Galerkin', data: '7 区画' },
-    { model: 'galerkin(projection=current)-fit-traub19NaDR-train(duration=9000)-soma.h+n+c', a: 'PCA', b: 'KAM 流の平均', data: '' },
-    { model: 'galerkin(projection=current)-fit-traub7NaDR-train(duration=9000)-soma.h+n+c', a: 'PCA', b: 'KAM 流の平均', data: '7 区画' },
-    { model: 'closure(compressor=pca,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000)-soma.h+n+c', a: 'PCA', b: 'Galerkin + SINDy 補正', data: '' },
-    { model: 'closure(compressor=pca,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000)-soma.h+n+c', a: 'PCA', b: 'Galerkin + SINDy 補正', data: '7 区画' },
-    { model: 'closure(compressor=pca,anchor=false,learn=true)-fit-traub19NaDR-train(duration=9000)-soma.h+n+c', a: 'PCA（向きも学ぶ）', b: 'Galerkin + SINDy 補正', data: '' },
-    { model: 'closure(compressor=pca,anchor=false,learn=true)-fit-traub7NaDR-train(duration=9000)-soma.h+n+c', a: 'PCA（向きも学ぶ）', b: 'Galerkin + SINDy 補正', data: '7 区画' },
-    { model: 'closure(compressor=kam,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000)-soma.h+n+c', a: 'KAM', b: 'KAM + SINDy 補正', data: '' },
-    { model: 'closure(compressor=kam,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000)-soma.h+n+c', a: 'KAM', b: 'KAM + SINDy 補正', data: '7 区画' },
-    { model: 'closure(compressor=kam,anchor=true,learn=false)-fit-traub19NaDR-train(duration=9000)-soma.h+n+c', a: 'KAM', b: 'KAM + (ψ − V)・SINDy 補正', data: '' },
-    { model: 'closure(compressor=kam,anchor=true,learn=false)-fit-traub7NaDR-train(duration=9000)-soma.h+n+c', a: 'KAM', b: 'KAM + (ψ − V)・SINDy 補正', data: '7 区画' },
+    { model: 'sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c', a: 'PCA', b: 'SINDy', data: '' },
+    { model: 'sindy(compressor=pca)-fit-traub7soma-train(duration=9000).h+n+c', a: 'PCA', b: 'SINDy', data: '7 区画' },
+    { model: 'galerkin(projection=pca)-fit-traub19soma-train(duration=9000).h+n+c', a: 'PCA', b: 'Galerkin', data: '' },
+    { model: 'galerkin(projection=pca)-fit-traub7soma-train(duration=9000).h+n+c', a: 'PCA', b: 'Galerkin', data: '7 区画' },
+    { model: 'galerkin(projection=current)-fit-traub19soma-train(duration=9000).h+n+c', a: 'PCA', b: 'KAM 流の平均', data: '' },
+    { model: 'galerkin(projection=current)-fit-traub7soma-train(duration=9000).h+n+c', a: 'PCA', b: 'KAM 流の平均', data: '7 区画' },
+    { model: 'closure(compressor=pca,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c', a: 'PCA', b: 'Galerkin + SINDy 補正', data: '' },
+    { model: 'closure(compressor=pca,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c', a: 'PCA', b: 'Galerkin + SINDy 補正', data: '7 区画' },
+    { model: 'closure(compressor=pca,anchor=false,learn=true)-fit-traub19NaDR-train(duration=9000).h+n+c', a: 'PCA（向きも学ぶ）', b: 'Galerkin + SINDy 補正', data: '' },
+    { model: 'closure(compressor=pca,anchor=false,learn=true)-fit-traub7NaDR-train(duration=9000).h+n+c', a: 'PCA（向きも学ぶ）', b: 'Galerkin + SINDy 補正', data: '7 区画' },
+    { model: 'closure(compressor=kam,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c', a: 'KAM', b: 'KAM + SINDy 補正', data: '' },
+    { model: 'closure(compressor=kam,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c', a: 'KAM', b: 'KAM + SINDy 補正', data: '7 区画' },
+    { model: 'closure(compressor=kam,anchor=true,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c', a: 'KAM', b: 'KAM + (ψ − V)・SINDy 補正', data: '' },
+    { model: 'closure(compressor=kam,anchor=true,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c', a: 'KAM', b: 'KAM + (ψ − V)・SINDy 補正', data: '7 区画' },
   ];
   const label = (r: (typeof ROWS)[number]) => (r.b.startsWith(r.a) ? r.b : `${r.a} + ${r.b}`) + (r.data ? `（${r.data}で学習）` : '');
   const LABELS: Record<string, string> = Object.fromEntries(ROWS.map(r => [r.model, label(r)]));
@@ -37,16 +37,16 @@
     ...Object.fromEntries([['', SERIES[0]], ...MODELS.map((m, i) => [m, SERIES[(i + 1) % SERIES.length]])]),
     // 今比べる線は見分けやすい色に固定する
     'kam.h+n+c': '#e07b00',
-    'galerkin(projection=pca)-fit-traub19NaDR-train(duration=9000)-soma.h+n+c': '#2a9d8f',
-    'galerkin(projection=current)-fit-traub19NaDR-train(duration=9000)-soma.h+n+c': '#7b2cbf',
-    'closure(compressor=pca,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000)-soma.h+n+c': '#e9a3c9',
-    'closure(compressor=pca,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000)-soma.h+n+c': '#d62828',
-    'closure(compressor=pca,anchor=false,learn=true)-fit-traub7NaDR-train(duration=9000)-soma.h+n+c': '#1d4ed8',
-    'closure(compressor=kam,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000)-soma.h+n+c': '#2a9d8f',
-    'closure(compressor=kam,anchor=true,learn=false)-fit-traub7NaDR-train(duration=9000)-soma.h+n+c': '#7b2cbf',
+    'galerkin(projection=pca)-fit-traub19soma-train(duration=9000).h+n+c': '#2a9d8f',
+    'galerkin(projection=current)-fit-traub19soma-train(duration=9000).h+n+c': '#7b2cbf',
+    'closure(compressor=pca,anchor=false,learn=false)-fit-traub19NaDR-train(duration=9000).h+n+c': '#e9a3c9',
+    'closure(compressor=pca,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c': '#d62828',
+    'closure(compressor=pca,anchor=false,learn=true)-fit-traub7NaDR-train(duration=9000).h+n+c': '#1d4ed8',
+    'closure(compressor=kam,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c': '#2a9d8f',
+    'closure(compressor=kam,anchor=true,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c': '#7b2cbf',
   };
   /** 出すモデル（チェックで切り替える）。 */
-  let shown = $state<string[]>(['kam.h+n+c', 'closure(compressor=kam,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000)-soma.h+n+c', 'closure(compressor=pca,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000)-soma.h+n+c', 'closure(compressor=kam,anchor=true,learn=false)-fit-traub7NaDR-train(duration=9000)-soma.h+n+c']);
+  let shown = $state<string[]>(['kam.h+n+c', 'closure(compressor=kam,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c', 'closure(compressor=pca,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c', 'closure(compressor=kam,anchor=true,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c']);
   const SHAPES = [
     { input: `traub1-${KISTLER}`, title: 'soma だけ' },
     { input: `traub7NaDR-${KISTLER_15}`, title: 'soma を挟む 7 区画（平均 15）' },
@@ -62,7 +62,7 @@
 
   /** i-f カーブ：soma の単一区画に定常電流を入れた掃引。並べるのは 3 本だけ。 */
   const STEADY = 'traub1-steady(duration=300,value=0+2.5+5+7.5+10)';
-  const IF_MODELS = ['kam.h+n+c', 'sindy(compressor=pca)-fit-traub19NaDR-train(duration=9000)-soma.h+n+c', 'closure(compressor=pca,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000)-soma.h+n+c'];
+  const IF_MODELS = ['kam.h+n+c', 'sindy(compressor=pca)-fit-traub19soma-train(duration=9000).h+n+c', 'closure(compressor=pca,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000).h+n+c'];
   let rate = $state.raw<InputsReply | string>();
   $effect(() => {
     ask('inputs', { experiment: EXPERIMENT, input: STEADY, models: IF_MODELS }).then(

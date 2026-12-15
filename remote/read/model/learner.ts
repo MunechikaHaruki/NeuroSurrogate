@@ -77,7 +77,7 @@ export function trainingOf(ctx: Context, spec: PartSpec, data: string, trail: Tr
     dt: input.dt,
     duration: trail.duration,
     comps: trail.comps,
-    chosen: (spec.train_comp ?? null) !== null,
+    chosen: (spec.train_comps ?? null) !== null,
   };
 }
 

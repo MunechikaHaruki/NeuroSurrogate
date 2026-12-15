@@ -95,7 +95,7 @@ const PartsFile = z.strictObject({
     }),
   }),
   input: FILLED,
-  train_comp: z.string().nullable(),
+  train_comps: z.array(z.string()).nonempty().nullable(),
 });
 /** 系列 1 本の形（骨組みは config/sim.json。resolved/ の sim/ の spec の形）。spec は電流の形。 */
 function simFile<S extends z.ZodType>(spec: S) {
@@ -115,7 +115,7 @@ export type Part = {
   cell: string;
   form: 'hybrid' | 'sindy';
   group: Omit<z.infer<typeof PartsFile>['group'], 'gates'>;
-  train_comp: string | null;
+  train_comps: string[] | null;
   /** 学習データを取るシミュレーション。学習しない KAM は持たない。 */
   data: Sim | null;
 };
@@ -160,10 +160,12 @@ export function partOf(parts: Patch, train: Patch[] = [], where = '', label = '�
   if (group.rhs === 'galerkin' && group.compressor !== 'pca')
     throw new Error(`${at}：Galerkin は PCA の向きへ射影するので compressor は pca`);
   if (group.rhs === 'closure' && group.compressor === 'ae') throw new Error(`${at}：閉包の compressor は pca か kam`);
+  if ('targets' in group.rhs_params)
+    throw new Error(`${at}：学習に使う区画は学習データのネットの置き換える区画だけで決まる（rhs_params.targets は書けない）`);
   if (!USES_LIBRARY.includes(group.rhs) && group.rhs_params.library_specs !== undefined)
     throw new Error(`${at}：rhs ${group.rhs} は項ライブラリを持たない（rhs_params.library_specs を null で消す）`);
   const { cell, form } = model;
-  return { cell, form, group, train_comp: part.train_comp, data: fit ? fit.input.spec : null };
+  return { cell, form, group, train_comps: part.train_comps, data: fit ? fit.input.spec : null };
 }
 
 /** モデルの上書き 1 つ（実験の models の 1 行）。models.json への差分で、parts は parts.json への差分（群分けの群ごとに同じものを並べる）。 */
@@ -301,12 +303,12 @@ function netOf(key: string, nets: Nets, where: string): z.infer<typeof NetBody> 
   return net;
 }
 
-/** 学習データの名前の形：`<ネットの鍵>-<電流の関数の呼び出し>-<学習する区画>`。 */
-const FIT_NAME = /^(?<net>[A-Za-z0-9]+)-(?<current>.+)-(?<comp>[a-z0-9]+)$/;
+/** 学習データの名前の形：`<ネットの鍵>-<電流の関数の呼び出し>`（評価の系列の名前と同じ形）。 */
+const FIT_NAME = /^(?<net>[A-Za-z0-9]+)-(?<current>.+)$/;
 
-/** 学習器の名前を読む。`<学習器の関数の呼び出し>[-fit-<ネットの鍵>-<電流の関数の呼び出し>-<学習する区画>]`。
+/** 学習器の名前を読む。`<学習器の関数の呼び出し>[-fit-<ネットの鍵>-<電流の関数の呼び出し>]`。
  * 学習器の関数の本体は、モデルの細胞 cell と形 form と、学習器の group で、項ライブラリを持たない右辺には library_specs を外す。学習する学習器は学習データをいつも書き、学習しない KAM は書かない。
- * 学習データはネットの細胞と抜き出す区画だけを使う（学習の系列は元のモデルしか回さないので、注入と置き換えは使わない）。 */
+ * 学習データはネットの細胞・抜き出す区画・注入する区画で回し、学習に使う区画はネットの置き換える区画（圧縮と右辺はその区画のゲートの軌道で、閉包の補正はその区画の膜電位で学ぶ）。 */
 export function learnerFromName(
   name: string,
   learners: Fns,
@@ -324,11 +326,11 @@ export function learnerFromName(
   const patch = { ...group, rhs_params };
   if (fit === undefined) return { model: { cell, form, parts: { group: patch } }, train: [] };
   const m = FIT_NAME.exec(fit)?.groups;
-  if (!m) throw new Error(`${where}学習器の名前 ${name} の学習データ ${fit} が <ネットの鍵>-<電流>-<区画> でない`);
+  if (!m) throw new Error(`${where}学習器の名前 ${name} の学習データ ${fit} が <ネットの鍵>-<電流> でない`);
   const net = netOf(m.net!, nets, `${where}学習データの `);
   const current = called(m.current!, currents, `${where}学習データの電流 `).value as Record<string, unknown>;
-  const spec = { target: net.target, ...(net.comps ? { comps: net.comps } : {}), ...current };
-  return { model: { cell, form, parts: { group: patch, train_comp: m.comp } }, train: [{ input: { spec } }] };
+  const spec = { target: net.target, ...(net.comps ? { comps: net.comps } : {}), stim: net.stim, ...current };
+  return { model: { cell, form, parts: { group: patch, train_comps: net.replace_targets } }, train: [{ input: { spec } }] };
 }
 
 /** 学習器の名前の学習データが呼ぶ電流の関数の名前。学習データを持たなければ undefined。 */
@@ -388,8 +390,8 @@ export function groupsOf(grouping: string): string[][] {
 /** 学習器を群分けの群の数だけ並べてモデルにする。どの群も同じ学習器の設定で、ゲートだけが違う。name は表示の名前で、同一性には入らない。 */
 export function modelFrom(name: string, part: Part, grouping: string): ModelDecl {
   const groups: Group[] = groupsOf(grouping).map(gates => ({ gates, ...part.group }));
-  const { cell, form, data, train_comp } = part;
-  return { name, config: { cell, form, data, groups, train_comp } };
+  const { cell, form, data, train_comps } = part;
+  return { name, config: { cell, form, data, groups, train_comps } };
 }
 
 // ---- 評価の系列
@@ -469,10 +471,11 @@ export function inputOf(name: string, nets: Nets, currents: Fns, where = ''): { 
   return { name, series: { spec, sweep, replace_targets } };
 }
 
-/** モデルの学習の系列。学習用の電流（config.data）を単発で回す入力で、その元のモデルの run が学習器の学習データになる。モデルはこの系列では回さない（学習の電流で確かめたい実験は sim に系列として書く）ので、置き換える区画は学習する区画を形の上で持つだけ。名前は呼ぶ側が学習器の名前から付ける（trainSeriesName）。 */
+/** モデルの学習の系列。学習用の電流（config.data）を単発で回す入力で、その元のモデルの run が学習器の学習データになる。モデルはこの系列では回さない（学習の電流で確かめたい実験は sim に系列として書く）ので、置き換える区画は学習に使う区画を形の上で持つだけ。名前は呼ぶ側が学習器の名前から付ける（trainSeriesName）。 */
 export function trainSeries(config: SurrogateConfig): Series {
   if (!config.data) throw new Error('学習しない KAM は学習の系列を持たない');
-  return { spec: config.data, sweep: null, replace_targets: [config.train_comp ?? 'soma'] };
+  if (!config.train_comps) throw new Error('学習の系列は学習に使う区画を持つ');
+  return { spec: config.data, sweep: null, replace_targets: config.train_comps as [string, ...string[]] };
 }
 
 /** テスト専用のモデル。学習器の共通の基準に差分を重ね、学習の電流は共通の基準にテストの差分と共通の差分（学習の電流を縮める）を当てる。学習しない KAM は学習データを持たない。 */

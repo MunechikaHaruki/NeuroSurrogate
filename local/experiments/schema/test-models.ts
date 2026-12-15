@@ -2,7 +2,7 @@
 // どのテストにも最後に TEST_COMMON（学習の電流を 180 ms に縮める）を当てる。名前は _test_ で始め、どの実験にも入れない。tests/ と resolve.test.ts が名前で引く。
 
 /** テストのモデルの学習器の共通の基準（学習器の基準 config/parts.json は骨組みだけなので、ここで埋める）。PCA と SINDy、潜在 1 本、soma で学習。 */
-export const TEST_PART = { group: { compressor: 'pca', d: 1, rhs: 'sindy' }, train_comp: 'soma' };
+export const TEST_PART = { group: { compressor: 'pca', d: 1, rhs: 'sindy' }, train_comps: ['soma'] };
 /** テストのモデルの共通の細胞と形（モデルの基準 config/models.json は骨組みだけなので、ここで埋める）。 */
 export const TEST_MODEL = { cell: 'Traub', form: 'hybrid' };
 /** テストのモデルの学習の電流の共通の基準。19 区画に学習用の電流。 */
