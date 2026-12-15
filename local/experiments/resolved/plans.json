@@ -1180,7 +1180,7 @@
         }
       ],
       "series": {
-        "fit.traub19-train.duration=9000-in.soma-sub.soma": {
+        "fit.traub19-train.duration=9000": {
           "spec": {
             "target": "traub19",
             "current_type": "train",
@@ -1215,62 +1215,6 @@
         }
       },
       "pairs": [
-        {
-          "model": "sindy.compressor=pca-fit-traub19-train.duration=9000-soma.a+c",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "sindy.compressor=pca-fit-traub19-train.duration=9000-soma.h+a",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "sindy.compressor=pca-fit-traub19-train.duration=9000-soma.h+c",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "sindy.compressor=pca-fit-traub19-train.duration=9000-soma.h+n",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "sindy.compressor=pca-fit-traub19-train.duration=9000-soma.n+a",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "sindy.compressor=pca-fit-traub19-train.duration=9000-soma.n+c",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "sindy.compressor=pca-fit-traub19-train.duration=9000-soma.h+a_n+c",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "sindy.compressor=pca-fit-traub19-train.duration=9000-soma.h+a+c",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "sindy.compressor=pca-fit-traub19-train.duration=9000-soma.h+c_n+a",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "sindy.compressor=pca-fit-traub19-train.duration=9000-soma.h+n_a+c",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "sindy.compressor=pca-fit-traub19-train.duration=9000-soma.h+n+a",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "sindy.compressor=pca-fit-traub19-train.duration=9000-soma.h+n+c",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "sindy.compressor=pca-fit-traub19-train.duration=9000-soma.n+a+c",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "sindy.compressor=pca-fit-traub19-train.duration=9000-soma.h+n+a+c",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
         {
           "model": "kam.a+c",
           "series": "traub1-kistler.mean=0.sigma=20-in.soma-sub.soma"
@@ -1475,7 +1419,7 @@
         }
       ],
       "series": {
-        "fit.traub19-train.duration=9000-in.soma-sub.soma": {
+        "fit.traub19-train.duration=9000": {
           "spec": {
             "target": "traub19",
             "current_type": "train",
@@ -1631,10 +1575,6 @@
         }
       },
       "pairs": [
-        {
-          "model": "sindy.compressor=pca-fit-traub19-train.duration=9000-soma.h+n+c",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
         {
           "model": "kam.h+n+c",
           "series": "traub19.soma-steady.duration=300.value=0+2.5+5+7.5+10-in.soma-sub.soma"
@@ -1849,7 +1789,7 @@
         }
       ],
       "series": {
-        "fit.traub19-train.duration=9000-in.soma-sub.soma": {
+        "fit.traub19-train.duration=9000": {
           "spec": {
             "target": "traub19",
             "current_type": "train",
@@ -2034,14 +1974,6 @@
         }
       },
       "pairs": [
-        {
-          "model": "sindy.compressor=pca-fit-traub19-train.duration=9000-soma.h+n+c",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "sindy.compressor=pca-fit-traub19-train.duration=9000-soma.h+n",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
         {
           "model": "kam.h+n+c",
           "series": "traub19.soma-kistler.mean=0.sigma=20-in.soma-sub.soma"
@@ -2348,7 +2280,7 @@
         }
       ],
       "series": {
-        "fit.traub19-train.duration=9000-in.soma-sub.soma": {
+        "fit.traub19-train.duration=9000": {
           "spec": {
             "target": "traub19",
             "current_type": "train",
@@ -2359,10 +2291,10 @@
           },
           "sweep": null,
           "replace_targets": [
-            "soma"
+            "c07"
           ]
         },
-        "fit.traub1-train.duration=9000-in.soma-sub.soma": {
+        "fit.traub1-train.duration=9000": {
           "spec": {
             "target": "traub1",
             "current_type": "train",
@@ -2547,18 +2479,6 @@
         }
       },
       "pairs": [
-        {
-          "model": "sindy.compressor=pca-fit-traub19-train.duration=9000-soma.h+n+c",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "sindy.compressor=pca-fit-traub1-train.duration=9000-soma.h+n+c",
-          "series": "fit.traub1-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "sindy.compressor=pca-fit-traub19-train.duration=9000-c07.h+n+c",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
         {
           "model": "kam.h+n+c",
           "series": "traub19.soma-kistler.mean=0.sigma=20-in.soma-sub.soma"
@@ -2763,7 +2683,7 @@
         }
       ],
       "series": {
-        "fit.traub19-train.duration=9000-in.soma-sub.soma": {
+        "fit.traub19-train.duration=9000": {
           "spec": {
             "target": "traub19",
             "current_type": "train",
@@ -2800,10 +2720,6 @@
         }
       },
       "pairs": [
-        {
-          "model": "sindy.compressor=pca-fit-traub19-train.duration=9000-soma.h+n+c",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
         {
           "model": "kam.h+n+c",
           "series": "traub19-steady.duration=100.value=10-in.soma-sub.c05+c07+soma+c09+c11"
@@ -3680,7 +3596,7 @@
         }
       ],
       "series": {
-        "fit.traub19-train.duration=9000-in.soma-sub.soma": {
+        "fit.traub19-train.duration=9000": {
           "spec": {
             "target": "traub19",
             "current_type": "train",
@@ -3694,7 +3610,7 @@
             "soma"
           ]
         },
-        "fit.traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-in.soma-sub.soma": {
+        "fit.traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000": {
           "spec": {
             "target": "traub19",
             "current_type": "train",
@@ -3971,62 +3887,6 @@
         }
       },
       "pairs": [
-        {
-          "model": "sindy.compressor=pca-fit-traub19-train.duration=9000-soma.h+n+c",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "sindy.compressor=pca-fit-traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-soma.h+n+c",
-          "series": "fit.traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "galerkin.projection=pca-fit-traub19-train.duration=9000-soma.h+n+c",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "galerkin.projection=pca-fit-traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-soma.h+n+c",
-          "series": "fit.traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "galerkin.projection=current-fit-traub19-train.duration=9000-soma.h+n+c",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "galerkin.projection=current-fit-traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-soma.h+n+c",
-          "series": "fit.traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "closure.compressor=pca.anchor=false.learn=false-fit-traub19-train.duration=9000-soma.h+n+c",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "closure.compressor=pca.anchor=false.learn=false-fit-traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-soma.h+n+c",
-          "series": "fit.traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "closure.compressor=pca.anchor=false.learn=true-fit-traub19-train.duration=9000-soma.h+n+c",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "closure.compressor=pca.anchor=false.learn=true-fit-traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-soma.h+n+c",
-          "series": "fit.traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "closure.compressor=kam.anchor=false.learn=false-fit-traub19-train.duration=9000-soma.h+n+c",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "closure.compressor=kam.anchor=false.learn=false-fit-traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-soma.h+n+c",
-          "series": "fit.traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "closure.compressor=kam.anchor=true.learn=false-fit-traub19-train.duration=9000-soma.h+n+c",
-          "series": "fit.traub19-train.duration=9000-in.soma-sub.soma"
-        },
-        {
-          "model": "closure.compressor=kam.anchor=true.learn=false-fit-traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-soma.h+n+c",
-          "series": "fit.traub19.c05+c06+c07+soma+c09+c10+c11-train.duration=9000-in.soma-sub.soma"
-        },
         {
           "model": "kam.h+n+c",
           "series": "traub19.soma-kistler.mean=0.sigma=20-in.soma-sub.soma"
@@ -4836,7 +4696,7 @@
         }
       ],
       "series": {
-        "fit.traub19-train.duration=1000-in.soma-sub.soma": {
+        "fit.traub19-train.duration=1000": {
           "spec": {
             "target": "traub19",
             "current_type": "train",
@@ -4878,14 +4738,6 @@
         }
       },
       "pairs": [
-        {
-          "model": "sindy.compressor=pca-fit-traub19-train.duration=1000-soma.h+n_a+c",
-          "series": "fit.traub19-train.duration=1000-in.soma-sub.soma"
-        },
-        {
-          "model": "sindy.compressor=ae-fit-traub19-train.duration=1000-soma.h+n_a+c",
-          "series": "fit.traub19-train.duration=1000-in.soma-sub.soma"
-        },
         {
           "model": "kam.h+n_a+c",
           "series": "traub19-steady.duration=100.value=0+10-in.soma-sub.c05+c07+soma+c09+c11"

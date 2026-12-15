@@ -18,10 +18,9 @@ function sorted(value: unknown): string {
   );
 }
 
-/** 実験に、モデルが学習した入力を系列として先頭に足し、モデルごとにその系列を回す組を足す。学習データはこの系列の元のモデルの run。学習しない KAM は足さない。 */
+/** 実験に、モデルが学習した入力を系列として先頭に足す。学習データはこの系列の元のモデルの run で、モデルはこの系列では回さない（学習の電流で確かめたい実験は sim に書く）。学習しない KAM は足さない。 */
 export function withTraining(plan: Plan): Plan {
   const train: Record<string, Series> = {};
-  const pairs: Plan['pairs'] = [];
   for (const m of plan.models) {
     if (!m.config.data) continue;
     const name = trainSeriesName(m.method);
@@ -34,9 +33,8 @@ export function withTraining(plan: Plan): Plan {
         `${plan.id}：系列 ${same[0]} の点に ${m.name} の学習の入力と同じ入力がある（学習の系列 ${name} と見分けられない）`,
       );
     train[name] = series;
-    pairs.push({ model: m.name, series: name });
   }
-  return { ...plan, series: { ...train, ...plan.series }, pairs: [...pairs, ...plan.pairs] };
+  return { ...plan, series: { ...train, ...plan.series } };
 }
 
 for (const plan of plansOf(declared).map(withTraining)) {

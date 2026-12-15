@@ -1,12 +1,12 @@
 // 基準のファイル。resolved/ の spec と同じ形の JSON を、resolved/ の置き場と同じ名前で置き、実験はそこからの差分で書く（実験群は schema.ts）。resolve が埋める欄（format・device・ハッシュで指す欄・群のゲート、学習器の cell・form）は null で置く。
 // config/models.json はモデル 1 つ（models/。細胞と形の正本）、config/parts.json は学習器 1 つ（parts/。群のゲートは群分けが、学習の入力は学習の電流が決める）、
-// config/sim.json は評価の系列 1 本の電流を除いた基準（sim/<系列>/<モデル>/。刻みなど。電流は宣言の currents だけが持つ）、config/sim.fit.json は学習の系列 1 本（sim/fit.<系列>/）。基準はそれぞれ 1 つだけで、どの指し方もそこからの差分。
+// config/sim.json は系列 1 本の骨組み（sim/<系列>/<モデル>/。評価の系列も学習の系列も同じ形。値は宣言の名前と電流の関数が埋める）。骨組みはそれぞれ 1 つだけで、宣言の名前と関数の表から値を組んで重ねる。
 // 差分は JSON Merge Patch（RFC 7386：オブジェクトは欄ごとに重ね、null はその欄を消し、ほかは置き換える。そのため null という値は差分で書けない）で順に当て、当てた結果を送る形の型で確かめる（書ける欄は送る形が決める）。
 // 学習器と電流は宣言の関数の表（learners・currents）から、名前に書いた呼び出しで組む（learnerFromName・inputOf）。掃引（どの電流パラメータをどの値で振るか）は送る形に無く、電流の段でパラメータの値を並びにして書く。
 // テスト専用のモデルは隣の test-models.ts が持つ。形は ../../../shared/spec.ts。綴りの確かめはここと、pytest が Python のドメインに当てて見る（remote/tests/test_surrogate.py）。
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
-import { TEST_COMMON, TEST_DECLARATIONS, TEST_PART, TEST_TRAIN } from './test-models.ts';
+import { TEST_COMMON, TEST_DECLARATIONS, TEST_MODEL, TEST_PART, TEST_TRAIN } from './test-models.ts';
 import type { Group, PlanSeries, SurrogateConfig } from '../../../shared/spec.ts';
 
 /** 評価の系列 1 本。電流（掃引する前）と掃引と、置き換えたモデルの側の置換範囲（置換するノード名。互換かどうかは Python が名前ごとに検証する）。
@@ -97,7 +97,7 @@ const PartsFile = z.strictObject({
   input: FILLED,
   train_comp: z.string().nullable(),
 });
-/** 系列 1 本の基準の形（config/sim.json・config/sim.fit.json。resolved/ の sim/ の spec の形）。spec は電流の形。 */
+/** 系列 1 本の形（骨組みは config/sim.json。resolved/ の sim/ の spec の形）。spec は電流の形。 */
 function simFile<S extends z.ZodType>(spec: S) {
   return z.strictObject({
     format: FILLED,
@@ -107,7 +107,8 @@ function simFile<S extends z.ZodType>(spec: S) {
     model: z.strictObject({ surrogate: FILLED, replace_targets: z.array(z.string()).nonempty() }),
   });
 }
-const FitFile = simFile(SimSpec);
+/** 学習の入力の形。学習の電流への差分を重ねて確かめる。 */
+const FitFile = z.strictObject({ input: z.strictObject({ spec: SimSpec }) });
 
 /** 学習器 1 つ。モデルの細胞と形、学習器の群（ゲートを除く）と学習区画、学習の入力の電流 data。 */
 export type Part = {
@@ -121,9 +122,8 @@ export type Part = {
 
 const MODELS = config('models.json');
 const PARTS = config('parts.json');
-const FIT = config('sim.fit.json');
-/** 学習の系列で置き換える区画（sim.fit.json の model.replace_targets）。 */
-const TRAIN_REPLACE = (FIT as { model: { replace_targets: [string, ...string[]] } }).model.replace_targets;
+/** 学習の入力の骨組み。値は学習の電流への差分（学習器の名前の学習データ）が埋める。 */
+const FIT = { input: { spec: null } };
 /** 項ライブラリを使う右辺の項ライブラリ。群のゲートのレート α_x・β_x とその潜在倍と、基底（V、潜在、定数、form=sindy なら流入電流）。ゲートは学習のときに群のゲートへ絞る（Python の model.py の _own_rates）。 */
 const LIBRARY = [
   { type: 'traub_gate_forward' },
@@ -133,7 +133,7 @@ const LIBRARY = [
   { type: 'basis' },
 ];
 
-/** 学習器を値にする。parts.json に差分 parts を、sim.fit.json に学習の電流への差分 train を、models.json に差分 models を当てて形を確かめる。where は誤りの文に出す場所、label は学習器を指す語。
+/** 学習器を値にする。parts.json に差分 parts を、学習の入力の骨組みに学習の電流への差分 train を、models.json に差分 models を当てて形を確かめる。where は誤りの文に出す場所、label は学習器を指す語。
  * 圧縮器と右辺の組み合わせもここで確かめる：右辺 kam は圧縮器も kam、圧縮器 kam の右辺は kam か閉包（KAM ＋ 補正）、UDE は AE と一緒に学習するので圧縮器は ae、Galerkin は PCA の向きへ射影するので圧縮器は pca、閉包は pca か kam、SINDy と閉包でない右辺は項ライブラリを持たない。 */
 export function partOf(parts: Patch, train: Patch[] = [], where = '', label = '基準', models: Patch = {}): Part {
   const at = `${where}学習器 ${label}`;
@@ -143,8 +143,6 @@ export function partOf(parts: Patch, train: Patch[] = [], where = '', label = '�
     filled.group.rhs_params = { library_specs: LIBRARY, ...filled.group.rhs_params };
   const part = parsed(PartsFile, `${at}${shown(parts, [])}`, filled);
   const fit = train.length > 0 ? parsed(FitFile, `${at} の学習の系列${shown({}, train)}`, train.reduce(patched, FIT)) : null;
-  if (fit && fit.model.replace_targets.join('+') !== TRAIN_REPLACE.join('+'))
-    throw new Error(`${at}：学習の系列の置き換える区画は config/sim.fit.json で決める`);
   const { gates: _, ...group } = part.group;
   if (group.rhs === 'kam' && fit) throw new Error(`${at}：KAM は学習しないので学習データを持たない`);
   if (group.rhs !== 'kam' && !fit) throw new Error(`${at}：学習する学習器は学習データ（-fit-）を書く`);
@@ -165,7 +163,7 @@ export function partOf(parts: Patch, train: Patch[] = [], where = '', label = '�
 export const ModelPatch = z.looseObject({ parts: Patch.optional() });
 export type ModelPatch = z.infer<typeof ModelPatch>;
 
-/** モデルの上書きを学習器の値にする。train は学習の系列（sim.fit.json）への差分（実験の sim.fit）。 */
+/** モデルの上書きを学習器の値にする。train は学習の入力への差分（学習器の名前の学習データ）。 */
 export function learnerOf(entry: ModelPatch, train: Patch[] = [], where = ''): Part {
   const { parts = {}, ...models } = entry;
   return partOf(parts, train, where, JSON.stringify(entry), models);
@@ -244,19 +242,19 @@ export function called(text: string, fns: Fns, where: string): { fn: Fn; args: R
 const FIT_NAME = /^(?<target>[a-z0-9]+)(?:\.(?<comps>[a-z0-9+]+))?-(?<current>.+)-(?<comp>[a-z0-9]+)$/;
 
 /** 学習器の名前を読む。`<学習器の関数の呼び出し>[-fit-<ネット>[.<抜き出す区画>]-<電流の関数の呼び出し>-<学習する区画>]`。
- * 学習器の関数の本体は学習器の group で、項ライブラリを持たない右辺には library_specs を外す。学習する学習器は学習データをいつも書き、学習しない KAM は書かない。 */
+ * 学習器の関数の本体は、モデルの細胞 cell と形 form と、学習器の group で、項ライブラリを持たない右辺には library_specs を外す。学習する学習器は学習データをいつも書き、学習しない KAM は書かない。 */
 export function learnerFromName(name: string, learners: Fns, currents: Fns, where = ''): { model: ModelPatch; train: Patch[] } {
   const [head, fit] = name.split('-fit-') as [string, string | undefined];
-  const group = called(head, learners, where).value as Record<string, unknown> & { rhs?: string; rhs_params?: Record<string, unknown> };
+  const { cell, form, ...group } = called(head, learners, where).value as Record<string, unknown> & { rhs?: string; rhs_params?: Record<string, unknown> };
   const rhs_params = { ...(group.rhs_params ?? {}) };
   if (!USES_LIBRARY.includes(group.rhs ?? '')) rhs_params.library_specs = null;
   const patch = { ...group, rhs_params };
-  if (fit === undefined) return { model: { parts: { group: patch } }, train: [] };
+  if (fit === undefined) return { model: { cell, form, parts: { group: patch } }, train: [] };
   const m = FIT_NAME.exec(fit)?.groups;
   if (!m) throw new Error(`${where}学習器の名前 ${name} の学習データ ${fit} が <ネット>[.<区画>]-<電流>-<区画> でない`);
   const current = called(m.current!, currents, `${where}学習データの電流 `).value as Record<string, unknown>;
   const spec = { target: m.target, ...(m.comps ? { comps: m.comps.split('+') } : {}), ...current };
-  return { model: { parts: { group: patch, train_comp: m.comp } }, train: [{ input: { spec } }] };
+  return { model: { cell, form, parts: { group: patch, train_comp: m.comp } }, train: [{ input: { spec } }] };
 }
 
 /** 学習器の名前の学習データが呼ぶ電流の関数の名前。学習データを持たなければ undefined。 */
@@ -265,12 +263,12 @@ export function fitCurrentFnOf(method: string): string | undefined {
   return fit ? FIT_NAME.exec(fit)?.groups?.current?.split('.')[0] : undefined;
 }
 
-/** 学習器の名前の学習データの部分（`-fit-` の後ろ）から、学習の系列の名前 `fit.<ネット>-<電流の関数の呼び出し>-in.soma-sub.<学習の系列で置き換える区画>` を付ける。 */
+/** 学習器の名前の学習データの部分（`-fit-` の後ろ）から、学習の系列の名前 `fit.<ネット>-<電流の関数の呼び出し>` を付ける。 */
 export function trainSeriesName(method: string): string {
   const fit = method.split('-fit-')[1];
   const m = fit ? FIT_NAME.exec(fit)?.groups : undefined;
   if (!m) throw new Error(`${method} は学習データを持たない`);
-  return `fit.${m.target}${m.comps ? `.${m.comps}` : ''}-${m.current}-in.soma-sub.${TRAIN_REPLACE.join('+')}`;
+  return `fit.${m.target}${m.comps ? `.${m.comps}` : ''}-${m.current}`;
 }
 
 /** ゲートの群分けを全部並べる。2 つ以上のゲートを入れた群だけを、群の中は `+`、群の間は `_` でつないで名前にし（例 h+n_a+c）、全部が 1 つずつの分け方は除く。減らす状態の少ない順、同じなら名前の順。 */
@@ -372,10 +370,10 @@ export function inputOf(name: string, currents: Fns, where = ''): { name: string
   return { name, series: { spec, sweep, replace_targets } };
 }
 
-/** モデルの学習の系列。学習用の電流（config.data）を単発で回す入力で、その元のモデルの run が学習器の学習データになる。置き換える区画は sim.fit.json の model.replace_targets。名前は呼ぶ側が学習器の名前から付ける（trainSeriesName）。 */
+/** モデルの学習の系列。学習用の電流（config.data）を単発で回す入力で、その元のモデルの run が学習器の学習データになる。モデルはこの系列では回さない（学習の電流で確かめたい実験は sim に系列として書く）ので、置き換える区画は学習する区画を形の上で持つだけ。名前は呼ぶ側が学習器の名前から付ける（trainSeriesName）。 */
 export function trainSeries(config: SurrogateConfig): Series {
   if (!config.data) throw new Error('学習しない KAM は学習の系列を持たない');
-  return { spec: config.data, sweep: null, replace_targets: TRAIN_REPLACE };
+  return { spec: config.data, sweep: null, replace_targets: [config.train_comp ?? 'soma'] };
 }
 
 
@@ -389,7 +387,7 @@ for (const [name, { grouping, train, models, ...parts }] of Object.entries(TEST_
       (parts as { group?: { rhs?: string } }).group?.rhs === 'kam' ? [] : [TEST_TRAIN, ...(train ? [train] : []), TEST_COMMON],
       `テスト ${name} の `,
       name,
-      models,
+      patched(TEST_MODEL, models ?? {}) as Patch,
     ),
     grouping,
   );

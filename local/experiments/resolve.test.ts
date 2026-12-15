@@ -8,10 +8,10 @@ import { build, catalogOf } from './schema/schema.ts';
 
 /** 宣言の models の 1 行と同じ書き方の、モデルの上書き。 */
 const L = {
-  kam: { parts: { group: { compressor: 'kam', d: 1, rhs: 'kam' } } },
-  'pca-sindy': { parts: { group: { compressor: 'pca', d: 1, rhs: 'sindy' }, train_comp: 'soma' } },
-  'pca-sindy-d2': { parts: { group: { compressor: 'pca', d: 2, rhs: 'sindy' }, train_comp: 'soma' } },
-  'ae-sindy': { parts: { group: { compressor: 'ae', d: 1, rhs: 'sindy' }, train_comp: 'soma' } },
+  kam: { cell: 'Traub', form: 'hybrid', parts: { group: { compressor: 'kam', d: 1, rhs: 'kam' } } },
+  'pca-sindy': { cell: 'Traub', form: 'hybrid', parts: { group: { compressor: 'pca', d: 1, rhs: 'sindy' }, train_comp: 'soma' } },
+  'pca-sindy-d2': { cell: 'Traub', form: 'hybrid', parts: { group: { compressor: 'pca', d: 2, rhs: 'sindy' }, train_comp: 'soma' } },
+  'ae-sindy': { cell: 'Traub', form: 'hybrid', parts: { group: { compressor: 'ae', d: 1, rhs: 'sindy' }, train_comp: 'soma' } },
 };
 /** 学習の電流（19 区画に学習電流）。 */
 const TRAIN = { input: { spec: { target: 'traub19', current_type: 'train', dt: 0.01, current_params: { duration: 9000 } } } };
@@ -30,7 +30,13 @@ const CURRENTS = fnsOf(
   },
   'resolve.test',
 );
-const LEARNERS = fnsOf({ kam: { compressor: 'kam', d: 1, rhs: 'kam' }, 'pca-sindy': { compressor: 'pca', d: 1, rhs: 'sindy' } }, 'resolve.test');
+const LEARNERS = fnsOf(
+  {
+    kam: { cell: 'Traub', form: 'hybrid', compressor: 'kam', d: 1, rhs: 'kam' },
+    'pca-sindy': { cell: 'Traub', form: 'hybrid', compressor: 'pca', d: 1, rhs: 'sindy' },
+  },
+  'resolve.test',
+);
 const SMALL = build(
   'resolve.test',
   'x',
@@ -82,7 +88,7 @@ test('a KAM group is a learner with no training input, shared by every model tha
   expect(() => modelSpec(mixed)).toThrow();
 });
 
-test('the training data is the original run of a training series the experiment runs, and every model is also run on it', () => {
+test('the training data is the original run of a training series the experiment runs, and no model is run on it', () => {
   for (const plan of EXPERIMENTS) {
     const files = resolved(plan);
     const originals = new Map<string, string>();
@@ -92,7 +98,7 @@ test('the training data is the original run of a training series the experiment 
       if (!m.config.data) continue;
       const original = originals.get(trainKey(m));
       expect(original, `${plan.id} の ${m.name} の学習の入力を回さない`).toBeDefined();
-      expect(files[original!.replace('/original/', `/${m.name}/`)]).toBeDefined();
+      expect(files[original!.replace('/original/', `/${m.name}/`)]).toBeUndefined();
     }
   }
 });
@@ -169,9 +175,9 @@ test('a model lays one learner over each group of a grouping', () => {
 });
 
 test("a learner's compressor and right-hand side must fit together", () => {
-  expect(() => learnerOf({ parts: { group: { compressor: 'kam', d: 1, rhs: 'sindy' } } }, [TRAIN])).toThrow(/KAM/);
-  expect(() => learnerOf({ parts: { group: { compressor: 'kam', d: 1, rhs: 'kam', rhs_params: { library_specs: [{ type: 'basis' }] } } } })).toThrow(/項ライブラリ/);
-  expect(() => learnerOf({ parts: { group: { compressor: 'pca', d: 1, rhs: 'ude' } } }, [TRAIN])).toThrow(/UDE/);
+  expect(() => learnerOf({ cell: 'Traub', form: 'hybrid', parts: { group: { compressor: 'kam', d: 1, rhs: 'sindy' } } }, [TRAIN])).toThrow(/KAM/);
+  expect(() => learnerOf({ cell: 'Traub', form: 'hybrid', parts: { group: { compressor: 'kam', d: 1, rhs: 'kam', rhs_params: { library_specs: [{ type: 'basis' }] } } } })).toThrow(/項ライブラリ/);
+  expect(() => learnerOf({ cell: 'Traub', form: 'hybrid', parts: { group: { compressor: 'pca', d: 1, rhs: 'ude' } } }, [TRAIN])).toThrow(/UDE/);
   expect(() => learnerOf(L['pca-sindy'], [])).toThrow(/学習データ/);
   expect(() => learnerOf(L.kam, [TRAIN])).toThrow(/KAM は学習しない/);
 });
@@ -185,7 +191,7 @@ test('a series is built from its name: net and the compartments it cuts out, a c
   expect(() => inputOf('traub19-three-in.soma-sub.soma', CURRENTS)).toThrow(/関数 three が無い/);
   expect(() => inputOf('traub19-one.duration=100-in.soma-sub.soma', CURRENTS)).toThrow();
   // 学習の系列は fit. を頭に付け、学習器の名前の学習データ（ネットと電流の関数の呼び出し）を持つ。KAM は学習の系列を持たない
-  expect(Object.keys(withTraining(SMALL).series)[0]).toBe('fit.traub19-train.duration=9000-in.soma-sub.soma');
+  expect(Object.keys(withTraining(SMALL).series)[0]).toBe('fit.traub19-train.duration=9000');
 });
 
 test('resolved/ holds exactly the spec.json files the declarations send, so a change to them shows in the diff', () => {

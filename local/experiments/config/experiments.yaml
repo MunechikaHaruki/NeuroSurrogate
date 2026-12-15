@@ -15,10 +15,10 @@ currents:
   train(duration): { current_type: train, current_params: { duration: $duration }, dt: 0.01 }
   train-seed(duration, seed): { current_type: train, current_params: { duration: $duration, seed: $seed }, dt: 0.01 }
 learners:
-  kam: { compressor: kam, d: 1, rhs: kam }
-  sindy(compressor): { compressor: $compressor, d: 1, rhs: sindy }
-  galerkin(projection): { compressor: pca, d: 1, rhs: galerkin, rhs_params: { projection: $projection } }
-  closure(compressor, anchor, learn): { compressor: $compressor, d: 1, rhs: closure, rhs_params: { lr: 0.0001, targets: [c05, c07, soma, c09, c11], anchor: $anchor, learn_compressor: $learn } }
+  kam: { cell: Traub, form: hybrid, compressor: kam, d: 1, rhs: kam }
+  sindy(compressor): { cell: Traub, form: hybrid, compressor: $compressor, d: 1, rhs: sindy }
+  galerkin(projection): { cell: Traub, form: hybrid, compressor: pca, d: 1, rhs: galerkin, rhs_params: { projection: $projection } }
+  closure(compressor, anchor, learn): { cell: Traub, form: hybrid, compressor: $compressor, d: 1, rhs: closure, rhs_params: { lr: 0.0001, targets: [c05, c07, soma, c09, c11], anchor: $anchor, learn_compressor: $learn } }
 models:
   - kam.{h,n,a,c}
   - sindy.compressor=pca-fit-traub19-train.duration=9000-soma.{h,n,a,c}

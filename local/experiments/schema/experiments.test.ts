@@ -4,11 +4,11 @@ import { build, catalogOf, plansOf } from './schema.ts';
 
 /** ここだけの関数の表（宣言の learners・currents と同じ書き方）と、それを呼ぶ系列の名前。 */
 const LEARNER_TABLE = {
-  kam: { compressor: 'kam', d: 1, rhs: 'kam' },
-  'pca-sindy': { compressor: 'pca', d: 1, rhs: 'sindy' },
-  'pca-sindy-d2': { compressor: 'pca', d: 2, rhs: 'sindy' },
-  'closure(compressor, anchor)': { compressor: '$compressor', d: 1, rhs: 'closure', rhs_params: { targets: ['soma'], anchor: '$anchor' } },
-  'galerkin(projection)': { compressor: 'pca', d: 1, rhs: 'galerkin', rhs_params: { projection: '$projection' } },
+  kam: { cell: 'Traub', form: 'hybrid', compressor: 'kam', d: 1, rhs: 'kam' },
+  'pca-sindy': { cell: 'Traub', form: 'hybrid', compressor: 'pca', d: 1, rhs: 'sindy' },
+  'pca-sindy-d2': { cell: 'Traub', form: 'hybrid', compressor: 'pca', d: 2, rhs: 'sindy' },
+  'closure(compressor, anchor)': { cell: 'Traub', form: 'hybrid', compressor: '$compressor', d: 1, rhs: 'closure', rhs_params: { targets: ['soma'], anchor: '$anchor' } },
+  'galerkin(projection)': { cell: 'Traub', form: 'hybrid', compressor: 'pca', d: 1, rhs: 'galerkin', rhs_params: { projection: '$projection' } },
 };
 const CURRENT_TABLE = {
   one: { current_type: 'lin&steady', current_params: { duration: 300, silence_duration: 10 }, dt: 0.01 },
@@ -20,6 +20,7 @@ const CURRENT_TABLE = {
 const F = '-fit-traub19-train.duration=9000-soma';
 /** partOf に直に渡す学習の電流と、学習器の群。 */
 const TRAIN = { input: { spec: { target: 'traub19', current_type: 'train', dt: 0.01, current_params: { duration: 9000 } } } };
+const MODEL = { cell: 'Traub', form: 'hybrid' };
 const LEARNERS = fnsOf(LEARNER_TABLE, 'test');
 const CURRENTS = fnsOf(CURRENT_TABLE, 'test');
 const STEADY = 'traub1-steady.value=0+5-in.soma-sub.soma';
@@ -63,7 +64,7 @@ test('a diff is a JSON merge patch: objects merge field by field, null removes a
     a: { b: 1, c: [3] },
     e: 2,
   });
-  const ude = partOf({ group: { compressor: 'ae', d: 1, rhs: 'ude', rhs_params: { library_specs: null, epochs: 3 } } }, [TRAIN]);
+  const ude = partOf({ group: { compressor: 'ae', d: 1, rhs: 'ude', rhs_params: { library_specs: null, epochs: 3 } } }, [TRAIN], '', 'x', MODEL);
   expect(ude.group.rhs_params).toEqual({ epochs: 3 });
 });
 
@@ -88,7 +89,7 @@ test('a model is a call of a learner function: every argument written in order, 
   // 中身の同じ学習器を二つの名前で書くと落ちる
   expect(() => cat([`pca-sindy${F}.h+n`, `galerkin.projection=pca${F}.h+n`, `pca-sindy${F}.a+c`])).not.toThrow();
   expect(() =>
-    catalogOf('test', [`a${F}.h+n`, `b${F}.h+n`], fnsOf({ a: { compressor: 'pca', d: 1, rhs: 'sindy' }, b: { compressor: 'pca', d: 1, rhs: 'sindy' } }, 'test'), CURRENTS),
+    catalogOf('test', [`a${F}.h+n`, `b${F}.h+n`], fnsOf({ a: { cell: 'Traub', form: 'hybrid', compressor: 'pca', d: 1, rhs: 'sindy' }, b: { cell: 'Traub', form: 'hybrid', compressor: 'pca', d: 1, rhs: 'sindy' } }, 'test'), CURRENTS),
   ).toThrow(/中身が同じ/);
   expect(() => cat(['kam.h+n', 'kam.h+n'])).toThrow(/二つ/);
   // 関数の鍵と本体の $ が合わなければ落ちる
@@ -97,13 +98,14 @@ test('a model is a call of a learner function: every argument written in order, 
 });
 
 test('a diff may only write what the sent shape has, and errors name where they come from', () => {
-  expect(() => partOf({ grop: { d: 2 } }, [], 'ここ：', 'x')).toThrow(/^ここ：学習器 x に差分/);
+  expect(() => partOf({ grop: { d: 2 } }, [], 'ここ：', 'x', MODEL)).toThrow(/^ここ：学習器 x に差分/);
   expect(() => partOf({ group: { compresor: 'ae' } })).toThrow();
   expect(() => partOf({}, [{ input: { spec: { traget: 'traub' } } }])).toThrow();
   // resolve が埋める欄（基準で null）は差分で書けない
   expect(() => partOf({ group: { gates: ['H'] } })).toThrow();
   expect(() => partOf({ cell: 'Traub' })).toThrow();
-  expect(() => partOf({ group: { compressor: 'pca', d: 1, rhs: 'sindy' } }, [TRAIN, { model: { replace_targets: ['c05'] } }])).toThrow(/sim\.fit\.json/);
+  // 学習の入力は電流だけを持ち、置き換える区画は書けない
+  expect(() => partOf({ group: { compressor: 'pca', d: 1, rhs: 'sindy' } }, [TRAIN, { model: { replace_targets: ['c05'] } }], '', 'x', MODEL)).toThrow(/学習の系列/);
   expect(inputOf('traub1-one-in.soma-sub.soma', CURRENTS).series.spec.current_params).toEqual({ duration: 300, silence_duration: 10 });
 });
 
