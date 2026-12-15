@@ -27,12 +27,12 @@
 
   /** 図にする実験とモデルと入力。 */
   const EXPERIMENT = 'limits-by-current';
-  const MODEL = 'sindy.compressor=pca-fit-traub19NaDR-train.duration=9000-soma.h+n+c';
-  const STEADY = 'traub1-steady.duration=300.value=0+2.5+5+7.5+10';
+  const MODEL = 'sindy(compressor=pca)-fit-traub19NaDR-train(duration=9000)-soma.h+n+c';
+  const STEADY = 'traub1-steady(duration=300,value=0+2.5+5+7.5+10)';
   /** 膜電位を重ねて見せる、定常電流の掃引の点の値 [μA/cm²]。 */
   const SHOWN_CURRENT = 7.5;
   /** 列の名前 → スライドでの呼び名。 */
-  const LABELS: Record<string, string> = { 'kam.h+n+c': 'KAM', 'sindy.compressor=pca-fit-traub19NaDR-train.duration=9000-soma.h+n+c': 'PCA + SINDy' };
+  const LABELS: Record<string, string> = { 'kam.h+n+c': 'KAM', 'sindy(compressor=pca)-fit-traub19NaDR-train(duration=9000)-soma.h+n+c': 'PCA + SINDy' };
 
   /** 定常電流の膜電位を描く範囲 [ms]（1 発ごとのずれが見えればよい）。 */
   const STEADY_WINDOW: [number, number] = [0, 100];
@@ -40,7 +40,7 @@
   const SWITCH = 'traub1-switch';
   const SWITCH_WINDOW: [number, number] = [10, 45];
   /** テスト電流：Kistler 1997 の揺らぐ電流（σ の掃引の点 KISTLER_SIGMA）と、Kepler 1992 の図8 の準周期の電流。 */
-  const KISTLER = 'traub1-kistler.mean=0.sigma=10+15+20';
+  const KISTLER = 'traub1-kistler(mean=0,sigma=10+15+20)';
   const KISTLER_SIGMA = 20;
   const QUASI = 'traub1-quasi';
   /** 電流の図の上に添える式（研究コードの currents.py の定義どおり。準周期の式は原典に無く、図8 に似せて組んだもの）。 */
@@ -54,7 +54,7 @@
   /** 区画を増やした図と補正の図で見せる、区画を増やした 2 つの形（入力、使った区画、置き換えた Na と DR を持つ 5 区画、呼び名）。
    * 電流はどちらも Kistler の揺らぐ電流（σ=20）の平均を 15 にずらしたもの（平均 0 では元のモデルがほとんど発火しない）を soma に入れる。補正と同じ入力なので、補正の実験から読む。 */
   const CLOSURE = 'scratch-architecture';
-  const KISTLER_15 = 'kistler.mean=15.sigma=20';
+  const KISTLER_15 = 'kistler(mean=15,sigma=20)';
   /** その電流で走らせる長さ [ms]。張り付きは、この長さに対する割合で見せる。 */
   const NET_DURATION = Number(/duration=(\d+)/.exec(KISTLER_15)![1]);
   const NA_DR = ['c05', 'c07', 'soma', 'c09', 'c11'];
@@ -65,8 +65,8 @@
   /** 補正の図で並べる列と呼び名（補正は 7 区画の細胞で学んだもの）。 */
   const CLOSURE_LABELS: Record<string, string> = {
     'kam.h+n+c': 'KAM',
-    'sindy.compressor=pca-fit-traub19NaDR-train.duration=9000-soma.h+n+c': 'PCA + SINDy',
-    'closure.compressor=pca.anchor=false.learn=false-fit-traub7NaDR-train.duration=9000-soma.h+n+c': 'Galerkin + 補正',
+    'sindy(compressor=pca)-fit-traub19NaDR-train(duration=9000)-soma.h+n+c': 'PCA + SINDy',
+    'closure(compressor=pca,anchor=false,learn=false)-fit-traub7NaDR-train(duration=9000)-soma.h+n+c': 'Galerkin + 補正',
   };
   /** 列の呼び名。 */
   const labelOf = (m: string) => LABELS[m] ?? CLOSURE_LABELS[m] ?? m;
@@ -232,7 +232,7 @@
   }
 
   /** 棒の下に置く、モデルの短い呼び名。 */
-  const SHORT: Record<string, string> = { 'kam.h+n+c': 'KAM', 'sindy.compressor=pca-fit-traub19NaDR-train.duration=9000-soma.h+n+c': 'SINDy' };
+  const SHORT: Record<string, string> = { 'kam.h+n+c': 'KAM', 'sindy(compressor=pca)-fit-traub19NaDR-train(duration=9000)-soma.h+n+c': 'SINDy' };
   /** 1 細胞あたりの VRAM の内訳。 */
   const STATE = '持ち越す状態';
   const KERNEL = 'カーネルのコードと定数';

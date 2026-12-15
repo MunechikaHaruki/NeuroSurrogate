@@ -181,7 +181,7 @@ const USES_LIBRARY = ['sindy', 'closure'];
 
 // ---- 関数の表と呼び出し
 // 宣言の学習器の段 learners と電流の段 currents は、どちらも「関数の表」。鍵は `<名前>(<引数>, …)`（引数が無ければ `<名前>`）、値は本体で、本体の中の `$<引数>` の値が呼び出しの値に置き換わる。
-// 呼び出しは `<名前>[.<引数>=<値>]…` と書き、引数は宣言の順に全部書く（省略しない）。値は数・真偽・語、並びは + でつなぐ（1 つだけなら末尾に +）。
+// 呼び出しは `<名前>(<引数>=<値>,…)`（引数が無ければ `<名前>`）と書き、引数は宣言の順に全部書く（省略しない。空白は入れない）。値は数・真偽・語、並びは + でつなぐ（1 つだけなら末尾に +）。
 
 /** 関数 1 つ。params は引数の名前（宣言の順）、body は本体。 */
 export type Fn = { name: string; params: string[]; body: unknown };
@@ -249,19 +249,22 @@ function substituted(body: unknown, args: Record<string, unknown>): unknown {
   return body;
 }
 
-/** 呼び出し `<名前>[.<引数>=<値>]…` を読み、関数の本体に値を入れたものを返す。引数を宣言の順に全部書いた形だけを受ける。 */
+/** 呼び出し `<名前>(<引数>=<値>,…)` を読み、関数の本体に値を入れたものを返す。引数を宣言の順に全部書いた形だけを受ける。 */
 export function called(
   text: string,
   fns: Fns,
   where: string,
 ): { fn: Fn; args: Record<string, unknown>; value: unknown } {
-  const [name, ...pairs] = text.split(/\.(?=[a-z_]+=)/);
-  const fn = fns[name!];
+  const m = /^(?<name>[a-z0-9-]+)(?:\((?<args>[^()]*)\))?$/.exec(text)?.groups;
+  if (!m) throw new Error(`${where}${text}：呼び出しが <名前>(<引数>=<値>,…) でない`);
+  const name = m.name!;
+  const pairs = m.args === undefined ? [] : m.args.split(',');
+  const fn = fns[name];
   if (!fn) throw new Error(`${where}${text}：関数 ${name} が無い（${Object.keys(fns).join(', ')}）`);
   const keys = pairs.map(p => p.split('=')[0]!);
   if (keys.join(',') !== fn.params.join(','))
     throw new Error(
-      `${where}${text}：引数は ${fn.params.length > 0 ? fn.params.map(p => `.${p}=…`).join('') : '無し'} の順に全部書く`,
+      `${where}${text}：引数は ${fn.params.length > 0 ? `(${fn.params.map(p => `${p}=…`).join(',')})` : '無し'} の順に全部書く`,
     );
   const args = Object.fromEntries(
     pairs.map(p => {
@@ -269,7 +272,8 @@ export function called(
       return [k, valueOf(v)];
     }),
   );
-  const canonical = `${fn.name}${fn.params.map(p => `.${p}=${valueText(args[p], where + text + '：')}`).join('')}`;
+  const canonical =
+    fn.params.length === 0 ? fn.name : `${fn.name}(${fn.params.map(p => `${p}=${valueText(args[p], where + text + '：')}`).join(',')})`;
   if (canonical !== text) throw new Error(`${where}${text}：書き方は ${canonical}`);
   return { fn, args, value: substituted(fn.body, args) };
 }
@@ -330,7 +334,7 @@ export function learnerFromName(
 /** 学習器の名前の学習データが呼ぶ電流の関数の名前。学習データを持たなければ undefined。 */
 export function fitCurrentFnOf(method: string): string | undefined {
   const fit = method.split('-fit-')[1];
-  return fit ? FIT_NAME.exec(fit)?.groups?.current?.split('.')[0] : undefined;
+  return fit ? FIT_NAME.exec(fit)?.groups?.current?.split('(')[0] : undefined;
 }
 
 /** 学習器の名前の学習データが引くネットの鍵。学習データを持たなければ undefined。 */
@@ -416,7 +420,7 @@ const SERIES_NAME = /^(?<net>[A-Za-z0-9]+)-(?<current>.+)$/;
 
 /** 系列の名前が呼ぶ電流の関数の名前。 */
 export function currentFnOf(name: string): string | undefined {
-  return SERIES_NAME.exec(name)?.groups?.current?.split('.')[0];
+  return SERIES_NAME.exec(name)?.groups?.current?.split('(')[0];
 }
 
 /** 系列の名前が引くネットの鍵。 */

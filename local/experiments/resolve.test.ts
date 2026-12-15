@@ -17,7 +17,7 @@ const L = {
 const TRAIN = { input: { spec: { target: 'traub19', current_type: 'train', dt: 0.01, current_params: { duration: 9000 } } } };
 /** 学習器を組む。KAM は学習データを持たない。 */
 const learner = (name: keyof typeof L) => learnerOf(L[name], name === 'kam' ? [] : [TRAIN]);
-const F = '-fit-traub19soma-train.duration=9000-soma';
+const F = '-fit-traub19soma-train(duration=9000)-soma';
 /** ここだけのネットの表。 */
 const NETS = {
   traub1: { target: 'traub19', comps: ['soma'] as [string], stim: 'soma', replace_targets: ['soma'] as [string] },
@@ -199,10 +199,10 @@ test('a series is built from its name: a net key (net, the compartments it cuts 
   expect(inputOf('traub19c05-one', NETS, CURRENTS).series.spec.stim).toBe('c05');
   expect(() => inputOf('traub19c07out-one', NETS, CURRENTS)).toThrow(/comps に入れていない/);
   expect(() => inputOf('traub19soma-three', NETS, CURRENTS)).toThrow(/関数 three が無い/);
-  expect(() => inputOf('traub19soma-one.duration=100', NETS, CURRENTS)).toThrow();
+  expect(() => inputOf('traub19soma-one(duration=100)', NETS, CURRENTS)).toThrow();
   expect(() => inputOf('nowhere-one', NETS, CURRENTS)).toThrow(/nets に無い/);
   // 学習の系列は fit. を頭に付け、学習器の名前の学習データ（ネットと電流の関数の呼び出し）を持つ。KAM は学習の系列を持たない
-  expect(Object.keys(withTraining(SMALL).series)[0]).toBe('fit.traub19soma-train.duration=9000');
+  expect(Object.keys(withTraining(SMALL).series)[0]).toBe('fit.traub19soma-train(duration=9000)');
 });
 
 test('resolved/ holds exactly the spec.json files the declarations send, so a change to them shows in the diff', () => {

@@ -144,12 +144,15 @@ export function build(where: string, id: string, setting: Setting, catalog: Mode
   return { id, description, groupings: groupingList, methods, models, series, pairs, benches, declared };
 }
 
-/** 宣言の欄を YAML に書く。値だけを持つ配列と表は宣言の書き方に合わせて 1 行（[a, b]・{ k: v }）にする。 */
+/** 1 行の並びに置ける値。名前の関数の呼び出しの , は 1 行の並びの区切りと紛れるので、それを含む値は置かない。 */
+const flat = (node: unknown): boolean => isScalar(node) && !String(node.value).includes(',');
+
+/** 宣言の欄を YAML に書く。値だけを持つ配列と表は宣言の書き方に合わせて 1 行（[a, b]・{ k: v }）にする（, を含む値があれば複数行）。 */
 function yamlOf(fields: unknown): string {
   const doc = new YamlDocument(fields, { aliasDuplicateObjects: false });
   visit(doc, {
-    Seq: (_, node) => void (node.items.every(isScalar) && (node.flow = true)),
-    Map: (_, node) => void (node.items.every(pair => isScalar(pair.value)) && (node.flow = true)),
+    Seq: (_, node) => void (node.items.every(flat) && (node.flow = true)),
+    Map: (_, node) => void (node.items.every(pair => flat(pair.value)) && (node.flow = true)),
   });
   return doc.toString({ lineWidth: 0, flowCollectionPadding: false });
 }
@@ -164,7 +167,7 @@ export function plansOf(doc: unknown): Plan[] {
   const plans = Object.entries(body.experiments).map(([id, setting]) => build(`${where} の ${id}`, id, setting, catalog, currents, body.nets));
   const unused = catalog.filter(m => !plans.some(p => p.models.some(n => n.name === m.name))).map(m => m.name);
   if (unused.length > 0) throw new Error(`${where}：どの実験も引かないモデル ${unused.join(', ')}`);
-  const heads = new Set(catalog.map(m => m.method.split('-fit-')[0]!.split('.')[0]));
+  const heads = new Set(catalog.map(m => m.method.split('-fit-')[0]!.split('(')[0]));
   const idleLearners = Object.keys(learners).filter(f => !heads.has(f));
   if (idleLearners.length > 0) throw new Error(`${where}：どのモデルも呼ばない学習器の関数 ${idleLearners.join(', ')}`);
   const series = plans.flatMap(p => Object.keys(p.series));
