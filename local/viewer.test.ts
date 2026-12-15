@@ -79,18 +79,27 @@ const reportsOf = (ext: string) => [
   ...groupedOf(ext),
 ];
 
-/** まとまりが report と並べて持ってよい原典のディレクトリ：書誌の正本 refs.bib（BibTeX）と、それを描く部品 refs.svelte（ページでない）と、書誌のキーと同じ名前の原著 <キー>.pdf（Git の外）だけを持つ。 */
+/** まとまりが report と並べて持ってよい原典のディレクトリ：核の書誌の正本 core.bib（BibTeX）と、それを描く部品 refs.svelte（ページでない）と、書誌のキーと同じ名前の原著 <キー>.pdf（Git の外）と、核ではない背景の論文の background/（書誌 background.bib と原著 <キー>.pdf）だけを持つ。 */
 const SOURCES = 'sources';
+const BACKGROUND = 'background';
 
-/** まとまり group の原典の書誌のキー。 */
-const keysOf = (group: string) => {
-  const bib = join(REPORTS, group, SOURCES, 'refs.bib');
-  return existsSync(bib) ? [...readFileSync(bib, 'utf8').matchAll(/^@\w+\{([^,\s]+),/gm)].map(m => m[1]!) : [];
-};
+/** 書誌 bib のキー。無ければ空。 */
+const keysIn = (bib: string) =>
+  existsSync(bib) ? [...readFileSync(bib, 'utf8').matchAll(/^@\w+\{([^,\s]+),/gm)].map(m => m[1]!) : [];
 
-/** 原典のディレクトリ <まとまり>/sources/ の中のファイル file が、書誌か、書誌にある論文の原著 PDF か。 */
+/** まとまり group の原典の、核の書誌のキー。 */
+const keysOf = (group: string) => keysIn(join(REPORTS, group, SOURCES, 'core.bib'));
+
+/** まとまり group の原典の、背景の書誌のキー。 */
+const backgroundKeysOf = (group: string) => keysIn(join(REPORTS, group, SOURCES, BACKGROUND, 'background.bib'));
+
+/** 原典のディレクトリ <まとまり>/sources/ の中のファイル file が、書誌か、書誌にある論文の原著 PDF か、背景のディレクトリか。 */
 const isOriginal = (group: string, file: string) =>
-  ['refs.bib', 'refs.svelte'].includes(file) || (file.endsWith('.pdf') && keysOf(group).includes(file.slice(0, -4)));
+  ['core.bib', 'refs.svelte', BACKGROUND].includes(file) || (file.endsWith('.pdf') && keysOf(group).includes(file.slice(0, -4)));
+
+/** 背景のディレクトリ <まとまり>/sources/background/ の中のファイル file が、背景の書誌か、そこにある論文の原著 PDF か。 */
+const isBackground = (group: string, file: string) =>
+  file === 'background.bib' || (file.endsWith('.pdf') && backgroundKeysOf(group).includes(file.slice(0, -4)));
 
 /** Svelte のページの、reports/ からのパス（拡張子なし）。 */
 const pages = () => reportsOf('.svelte');
@@ -123,6 +132,10 @@ test('reports/ holds Markdown reports, Svelte pages, their directories, one leve
         if (inner.isDirectory() && inner.name === SOURCES) {
           for (const file of readdirSync(join(REPORTS, at)).filter(f => f !== '.DS_Store'))
             expect(isOriginal(entry.name, file), `reports/${at}/${file} は書誌でも、書誌にある論文の原著でもない`).toBe(true);
+          const background = join(REPORTS, at, BACKGROUND);
+          if (existsSync(background))
+            for (const file of readdirSync(background).filter(f => f !== '.DS_Store'))
+              expect(isBackground(entry.name, file), `reports/${at}/${BACKGROUND}/${file} は背景の書誌でも、そこにある論文の原著でもない`).toBe(true);
         } else if (inner.isDirectory())
           expect(svx, `reports/${at}/ は svx の report か Svelte のページの図と計算でない`).toContain(at);
         else
@@ -134,14 +147,14 @@ test('reports/ holds Markdown reports, Svelte pages, their directories, one leve
   }
 });
 
-test('the papers a report cites with <Refs keys> are in the refs.bib of its group', () => {
+test('the papers a report cites with <Refs keys> are in the core.bib or background.bib of its group', () => {
   for (const group of groups()) {
-    const known = keysOf(group);
+    const known = [...keysOf(group), ...backgroundKeysOf(group)];
     for (const file of readdirSync(join(REPORTS, group)).filter(f => f.endsWith('.svx'))) {
       const cited = [...readFileSync(join(REPORTS, group, file), 'utf8').matchAll(/<Refs keys=\{\[([^\]]*)\]\}/g)].flatMap(m =>
         [...m[1]!.matchAll(/'([^']+)'/g)].map(k => k[1]!),
       );
-      for (const key of cited) expect(known, `reports/${group}/${file} が引く ${key} が refs.bib に無い`).toContain(key);
+      for (const key of cited) expect(known, `reports/${group}/${file} が引く ${key} が core.bib にも background.bib にも無い`).toContain(key);
     }
   }
 });

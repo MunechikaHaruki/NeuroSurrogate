@@ -6,5 +6,5 @@ import type { Voice } from './voice.ts';
 /** Svelte のページの宣言。description は左の目次に出す一文。 */
 export type Page = { description: string };
 
-/** svx の report の frontmatter。description は左の目次に出す一文。slides が true ならスライド（本文の --- で区切る。../draw/deck.svelte）で、voice はその原稿を読み上げる声（./voice.ts）。論文のまとめの書誌は frontmatter に持たず、../../reports/papers/sources/refs.bib が正本。 */
+/** svx の report の frontmatter。description は左の目次に出す一文。slides が true ならスライド（本文の --- で区切る。../draw/deck.svelte）で、voice はその原稿を読み上げる声（./voice.ts）。論文のまとめの書誌は frontmatter に持たず、../../reports/papers/sources/core.bib が正本。 */
 export type SvxMeta = { description: string; slides?: boolean; voice?: Voice };

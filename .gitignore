@@ -30,5 +30,6 @@ node_modules/
 /local/reports/slide/out/
 # 修論を組んだ PDF（local/reports/thesis/build.ts が書く）。表紙に名前と所属が入るので公開しない
 /local/reports/thesis/out/
-# 論文のまとめの原著 PDF（local/reports/papers/sources/<キー>.pdf）。出版社のものなので公開 repo に入れず、手元にだけ置く
+# 論文のまとめの原著 PDF（local/reports/papers/sources/<キー>.pdf と、背景の background/<キー>.pdf）。出版社のものなので公開 repo に入れず、手元にだけ置く
 /local/reports/papers/sources/*.pdf
+/local/reports/papers/sources/background/*.pdf

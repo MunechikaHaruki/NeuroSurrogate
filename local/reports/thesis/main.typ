@@ -17,4 +17,4 @@
 
 // 文献は英語の書式（vol.、no.、and）で並べる
 #set text(lang: "en")
-#bibliography("../papers/sources/refs.bib", title: "参考文献", style: "ieee")
+#bibliography("../papers/sources/core.bib", title: "参考文献", style: "ieee")
