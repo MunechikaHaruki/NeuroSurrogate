@@ -42,46 +42,83 @@ $\theta_k$ は SINDy と同じ 15 個の項（$\alpha_x,\ \beta_x,\ \alpha_x z,\
 
 ### 傾きの実態
 
-欲しいのは「$\xi$ を少し増やすと、損失 $L$ がどれだけ増えるか」。$\xi$ は毎刻み z を動かし、z は膜電位を動かし、膜電位のずれが $L$ になる。この連鎖を、走らせた刻みを逆にたどって足し上げる。
+欲しいのは $\partial L / \partial \xi$。
 
 #### 小さい例（3 刻み）
 
-状態は z と V の 2 つ、係数は $\xi$ 1 つ。1 刻みは
-
 $$
-z_{j+1} = 0.5\,z_j + \xi, \qquad V_{j+1} = V_j + z_j
+z_{j+1} = 0.5\,z_j + \xi, \qquad V_{j+1} = V_j + z_j, \qquad L = \sum_{j=1}^{3} (V_j - \hat V_j)^2
 $$
 
-$z_0 = V_0 = 0$、$\xi = 1$、教師の膜電位は $\hat V = (0, 1, 2)$、損失は $L = \sum_{j=1}^{3} (V_j - \hat V_j)^2$。
+$z_0 = V_0 = 0$、$\xi = 1$、$\hat V = (0, 1, 2)$。
 
-**前へ走らせる**（全部の刻みの値を覚えておく）
+**前へ走らせる**（値は全部覚えておく）
 
-| 刻み $j$ | $z_j$ | $V_j$ | 教師 $\hat V_j$ | ずれ $V_j - \hat V_j$ |
+| $j$ | $z_j$ | $V_j$ | $\hat V_j$ | $V_j - \hat V_j$ |
 | --- | --- | --- | --- | --- |
 | 0 | 0 | 0 | | |
 | 1 | 1 | 0 | 0 | 0 |
 | 2 | 1.5 | 1 | 1 | 0 |
 | 3 | 1.75 | 2.5 | 2 | 0.5 |
 
-$L = 0.25$。
+$L = 0^2 + 0^2 + 0.5^2 = 0.25$
 
-**後ろへたどる**
+**やり方 1：前から**
 
-$\lambda^V_j$ は「$V_j$ を少し増やすと、$L$ がどれだけ増えるか」、$\lambda^z_j$ は同じく $z_j$ について。最後の刻みから順に、1 刻みの式だけを使って作る。
+$s^z_j = \partial z_j / \partial \xi$、$s^V_j = \partial V_j / \partial \xi$。1 刻みの式を $\xi$ で微分して
 
-| 刻み $j$ | $\lambda^V_j$ | $\lambda^z_j$ | この刻みで $\xi$ が効く分 |
+$$
+s^z_{j+1} = 0.5\,s^z_j + 1, \qquad s^V_{j+1} = s^V_j + s^z_j, \qquad s_0 = 0
+$$
+
+$$
+s^V = (0,\ 1,\ 2.5)
+$$
+
+$$
+\frac{\partial L}{\partial \xi} = \sum_{j} 2(V_j - \hat V_j)\, s^V_j = 2 \times 0.5 \times 2.5 = 2.5
+$$
+
+$\xi$ が 15 個なら、これを 15 回やる。
+
+**やり方 2：後ろから（backprop）**
+
+刻み $j$ から先の損失 $L_j = \sum_{i \ge j} (V_i - \hat V_i)^2$ は、今の状態 $(z_j, V_j)$ と $\xi$ で決まる。今の項と残りに分けると（刻み 0 に損失の項は無い）
+
+$$
+L_j(z_j, V_j, \xi) = (V_j - \hat V_j)^2 + L_{j+1}(z_{j+1}, V_{j+1}, \xi), \qquad L_4 = 0
+$$
+
+$$
+z_{j+1} = 0.5\,z_j + \xi, \qquad V_{j+1} = V_j + z_j
+$$
+
+感度を $\lambda^z_j = \partial L_j / \partial z_j$、$\lambda^V_j = \partial L_j / \partial V_j$、$\lambda^\xi_j = \partial L_j / \partial \xi$ と置く。連鎖律で
+
+$$
+\begin{aligned}
+\lambda^V_j &= \underbrace{2(V_j - \hat V_j)}_{\text{今の項}} + \underbrace{\frac{\partial L_{j+1}}{\partial z_{j+1}}}_{\lambda^{z}_{j+1}} \underbrace{\frac{\partial z_{j+1}}{\partial V_j}}_{0} + \underbrace{\frac{\partial L_{j+1}}{\partial V_{j+1}}}_{\lambda^{V}_{j+1}} \underbrace{\frac{\partial V_{j+1}}{\partial V_j}}_{1} \\[2pt] &= 2(V_j - \hat V_j) + \lambda^V_{j+1} \\[8pt]
+\lambda^z_j &= \underbrace{\frac{\partial L_{j+1}}{\partial z_{j+1}}}_{\lambda^{z}_{j+1}} \underbrace{\frac{\partial z_{j+1}}{\partial z_j}}_{0.5} + \underbrace{\frac{\partial L_{j+1}}{\partial V_{j+1}}}_{\lambda^{V}_{j+1}} \underbrace{\frac{\partial V_{j+1}}{\partial z_j}}_{1} \\[2pt] &= 0.5\,\lambda^z_{j+1} + \lambda^V_{j+1} \\[8pt]
+\lambda^\xi_j &= \underbrace{\frac{\partial L_{j+1}}{\partial z_{j+1}}}_{\lambda^{z}_{j+1}} \underbrace{\frac{\partial z_{j+1}}{\partial \xi}}_{1} + \underbrace{\frac{\partial L_{j+1}}{\partial V_{j+1}}}_{\lambda^{V}_{j+1}} \underbrace{\frac{\partial V_{j+1}}{\partial \xi}}_{0} + \underbrace{\frac{\partial L_{j+1}}{\partial \xi}}_{\lambda^\xi_{j+1}} \\[2pt] &= \lambda^z_{j+1} + \lambda^\xi_{j+1}
+\end{aligned}
+$$
+
+$\lambda^\xi_j$ だけ項が 1 つ多いのは、$\xi$ が次の状態 $z_{j+1}$ を通る分と、残り $L_{j+1}$ に直接入る分の両方を持つから。
+
+$\lambda_4 = 0$ から後ろへ回す。
+
+| $j$ | $\lambda^V_j$ | $\lambda^z_j$ | $\lambda^\xi_j$ |
 | --- | --- | --- | --- |
-| 3 | $2 \times 0.5 = 1$（ずれの分） | 0（$z_3$ はもう何も動かさない） | $\lambda^z_3 \times 1 = 0$ |
-| 2 | $\lambda^V_3 \times 1 + 2 \times 0 = 1$ | $\lambda^V_3 \times 1 + \lambda^z_3 \times 0.5 = 1$ | $\lambda^z_2 \times 1 = 1$ |
-| 1 | $\lambda^V_2 \times 1 + 2 \times 0 = 1$ | $\lambda^V_2 \times 1 + \lambda^z_2 \times 0.5 = 1.5$ | $\lambda^z_1 \times 1 = 1.5$ |
+| 3 | $2 \times 0.5 = 1$ | 0 | 0 |
+| 2 | $0 + 1 = 1$ | $1 + 0 = 1$ | $0 + 0 = 0$ |
+| 1 | $0 + 1 = 1$ | $1 + 0.5 = 1.5$ | $1 + 0 = 1$ |
+| 0 | | | $1.5 + 1 = 2.5$ |
 
-- $\lambda^V_j$：$V_{j+1} = V_j + \cdots$ なので $V_j$ の増えはそのまま $V_{j+1}$ に渡る（× 1）。それに刻み $j$ のずれの分 $2(V_j - \hat V_j)$ を足す
-- $\lambda^z_j$：$z_j$ は $V_{j+1}$ を × 1、$z_{j+1}$ を × 0.5 動かすので、その 2 つの先の $\lambda$ を掛けて足す
-- 「$\xi$ が効く分」：$\xi$ は毎刻み $z_{j}$ を × 1 だけ動かすので、$\lambda^z_j \times 1$
+$L = L_0$ なので $\partial L / \partial \xi = \lambda^\xi_0 = 2.5$。
 
-$\partial L / \partial \xi$ は右の列の和で、$0 + 1 + 1.5 = 2.5$。
+$\lambda$ は $\xi$ に依らない。$\xi$ が 15 個でも 1 回で済む。
 
-確かめ：$V_2 = \xi$、$V_3 = 2.5\,\xi$ なので $L = (\xi - 1)^2 + (2.5\xi - 2)^2$、微分して $\xi = 1$ を入れると $0 + 5 \times 0.5 = 2.5$。同じ。
+**確かめ**：$V_2 = \xi$、$V_3 = 2.5\,\xi$ より $L = (\xi - 1)^2 + (2.5\xi - 2)^2$。$\xi = 1$ で $\partial L / \partial \xi = 2.5$。
 
 #### 実際の学習との対応
 
@@ -93,7 +130,28 @@ $\partial L / \partial \xi$ は右の列の和で、$0 + 1 + 1.5 = 2.5$。
 | $\xi$ が効く分は × 1 | $\xi_k$ は刻み $j$ で z を $0.01\,\theta_k(z_j, V_j)$ 動かすので、$\lambda^z_{j+1} \times 0.01\,\theta_k(z_j, V_j)$ |
 | $\xi$ は 1 個 | 15 個。$\lambda$ は 15 個に共通なので、1 回たどれば 15 個の傾きが全部出る |
 
-**JAX がやっていること**：シミュレータは JAX で書いてあり、`jax.value_and_grad` を掛けると、前へ走らせるときに各刻みの値を覚え、上の表の「後ろへたどる」を 1 刻みの式から自動で組んで回す。傾きのために書いた式は無く、1 刻みの式（シミュレータ）だけから出ている。
+**JAX がやっていること**：小さい例で手でやったことを、そのまま自動でする。
+
+| 手でやったこと | JAX |
+| --- | --- |
+| 前へ走らせ、値を覚える | 前へ走らせるとき、通った演算（$+$、$\times$、$\exp$ など）とその入力の値を記録する |
+| 1 刻みの式から $\partial V_{j+1}/\partial V_j = 1$、$\partial z_{j+1}/\partial z_j = 0.5$ などを読む | 演算ごとの微分の規則（$d(ab) = b\,da + a\,db$、$d e^x = e^x dx$ など）を持っていて、記録した値に当てはめる |
+| $\lambda$ を後ろから回す | 記録した演算を逆順にたどり、連鎖律で掛けて足す |
+
+小さい例を JAX で書くと、書くのは前へ走らせるコードだけ。
+
+```python
+def loss(xi):
+    z, V, L = 0.0, 0.0, 0.0
+    for V_hat in [0, 1, 2]:
+        z, V = 0.5 * z + xi, V + z  # 1 刻みの式
+        L += (V - V_hat) ** 2
+    return L
+
+jax.value_and_grad(loss)(1.0)  # (0.25, 2.5)
+```
+
+$\lambda$ の漸化式は書いていない。実際の学習でも同じで、1 刻みの式（シミュレータ）を書けば傾きが出る。
 
 ### 結果
 
