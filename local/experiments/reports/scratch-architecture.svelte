@@ -1,4 +1,4 @@
-<!-- 実験 scratch-architecture のレポート（実験のページが共通の図の上に置く）。部品の表と読み方に、スライドの「細胞の形を変えた場合」（reports/slide/results.svelte の net）と同じ 4 つの形と電流の線を、閉包を足して並べる。値は実験 scratch-architecture（limits-by-net と同じ形と電流）。h+n+c。 -->
+<!-- 実験 scratch-architecture のレポート（実験のページが共通の図の上に置く）。部品の表と読み方に、スライドの「細胞の形を変えた場合」（reports/slide/results.svelte の net）と同じ 4 つの形と電流の線を、閉包を足して並べる。値は実験 scratch-architecture（1・3・7・19 区画の形と、soma に入れた揺らぐ電流）。h+n+c。 -->
 <script lang="ts">
   import type { InputsReply } from '../../../shared/api/inputs.ts';
   import { ask } from '../../lib/app/api.ts';
@@ -230,7 +230,7 @@
     <p>（読んでいる）</p>
   {/if}
   <h3>i-f カーブ</h3>
-  <p class="text-sm">soma の単一区画に定常電流を入れ、刺激の間の平均の発火率を読む（limits-by-current と同じ掃引）。黒が元のモデル。KAM、PCA + SINDy、PCA + Galerkin + SINDy 補正（7 区画で学習）の 3 本だけ。</p>
+  <p class="text-sm">soma の単一区画に定常電流を入れ、刺激の間の平均の発火率を読む。黒が元のモデル。KAM、PCA + SINDy、PCA + Galerkin + SINDy 補正（7 区画で学習）の 3 本だけ。</p>
   {#if typeof rate === 'string'}
     <p>（読めない：{rate}）</p>
   {:else if rate}
