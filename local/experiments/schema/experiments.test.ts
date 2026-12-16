@@ -277,6 +277,35 @@ test('the declaration file lists whole experiments with a description in the wri
   for (const w of wrong) expect(() => plansOf(w)).toThrow();
 });
 
+test('a function whose body is a call binds some arguments, and resolves to the body of the call it binds', () => {
+  const currents = fnsOf({ ...CURRENT_TABLE, train9k: 'train(duration=9000)' }, 'test');
+  const models = fnsOf(
+    { 'sindy(teacher, grouping)': { ...MODEL_TABLE['sindy(net, grouping)'], fit: { net: 'traub19soma', current: '$teacher' } } },
+    'test',
+  );
+  const m = modelOf('sindy(teacher=train9k,grouping=h+n)', models, currents, NETS);
+  expect(m.fit).toBe('traub19soma-train9k');
+  expect(m.method).toBe('sindy(teacher=train9k)');
+  expect(m.config.data).toMatchObject({ current_type: 'train', current_params: { duration: 9000 } });
+  expect(inputOf('traub1-train9k', NETS, currents).series.spec.current_params).toEqual({ duration: 9000 });
+  expect(() => fnsOf({ ...CURRENT_TABLE, bad: 'train(duration=$d)' }, 'test')).toThrow(/引数と本体/);
+
+  const doc = (sim: string[], currentTable: unknown) => [
+    { description: 'test' },
+    {
+      nets: { traub1: NETS.traub1 },
+      currents: currentTable,
+      models: { 'kam(grouping)': MODEL_TABLE['kam(grouping)'] },
+      experiments: { e: { description: 'd', models: ['kam(grouping=h+n)'], sim } },
+    },
+  ];
+  const table = { 'train(duration)': CURRENT_TABLE['train(duration)'], train9k: 'train(duration=9000)' };
+  // 束ねた電流だけを引けば、束ねられた関数も使ったことになる
+  expect(plansOf(doc(['traub1-train9k'], table))).toHaveLength(1);
+  // 同じ中身の電流を、束ねた名前と元の呼び出しの両方で引くと落ちる
+  expect(() => plansOf(doc(['traub1-train9k', 'traub1-train(duration=9000)'], table))).toThrow(/中身が同じ/);
+});
+
 test('series that differ only in what they replace share the current, and series names are unique', () => {
   const built = plan({ models: ['kam(grouping=h+n)'], sim: ['traub19soma-one', 'traub19NaDR-one'] });
   expect(Object.keys(built.series)).toEqual(['traub19soma-one', 'traub19NaDR-one']);

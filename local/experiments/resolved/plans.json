@@ -1,6 +1,374 @@
 {
   "experiments": [
     {
+      "id": "grouping-ladder",
+      "description": "KAM、PCA と SINDy、PCA の Galerkin と補正の 3 手法で、ゲートの群分けを {h,n} から広げていき、どこまで元の発火を保てるかを見る本実験。学習するモデルは、学習電流を 19 区画の soma に入れ、Na と DR を持つ 5 区画の軌道の全部で学ぶ（Galerkin と補正は PCA の向きと補正を同じ損失で 1 段で学ぶ）。学習の手順の値は前の実験のまま。テストは 19 区画の 5 区画を置き換え、soma に Kistler 1997 の揺らぐ電流 1 本と、Traub 1991 の図 8・9 の定常電流（soma へ 0.1・0.3・0.5 nA、樹状突起 c14 へ 1.5 nA を 2 s。区画の面積で μA/cm² に直したもの）を入れ、壊れていないかの確認に soma の単一区画にも揺らぐ電流と、Kepler 1992 の図 8 の準周期の電流（HH 用の大きさを Traub に合わせて 1/3 に縮めたもの）を入れる。物差しは coincidence factor Γ。",
+      "groupings": [
+        "h+n"
+      ],
+      "methods": [
+        "kam",
+        "pca-sindy(net=traub19NaDR,teacher=train9k)",
+        "galerkin-closure(net=traub19NaDR,teacher=train9k)"
+      ],
+      "models": [
+        {
+          "name": "kam(grouping=h+n)",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": null,
+            "groups": [
+              {
+                "gates": [
+                  "H",
+                  "N"
+                ],
+                "compressor": "kam",
+                "d": 1,
+                "rhs": "kam",
+                "compressor_params": {},
+                "rhs_params": {}
+              }
+            ],
+            "train_comps": null
+          },
+          "method": "kam",
+          "grouping": "h+n",
+          "fit": null
+        },
+        {
+          "name": "pca-sindy(net=traub19NaDR,teacher=train9k,grouping=h+n)",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "current_type": "train",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 9000
+              },
+              "stim": "soma"
+            },
+            "groups": [
+              {
+                "gates": [
+                  "H",
+                  "N"
+                ],
+                "compressor": "pca",
+                "d": 1,
+                "rhs": "sindy",
+                "compressor_params": {},
+                "rhs_params": {
+                  "library_specs": [
+                    {
+                      "type": "traub_gate_forward"
+                    },
+                    {
+                      "type": "traub_gate_backward"
+                    },
+                    {
+                      "type": "traub_gate_forward_product"
+                    },
+                    {
+                      "type": "traub_gate_backward_product"
+                    },
+                    {
+                      "type": "basis"
+                    }
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
+                }
+              }
+            ],
+            "train_comps": [
+              "c05",
+              "c07",
+              "soma",
+              "c09",
+              "c11"
+            ]
+          },
+          "method": "pca-sindy(net=traub19NaDR,teacher=train9k)",
+          "grouping": "h+n",
+          "fit": "traub19NaDR-train9k"
+        },
+        {
+          "name": "galerkin-closure(net=traub19NaDR,teacher=train9k,grouping=h+n)",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "current_type": "train",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 9000
+              },
+              "stim": "soma"
+            },
+            "groups": [
+              {
+                "gates": [
+                  "H",
+                  "N"
+                ],
+                "compressor": "pca",
+                "d": 1,
+                "rhs": "closure",
+                "compressor_params": {},
+                "rhs_params": {
+                  "library_specs": [
+                    {
+                      "type": "traub_gate_forward"
+                    },
+                    {
+                      "type": "traub_gate_backward"
+                    },
+                    {
+                      "type": "traub_gate_forward_product"
+                    },
+                    {
+                      "type": "traub_gate_backward_product"
+                    },
+                    {
+                      "type": "basis"
+                    }
+                  ],
+                  "projection": "pca",
+                  "anchor": false,
+                  "learn_compressor": true,
+                  "lr": 0.0001,
+                  "steps": 300,
+                  "window_ms": 20,
+                  "batch": 32,
+                  "l1": 0,
+                  "clip": 1
+                }
+              }
+            ],
+            "train_comps": [
+              "c05",
+              "c07",
+              "soma",
+              "c09",
+              "c11"
+            ]
+          },
+          "method": "galerkin-closure(net=traub19NaDR,teacher=train9k)",
+          "grouping": "h+n",
+          "fit": "traub19NaDR-train9k"
+        }
+      ],
+      "series": {
+        "fit.traub19NaDR-train9k": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "train",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 9000
+            },
+            "stim": "soma"
+          },
+          "sweep": null,
+          "replace_targets": [
+            "c05",
+            "c07",
+            "soma",
+            "c09",
+            "c11"
+          ]
+        },
+        "traub19NaDR-kistler(mean=0,sigma=20)": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "random&kistler",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "mean": 0,
+              "seed": 0,
+              "sigma": 20,
+              "silence_duration": 10
+            },
+            "stim": "soma"
+          },
+          "sweep": null,
+          "replace_targets": [
+            "c05",
+            "c07",
+            "soma",
+            "c09",
+            "c11"
+          ]
+        },
+        "traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "lin&steady",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "silence_duration": 10
+            },
+            "stim": "soma"
+          },
+          "sweep": {
+            "param": "value",
+            "values": [
+              3.01,
+              9.04,
+              15.06
+            ]
+          },
+          "replace_targets": [
+            "c05",
+            "c07",
+            "soma",
+            "c09",
+            "c11"
+          ]
+        },
+        "traub19NaDRc14-steady(duration=2000,value=68.56)": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "lin&steady",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "silence_duration": 10,
+              "value": 68.56
+            },
+            "stim": "c14"
+          },
+          "sweep": null,
+          "replace_targets": [
+            "c05",
+            "c07",
+            "soma",
+            "c09",
+            "c11"
+          ]
+        },
+        "traub1-kistler(mean=0,sigma=20)": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "random&kistler",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "mean": 0,
+              "seed": 0,
+              "sigma": 20,
+              "silence_duration": 10
+            },
+            "stim": "soma",
+            "comps": [
+              "soma"
+            ]
+          },
+          "sweep": null,
+          "replace_targets": [
+            "soma"
+          ]
+        },
+        "traub1-quasi": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "periodic&quasi",
+            "dt": 0.01,
+            "current_params": {
+              "amplitude": 5,
+              "duration": 520,
+              "mean": 5,
+              "period": 80,
+              "silence_duration": 10
+            },
+            "stim": "soma",
+            "comps": [
+              "soma"
+            ]
+          },
+          "sweep": null,
+          "replace_targets": [
+            "soma"
+          ]
+        }
+      },
+      "pairs": [
+        {
+          "model": "kam(grouping=h+n)",
+          "series": "traub19NaDR-kistler(mean=0,sigma=20)"
+        },
+        {
+          "model": "kam(grouping=h+n)",
+          "series": "traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)"
+        },
+        {
+          "model": "kam(grouping=h+n)",
+          "series": "traub19NaDRc14-steady(duration=2000,value=68.56)"
+        },
+        {
+          "model": "kam(grouping=h+n)",
+          "series": "traub1-kistler(mean=0,sigma=20)"
+        },
+        {
+          "model": "kam(grouping=h+n)",
+          "series": "traub1-quasi"
+        },
+        {
+          "model": "pca-sindy(net=traub19NaDR,teacher=train9k,grouping=h+n)",
+          "series": "traub19NaDR-kistler(mean=0,sigma=20)"
+        },
+        {
+          "model": "pca-sindy(net=traub19NaDR,teacher=train9k,grouping=h+n)",
+          "series": "traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)"
+        },
+        {
+          "model": "pca-sindy(net=traub19NaDR,teacher=train9k,grouping=h+n)",
+          "series": "traub19NaDRc14-steady(duration=2000,value=68.56)"
+        },
+        {
+          "model": "pca-sindy(net=traub19NaDR,teacher=train9k,grouping=h+n)",
+          "series": "traub1-kistler(mean=0,sigma=20)"
+        },
+        {
+          "model": "pca-sindy(net=traub19NaDR,teacher=train9k,grouping=h+n)",
+          "series": "traub1-quasi"
+        },
+        {
+          "model": "galerkin-closure(net=traub19NaDR,teacher=train9k,grouping=h+n)",
+          "series": "traub19NaDR-kistler(mean=0,sigma=20)"
+        },
+        {
+          "model": "galerkin-closure(net=traub19NaDR,teacher=train9k,grouping=h+n)",
+          "series": "traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)"
+        },
+        {
+          "model": "galerkin-closure(net=traub19NaDR,teacher=train9k,grouping=h+n)",
+          "series": "traub19NaDRc14-steady(duration=2000,value=68.56)"
+        },
+        {
+          "model": "galerkin-closure(net=traub19NaDR,teacher=train9k,grouping=h+n)",
+          "series": "traub1-kistler(mean=0,sigma=20)"
+        },
+        {
+          "model": "galerkin-closure(net=traub19NaDR,teacher=train9k,grouping=h+n)",
+          "series": "traub1-quasi"
+        }
+      ],
+      "benches": [],
+      "declared": "models:\n  - kam(grouping=h+n)\n  - pca-sindy(net=traub19NaDR,teacher=train9k,grouping=h+n)\n  - galerkin-closure(net=traub19NaDR,teacher=train9k,grouping=h+n)\nsim:\n  - traub19NaDR-kistler(mean=0,sigma=20)\n  - traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)\n  - traub19NaDRc14-steady(duration=2000,value=68.56)\n  - traub1-kistler(mean=0,sigma=20)\n  - traub1-quasi\n"
+    },
+    {
       "id": "gpu-memory",
       "description": "19 区画の Traub を、元のモデルと、Na と DR を持つ 5 区画を全部 h+n+c の KAM、または h+n+c の PCA と SINDy のサロゲートに置き換えたモデルで、細胞を並べて GPU で回す。1 スレッドが 1 区画を持ち、どのモデルも区画ごとに膜電位に効かない状態（その区画に無いチャネルのゲート）は持ち越さない。見るのは性能でなく ncu の値だけ（1 刻みに VRAM へ書く量、レジスタから溢れた量、カーネルのコードと定数の大きさ）なので、入力は短い定常電流 1 本で足りる。",
       "groupings": [
@@ -8,7 +376,7 @@
       ],
       "methods": [
         "kam",
-        "pca-sindy(net=traub19soma,duration=9000)"
+        "pca-sindy(net=traub19soma,teacher=train9k)"
       ],
       "models": [
         {
@@ -38,7 +406,7 @@
           "fit": null
         },
         {
-          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
+          "name": "pca-sindy(net=traub19soma,teacher=train9k,grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -93,13 +461,13 @@
               "soma"
             ]
           },
-          "method": "pca-sindy(net=traub19soma,duration=9000)",
+          "method": "pca-sindy(net=traub19soma,teacher=train9k)",
           "grouping": "h+n+c",
-          "fit": "traub19soma-train(duration=9000)"
+          "fit": "traub19soma-train9k"
         }
       ],
       "series": {
-        "fit.traub19soma-train(duration=9000)": {
+        "fit.traub19soma-train9k": {
           "spec": {
             "target": "traub19",
             "current_type": "train",
@@ -142,7 +510,7 @@
           "series": "traub19NaDR-steady(duration=100,value=10)"
         },
         {
-          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,teacher=train9k,grouping=h+n+c)",
           "series": "traub19NaDR-steady(duration=100,value=10)"
         }
       ],
@@ -170,8 +538,8 @@
           "ncu": true
         },
         {
-          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)@traub19NaDR-steady(duration=100,value=10)",
-          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
+          "name": "pca-sindy(net=traub19soma,teacher=train9k,grouping=h+n+c)@traub19NaDR-steady(duration=100,value=10)",
+          "model": "pca-sindy(net=traub19soma,teacher=train9k,grouping=h+n+c)",
           "series": "traub19NaDR-steady(duration=100,value=10)",
           "cells": [
             128,
@@ -181,7 +549,7 @@
           "ncu": true
         }
       ],
-      "declared": "models:\n  - kam(grouping=h+n+c)\n  - pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)\nsim:\n  - traub19NaDR-steady(duration=100,value=10)\nbench:\n  series:\n    - traub19NaDR-steady(duration=100,value=10)\n  cells: [128, 1024, 1048576]\n  ncu: true\n"
+      "declared": "models:\n  - kam(grouping=h+n+c)\n  - pca-sindy(net=traub19soma,teacher=train9k,grouping=h+n+c)\nsim:\n  - traub19NaDR-steady(duration=100,value=10)\nbench:\n  series:\n    - traub19NaDR-steady(duration=100,value=10)\n  cells: [128, 1024, 1048576]\n  ncu: true\n"
     },
     {
       "id": "scratch-architecture",
@@ -191,8 +559,8 @@
       ],
       "methods": [
         "kam",
-        "pca-sindy(net=traub19soma,duration=9000)",
-        "pca-sindy(net=traub7soma,duration=9000)",
+        "pca-sindy(net=traub19soma,teacher=train9k)",
+        "pca-sindy(net=traub7soma,teacher=train9k)",
         "galerkin(projection=pca,net=traub19soma)",
         "galerkin(projection=pca,net=traub7soma)",
         "galerkin(projection=current,net=traub19soma)",
@@ -234,7 +602,7 @@
           "fit": null
         },
         {
-          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
+          "name": "pca-sindy(net=traub19soma,teacher=train9k,grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -289,12 +657,12 @@
               "soma"
             ]
           },
-          "method": "pca-sindy(net=traub19soma,duration=9000)",
+          "method": "pca-sindy(net=traub19soma,teacher=train9k)",
           "grouping": "h+n+c",
-          "fit": "traub19soma-train(duration=9000)"
+          "fit": "traub19soma-train9k"
         },
         {
-          "name": "pca-sindy(net=traub7soma,duration=9000,grouping=h+n+c)",
+          "name": "pca-sindy(net=traub7soma,teacher=train9k,grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -358,9 +726,9 @@
               "soma"
             ]
           },
-          "method": "pca-sindy(net=traub7soma,duration=9000)",
+          "method": "pca-sindy(net=traub7soma,teacher=train9k)",
           "grouping": "h+n+c",
-          "fit": "traub7soma-train(duration=9000)"
+          "fit": "traub7soma-train9k"
         },
         {
           "name": "galerkin(projection=pca,net=traub19soma)",
@@ -398,7 +766,7 @@
           },
           "method": "galerkin(projection=pca,net=traub19soma)",
           "grouping": "h+n+c",
-          "fit": "traub19soma-train(duration=9000)"
+          "fit": "traub19soma-train9k"
         },
         {
           "name": "galerkin(projection=pca,net=traub7soma)",
@@ -445,7 +813,7 @@
           },
           "method": "galerkin(projection=pca,net=traub7soma)",
           "grouping": "h+n+c",
-          "fit": "traub7soma-train(duration=9000)"
+          "fit": "traub7soma-train9k"
         },
         {
           "name": "galerkin(projection=current,net=traub19soma)",
@@ -483,7 +851,7 @@
           },
           "method": "galerkin(projection=current,net=traub19soma)",
           "grouping": "h+n+c",
-          "fit": "traub19soma-train(duration=9000)"
+          "fit": "traub19soma-train9k"
         },
         {
           "name": "galerkin(projection=current,net=traub7soma)",
@@ -530,7 +898,7 @@
           },
           "method": "galerkin(projection=current,net=traub7soma)",
           "grouping": "h+n+c",
-          "fit": "traub7soma-train(duration=9000)"
+          "fit": "traub7soma-train9k"
         },
         {
           "name": "closure(compressor=pca,anchor=false,learn=false,net=traub19NaDR)",
@@ -597,7 +965,7 @@
           },
           "method": "closure(compressor=pca,anchor=false,learn=false,net=traub19NaDR)",
           "grouping": "h+n+c",
-          "fit": "traub19NaDR-train(duration=9000)"
+          "fit": "traub19NaDR-train9k"
         },
         {
           "name": "closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)",
@@ -673,7 +1041,7 @@
           },
           "method": "closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)",
           "grouping": "h+n+c",
-          "fit": "traub7NaDR-train(duration=9000)"
+          "fit": "traub7NaDR-train9k"
         },
         {
           "name": "closure(compressor=pca,anchor=false,learn=true,net=traub19NaDR)",
@@ -740,7 +1108,7 @@
           },
           "method": "closure(compressor=pca,anchor=false,learn=true,net=traub19NaDR)",
           "grouping": "h+n+c",
-          "fit": "traub19NaDR-train(duration=9000)"
+          "fit": "traub19NaDR-train9k"
         },
         {
           "name": "closure(compressor=pca,anchor=false,learn=true,net=traub7NaDR)",
@@ -816,7 +1184,7 @@
           },
           "method": "closure(compressor=pca,anchor=false,learn=true,net=traub7NaDR)",
           "grouping": "h+n+c",
-          "fit": "traub7NaDR-train(duration=9000)"
+          "fit": "traub7NaDR-train9k"
         },
         {
           "name": "closure(compressor=kam,anchor=false,learn=false,net=traub19NaDR)",
@@ -883,7 +1251,7 @@
           },
           "method": "closure(compressor=kam,anchor=false,learn=false,net=traub19NaDR)",
           "grouping": "h+n+c",
-          "fit": "traub19NaDR-train(duration=9000)"
+          "fit": "traub19NaDR-train9k"
         },
         {
           "name": "closure(compressor=kam,anchor=false,learn=false,net=traub7NaDR)",
@@ -959,7 +1327,7 @@
           },
           "method": "closure(compressor=kam,anchor=false,learn=false,net=traub7NaDR)",
           "grouping": "h+n+c",
-          "fit": "traub7NaDR-train(duration=9000)"
+          "fit": "traub7NaDR-train9k"
         },
         {
           "name": "closure(compressor=kam,anchor=true,learn=false,net=traub19NaDR)",
@@ -1026,7 +1394,7 @@
           },
           "method": "closure(compressor=kam,anchor=true,learn=false,net=traub19NaDR)",
           "grouping": "h+n+c",
-          "fit": "traub19NaDR-train(duration=9000)"
+          "fit": "traub19NaDR-train9k"
         },
         {
           "name": "closure(compressor=kam,anchor=true,learn=false,net=traub7NaDR)",
@@ -1102,11 +1470,11 @@
           },
           "method": "closure(compressor=kam,anchor=true,learn=false,net=traub7NaDR)",
           "grouping": "h+n+c",
-          "fit": "traub7NaDR-train(duration=9000)"
+          "fit": "traub7NaDR-train9k"
         }
       ],
       "series": {
-        "fit.traub19soma-train(duration=9000)": {
+        "fit.traub19soma-train9k": {
           "spec": {
             "target": "traub19",
             "current_type": "train",
@@ -1121,7 +1489,7 @@
             "soma"
           ]
         },
-        "fit.traub7soma-train(duration=9000)": {
+        "fit.traub7soma-train9k": {
           "spec": {
             "target": "traub19",
             "current_type": "train",
@@ -1145,7 +1513,7 @@
             "soma"
           ]
         },
-        "fit.traub19NaDR-train(duration=9000)": {
+        "fit.traub19NaDR-train9k": {
           "spec": {
             "target": "traub19",
             "current_type": "train",
@@ -1164,7 +1532,7 @@
             "c11"
           ]
         },
-        "fit.traub7NaDR-train(duration=9000)": {
+        "fit.traub7NaDR-train9k": {
           "spec": {
             "target": "traub19",
             "current_type": "train",
@@ -1409,59 +1777,59 @@
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         },
         {
-          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,teacher=train9k,grouping=h+n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,teacher=train9k,grouping=h+n+c)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,teacher=train9k,grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,teacher=train9k,grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,teacher=train9k,grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,teacher=train9k,grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,teacher=train9k,grouping=h+n+c)",
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         },
         {
-          "model": "pca-sindy(net=traub7soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub7soma,teacher=train9k,grouping=h+n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "pca-sindy(net=traub7soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub7soma,teacher=train9k,grouping=h+n+c)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "pca-sindy(net=traub7soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub7soma,teacher=train9k,grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "pca-sindy(net=traub7soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub7soma,teacher=train9k,grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "pca-sindy(net=traub7soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub7soma,teacher=train9k,grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "pca-sindy(net=traub7soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub7soma,teacher=train9k,grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "pca-sindy(net=traub7soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub7soma,teacher=train9k,grouping=h+n+c)",
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         },
         {
@@ -1802,7 +2170,7 @@
         }
       ],
       "benches": [],
-      "declared": "models:\n  - kam(grouping=h+n+c)\n  - pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)\n  - pca-sindy(net=traub7soma,duration=9000,grouping=h+n+c)\n  - galerkin(projection=pca,net=traub19soma)\n  - galerkin(projection=pca,net=traub7soma)\n  - galerkin(projection=current,net=traub19soma)\n  - galerkin(projection=current,net=traub7soma)\n  - closure(compressor=pca,anchor=false,learn=false,net=traub19NaDR)\n  - closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)\n  - closure(compressor=pca,anchor=false,learn=true,net=traub19NaDR)\n  - closure(compressor=pca,anchor=false,learn=true,net=traub7NaDR)\n  - closure(compressor=kam,anchor=false,learn=false,net=traub19NaDR)\n  - closure(compressor=kam,anchor=false,learn=false,net=traub7NaDR)\n  - closure(compressor=kam,anchor=true,learn=false,net=traub19NaDR)\n  - closure(compressor=kam,anchor=true,learn=false,net=traub7NaDR)\nsim:\n  - traub1-kistler(mean=0,sigma=20)\n  - traub3-kistler(mean=0,sigma=20)\n  - traub7NaDR-kistler(mean=0,sigma=20)\n  - traub19NaDR-kistler(mean=0,sigma=20)\n  - traub7NaDR-kistler(mean=15,sigma=20)\n  - traub19NaDR-kistler(mean=15,sigma=20)\n  - traub1-steady(duration=300,value=0+2.5+5+7.5+10)\n"
+      "declared": "models:\n  - kam(grouping=h+n+c)\n  - pca-sindy(net=traub19soma,teacher=train9k,grouping=h+n+c)\n  - pca-sindy(net=traub7soma,teacher=train9k,grouping=h+n+c)\n  - galerkin(projection=pca,net=traub19soma)\n  - galerkin(projection=pca,net=traub7soma)\n  - galerkin(projection=current,net=traub19soma)\n  - galerkin(projection=current,net=traub7soma)\n  - closure(compressor=pca,anchor=false,learn=false,net=traub19NaDR)\n  - closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)\n  - closure(compressor=pca,anchor=false,learn=true,net=traub19NaDR)\n  - closure(compressor=pca,anchor=false,learn=true,net=traub7NaDR)\n  - closure(compressor=kam,anchor=false,learn=false,net=traub19NaDR)\n  - closure(compressor=kam,anchor=false,learn=false,net=traub7NaDR)\n  - closure(compressor=kam,anchor=true,learn=false,net=traub19NaDR)\n  - closure(compressor=kam,anchor=true,learn=false,net=traub7NaDR)\nsim:\n  - traub1-kistler(mean=0,sigma=20)\n  - traub3-kistler(mean=0,sigma=20)\n  - traub7NaDR-kistler(mean=0,sigma=20)\n  - traub19NaDR-kistler(mean=0,sigma=20)\n  - traub7NaDR-kistler(mean=15,sigma=20)\n  - traub19NaDR-kistler(mean=15,sigma=20)\n  - traub1-steady(duration=300,value=0+2.5+5+7.5+10)\n"
     },
     {
       "id": "test",
@@ -1812,8 +2180,8 @@
       ],
       "methods": [
         "kam",
-        "pca-sindy(net=traub19soma,duration=1000)",
-        "ae-sindy(net=traub19soma,duration=1000)"
+        "pca-sindy(net=traub19soma,teacher=train1k)",
+        "ae-sindy(net=traub19soma,teacher=train1k)"
       ],
       "models": [
         {
@@ -1853,7 +2221,7 @@
           "fit": null
         },
         {
-          "name": "pca-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)",
+          "name": "pca-sindy(net=traub19soma,teacher=train1k,grouping=h+n_a+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -1942,12 +2310,12 @@
               "soma"
             ]
           },
-          "method": "pca-sindy(net=traub19soma,duration=1000)",
+          "method": "pca-sindy(net=traub19soma,teacher=train1k)",
           "grouping": "h+n_a+c",
-          "fit": "traub19soma-train(duration=1000)"
+          "fit": "traub19soma-train1k"
         },
         {
-          "name": "ae-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)",
+          "name": "ae-sindy(net=traub19soma,teacher=train1k,grouping=h+n_a+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -2042,13 +2410,13 @@
               "soma"
             ]
           },
-          "method": "ae-sindy(net=traub19soma,duration=1000)",
+          "method": "ae-sindy(net=traub19soma,teacher=train1k)",
           "grouping": "h+n_a+c",
-          "fit": "traub19soma-train(duration=1000)"
+          "fit": "traub19soma-train1k"
         }
       ],
       "series": {
-        "fit.traub19soma-train(duration=1000)": {
+        "fit.traub19soma-train1k": {
           "spec": {
             "target": "traub19",
             "current_type": "train",
@@ -2096,11 +2464,11 @@
           "series": "traub19NaDR-steady(duration=100,value=0+10)"
         },
         {
-          "model": "pca-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)",
+          "model": "pca-sindy(net=traub19soma,teacher=train1k,grouping=h+n_a+c)",
           "series": "traub19NaDR-steady(duration=100,value=0+10)"
         },
         {
-          "model": "ae-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)",
+          "model": "ae-sindy(net=traub19soma,teacher=train1k,grouping=h+n_a+c)",
           "series": "traub19NaDR-steady(duration=100,value=0+10)"
         }
       ],
@@ -2124,8 +2492,8 @@
           "ncu": true
         },
         {
-          "name": "pca-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)@traub19NaDR-steady(duration=100,value=0+10)",
-          "model": "pca-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)",
+          "name": "pca-sindy(net=traub19soma,teacher=train1k,grouping=h+n_a+c)@traub19NaDR-steady(duration=100,value=0+10)",
+          "model": "pca-sindy(net=traub19soma,teacher=train1k,grouping=h+n_a+c)",
           "series": "traub19NaDR-steady(duration=100,value=0+10)",
           "cells": [
             1024
@@ -2133,7 +2501,7 @@
           "ncu": true
         }
       ],
-      "declared": "models:\n  - kam(grouping=h+n_a+c)\n  - pca-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)\n  - ae-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)\nsim:\n  - traub19NaDR-steady(duration=100,value=0+10)\nbench:\n  series:\n    - traub19NaDR-steady(duration=100,value=0+10)\n  models:\n    - kam(grouping=h+n_a+c)\n    - pca-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)\n  cells: [1024]\n  ncu: true\n"
+      "declared": "models:\n  - kam(grouping=h+n_a+c)\n  - pca-sindy(net=traub19soma,teacher=train1k,grouping=h+n_a+c)\n  - ae-sindy(net=traub19soma,teacher=train1k,grouping=h+n_a+c)\nsim:\n  - traub19NaDR-steady(duration=100,value=0+10)\nbench:\n  series:\n    - traub19NaDR-steady(duration=100,value=0+10)\n  models:\n    - kam(grouping=h+n_a+c)\n    - pca-sindy(net=traub19soma,teacher=train1k,grouping=h+n_a+c)\n  cells: [1024]\n  ncu: true\n"
     }
   ]
 }

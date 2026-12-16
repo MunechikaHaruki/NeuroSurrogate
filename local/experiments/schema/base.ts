@@ -184,8 +184,9 @@ const USES_LIBRARY = ['sindy', 'closure'];
 // ---- 関数の表と呼び出し
 // 宣言のモデルの段 models と電流の段 currents は、どちらも「関数の表」。鍵は `<名前>(<引数>, …)`（引数が無ければ `<名前>`）、値は本体で、本体の中の `$<引数>` の値が呼び出しの値に置き換わる。
 // 呼び出しは `<名前>(<引数>=<値>,…)`（引数が無ければ `<名前>`）と書き、引数は宣言の順に全部書く（省略しない。空白は入れない）。値は数・真偽・語、並びは + でつなぐ（1 つだけなら末尾に +）。
+// 本体が文なら、それは同じ表の関数の呼び出しで、引数の一部を束ねた関数になる（`train9k: train(duration=9000)`）。呼ぶと、その呼び出しの本体まで開く。
 
-/** 関数 1 つ。params は引数の名前（宣言の順）、body は本体。 */
+/** 関数 1 つ。params は引数の名前（宣言の順）、body は本体（文なら同じ表の関数の呼び出し）。 */
 export type Fn = { name: string; params: string[]; body: unknown };
 /** 関数の表。名前 → 関数。 */
 export type Fns = Record<string, Fn>;
@@ -242,7 +243,7 @@ function valueOf(text: string): unknown {
   return scalar(text);
 }
 
-/** 本体の `$<引数>` を値に置き換える。値まるごとの `$<引数>` は値そのものに、文の中の `$<引数>`（`train(duration=$duration)`）は名前に書く形の値に。 */
+/** 本体の `$<引数>` を値に置き換える。値まるごとの `$<引数>` は値そのものに、文の中の `$<引数>`（`long(value): steady(duration=1000,value=$value)`）は名前に書く形の値に。 */
 function substituted(body: unknown, args: Record<string, unknown>): unknown {
   if (typeof body === 'string' && /^\$[a-z_]+$/.test(body)) return args[body.slice(1)];
   if (typeof body === 'string') return body.replace(/\$([a-z_]+)/g, (_, k: string) => valueText(args[k], body));
@@ -252,12 +253,13 @@ function substituted(body: unknown, args: Record<string, unknown>): unknown {
   return body;
 }
 
-/** 呼び出し `<名前>(<引数>=<値>,…)` を読み、関数の本体に値を入れたものを返す。引数を宣言の順に全部書いた形だけを受ける。 */
+/** 呼び出し `<名前>(<引数>=<値>,…)` を読み、関数の本体に値を入れたものを返す。引数を宣言の順に全部書いた形だけを受ける。
+ * 束ねた関数は本体の呼び出しまで開き、via に通った関数の名前を並べる（使わない関数を見つけるため）。 */
 export function called(
   text: string,
   fns: Fns,
   where: string,
-): { fn: Fn; args: Record<string, unknown>; value: unknown } {
+): { fn: Fn; args: Record<string, unknown>; value: unknown; via: string[] } {
   const m = /^(?<name>[a-z0-9-]+)(?:\((?<args>[^()]*)\))?$/.exec(text)?.groups;
   if (!m) throw new Error(`${where}${text}：呼び出しが <名前>(<引数>=<値>,…) でない`);
   const name = m.name!;
@@ -278,7 +280,10 @@ export function called(
   const canonical =
     fn.params.length === 0 ? fn.name : `${fn.name}(${fn.params.map(p => `${p}=${valueText(args[p], where + text + '：')}`).join(',')})`;
   if (canonical !== text) throw new Error(`${where}${text}：書き方は ${canonical}`);
-  return { fn, args, value: substituted(fn.body, args) };
+  const value = substituted(fn.body, args);
+  if (typeof fn.body !== 'string') return { fn, args, value, via: [fn.name] };
+  const inner = called(value as string, fns, `${where}${text} が束ねた `);
+  return { fn, args, value: inner.value, via: [fn.name, ...inner.via] };
 }
 
 // ---- ネットの表
@@ -353,11 +358,11 @@ export function modelOf(call: string, models: Fns, currents: Fns, nets: Nets, wh
   return { ...modelFrom(call, part, grouping), method, grouping, fit: fit ? `${fit.net}-${fit.current}` : null };
 }
 
-/** モデルの関数の呼び出しの学習データが引くネットの鍵と電流の関数の名前（使わない鍵と電流の関数を見つけるため）。 */
+/** モデルの関数の呼び出しの学習データが引くネットの鍵と電流の呼び出し（使わない鍵と電流の関数を見つけるため）。 */
 export function fitRefsOf(fit: string | null): { net?: string; current?: string } {
   if (!fit) return {};
   const cut = fit.indexOf('-');
-  return { net: fit.slice(0, cut), current: fit.slice(cut + 1).split('(')[0] };
+  return { net: fit.slice(0, cut), current: fit.slice(cut + 1) };
 }
 
 /** 学習の系列の名前 `fit.<ネットの鍵>-<電流の関数の呼び出し>`。 */
@@ -432,9 +437,9 @@ const SIM = config('sim.json') as { input: object; model: object };
 /** 系列の名前の形：`<ネットの鍵>-<電流の関数の呼び出し>`。 */
 const SERIES_NAME = /^(?<net>[A-Za-z0-9]+)-(?<current>.+)$/;
 
-/** 系列の名前が呼ぶ電流の関数の名前。 */
-export function currentFnOf(name: string): string | undefined {
-  return SERIES_NAME.exec(name)?.groups?.current?.split('(')[0];
+/** 系列の名前が呼ぶ電流の呼び出し。 */
+export function currentCallOf(name: string): string | undefined {
+  return SERIES_NAME.exec(name)?.groups?.current;
 }
 
 /** 系列の名前が引くネットの鍵。 */

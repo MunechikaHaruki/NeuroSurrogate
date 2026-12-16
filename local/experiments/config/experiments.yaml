@@ -7,24 +7,41 @@ nets:
   traub3: { target: traub19, comps: [c07, soma, c09], stim: soma, replace_targets: [c07, soma, c09] }
   traub7NaDR: { target: traub19, comps: [c05, c06, c07, soma, c09, c10, c11], stim: soma, replace_targets: [c05, c07, soma, c09, c11] }
   traub19NaDR: { target: traub19, stim: soma, replace_targets: [c05, c07, soma, c09, c11] }
+  traub19NaDRc14: { target: traub19, stim: c14, replace_targets: [c05, c07, soma, c09, c11] }
   traub19soma: { target: traub19, stim: soma, replace_targets: [soma] }
   traub7soma: { target: traub19, comps: [c05, c06, c07, soma, c09, c10, c11], stim: soma, replace_targets: [soma] }
 currents:
   kistler(mean, sigma): { current_type: random&kistler, current_params: { duration: 2000, mean: $mean, seed: 0, sigma: $sigma, silence_duration: 10 }, dt: 0.01 }
   steady(duration, value): { current_type: lin&steady, current_params: { duration: $duration, silence_duration: 10, value: $value }, dt: 0.01 }
+  quasi: { current_type: periodic&quasi, current_params: { amplitude: 5, duration: 520, mean: 5, period: 80, silence_duration: 10 }, dt: 0.01 }
   train(duration): { current_type: train, current_params: { duration: $duration }, dt: 0.01 }
+  train9k: train(duration=9000)
+  train1k: train(duration=1000)
 models:
   kam(grouping): { cell: Traub, form: hybrid, grouping: $grouping, compressor: kam, d: 1, rhs: kam }
-  pca-sindy(net, duration, grouping): { cell: Traub, form: hybrid, grouping: $grouping, compressor: pca, d: 1, rhs: sindy, rhs_params: { optimizer: { type: stlsq, threshold: 0.01, normalize_columns: false, alpha: 2.0 } }, fit: { net: $net, current: train(duration=$duration) } }
-  ae-sindy(net, duration, grouping): { cell: Traub, form: hybrid, grouping: $grouping, compressor: ae, d: 1, rhs: sindy, compressor_params: { epochs: 1000, lr: 0.03 }, rhs_params: { optimizer: { type: stlsq, threshold: 0.01, normalize_columns: false, alpha: 2.0 } }, fit: { net: $net, current: train(duration=$duration) } }
-  galerkin(projection, net): { cell: Traub, form: hybrid, grouping: h+n+c, compressor: pca, d: 1, rhs: galerkin, rhs_params: { projection: $projection }, fit: { net: $net, current: train(duration=9000) } }
-  closure(compressor, anchor, learn, net): { cell: Traub, form: hybrid, grouping: h+n+c, compressor: $compressor, d: 1, rhs: closure, rhs_params: { projection: pca, anchor: $anchor, learn_compressor: $learn, lr: 0.0001, steps: 300, window_ms: 20, batch: 32, l1: 0, clip: 1 }, fit: { net: $net, current: train(duration=9000) } }
+  pca-sindy(net, teacher, grouping): { cell: Traub, form: hybrid, grouping: $grouping, compressor: pca, d: 1, rhs: sindy, rhs_params: { optimizer: { type: stlsq, threshold: 0.01, normalize_columns: false, alpha: 2.0 } }, fit: { net: $net, current: $teacher } }
+  ae-sindy(net, teacher, grouping): { cell: Traub, form: hybrid, grouping: $grouping, compressor: ae, d: 1, rhs: sindy, compressor_params: { epochs: 1000, lr: 0.03 }, rhs_params: { optimizer: { type: stlsq, threshold: 0.01, normalize_columns: false, alpha: 2.0 } }, fit: { net: $net, current: $teacher } }
+  galerkin(projection, net): { cell: Traub, form: hybrid, grouping: h+n+c, compressor: pca, d: 1, rhs: galerkin, rhs_params: { projection: $projection }, fit: { net: $net, current: train9k } }
+  galerkin-closure(net, teacher, grouping): { cell: Traub, form: hybrid, grouping: $grouping, compressor: pca, d: 1, rhs: closure, rhs_params: { projection: pca, anchor: false, learn_compressor: true, lr: 0.0001, steps: 300, window_ms: 20, batch: 32, l1: 0, clip: 1 }, fit: { net: $net, current: $teacher } }
+  closure(compressor, anchor, learn, net): { cell: Traub, form: hybrid, grouping: h+n+c, compressor: $compressor, d: 1, rhs: closure, rhs_params: { projection: pca, anchor: $anchor, learn_compressor: $learn, lr: 0.0001, steps: 300, window_ms: 20, batch: 32, l1: 0, clip: 1 }, fit: { net: $net, current: train9k } }
 experiments:
+  grouping-ladder:
+    description: "KAM、PCA と SINDy、PCA の Galerkin と補正の 3 手法で、ゲートの群分けを {h,n} から広げていき、どこまで元の発火を保てるかを見る本実験。学習するモデルは、学習電流を 19 区画の soma に入れ、Na と DR を持つ 5 区画の軌道の全部で学ぶ（Galerkin と補正は PCA の向きと補正を同じ損失で 1 段で学ぶ）。学習の手順の値は前の実験のまま。テストは 19 区画の 5 区画を置き換え、soma に Kistler 1997 の揺らぐ電流 1 本と、Traub 1991 の図 8・9 の定常電流（soma へ 0.1・0.3・0.5 nA、樹状突起 c14 へ 1.5 nA を 2 s。区画の面積で μA/cm² に直したもの）を入れ、壊れていないかの確認に soma の単一区画にも揺らぐ電流と、Kepler 1992 の図 8 の準周期の電流（HH 用の大きさを Traub に合わせて 1/3 に縮めたもの）を入れる。物差しは coincidence factor Γ。"
+    models:
+      - kam(grouping=h+n)
+      - pca-sindy(net=traub19NaDR,teacher=train9k,grouping=h+n)
+      - galerkin-closure(net=traub19NaDR,teacher=train9k,grouping=h+n)
+    sim:
+      - traub19NaDR-kistler(mean=0,sigma=20)
+      - traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)
+      - traub19NaDRc14-steady(duration=2000,value=68.56)
+      - traub1-kistler(mean=0,sigma=20)
+      - traub1-quasi
   gpu-memory:
     description: "19 区画の Traub を、元のモデルと、Na と DR を持つ 5 区画を全部 h+n+c の KAM、または h+n+c の PCA と SINDy のサロゲートに置き換えたモデルで、細胞を並べて GPU で回す。1 スレッドが 1 区画を持ち、どのモデルも区画ごとに膜電位に効かない状態（その区画に無いチャネルのゲート）は持ち越さない。見るのは性能でなく ncu の値だけ（1 刻みに VRAM へ書く量、レジスタから溢れた量、カーネルのコードと定数の大きさ）なので、入力は短い定常電流 1 本で足りる。"
     models:
       - kam(grouping=h+n+c)
-      - pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)
+      - pca-sindy(net=traub19soma,teacher=train9k,grouping=h+n+c)
     sim:
       - traub19NaDR-steady(duration=100,value=10)
     bench:
@@ -36,8 +53,8 @@ experiments:
     description: "右辺の形を 3 つ並べる。各点の dz/dt に合わせる SINDy、Galerkin の項（z から戻したゲートを元の式で動かし PCA の向きへ射影したもの）だけで学習しないものと、その射影を KAM と同じく各ゲートの膜電位への効きで重み付けたもの、Galerkin の項に SINDy と同じ項ライブラリの補正を足し、補正の係数を置き換えたネットの膜電位の軌道に合わせて決める閉包と、その閉包で PCA の向きと中心も同じ軌道で学ぶもの、Galerkin の項の代わりに KAM の右辺に同じ補正を足すもの（圧縮も KAM）と、その補正に (ψ − V) を掛けて落ち着いた状態では KAM と同じにするもの。教師は基準（19 区画の soma に学習電流）と、Na と DR を持つ区画を含む 7 区画に同じ電流を入れたもので、閉包はどちらでも Na と DR を持つ 5 区画を置き換えて走らせ、その膜電位を合わせる。テストは、Kistler 1997 の揺らぐ電流 1 本を soma に入れた、19 区画から soma を中心に 1・3・7 区画を抜き出したものと 19 区画全部（Na と DR を持つ区画を置き換える）に、7 区画と 19 区画へ同じ揺らぎの平均を 15 μA/cm² にずらして入れたもの（元のモデルが soma だけの形と同じくらい発火する強さ）と、i-f カーブを読む soma の単一区画の定常電流の掃引を足す。"
     models:
       - kam(grouping=h+n+c)
-      - pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)
-      - pca-sindy(net=traub7soma,duration=9000,grouping=h+n+c)
+      - pca-sindy(net=traub19soma,teacher=train9k,grouping=h+n+c)
+      - pca-sindy(net=traub7soma,teacher=train9k,grouping=h+n+c)
       - galerkin(projection=pca,net=traub19soma)
       - galerkin(projection=pca,net=traub7soma)
       - galerkin(projection=current,net=traub19soma)
@@ -62,8 +79,8 @@ experiments:
     description: "エージェントが自由に回し、条件を変えて、できた run と画面を確かめるための実験。形式やコードを変えたらまず回す。学習データが短いので、結果は研究の根拠にしない。KAM・PCA・AE を 2 つの学習器を持つ h+n_a+c に縮約し、19 区画の Na と DR を持つ 5 区画を置き換えて短い定常電流の 2 点で回し、同じ系列を、元のモデルと KAM と PCA は GPU でも測る（ncu も。AE は GPU のカーネルに載らない）。"
     models:
       - kam(grouping=h+n_a+c)
-      - pca-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)
-      - ae-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)
+      - pca-sindy(net=traub19soma,teacher=train1k,grouping=h+n_a+c)
+      - ae-sindy(net=traub19soma,teacher=train1k,grouping=h+n_a+c)
     sim:
       - traub19NaDR-steady(duration=100,value=0+10)
     bench:
@@ -71,6 +88,6 @@ experiments:
         - traub19NaDR-steady(duration=100,value=0+10)
       models:
         - kam(grouping=h+n_a+c)
-        - pca-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)
+        - pca-sindy(net=traub19soma,teacher=train1k,grouping=h+n_a+c)
       cells: [1024]
       ncu: true

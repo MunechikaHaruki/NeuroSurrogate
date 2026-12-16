@@ -7,7 +7,8 @@
 import { Document as YamlDocument, isScalar, visit } from 'yaml';
 import { z } from 'zod';
 import {
-  currentFnOf,
+  called,
+  currentCallOf,
   fitRefsOf,
   netKeyOf,
   NetBody,
@@ -134,12 +135,20 @@ export function plansOf(doc: unknown): Plan[] {
     if (same !== undefined && same !== m.name) throw new Error(`${where}：モデル ${m.name} と ${same} の中身が同じ（同じモデルは一つの呼び出しで）`);
     contents.set(content, m.name);
   }
-  const calledModels = new Set(all.map(m => m.name.split('(')[0]));
+  const calledModels = new Set(all.flatMap(m => called(m.name, models, '').via));
   const idleModels = Object.keys(models).filter(f => !calledModels.has(f));
   if (idleModels.length > 0) throw new Error(`${where}：どの実験も呼ばないモデルの関数 ${idleModels.join(', ')}`);
   const series = plans.flatMap(p => Object.keys(p.series));
   const fits = all.map(m => fitRefsOf(m.fit));
-  const calledCurrents = new Set([...series.map(currentFnOf), ...fits.map(f => f.current)]);
+  const currentCalls = [...new Set([...series.map(currentCallOf), ...fits.map(f => f.current)].filter(c => c !== undefined))];
+  const currentContents = new Map<string, string>();
+  for (const call of currentCalls) {
+    const content = JSON.stringify(called(call, currents, '').value);
+    const same = currentContents.get(content);
+    if (same !== undefined) throw new Error(`${where}：電流 ${call} と ${same} の中身が同じ（同じ電流は一つの呼び出しで）`);
+    currentContents.set(content, call);
+  }
+  const calledCurrents = new Set(currentCalls.flatMap(c => called(c, currents, '').via));
   const idle = Object.keys(currents).filter(c => !calledCurrents.has(c));
   if (idle.length > 0) throw new Error(`${where}：どの系列も呼ばない電流の関数 ${idle.join(', ')}`);
   const netsUsed = new Set([...series.map(netKeyOf), ...fits.map(f => f.net)]);
