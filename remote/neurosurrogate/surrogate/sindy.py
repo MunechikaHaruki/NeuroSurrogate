@@ -162,12 +162,6 @@ def op_cost(e: sp.Expr) -> OpCost:
 # --- 同定 ------------------------------------------------------------------------
 
 _OPTIMIZERS: dict[str, type] = {"stlsq": ps.optimizers.STLSQ, "sr3": ps.optimizers.SR3}
-_DEFAULT_OPTIMIZER = {
-    "type": "stlsq",
-    "threshold": 0.01,
-    "normalize_columns": False,
-    "alpha": 2.0,
-}
 
 
 @dataclass
@@ -251,7 +245,7 @@ def fit_sindy(
     roles: Roles,
     *,
     library_specs: list[dict],
-    optimizer: dict = _DEFAULT_OPTIMIZER,
+    optimizer: dict,
 ) -> SINDy:
     """区画ごとの軌道 (x, u) から Ξ を疎回帰で同定する。軌道をまたいで微分しない。"""
     model = SINDy(

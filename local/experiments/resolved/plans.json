@@ -21,7 +21,7 @@
       ],
       "methods": [
         "kam",
-        "sindy(compressor=pca,net=traub19soma,duration=9000)"
+        "pca-sindy(net=traub19soma,duration=9000)"
       ],
       "models": [
         {
@@ -414,7 +414,7 @@
           "fit": null
         },
         {
-          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=a+c)",
+          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=a+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -454,7 +454,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -462,12 +468,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "method": "pca-sindy(net=traub19soma,duration=9000)",
           "grouping": "a+c",
           "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+a)",
+          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=h+a)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -507,7 +513,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -515,12 +527,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "method": "pca-sindy(net=traub19soma,duration=9000)",
           "grouping": "h+a",
           "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+c)",
+          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=h+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -560,7 +572,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -568,12 +586,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "method": "pca-sindy(net=traub19soma,duration=9000)",
           "grouping": "h+c",
           "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n)",
+          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -613,7 +631,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -621,12 +645,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "method": "pca-sindy(net=traub19soma,duration=9000)",
           "grouping": "h+n",
           "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=n+a)",
+          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=n+a)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -666,7 +690,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -674,12 +704,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "method": "pca-sindy(net=traub19soma,duration=9000)",
           "grouping": "n+a",
           "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=n+c)",
+          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -719,7 +749,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -727,12 +763,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "method": "pca-sindy(net=traub19soma,duration=9000)",
           "grouping": "n+c",
           "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+a_n+c)",
+          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=h+a_n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -772,7 +808,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               },
               {
@@ -801,7 +843,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -809,12 +857,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "method": "pca-sindy(net=traub19soma,duration=9000)",
           "grouping": "h+a_n+c",
           "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+a+c)",
+          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=h+a+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -855,7 +903,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -863,12 +917,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "method": "pca-sindy(net=traub19soma,duration=9000)",
           "grouping": "h+a+c",
           "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+c_n+a)",
+          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=h+c_n+a)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -908,7 +962,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               },
               {
@@ -937,7 +997,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -945,12 +1011,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "method": "pca-sindy(net=traub19soma,duration=9000)",
           "grouping": "h+c_n+a",
           "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n_a+c)",
+          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n_a+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -990,7 +1056,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               },
               {
@@ -1019,7 +1091,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -1027,12 +1105,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "method": "pca-sindy(net=traub19soma,duration=9000)",
           "grouping": "h+n_a+c",
           "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+a)",
+          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+a)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -1073,7 +1151,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -1081,12 +1165,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "method": "pca-sindy(net=traub19soma,duration=9000)",
           "grouping": "h+n+a",
           "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -1127,7 +1211,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -1135,12 +1225,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "method": "pca-sindy(net=traub19soma,duration=9000)",
           "grouping": "h+n+c",
           "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=n+a+c)",
+          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=n+a+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -1181,7 +1271,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -1189,12 +1285,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "method": "pca-sindy(net=traub19soma,duration=9000)",
           "grouping": "n+a+c",
           "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+a+c)",
+          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+a+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -1236,7 +1332,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -1244,7 +1346,7 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "method": "pca-sindy(net=traub19soma,duration=9000)",
           "grouping": "h+n+a+c",
           "fit": "traub19soma-train(duration=9000)"
         }
@@ -1346,64 +1448,64 @@
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=a+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=a+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+a)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+a)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=n+a)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=n+a)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+a_n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+a_n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+a+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+a+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+c_n+a)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+c_n+a)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n_a+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n_a+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+a)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+a)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=n+a+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=n+a+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+a+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+a+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         }
       ],
       "benches": [],
-      "declared": "models:\n  - kam(grouping=a+c)\n  - kam(grouping=h+a)\n  - kam(grouping=h+c)\n  - kam(grouping=h+n)\n  - kam(grouping=n+a)\n  - kam(grouping=n+c)\n  - kam(grouping=h+a_n+c)\n  - kam(grouping=h+a+c)\n  - kam(grouping=h+c_n+a)\n  - kam(grouping=h+n_a+c)\n  - kam(grouping=h+n+a)\n  - kam(grouping=h+n+c)\n  - kam(grouping=n+a+c)\n  - kam(grouping=h+n+a+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=a+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+a)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=n+a)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=n+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+a_n+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+a+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+c_n+a)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n_a+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+a)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=n+a+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+a+c)\nsim:\n  - traub1-kistler(mean=0,sigma=20)\n"
+      "declared": "models:\n  - kam(grouping=a+c)\n  - kam(grouping=h+a)\n  - kam(grouping=h+c)\n  - kam(grouping=h+n)\n  - kam(grouping=n+a)\n  - kam(grouping=n+c)\n  - kam(grouping=h+a_n+c)\n  - kam(grouping=h+a+c)\n  - kam(grouping=h+c_n+a)\n  - kam(grouping=h+n_a+c)\n  - kam(grouping=h+n+a)\n  - kam(grouping=h+n+c)\n  - kam(grouping=n+a+c)\n  - kam(grouping=h+n+a+c)\n  - pca-sindy(net=traub19soma,duration=9000,grouping=a+c)\n  - pca-sindy(net=traub19soma,duration=9000,grouping=h+a)\n  - pca-sindy(net=traub19soma,duration=9000,grouping=h+c)\n  - pca-sindy(net=traub19soma,duration=9000,grouping=h+n)\n  - pca-sindy(net=traub19soma,duration=9000,grouping=n+a)\n  - pca-sindy(net=traub19soma,duration=9000,grouping=n+c)\n  - pca-sindy(net=traub19soma,duration=9000,grouping=h+a_n+c)\n  - pca-sindy(net=traub19soma,duration=9000,grouping=h+a+c)\n  - pca-sindy(net=traub19soma,duration=9000,grouping=h+c_n+a)\n  - pca-sindy(net=traub19soma,duration=9000,grouping=h+n_a+c)\n  - pca-sindy(net=traub19soma,duration=9000,grouping=h+n+a)\n  - pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)\n  - pca-sindy(net=traub19soma,duration=9000,grouping=n+a+c)\n  - pca-sindy(net=traub19soma,duration=9000,grouping=h+n+a+c)\nsim:\n  - traub1-kistler(mean=0,sigma=20)\n"
     },
     {
       "id": "limits-by-current",
@@ -1413,7 +1515,7 @@
       ],
       "methods": [
         "kam",
-        "sindy(compressor=pca,net=traub19soma,duration=9000)"
+        "pca-sindy(net=traub19soma,duration=9000)"
       ],
       "models": [
         {
@@ -1443,7 +1545,7 @@
           "fit": null
         },
         {
-          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -1484,7 +1586,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -1492,7 +1600,7 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "method": "pca-sindy(net=traub19soma,duration=9000)",
           "grouping": "h+n+c",
           "fit": "traub19soma-train(duration=9000)"
         }
@@ -1680,32 +1788,32 @@
           "series": "traub1-train-seed(duration=2000,seed=1)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-kistler(mean=0,sigma=10+15+20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-release"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-switch"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-quasi"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-train-seed(duration=2000,seed=1)"
         }
       ],
       "benches": [],
-      "declared": "models:\n  - kam(grouping=h+n+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)\nsim:\n  - traub1-steady(duration=300,value=0+2.5+5+7.5+10)\n  - traub1-kistler(mean=0,sigma=10+15+20)\n  - traub1-release\n  - traub1-switch\n  - traub1-quasi\n  - traub1-train-seed(duration=2000,seed=1)\n"
+      "declared": "models:\n  - kam(grouping=h+n+c)\n  - pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)\nsim:\n  - traub1-steady(duration=300,value=0+2.5+5+7.5+10)\n  - traub1-kistler(mean=0,sigma=10+15+20)\n  - traub1-release\n  - traub1-switch\n  - traub1-quasi\n  - traub1-train-seed(duration=2000,seed=1)\n"
     },
     {
       "id": "limits-by-net",
@@ -1716,7 +1824,7 @@
       ],
       "methods": [
         "kam",
-        "sindy(compressor=pca,net=traub19soma,duration=9000)"
+        "pca-sindy(net=traub19soma,duration=9000)"
       ],
       "models": [
         {
@@ -1771,7 +1879,7 @@
           "fit": null
         },
         {
-          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -1812,7 +1920,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -1820,12 +1934,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "method": "pca-sindy(net=traub19soma,duration=9000)",
           "grouping": "h+n+c",
           "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n)",
+          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -1865,7 +1979,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -1873,7 +1993,7 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "method": "pca-sindy(net=traub19soma,duration=9000)",
           "grouping": "h+n",
           "fit": "traub19soma-train(duration=9000)"
         }
@@ -2032,40 +2152,40 @@
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         }
       ],
       "benches": [],
-      "declared": "models:\n  - kam(grouping=h+n+c)\n  - kam(grouping=h+n)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n)\nsim:\n  - traub1-kistler(mean=0,sigma=20)\n  - traub3-kistler(mean=0,sigma=20)\n  - traub7NaDR-kistler(mean=0,sigma=20)\n  - traub19NaDR-kistler(mean=0,sigma=20)\n"
+      "declared": "models:\n  - kam(grouping=h+n+c)\n  - kam(grouping=h+n)\n  - pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)\n  - pca-sindy(net=traub19soma,duration=9000,grouping=h+n)\nsim:\n  - traub1-kistler(mean=0,sigma=20)\n  - traub3-kistler(mean=0,sigma=20)\n  - traub7NaDR-kistler(mean=0,sigma=20)\n  - traub19NaDR-kistler(mean=0,sigma=20)\n"
     },
     {
       "id": "limits-by-fit",
@@ -2075,9 +2195,9 @@
       ],
       "methods": [
         "kam",
-        "sindy(compressor=pca,net=traub19soma,duration=9000)",
-        "sindy(compressor=pca,net=traub1,duration=9000)",
-        "sindy(compressor=pca,net=traub19c07,duration=9000)"
+        "pca-sindy(net=traub19soma,duration=9000)",
+        "pca-sindy(net=traub1,duration=9000)",
+        "pca-sindy(net=traub19c07,duration=9000)"
       ],
       "models": [
         {
@@ -2107,7 +2227,7 @@
           "fit": null
         },
         {
-          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -2148,7 +2268,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -2156,12 +2282,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "method": "pca-sindy(net=traub19soma,duration=9000)",
           "grouping": "h+n+c",
           "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca,net=traub1,duration=9000,grouping=h+n+c)",
+          "name": "pca-sindy(net=traub1,duration=9000,grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -2205,7 +2331,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -2213,12 +2345,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub1,duration=9000)",
+          "method": "pca-sindy(net=traub1,duration=9000)",
           "grouping": "h+n+c",
           "fit": "traub1-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca,net=traub19c07,duration=9000,grouping=h+n+c)",
+          "name": "pca-sindy(net=traub19c07,duration=9000,grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -2259,7 +2391,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -2267,7 +2405,7 @@
               "c07"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub19c07,duration=9000)",
+          "method": "pca-sindy(net=traub19c07,duration=9000)",
           "grouping": "h+n+c",
           "fit": "traub19c07-train(duration=9000)"
         }
@@ -2443,56 +2581,56 @@
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub1,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub1,duration=9000,grouping=h+n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub1,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub1,duration=9000,grouping=h+n+c)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub1,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub1,duration=9000,grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub1,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub1,duration=9000,grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19c07,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19c07,duration=9000,grouping=h+n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19c07,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19c07,duration=9000,grouping=h+n+c)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19c07,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19c07,duration=9000,grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19c07,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19c07,duration=9000,grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         }
       ],
       "benches": [],
-      "declared": "models:\n  - kam(grouping=h+n+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)\n  - sindy(compressor=pca,net=traub1,duration=9000,grouping=h+n+c)\n  - sindy(compressor=pca,net=traub19c07,duration=9000,grouping=h+n+c)\nsim:\n  - traub1-kistler(mean=0,sigma=20)\n  - traub3-kistler(mean=0,sigma=20)\n  - traub7NaDR-kistler(mean=0,sigma=20)\n  - traub19NaDR-kistler(mean=0,sigma=20)\n"
+      "declared": "models:\n  - kam(grouping=h+n+c)\n  - pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)\n  - pca-sindy(net=traub1,duration=9000,grouping=h+n+c)\n  - pca-sindy(net=traub19c07,duration=9000,grouping=h+n+c)\nsim:\n  - traub1-kistler(mean=0,sigma=20)\n  - traub3-kistler(mean=0,sigma=20)\n  - traub7NaDR-kistler(mean=0,sigma=20)\n  - traub19NaDR-kistler(mean=0,sigma=20)\n"
     },
     {
       "id": "gpu-memory",
@@ -2502,7 +2640,7 @@
       ],
       "methods": [
         "kam",
-        "sindy(compressor=pca,net=traub19soma,duration=9000)"
+        "pca-sindy(net=traub19soma,duration=9000)"
       ],
       "models": [
         {
@@ -2532,7 +2670,7 @@
           "fit": null
         },
         {
-          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -2573,7 +2711,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -2581,7 +2725,7 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "method": "pca-sindy(net=traub19soma,duration=9000)",
           "grouping": "h+n+c",
           "fit": "traub19soma-train(duration=9000)"
         }
@@ -2630,7 +2774,7 @@
           "series": "traub19NaDR-steady(duration=100,value=10)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub19NaDR-steady(duration=100,value=10)"
         }
       ],
@@ -2658,8 +2802,8 @@
           "ncu": true
         },
         {
-          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)@traub19NaDR-steady(duration=100,value=10)",
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)@traub19NaDR-steady(duration=100,value=10)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub19NaDR-steady(duration=100,value=10)",
           "cells": [
             128,
@@ -2669,7 +2813,7 @@
           "ncu": true
         }
       ],
-      "declared": "models:\n  - kam(grouping=h+n+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)\nsim:\n  - traub19NaDR-steady(duration=100,value=10)\nbench:\n  series:\n    - traub19NaDR-steady(duration=100,value=10)\n  cells: [128, 1024, 1048576]\n  ncu: true\n"
+      "declared": "models:\n  - kam(grouping=h+n+c)\n  - pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)\nsim:\n  - traub19NaDR-steady(duration=100,value=10)\nbench:\n  series:\n    - traub19NaDR-steady(duration=100,value=10)\n  cells: [128, 1024, 1048576]\n  ncu: true\n"
     },
     {
       "id": "scratch-architecture",
@@ -2679,8 +2823,8 @@
       ],
       "methods": [
         "kam",
-        "sindy(compressor=pca,net=traub19soma,duration=9000)",
-        "sindy(compressor=pca,net=traub7soma,duration=9000)",
+        "pca-sindy(net=traub19soma,duration=9000)",
+        "pca-sindy(net=traub7soma,duration=9000)",
         "galerkin(projection=pca,net=traub19soma)",
         "galerkin(projection=pca,net=traub7soma)",
         "galerkin(projection=current,net=traub19soma)",
@@ -2722,7 +2866,7 @@
           "fit": null
         },
         {
-          "name": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "name": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -2763,7 +2907,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -2771,12 +2921,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub19soma,duration=9000)",
+          "method": "pca-sindy(net=traub19soma,duration=9000)",
           "grouping": "h+n+c",
           "fit": "traub19soma-train(duration=9000)"
         },
         {
-          "name": "sindy(compressor=pca,net=traub7soma,duration=9000,grouping=h+n+c)",
+          "name": "pca-sindy(net=traub7soma,duration=9000,grouping=h+n+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -2826,7 +2976,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -2834,7 +2990,7 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub7soma,duration=9000)",
+          "method": "pca-sindy(net=traub7soma,duration=9000)",
           "grouping": "h+n+c",
           "fit": "traub7soma-train(duration=9000)"
         },
@@ -3051,9 +3207,15 @@
                       "type": "basis"
                     }
                   ],
-                  "lr": 0.0001,
+                  "projection": "pca",
                   "anchor": false,
-                  "learn_compressor": false
+                  "learn_compressor": false,
+                  "lr": 0.0001,
+                  "steps": 300,
+                  "window_ms": 20,
+                  "batch": 32,
+                  "l1": 0,
+                  "clip": 1
                 }
               }
             ],
@@ -3121,9 +3283,15 @@
                       "type": "basis"
                     }
                   ],
-                  "lr": 0.0001,
+                  "projection": "pca",
                   "anchor": false,
-                  "learn_compressor": false
+                  "learn_compressor": false,
+                  "lr": 0.0001,
+                  "steps": 300,
+                  "window_ms": 20,
+                  "batch": 32,
+                  "l1": 0,
+                  "clip": 1
                 }
               }
             ],
@@ -3182,9 +3350,15 @@
                       "type": "basis"
                     }
                   ],
-                  "lr": 0.0001,
+                  "projection": "pca",
                   "anchor": false,
-                  "learn_compressor": true
+                  "learn_compressor": true,
+                  "lr": 0.0001,
+                  "steps": 300,
+                  "window_ms": 20,
+                  "batch": 32,
+                  "l1": 0,
+                  "clip": 1
                 }
               }
             ],
@@ -3252,9 +3426,15 @@
                       "type": "basis"
                     }
                   ],
-                  "lr": 0.0001,
+                  "projection": "pca",
                   "anchor": false,
-                  "learn_compressor": true
+                  "learn_compressor": true,
+                  "lr": 0.0001,
+                  "steps": 300,
+                  "window_ms": 20,
+                  "batch": 32,
+                  "l1": 0,
+                  "clip": 1
                 }
               }
             ],
@@ -3313,9 +3493,15 @@
                       "type": "basis"
                     }
                   ],
-                  "lr": 0.0001,
+                  "projection": "pca",
                   "anchor": false,
-                  "learn_compressor": false
+                  "learn_compressor": false,
+                  "lr": 0.0001,
+                  "steps": 300,
+                  "window_ms": 20,
+                  "batch": 32,
+                  "l1": 0,
+                  "clip": 1
                 }
               }
             ],
@@ -3383,9 +3569,15 @@
                       "type": "basis"
                     }
                   ],
-                  "lr": 0.0001,
+                  "projection": "pca",
                   "anchor": false,
-                  "learn_compressor": false
+                  "learn_compressor": false,
+                  "lr": 0.0001,
+                  "steps": 300,
+                  "window_ms": 20,
+                  "batch": 32,
+                  "l1": 0,
+                  "clip": 1
                 }
               }
             ],
@@ -3444,9 +3636,15 @@
                       "type": "basis"
                     }
                   ],
-                  "lr": 0.0001,
+                  "projection": "pca",
                   "anchor": true,
-                  "learn_compressor": false
+                  "learn_compressor": false,
+                  "lr": 0.0001,
+                  "steps": 300,
+                  "window_ms": 20,
+                  "batch": 32,
+                  "l1": 0,
+                  "clip": 1
                 }
               }
             ],
@@ -3514,9 +3712,15 @@
                       "type": "basis"
                     }
                   ],
-                  "lr": 0.0001,
+                  "projection": "pca",
                   "anchor": true,
-                  "learn_compressor": false
+                  "learn_compressor": false,
+                  "lr": 0.0001,
+                  "steps": 300,
+                  "window_ms": 20,
+                  "batch": 32,
+                  "l1": 0,
+                  "clip": 1
                 }
               }
             ],
@@ -3837,59 +4041,59 @@
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub7soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub7soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub7soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub7soma,duration=9000,grouping=h+n+c)",
           "series": "traub3-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub7soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub7soma,duration=9000,grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub7soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub7soma,duration=9000,grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub7soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub7soma,duration=9000,grouping=h+n+c)",
           "series": "traub7NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub7soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub7soma,duration=9000,grouping=h+n+c)",
           "series": "traub19NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub7soma,duration=9000,grouping=h+n+c)",
+          "model": "pca-sindy(net=traub7soma,duration=9000,grouping=h+n+c)",
           "series": "traub1-steady(duration=300,value=0+2.5+5+7.5+10)"
         },
         {
@@ -4230,7 +4434,7 @@
         }
       ],
       "benches": [],
-      "declared": "models:\n  - kam(grouping=h+n+c)\n  - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)\n  - sindy(compressor=pca,net=traub7soma,duration=9000,grouping=h+n+c)\n  - galerkin(projection=pca,net=traub19soma)\n  - galerkin(projection=pca,net=traub7soma)\n  - galerkin(projection=current,net=traub19soma)\n  - galerkin(projection=current,net=traub7soma)\n  - closure(compressor=pca,anchor=false,learn=false,net=traub19NaDR)\n  - closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)\n  - closure(compressor=pca,anchor=false,learn=true,net=traub19NaDR)\n  - closure(compressor=pca,anchor=false,learn=true,net=traub7NaDR)\n  - closure(compressor=kam,anchor=false,learn=false,net=traub19NaDR)\n  - closure(compressor=kam,anchor=false,learn=false,net=traub7NaDR)\n  - closure(compressor=kam,anchor=true,learn=false,net=traub19NaDR)\n  - closure(compressor=kam,anchor=true,learn=false,net=traub7NaDR)\nsim:\n  - traub1-kistler(mean=0,sigma=20)\n  - traub3-kistler(mean=0,sigma=20)\n  - traub7NaDR-kistler(mean=0,sigma=20)\n  - traub19NaDR-kistler(mean=0,sigma=20)\n  - traub7NaDR-kistler(mean=15,sigma=20)\n  - traub19NaDR-kistler(mean=15,sigma=20)\n  - traub1-steady(duration=300,value=0+2.5+5+7.5+10)\n"
+      "declared": "models:\n  - kam(grouping=h+n+c)\n  - pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)\n  - pca-sindy(net=traub7soma,duration=9000,grouping=h+n+c)\n  - galerkin(projection=pca,net=traub19soma)\n  - galerkin(projection=pca,net=traub7soma)\n  - galerkin(projection=current,net=traub19soma)\n  - galerkin(projection=current,net=traub7soma)\n  - closure(compressor=pca,anchor=false,learn=false,net=traub19NaDR)\n  - closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)\n  - closure(compressor=pca,anchor=false,learn=true,net=traub19NaDR)\n  - closure(compressor=pca,anchor=false,learn=true,net=traub7NaDR)\n  - closure(compressor=kam,anchor=false,learn=false,net=traub19NaDR)\n  - closure(compressor=kam,anchor=false,learn=false,net=traub7NaDR)\n  - closure(compressor=kam,anchor=true,learn=false,net=traub19NaDR)\n  - closure(compressor=kam,anchor=true,learn=false,net=traub7NaDR)\nsim:\n  - traub1-kistler(mean=0,sigma=20)\n  - traub3-kistler(mean=0,sigma=20)\n  - traub7NaDR-kistler(mean=0,sigma=20)\n  - traub19NaDR-kistler(mean=0,sigma=20)\n  - traub7NaDR-kistler(mean=15,sigma=20)\n  - traub19NaDR-kistler(mean=15,sigma=20)\n  - traub1-steady(duration=300,value=0+2.5+5+7.5+10)\n"
     },
     {
       "id": "test",
@@ -4240,8 +4444,8 @@
       ],
       "methods": [
         "kam",
-        "sindy(compressor=pca,net=traub19soma,duration=1000)",
-        "sindy(compressor=ae,net=traub19soma,duration=1000)"
+        "pca-sindy(net=traub19soma,duration=1000)",
+        "ae-sindy(net=traub19soma,duration=1000)"
       ],
       "models": [
         {
@@ -4281,7 +4485,7 @@
           "fit": null
         },
         {
-          "name": "sindy(compressor=pca,net=traub19soma,duration=1000,grouping=h+n_a+c)",
+          "name": "pca-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -4321,7 +4525,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               },
               {
@@ -4350,7 +4560,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -4358,12 +4574,12 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=pca,net=traub19soma,duration=1000)",
+          "method": "pca-sindy(net=traub19soma,duration=1000)",
           "grouping": "h+n_a+c",
           "fit": "traub19soma-train(duration=1000)"
         },
         {
-          "name": "sindy(compressor=ae,net=traub19soma,duration=1000,grouping=h+n_a+c)",
+          "name": "ae-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
@@ -4385,7 +4601,10 @@
                 "compressor": "ae",
                 "d": 1,
                 "rhs": "sindy",
-                "compressor_params": {},
+                "compressor_params": {
+                  "epochs": 1000,
+                  "lr": 0.03
+                },
                 "rhs_params": {
                   "library_specs": [
                     {
@@ -4403,7 +4622,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               },
               {
@@ -4414,7 +4639,10 @@
                 "compressor": "ae",
                 "d": 1,
                 "rhs": "sindy",
-                "compressor_params": {},
+                "compressor_params": {
+                  "epochs": 1000,
+                  "lr": 0.03
+                },
                 "rhs_params": {
                   "library_specs": [
                     {
@@ -4432,7 +4660,13 @@
                     {
                       "type": "basis"
                     }
-                  ]
+                  ],
+                  "optimizer": {
+                    "type": "stlsq",
+                    "threshold": 0.01,
+                    "normalize_columns": false,
+                    "alpha": 2
+                  }
                 }
               }
             ],
@@ -4440,7 +4674,7 @@
               "soma"
             ]
           },
-          "method": "sindy(compressor=ae,net=traub19soma,duration=1000)",
+          "method": "ae-sindy(net=traub19soma,duration=1000)",
           "grouping": "h+n_a+c",
           "fit": "traub19soma-train(duration=1000)"
         }
@@ -4494,11 +4728,11 @@
           "series": "traub19NaDR-steady(duration=100,value=0+10)"
         },
         {
-          "model": "sindy(compressor=pca,net=traub19soma,duration=1000,grouping=h+n_a+c)",
+          "model": "pca-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)",
           "series": "traub19NaDR-steady(duration=100,value=0+10)"
         },
         {
-          "model": "sindy(compressor=ae,net=traub19soma,duration=1000,grouping=h+n_a+c)",
+          "model": "ae-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)",
           "series": "traub19NaDR-steady(duration=100,value=0+10)"
         }
       ],
@@ -4522,8 +4756,8 @@
           "ncu": true
         },
         {
-          "name": "sindy(compressor=pca,net=traub19soma,duration=1000,grouping=h+n_a+c)@traub19NaDR-steady(duration=100,value=0+10)",
-          "model": "sindy(compressor=pca,net=traub19soma,duration=1000,grouping=h+n_a+c)",
+          "name": "pca-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)@traub19NaDR-steady(duration=100,value=0+10)",
+          "model": "pca-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)",
           "series": "traub19NaDR-steady(duration=100,value=0+10)",
           "cells": [
             1024
@@ -4531,7 +4765,7 @@
           "ncu": true
         }
       ],
-      "declared": "models:\n  - kam(grouping=h+n_a+c)\n  - sindy(compressor=pca,net=traub19soma,duration=1000,grouping=h+n_a+c)\n  - sindy(compressor=ae,net=traub19soma,duration=1000,grouping=h+n_a+c)\nsim:\n  - traub19NaDR-steady(duration=100,value=0+10)\nbench:\n  series:\n    - traub19NaDR-steady(duration=100,value=0+10)\n  models:\n    - kam(grouping=h+n_a+c)\n    - sindy(compressor=pca,net=traub19soma,duration=1000,grouping=h+n_a+c)\n  cells: [1024]\n  ncu: true\n"
+      "declared": "models:\n  - kam(grouping=h+n_a+c)\n  - pca-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)\n  - ae-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)\nsim:\n  - traub19NaDR-steady(duration=100,value=0+10)\nbench:\n  series:\n    - traub19NaDR-steady(duration=100,value=0+10)\n  models:\n    - kam(grouping=h+n_a+c)\n    - pca-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)\n  cells: [1024]\n  ncu: true\n"
     }
   ]
 }

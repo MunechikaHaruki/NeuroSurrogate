@@ -1,0 +1,49 @@
+{
+  "format": 25,
+  "device": "gpu",
+  "kind": "part",
+  "cell": "Traub",
+  "form": "hybrid",
+  "group": {
+    "gates": [
+      "H",
+      "N"
+    ],
+    "compressor": "ae",
+    "d": 1,
+    "rhs": "sindy",
+    "compressor_params": {
+      "epochs": 1000,
+      "lr": 0.03
+    },
+    "rhs_params": {
+      "library_specs": [
+        {
+          "type": "traub_gate_forward"
+        },
+        {
+          "type": "traub_gate_backward"
+        },
+        {
+          "type": "traub_gate_forward_product"
+        },
+        {
+          "type": "traub_gate_backward_product"
+        },
+        {
+          "type": "basis"
+        }
+      ],
+      "optimizer": {
+        "type": "stlsq",
+        "threshold": 0.01,
+        "normalize_columns": false,
+        "alpha": 2
+      }
+    }
+  },
+  "input": "b85379a476d6",
+  "train_comps": [
+    "soma"
+  ]
+}

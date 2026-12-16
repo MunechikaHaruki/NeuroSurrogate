@@ -15,8 +15,8 @@
   /** 並べるモデルを部品の名前で書く。a は圧縮（z ↔ ゲート）、b は右辺（z の動かし方）、data は学習に使った細胞。 */
   const ROWS: { model: string; a: string; b: string; data: string }[] = [
     { model: 'kam(grouping=h+n+c)', a: 'KAM', b: 'KAM', data: '' },
-    { model: 'sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)', a: 'PCA', b: 'SINDy', data: '' },
-    { model: 'sindy(compressor=pca,net=traub7soma,duration=9000,grouping=h+n+c)', a: 'PCA', b: 'SINDy', data: '7 区画' },
+    { model: 'pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)', a: 'PCA', b: 'SINDy', data: '' },
+    { model: 'pca-sindy(net=traub7soma,duration=9000,grouping=h+n+c)', a: 'PCA', b: 'SINDy', data: '7 区画' },
     { model: 'galerkin(projection=pca,net=traub19soma)', a: 'PCA', b: 'Galerkin', data: '' },
     { model: 'galerkin(projection=pca,net=traub7soma)', a: 'PCA', b: 'Galerkin', data: '7 区画' },
     { model: 'galerkin(projection=current,net=traub19soma)', a: 'PCA', b: 'KAM 流の平均', data: '' },
@@ -62,7 +62,7 @@
 
   /** i-f カーブ：soma の単一区画に定常電流を入れた掃引。並べるのは 3 本だけ。 */
   const STEADY = 'traub1-steady(duration=300,value=0+2.5+5+7.5+10)';
-  const IF_MODELS = ['kam(grouping=h+n+c)', 'sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)', 'closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)'];
+  const IF_MODELS = ['kam(grouping=h+n+c)', 'pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)', 'closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)'];
   let rate = $state.raw<InputsReply | string>();
   $effect(() => {
     ask('inputs', { experiment: EXPERIMENT, input: STEADY, models: IF_MODELS }).then(

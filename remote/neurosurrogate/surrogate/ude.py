@@ -97,14 +97,14 @@ def fit_ude(
     *,
     dt: float,
     d: int,
-    epochs: int = 3000,
-    lr: float = 3e-3,
-    window: int = 100,
-    batch: int = 128,
-    hidden: int = 32,
-    depth: int = 2,
-    w_recon: float = 1.0,
-    pull: float = 20.0,
+    epochs: int,
+    lr: float,
+    window: int,
+    batch: int,
+    hidden: int,
+    depth: int,
+    w_recon: float,
+    pull: float,
 ) -> UDE:
     """ae を更新し、右辺を返す。gate は (区画, 時刻, ゲート)、volt は (区画, 時刻)。"""
     n_comp, n_time, _ = gate.shape

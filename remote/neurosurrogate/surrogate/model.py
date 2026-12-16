@@ -268,9 +268,9 @@ def _fit_closure(
     params = dict(group.rhs_params)
     specs = _own_rates(group, params)["library_specs"]
     params.pop("library_specs")
-    projection = _projection(group, params.pop("projection", "pca"))
-    learn = bool(params.pop("learn_compressor", False))
-    anchor = bool(params.pop("anchor", False))
+    projection = _projection(group, params.pop("projection"))
+    learn = bool(params.pop("learn_compressor"))
+    anchor = bool(params.pop("anchor"))
     kam = group.compressor == "kam"
     if learn and kam:
         raise ValueError("learn_compressor は PCA の向きと中心を学ぶので pca だけ")
@@ -279,7 +279,7 @@ def _fit_closure(
     if "targets" in params:
         raise ValueError("閉包が合わせる区画は学習に使う区画 (train_comps) で、rhs_params に targets は書けない")
     targets = config.train_comps or [config.train_node().name]
-    window_ms = float(params.pop("window_ms", 20.0))
+    window_ms = float(params.pop("window_ms"))
     d, names = group.d, latent_names(group.d)
     correction = SINDy(
         xi=np.zeros((d, 0)),
@@ -394,7 +394,7 @@ def _projection(group: Group, projection: str) -> str:
 def _fit_rhs(config: Config, group: Group, compressor, data):
     if group.rhs == "galerkin":
         names = list(group.gates)
-        projection = _projection(group, group.rhs_params.get("projection", "pca"))
+        projection = _projection(group, group.rhs_params["projection"])
         return Closure(
             config.cell,
             names,

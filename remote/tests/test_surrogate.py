@@ -298,7 +298,7 @@ def test_ude_updates_the_autoencoder() -> None:
     ae, rhs = s.parts[0]
     assert isinstance(ae, AE) and isinstance(rhs, UDE)
     gates = s.training_data["vars"].sel(gate=True, comp_id=0).to_numpy()[:, :8]
-    before = fit_ae(gates, 3, epochs=20)
+    before = fit_ae(gates, 3, epochs=20, lr=3e-2)
     assert not np.allclose(ae.dec_params["W2"], before.dec_params["W2"])
     assert len(ae.gate_inits) == 3
 

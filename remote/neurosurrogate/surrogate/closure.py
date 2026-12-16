@@ -129,11 +129,11 @@ def fit_closure(
     currents: np.ndarray,
     targets: np.ndarray,
     *,
-    steps: int = 300,
-    lr: float = 1e-4,
-    batch: int = 32,
-    l1: float = 0.0,
-    clip: float = 1.0,
+    steps: int,
+    lr: float,
+    batch: int,
+    l1: float,
+    clip: float,
 ) -> tuple[dict[str, np.ndarray], dict[str, float]]:
     """係数の木 init (補正の xi と、学ぶならほかの係数) を、窓ごとの膜電位の二乗誤差で決める。
 

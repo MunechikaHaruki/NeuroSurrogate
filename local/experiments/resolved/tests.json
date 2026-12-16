@@ -38,7 +38,13 @@
             {
               "type": "basis"
             }
-          ]
+          ],
+          "optimizer": {
+            "type": "stlsq",
+            "threshold": 0.01,
+            "normalize_columns": false,
+            "alpha": 2
+          }
         }
       }
     ],
@@ -85,7 +91,13 @@
             {
               "type": "basis"
             }
-          ]
+          ],
+          "optimizer": {
+            "type": "stlsq",
+            "threshold": 0.01,
+            "normalize_columns": false,
+            "alpha": 2
+          }
         }
       }
     ],
@@ -115,7 +127,8 @@
         "d": 2,
         "rhs": "sindy",
         "compressor_params": {
-          "epochs": 20
+          "epochs": 20,
+          "lr": 0.03
         },
         "rhs_params": {
           "library_specs": [
@@ -134,7 +147,13 @@
             {
               "type": "basis"
             }
-          ]
+          ],
+          "optimizer": {
+            "type": "stlsq",
+            "threshold": 0.01,
+            "normalize_columns": false,
+            "alpha": 2
+          }
         }
       }
     ],
@@ -186,7 +205,13 @@
             {
               "type": "basis"
             }
-          ]
+          ],
+          "optimizer": {
+            "type": "stlsq",
+            "threshold": 0.01,
+            "normalize_columns": false,
+            "alpha": 2
+          }
         }
       }
     ],
@@ -240,7 +265,13 @@
             {
               "type": "basis"
             }
-          ]
+          ],
+          "optimizer": {
+            "type": "stlsq",
+            "threshold": 0.01,
+            "normalize_columns": false,
+            "alpha": 2
+          }
         }
       }
     ],
@@ -286,7 +317,13 @@
             {
               "type": "basis"
             }
-          ]
+          ],
+          "optimizer": {
+            "type": "stlsq",
+            "threshold": 0.01,
+            "normalize_columns": false,
+            "alpha": 2
+          }
         }
       }
     ],
@@ -332,7 +369,13 @@
             {
               "type": "basis"
             }
-          ]
+          ],
+          "optimizer": {
+            "type": "stlsq",
+            "threshold": 0.01,
+            "normalize_columns": false,
+            "alpha": 2
+          }
         }
       },
       {
@@ -361,7 +404,13 @@
             {
               "type": "basis"
             }
-          ]
+          ],
+          "optimizer": {
+            "type": "stlsq",
+            "threshold": 0.01,
+            "normalize_columns": false,
+            "alpha": 2
+          }
         }
       }
     ],
@@ -443,9 +492,15 @@
               "type": "basis"
             }
           ],
+          "projection": "pca",
+          "anchor": false,
+          "learn_compressor": false,
+          "lr": 0.0001,
           "steps": 3,
           "window_ms": 1,
-          "batch": 4
+          "batch": 4,
+          "l1": 0,
+          "clip": 1
         }
       }
     ],
@@ -495,9 +550,15 @@
               "type": "basis"
             }
           ],
+          "projection": "pca",
+          "anchor": false,
+          "learn_compressor": false,
+          "lr": 0.0001,
           "steps": 3,
           "window_ms": 1,
-          "batch": 4
+          "batch": 4,
+          "l1": 0,
+          "clip": 1
         }
       }
     ],
@@ -547,10 +608,15 @@
               "type": "basis"
             }
           ],
+          "projection": "pca",
+          "anchor": true,
+          "learn_compressor": false,
+          "lr": 0.0001,
           "steps": 3,
           "window_ms": 1,
           "batch": 4,
-          "anchor": true
+          "l1": 0,
+          "clip": 1
         }
       }
     ],
@@ -600,10 +666,15 @@
               "type": "basis"
             }
           ],
+          "projection": "pca",
+          "anchor": false,
+          "learn_compressor": true,
+          "lr": 0.0001,
           "steps": 3,
           "window_ms": 1,
           "batch": 4,
-          "learn_compressor": true
+          "l1": 0,
+          "clip": 1
         }
       }
     ],
@@ -635,7 +706,9 @@
         "d": 1,
         "rhs": "galerkin",
         "compressor_params": {},
-        "rhs_params": {}
+        "rhs_params": {
+          "projection": "pca"
+        }
       }
     ],
     "train_comps": [
@@ -669,7 +742,8 @@
         "d": 3,
         "rhs": "ude",
         "compressor_params": {
-          "epochs": 20
+          "epochs": 20,
+          "lr": 0.03
         },
         "rhs_params": {
           "epochs": 20,

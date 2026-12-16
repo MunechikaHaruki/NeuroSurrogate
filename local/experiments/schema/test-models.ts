@@ -1,8 +1,12 @@
 // テスト専用のモデルの宣言。学習器の共通の基準 TEST_PART に差分を、モデルの共通の基準 TEST_MODEL に models を、学習の電流の共通の基準 TEST_TRAIN に train を重ね、群分け grouping で並べる（base.ts の partOf と modelFrom）。
 // どのテストにも最後に TEST_COMMON（学習の電流を 180 ms に縮める）を当てる。名前は _test_ で始め、どの実験にも入れない。tests/ と resolve.test.ts が名前で引く。
 
-/** テストのモデルの学習器の共通の基準（学習器の基準 config/parts.json は骨組みだけなので、ここで埋める）。PCA と SINDy、潜在 1 本、soma で学習。 */
-export const TEST_PART = { group: { compressor: 'pca', d: 1, rhs: 'sindy' }, train_comps: ['soma'] };
+/** SINDy の疎回帰（宣言の pca-sindy と同じ値）。 */
+const OPTIMIZER = { type: 'stlsq', threshold: 0.01, normalize_columns: false, alpha: 2.0 };
+/** テストのモデルの学習器の共通の基準（学習器の基準 config/parts.json は骨組みだけなので、ここで埋める）。PCA と SINDy、潜在 1 本、soma で学習。SINDy でない右辺は optimizer を null で消す。 */
+export const TEST_PART = { group: { compressor: 'pca', d: 1, rhs: 'sindy', rhs_params: { optimizer: OPTIMIZER } }, train_comps: ['soma'] };
+/** 閉包の学習の手順。テストは形と有限性だけを見るので、窓と回数を切り詰める。 */
+const CLOSURE = { optimizer: null, projection: 'pca', anchor: false, learn_compressor: false, lr: 0.0001, steps: 3, window_ms: 1, batch: 4, l1: 0, clip: 1 };
 /** テストのモデルの共通の細胞と形（モデルの基準 config/models.json は骨組みだけなので、ここで埋める）。 */
 export const TEST_MODEL = { cell: 'Traub', form: 'hybrid' };
 /** テストのモデルの学習の電流の共通の基準。19 区画に学習用の電流。 */
@@ -42,7 +46,7 @@ export const TEST_DECLARATIONS: Record<
   _test_hh_ae: {
     grouping: 'm+h+n',
     ...HH,
-    group: { compressor: 'ae', d: 2, compressor_params: { epochs: 20 }, rhs_params: { library_specs: HH_LIBRARY } },
+    group: { compressor: 'ae', d: 2, compressor_params: { epochs: 20, lr: 0.03 }, rhs_params: { library_specs: HH_LIBRARY } },
   },
   _test_traub_hybrid: { grouping: 'm+n+c+a+h+b+s+r', group: { d: 5 } },
   _test_traub_hybrid_sr_physics: {
@@ -65,37 +69,37 @@ export const TEST_DECLARATIONS: Record<
   _test_traub_two_groups: { grouping: 'n+h_a+c' },
   _test_traub_kam: {
     grouping: 'n+h_a+c',
-    group: { compressor: 'kam', rhs: 'kam', rhs_params: { library_specs: null } },
+    group: { compressor: 'kam', rhs: 'kam', rhs_params: { library_specs: null, optimizer: null } },
   },
   /** Galerkin に補正を足し、膜電位の窓で係数を決める経路。速さのため単一区画で、窓と回数を切り詰める。 */
   _test_traub_closure: {
     grouping: 'n+h',
     train: { input: { spec: { comps: ['soma'] } } },
-    group: { rhs: 'closure', rhs_params: { steps: 3, window_ms: 1, batch: 4 } },
+    group: { rhs: 'closure', rhs_params: CLOSURE },
   },
   /** KAM の右辺に補正を足し、膜電位の窓で係数を決める経路（KAM ＋ 補正）。 */
   _test_traub_kam_closure: {
     grouping: 'n+h',
     train: { input: { spec: { comps: ['soma'] } } },
-    group: { compressor: 'kam', rhs: 'closure', rhs_params: { steps: 3, window_ms: 1, batch: 4 } },
+    group: { compressor: 'kam', rhs: 'closure', rhs_params: CLOSURE },
   },
   /** KAM ＋ 補正で、補正に (ψ − V) を掛けて落ち着いた状態で 0 にする経路。 */
   _test_traub_kam_anchor: {
     grouping: 'n+h',
     train: { input: { spec: { comps: ['soma'] } } },
-    group: { compressor: 'kam', rhs: 'closure', rhs_params: { steps: 3, window_ms: 1, batch: 4, anchor: true } },
+    group: { compressor: 'kam', rhs: 'closure', rhs_params: { ...CLOSURE, anchor: true } },
   },
   /** 閉包の補正の係数と一緒に、PCA の向きと中心も膜電位の窓で学ぶ経路。 */
   _test_traub_closure_learn: {
     grouping: 'n+h',
     train: { input: { spec: { comps: ['soma'] } } },
-    group: { rhs: 'closure', rhs_params: { steps: 3, window_ms: 1, batch: 4, learn_compressor: true } },
+    group: { rhs: 'closure', rhs_params: { ...CLOSURE, learn_compressor: true } },
   },
   /** 補正を持たない Galerkin だけの右辺。学習するのは PCA だけ。 */
   _test_traub_galerkin: {
     grouping: 'n+h',
     train: { input: { spec: { comps: ['soma'] } } },
-    group: { rhs: 'galerkin', rhs_params: { library_specs: null } },
+    group: { rhs: 'galerkin', rhs_params: { library_specs: null, optimizer: null, projection: 'pca' } },
   },
   /** encoder・decoder と潜在方程式（NN）を同じロスで学習する経路。項ライブラリは持たない。 */
   _test_traub_ude: {
@@ -105,9 +109,10 @@ export const TEST_DECLARATIONS: Record<
       compressor: 'ae',
       d: 3,
       rhs: 'ude',
-      compressor_params: { epochs: 20 },
+      compressor_params: { epochs: 20, lr: 0.03 },
       rhs_params: {
         library_specs: null,
+        optimizer: null,
         epochs: 20,
         lr: 0.003,
         window: 20,

@@ -32,9 +32,15 @@
           "type": "basis"
         }
       ],
-      "lr": 0.0001,
+      "projection": "pca",
       "anchor": false,
-      "learn_compressor": true
+      "learn_compressor": true,
+      "lr": 0.0001,
+      "steps": 300,
+      "window_ms": 20,
+      "batch": 32,
+      "l1": 0,
+      "clip": 1
     }
   },
   "input": "aa3e9d67a3c8",

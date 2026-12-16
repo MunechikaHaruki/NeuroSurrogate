@@ -20,9 +20,10 @@ currents:
   train-seed(duration, seed): { current_type: train, current_params: { duration: $duration, seed: $seed }, dt: 0.01 }
 models:
   kam(grouping): { cell: Traub, form: hybrid, grouping: $grouping, compressor: kam, d: 1, rhs: kam }
-  sindy(compressor, net, duration, grouping): { cell: Traub, form: hybrid, grouping: $grouping, compressor: $compressor, d: 1, rhs: sindy, fit: { net: $net, current: train(duration=$duration) } }
+  pca-sindy(net, duration, grouping): { cell: Traub, form: hybrid, grouping: $grouping, compressor: pca, d: 1, rhs: sindy, rhs_params: { optimizer: { type: stlsq, threshold: 0.01, normalize_columns: false, alpha: 2.0 } }, fit: { net: $net, current: train(duration=$duration) } }
+  ae-sindy(net, duration, grouping): { cell: Traub, form: hybrid, grouping: $grouping, compressor: ae, d: 1, rhs: sindy, compressor_params: { epochs: 1000, lr: 0.03 }, rhs_params: { optimizer: { type: stlsq, threshold: 0.01, normalize_columns: false, alpha: 2.0 } }, fit: { net: $net, current: train(duration=$duration) } }
   galerkin(projection, net): { cell: Traub, form: hybrid, grouping: h+n+c, compressor: pca, d: 1, rhs: galerkin, rhs_params: { projection: $projection }, fit: { net: $net, current: train(duration=9000) } }
-  closure(compressor, anchor, learn, net): { cell: Traub, form: hybrid, grouping: h+n+c, compressor: $compressor, d: 1, rhs: closure, rhs_params: { lr: 0.0001, anchor: $anchor, learn_compressor: $learn }, fit: { net: $net, current: train(duration=9000) } }
+  closure(compressor, anchor, learn, net): { cell: Traub, form: hybrid, grouping: h+n+c, compressor: $compressor, d: 1, rhs: closure, rhs_params: { projection: pca, anchor: $anchor, learn_compressor: $learn, lr: 0.0001, steps: 300, window_ms: 20, batch: 32, l1: 0, clip: 1 }, fit: { net: $net, current: train(duration=9000) } }
 experiments:
   all-groupings-1comp:
     description: "ゲート h, n, a, c の全部の群分けを KAM・PCA で縮約し、Kistler 1997 の揺らぐ電流 1 本で元のモデルの発火をどこまで再現するかをざっと比べる（電流ごとの詳しい振る舞いは別の実験で見る）。物差しは coincidence factor Γ（±Δ 以内で一致した発火の数を、偶然の一致を引いて正規化したもの。[Kistler et al. 1997](https://doi.org/10.1152/jn.1997.77.5.2390)）。"
@@ -41,27 +42,27 @@ experiments:
       - kam(grouping=h+n+c)
       - kam(grouping=n+a+c)
       - kam(grouping=h+n+a+c)
-      - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=a+c)
-      - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+a)
-      - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+c)
-      - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n)
-      - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=n+a)
-      - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=n+c)
-      - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+a_n+c)
-      - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+a+c)
-      - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+c_n+a)
-      - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n_a+c)
-      - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+a)
-      - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)
-      - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=n+a+c)
-      - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+a+c)
+      - pca-sindy(net=traub19soma,duration=9000,grouping=a+c)
+      - pca-sindy(net=traub19soma,duration=9000,grouping=h+a)
+      - pca-sindy(net=traub19soma,duration=9000,grouping=h+c)
+      - pca-sindy(net=traub19soma,duration=9000,grouping=h+n)
+      - pca-sindy(net=traub19soma,duration=9000,grouping=n+a)
+      - pca-sindy(net=traub19soma,duration=9000,grouping=n+c)
+      - pca-sindy(net=traub19soma,duration=9000,grouping=h+a_n+c)
+      - pca-sindy(net=traub19soma,duration=9000,grouping=h+a+c)
+      - pca-sindy(net=traub19soma,duration=9000,grouping=h+c_n+a)
+      - pca-sindy(net=traub19soma,duration=9000,grouping=h+n_a+c)
+      - pca-sindy(net=traub19soma,duration=9000,grouping=h+n+a)
+      - pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)
+      - pca-sindy(net=traub19soma,duration=9000,grouping=n+a+c)
+      - pca-sindy(net=traub19soma,duration=9000,grouping=h+n+a+c)
     sim:
       - traub1-kistler(mean=0,sigma=20)
   limits-by-current:
     description: "h+n+c の KAM と、PCA と SINDy の代理モデルの限界を、入力の電流を変えて見る。細胞は 19 区画から soma だけを抜き出した単一区画で固定し、定常電流の掃引、Kistler 1997 の揺らぐ電流の掃引、Kepler 1992 の図3（過分極を外す）・図5（過分極から脱分極へ切り替える）・図8（準周期）の電流と、学習用の電流の乱数だけを変えたものを入れる。Kepler 1992 の電流は HH 用の大きさを Traub に合わせて 1/3 に縮めた。"
     models:
       - kam(grouping=h+n+c)
-      - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)
+      - pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)
     sim:
       - traub1-steady(duration=300,value=0+2.5+5+7.5+10)
       - traub1-kistler(mean=0,sigma=10+15+20)
@@ -74,8 +75,8 @@ experiments:
     models:
       - kam(grouping=h+n+c)
       - kam(grouping=h+n)
-      - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)
-      - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n)
+      - pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)
+      - pca-sindy(net=traub19soma,duration=9000,grouping=h+n)
     sim:
       - traub1-kistler(mean=0,sigma=20)
       - traub3-kistler(mean=0,sigma=20)
@@ -85,9 +86,9 @@ experiments:
     description: "h+n+c の PCA と SINDy の代理モデルの教師（学習データ）だけを変え、テストは limits-by-net と同じ細胞の形と電流で見る。教師は、基準（学習電流を 19 区画の soma に入れ、その soma の軌道で学習）と、学習電流を soma の単一区画に入れた軌道と、19 区画の樹状突起 c07 の軌道。区画間の電流が入った軌道で学習することと、学習した区画と違う区画に当てることが効くかを見る。KAM は学習しないので基準として 1 つだけ並べる。"
     models:
       - kam(grouping=h+n+c)
-      - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)
-      - sindy(compressor=pca,net=traub1,duration=9000,grouping=h+n+c)
-      - sindy(compressor=pca,net=traub19c07,duration=9000,grouping=h+n+c)
+      - pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)
+      - pca-sindy(net=traub1,duration=9000,grouping=h+n+c)
+      - pca-sindy(net=traub19c07,duration=9000,grouping=h+n+c)
     sim:
       - traub1-kistler(mean=0,sigma=20)
       - traub3-kistler(mean=0,sigma=20)
@@ -97,7 +98,7 @@ experiments:
     description: "19 区画の Traub を、元のモデルと、Na と DR を持つ 5 区画を全部 h+n+c の KAM、または h+n+c の PCA と SINDy のサロゲートに置き換えたモデルで、細胞を並べて GPU で回す。1 スレッドが 1 区画を持ち、どのモデルも区画ごとに膜電位に効かない状態（その区画に無いチャネルのゲート）は持ち越さない。見るのは性能でなく ncu の値だけ（1 刻みに VRAM へ書く量、レジスタから溢れた量、カーネルのコードと定数の大きさ）なので、入力は短い定常電流 1 本で足りる。"
     models:
       - kam(grouping=h+n+c)
-      - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)
+      - pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)
     sim:
       - traub19NaDR-steady(duration=100,value=10)
     bench:
@@ -109,8 +110,8 @@ experiments:
     description: "右辺の形を 3 つ並べる。各点の dz/dt に合わせる SINDy、Galerkin の項（z から戻したゲートを元の式で動かし PCA の向きへ射影したもの）だけで学習しないものと、その射影を KAM と同じく各ゲートの膜電位への効きで重み付けたもの、Galerkin の項に SINDy と同じ項ライブラリの補正を足し、補正の係数を置き換えたネットの膜電位の軌道に合わせて決める閉包と、その閉包で PCA の向きと中心も同じ軌道で学ぶもの、Galerkin の項の代わりに KAM の右辺に同じ補正を足すもの（圧縮も KAM）と、その補正に (ψ − V) を掛けて落ち着いた状態では KAM と同じにするもの。教師は基準（19 区画の soma に学習電流）と、Na と DR を持つ区画を含む 7 区画に同じ電流を入れたもので、閉包はどちらでも Na と DR を持つ 5 区画を置き換えて走らせ、その膜電位を合わせる。テストは limits-by-net と同じ細胞の形と電流に、7 区画と 19 区画へ同じ揺らぎの平均を 15 μA/cm² にずらして入れたもの（元のモデルが soma だけの形と同じくらい発火する強さ）と、i-f カーブを読む limits-by-current と同じ soma の単一区画の定常電流の掃引を足す。"
     models:
       - kam(grouping=h+n+c)
-      - sindy(compressor=pca,net=traub19soma,duration=9000,grouping=h+n+c)
-      - sindy(compressor=pca,net=traub7soma,duration=9000,grouping=h+n+c)
+      - pca-sindy(net=traub19soma,duration=9000,grouping=h+n+c)
+      - pca-sindy(net=traub7soma,duration=9000,grouping=h+n+c)
       - galerkin(projection=pca,net=traub19soma)
       - galerkin(projection=pca,net=traub7soma)
       - galerkin(projection=current,net=traub19soma)
@@ -135,8 +136,8 @@ experiments:
     description: "エージェントが自由に回し、条件を変えて、できた run と画面を確かめるための実験。形式やコードを変えたらまず回す。学習データが短いので、結果は研究の根拠にしない。KAM・PCA・AE を 2 つの学習器を持つ h+n_a+c に縮約し、19 区画の Na と DR を持つ 5 区画を置き換えて短い定常電流の 2 点で回し、同じ系列を、元のモデルと KAM と PCA は GPU でも測る（ncu も。AE は GPU のカーネルに載らない）。"
     models:
       - kam(grouping=h+n_a+c)
-      - sindy(compressor=pca,net=traub19soma,duration=1000,grouping=h+n_a+c)
-      - sindy(compressor=ae,net=traub19soma,duration=1000,grouping=h+n_a+c)
+      - pca-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)
+      - ae-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)
     sim:
       - traub19NaDR-steady(duration=100,value=0+10)
     bench:
@@ -144,6 +145,6 @@ experiments:
         - traub19NaDR-steady(duration=100,value=0+10)
       models:
         - kam(grouping=h+n_a+c)
-        - sindy(compressor=pca,net=traub19soma,duration=1000,grouping=h+n_a+c)
+        - pca-sindy(net=traub19soma,duration=1000,grouping=h+n_a+c)
       cells: [1024]
       ncu: true

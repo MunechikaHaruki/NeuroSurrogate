@@ -163,7 +163,7 @@ def _fit_device() -> jax.Device:
     return gpus[0] if gpus else jax.devices()[0]
 
 
-def fit_ae(gates: np.ndarray, d: int, *, epochs: int = 1000, lr: float = 3e-2) -> AE:
+def fit_ae(gates: np.ndarray, d: int, *, epochs: int, lr: float) -> AE:
     """標準化したゲートで、再構成誤差を Adam で下げる。乱数種は固定。"""
     x = np.asarray(gates, dtype=np.float32)
     mean = x.mean(axis=0)
