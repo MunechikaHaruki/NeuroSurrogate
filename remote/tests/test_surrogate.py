@@ -667,6 +667,26 @@ def test_kam_closure_starts_from_kam() -> None:
     assert np.all(np.isfinite(simulate(run)["vars"].to_numpy()))
 
 
+def test_kam_matched_psi_keeps_the_ionic_current() -> None:
+    """電流が合う ψ は、群のゲートを x̄(ψ) に置き直しても、区画のイオン電流を元の状態と同じに保つ。"""
+    p = _soma().net.nodes[0].resolved_params
+    gates = ["H", "N", "A", "C"]
+    compressor = KamCompressor("Traub", gates, CELLS["Traub"].param_cls())  # type: ignore[misc]
+    rest = CELLS["Traub"].inits(p)
+    states = np.tile(np.asarray(rest[1:], dtype=float), (3, 1))
+    names = CELLS["Traub"].states
+    states[1, names.index("H")] -= 0.1
+    states[2, names.index("N")] += 0.1
+    v = np.array([rest[0], -55.0, -45.0])
+    psi = compressor.matched(states, v, p)
+    dv = CELLS["Traub"].dv
+    assert dv is not None
+    for row, vv, ps in zip(states, v, psi, strict=True):
+        s = dict(zip(names, row, strict=True))
+        moved = {**s, **dict(zip(gates, compressor.decode(jnp.asarray([ps])), strict=True))}
+        assert np.isclose(float(dv(p, 0.0, vv, moved)), float(dv(p, 0.0, vv, s)), atol=1e-6)
+
+
 def test_closure_learning_the_pca_keeps_it_orthonormal() -> None:
     """PCA の向きも学ぶ閉包は、学んだ向きが単位の長さで、閉包の射影と同じ向きを使う。"""
     s = fit_declared("_test_traub_closure_learn")

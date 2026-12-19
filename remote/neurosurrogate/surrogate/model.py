@@ -280,7 +280,7 @@ def _fit_closure(
     """閉包の右辺を学習する。学習の入力のネットの学習に使う区画 (train_comps) を置き換え、
     窓 window_ms ごとに元のモデルの状態から走らせ、置き換えた区画の膜電位を合わせる。
 
-    窓の頭の状態は、置き換えた区画の潜在を元のゲートの encode で、ほかを元のモデルの
+    窓の頭の状態は、置き換えた区画の潜在を元のゲートの encode (KAM は電流が合う ψ) で、ほかを元のモデルの
     値で埋める。補正の項ライブラリは SINDy と同じ (library_specs)。圧縮器が KAM なら
     土台は KAM の右辺。learn_compressor なら PCA の向きと中心も同じ損失で学び (向きは
     行を正規直交にして使う)、窓の頭の潜在もその圧縮で encode し直す。anchor なら
@@ -373,6 +373,13 @@ def _fit_closure(
     ).reshape(len(target_ids), d)
     width = max(2, round(window_ms / run.dt))
     heads = np.arange(0, len(states) - width, width)
+    if kam:
+        # 窓の頭の ψ は、ゲートを x̄(ψ) に置き直しても区画のイオン電流が元と同じになる値にする
+        # (等価電位の平均で置くと、頭で膜電位の速さが飛び、テストでは起きないずれを学ぶ)
+        for j, i in enumerate(target_ids):
+            states[heads, cols[j, 0]] = compressor.matched(
+                gate_matrix(data, i)[heads], potential(data, i)[heads], net.nodes[i].resolved_params
+            )
     window = heads[:, None] + np.arange(width)
     volts = np.stack([potential(data, i) for i in target_ids], axis=1)
     gates_at = np.stack([raw[i] for i in target_ids], axis=1)  # 時刻 × 区画 × ゲート

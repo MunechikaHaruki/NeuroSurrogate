@@ -105,7 +105,7 @@ def conditions(cell: str, gates: list[str], params: Any) -> dict[str, Any]:
 class KamCompressor:
     """群のゲート ↔ ψ。学習データを使わず、区画の型と params から組む。
 
-    encode は各ゲートの等価電位の平均 (射影と初期値に使う)。ψ の初期値 gate_inits は
+    encode は各ゲートの等価電位の平均 (射影と初期値に使う)。matched は電流が合う ψ (補正の学習の窓の頭に使う)。ψ の初期値 gate_inits は
     区画の型の静止状態 (V やほかの状態の初期値と同じ所) を encode したもの。
     """
 
@@ -126,6 +126,34 @@ class KamCompressor:
         psi = z[..., 0]
         steadies = [_steady(self.cell, g, self.params)(psi) for g in self.gates]
         return jnp.stack(steadies, axis=-1)
+
+    def matched(self, states: np.ndarray, v: np.ndarray, params: Any) -> np.ndarray:
+        """ゲートを x̄_i(ψ) に置き直しても、区画のイオン電流が元の状態 (時刻 × 区画の型の状態) と
+        同じになる ψ (時刻) [mV]。元の状態から ψ を置いて走らせ始めるとき、膜電位の速さが飛ばない。
+        params は区画の定数 (コンダクタンス)。条件 ② (効きの向きがそろう) が成り立てば電流は ψ に
+        単調なので、二分法で解く。範囲の外なら端に寄る。"""
+        c = CELLS[self.cell]
+        assert c.dv is not None
+
+        def current(row, vv, psi):
+            s = dict(zip(c.states, row, strict=True))
+            if psi is not None:
+                s.update(zip(self.gates, self.decode(jnp.atleast_1d(psi)), strict=True))
+            return c.dv(params, 0.0, vv, s)
+
+        at = jax.jit(jax.vmap(current))
+        rows, vs = jnp.asarray(states), jnp.asarray(v)
+        target = np.asarray(jax.vmap(lambda r, vv: current(r, vv, None))(rows, vs))
+        low, high = _RANGE
+        lo, hi = np.full(len(v), low), np.full(len(v), high)
+        rising = float(at(rows[:1], vs[:1], jnp.asarray([high]))[0]) > float(
+            at(rows[:1], vs[:1], jnp.asarray([low]))[0]
+        )
+        for _ in range(_BISECT + 10):
+            mid = (lo + hi) / 2
+            above = (np.asarray(at(rows, vs, jnp.asarray(mid))) > target) == rising
+            hi, lo = np.where(above, mid, hi), np.where(above, lo, mid)
+        return np.asarray((lo + hi) / 2)
 
     def decode_columns(self, z: list) -> list:
         """ψ → ゲートの値の並び (decode を配列にまとめずに書いたもの)。"""
