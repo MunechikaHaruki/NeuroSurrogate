@@ -4,7 +4,7 @@
 // （compressor/own.json・rhs/own.json）、右辺の格子（rhs/field.json）。学習データの上の作り直しと z の時系列は、学習の系列の入力の答え（inputs.ts）が返す。
 import { gateCurvesOf } from '../lib/physics.ts';
 import type { Line, Window } from '../../../shared/api/common.ts';
-import type { CompressorOwn, GateSpace, Learner, LearnerIo, RhsField, RhsOwn, SindyEquation, Training, TrainingSet } from '../../../shared/api/model.ts';
+import type { CompressorOwn, CorrectionField, GateSpace, Learner, LearnerIo, RhsField, RhsOwn, SindyEquation, Training, TrainingSet } from '../../../shared/api/model.ts';
 import { type CompressorJson, type DecodeJson, type FieldJson,
   type FitJson, type PlaneJson, RUN, type RhsJson, type WaveMeta, compArray, internalArray } from '../../../shared/runs.ts';
 import type { Spec } from '../../../shared/spec.ts';
@@ -204,6 +204,60 @@ export function fieldOf(field: FieldJson | null, decode: DecodeJson, cell: strin
   return { V: field.V, latents, gates };
 }
 
+/** 項の単項（sympy の LaTeX。1、z_{1}、V を空白でつないだもの）を、z と V での値にする関数。ほかの因子を含めば null。 */
+export function monomialOf(monomial: string): ((z: number, v: number) => number) | null {
+  const parts = monomial === '1' ? [] : monomial.split(/\s+/);
+  const known: Record<string, (z: number, v: number) => number> = { 'z_{1}': z => z, V: (_, v) => v };
+  if (parts.some(p => !(p in known))) return null;
+  return (z, v) => parts.reduce((acc, p) => acc * known[p]!(z, v), 1);
+}
+
+/** レートの因子（α_{g traub}(V) か、その和）のゲートと向き。読めなければ null。 */
+export function ratesOf(rate: string): { kind: 'alpha' | 'beta'; gate: string }[] | null {
+  if (rate === '') return [];
+  const found = [...rate.matchAll(/\\(alpha|beta)_\{(\w+) traub\}/g)].map(m => ({ kind: m[1] as 'alpha' | 'beta', gate: m[2]! }));
+  return found.length > 0 ? found : null;
+}
+
+/** KAM + 補正の補正の項だけを、右辺の格子 (V, z) の上で計算する。レートは区画の型の式の定常値と時定数から α = x̄/τ、β = (1 − x̄)/τ で戻す。
+ * 土台が KAM の閉包でなければ、潜在が 1 本でなければ、読めない項があれば null。 */
+export function correctionOf(own: RhsJson, field: FieldJson | null, cell: string, gates: string[]): CorrectionField | null {
+  if (own.kind !== 'closure' || own.base !== 'kam' || field === null || field.latents.length !== 1 || own.xi.length !== 1) return null;
+  const z = field.latents[0]!.z;
+  const V = field.V;
+  const curves = gateCurvesOf(cell, gates, V);
+  const rate = (kind: 'alpha' | 'beta', gate: string, i: number): number | null => {
+    const curve = curves[gates.findIndex(g => g.toLowerCase() === gate)];
+    if (!curve) return null;
+    const steady = curve.steady[i]!;
+    const tau = curve.tau[i]!;
+    return (kind === 'alpha' ? steady : 1 - steady) / tau;
+  };
+  const terms = own.features.map(feature => {
+    const { rate: factor, monomial } = factorOf(feature);
+    return { rates: ratesOf(factor), mono: monomialOf(monomial) };
+  });
+  if (terms.some(t => t.rates === null || t.mono === null)) return null;
+  const xi = own.xi[0]!;
+  const anchor = own.anchor === true;
+  const values = z.map(zz =>
+    V.map((v, i) => {
+      let sum = 0;
+      for (const [k, t] of terms.entries()) {
+        let factor = t.rates!.length === 0 ? 1 : 0;
+        for (const r of t.rates!) {
+          const value = rate(r.kind, r.gate, i);
+          if (value === null || !Number.isFinite(value)) return null;
+          factor += value;
+        }
+        sum += xi[k]! * factor * t.mono!(zz, v);
+      }
+      return anchor ? (zz - v) * sum : sum;
+    }),
+  );
+  return { V, z, values, anchor };
+}
+
 /** run の中の .json の文字を読む。無ければ null。 */
 export function jsonOrNull<T>(text: string | null): T | null {
   return text === null ? null : (JSON.parse(text) as T);
@@ -248,7 +302,7 @@ export function rhsOf(spec: PartSpec, own: RhsJson): RhsOwn {
     size: own.xi.length * own.features.length,
     equations: equationsOf(own),
   };
-  return own.kind === 'closure' ? { kind: 'closure', ...common, losses: own.losses } : { kind: 'sindy', ...common };
+  return own.kind === 'closure' ? { kind: 'closure', ...common, losses: own.losses, history: own.history ?? [] } : { kind: 'sindy', ...common };
 }
 
 /** PCA の encoder（compress.py の encode：z = (g − mean)·componentsᵀ）を、群のゲートの列に当てた潜在の列。 */
@@ -378,6 +432,7 @@ export function learnerOf(ctx: Context, request: LearnerRequest): Learner {
       levels: levelsOf(jsonOrNull<PlaneJson>(ctx.files.text(run, RUN.plane)), decode.gates),
     },
     field: fieldOf(jsonOrNull<FieldJson>(ctx.files.text(run, RUN.field)), decode, spec.cell),
+    correction: correctionOf(ctx.files.json<RhsJson>(run, RUN.rhs_own), jsonOrNull<FieldJson>(ctx.files.text(run, RUN.field)), spec.cell, decode.gates),
     compressor,
     rhs: rhsOf(spec, ctx.files.json<RhsJson>(run, RUN.rhs_own)),
     trail: trail && { comps: trail.comps, shown: trail.shown, duration: trail.duration, window: trail.window },

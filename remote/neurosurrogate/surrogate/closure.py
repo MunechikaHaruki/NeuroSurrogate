@@ -46,6 +46,7 @@ class Closure:
     correction: SINDy | None
     xi: Any
     losses: dict = field(default_factory=dict)
+    history: list = field(default_factory=list)  # 学習の 1 回ごとの、選んだ窓の膜電位の損失
     projection: str = "pca"
     base: str = "galerkin"
     anchor: bool = False
@@ -99,7 +100,7 @@ class Closure:
         if self.correction is None:
             return {"kind": "galerkin", **shown}
         own = {**self.correction.describe(), "xi": np.asarray(self.xi).tolist()}
-        return {**own, "kind": "closure", "losses": self.losses, **shown}
+        return {**own, "kind": "closure", "losses": self.losses, "history": self.history, **shown}
 
     def opcost(self) -> OpCost:
         """土台 (群のゲートの式と射影の積和、または KAM の右辺) に補正の項を足したもの。"""
@@ -134,13 +135,13 @@ def fit_closure(
     batch: int,
     l1: float,
     clip: float,
-) -> tuple[dict[str, np.ndarray], dict[str, float]]:
+) -> tuple[dict[str, np.ndarray], dict[str, float], list[float]]:
     """係数の木 init (補正の xi と、学ぶならほかの係数) を、窓ごとの膜電位の二乗誤差で決める。
 
     voltages(係数の木, 窓の頭, 窓の注入電流) は置き換えたネットを走らせた、置き換えた
     区画の膜電位 (時刻 × 区画)。starts (窓が先頭の軸の木)・currents・targets は窓ごとの
     頭・注入電流・元のモデルの膜電位。損失は元の膜電位の分散で割り、xi に L1 の罰則を足す。
-    返すのは学んだ係数の木と、学習の前後の窓の損失。
+    返すのは学んだ係数の木と、学習の前後の窓の損失と、1 回ごとの選んだ窓の損失 (罰則を除く)。
     """
     n_windows = len(currents)
     if n_windows == 0:
@@ -171,13 +172,15 @@ def fit_closure(
     start_fit = float(jax.jit(loss_fn)(params, every)[1])
     opt_state = optimizer.init(params)
     key = jax.random.PRNGKey(0)
+    history = []
     for k in range(steps):
         key, sub = jax.random.split(key)
         params, opt_state, loss, fit = step(params, opt_state, sub)
+        history.append(fit)
         if (k + 1) % 50 == 0:
             _logger.info(f"[closure] step {k + 1}/{steps}  loss={float(loss):.6f}")
     end_fit = float(jax.jit(loss_fn)(params, every)[1])
     if not np.isfinite(end_fit):
         raise ValueError("補正の学習が発散した (lr か窓を小さくする)")
     learned = {k: np.asarray(v) for k, v in params.items()}
-    return learned, {"galerkin": start_fit, "closure": end_fit}
+    return learned, {"galerkin": start_fit, "closure": end_fit}, [float(f) for f in history]

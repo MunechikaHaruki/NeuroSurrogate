@@ -106,7 +106,7 @@ export type FitJson = { comps: string[] };
 export type RhsJson =
   | { kind: 'sindy'; targets: string[]; features: string[]; xi: number[][] }
   | { kind: 'ude'; layers: number[][]; losses: Record<string, number | null> }
-  | { kind: 'closure'; targets: string[]; features: string[]; xi: number[][]; losses: Record<string, number | null>; projection?: 'current'; base?: 'kam'; anchor?: true }
+  | { kind: 'closure'; targets: string[]; features: string[]; xi: number[][]; losses: Record<string, number | null>; history?: number[]; projection?: 'current'; base?: 'kam'; anchor?: true }
   | { kind: 'galerkin'; projection?: 'current' }
   | { kind: 'kam' };
 

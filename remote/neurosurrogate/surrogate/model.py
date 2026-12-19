@@ -387,7 +387,7 @@ def _fit_closure(
         return trajectory(x0, current)[:, target_ids]
 
     starts = {"states": states[heads], "gates": gates_at[heads]}
-    learned, losses = fit_closure(
+    learned, losses, history = fit_closure(
         init, voltages, starts, run.current[window], volts[window], **params
     )
     pca, closure = parts(learned)
@@ -396,6 +396,7 @@ def _fit_closure(
         components=None if kam else np.asarray(closure.components),
         xi=np.asarray(closure.xi),
         losses=losses,
+        history=history,
     )
     if learn:
         pca = PCA(np.asarray(pca.components), np.asarray(pca.mean),

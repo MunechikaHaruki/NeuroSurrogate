@@ -16,9 +16,20 @@
   import { axis, plot, PLOT_BASE, type Size } from '../../../lib/draw/plot.ts';
   import { gateColor, PALETTE, SERIES } from '../../../lib/draw/palette.ts';
   import Card from '../../../lib/draw/Card.svelte';
+  import Coefficients from '../../../lib/draw/coefficients.svelte';
   import Space3d from '../../../lib/draw/space3d.svelte';
   import { summaryValue } from '../../../lib/draw/text.ts';
-  import { coefficientColor, coefficientTables, equationTex, gateDomain, gridEdges, pcaTex, levelsOn, spaceOn, WIDTHS, windowOf, arcTicks, flatRows, symmetricLimit } from '../../../lib/draw/learned.ts';
+  import { equationTex, gateDomain, gridEdges, pcaTex, levelsOn, spaceOn, WIDTHS, windowOf, arcTicks, flatRows, symmetricLimit } from '../../../lib/draw/learned.ts';
+
+  /** 補正の学習の損失の推移。横は学習の回数、縦は選んだ窓の膜電位の損失。 */
+  export function lossChart(size: Size, history: number[]): Element {
+    return lineChart(size, {
+      traces: [{ label: '損失', points: history.map((y, i) => ({ x: i + 1, y })), color: SERIES[0] }],
+      xDomain: [1, Math.max(2, history.length)],
+      xLabel: '学習の回数',
+      yLabel: '窓の膜電位の損失',
+    });
+  }
 
   /** 群のゲートの定常値の比べ。ゲートごとの色で、実線が元のゲートの x̄(V)、破線が学習器の z∞(V) を decoder で戻したもの。 */
   export function gateSteadyChart(size: Size, gates: GateField[], order: string[], vDomain: [number, number]): Element {
@@ -348,51 +359,16 @@
   {:else}
   <p class="note !my-0">z の動きを式で表せるか。状態 <span class="font-mono">{r.io.rhs.state.join(', ')}</span>、与える <span class="font-mono">{r.io.rhs.given.join(', ')}</span> → 当てる <span class="font-mono">{r.io.rhs.target.join(', ')}</span>。</p>
   {#if rhs.kind === 'sindy' || rhs.kind === 'closure'}
-    {#if rhs.kind === 'closure'}<p class="note !my-0">Galerkin の項（z から戻したゲートを元の式で動かし、PCA の向きへ射影したもの）に、下の係数の補正を足す。窓ごとの膜電位の損失：Galerkin だけ {rhs.losses.galerkin?.toFixed(4)} → 補正後 {rhs.losses.closure?.toFixed(4)}。</p>{/if}
+    {#if rhs.kind === 'closure'}
+      <p class="note !my-0">{rhs.base === 'kam' ? 'KAM の右辺' : 'Galerkin の項（z から戻したゲートを元の式で動かし、PCA の向きへ射影したもの）'}に、下の係数の補正を足す。窓ごとの膜電位の損失：補正なし {rhs.losses.galerkin?.toFixed(4)} → 補正後 {rhs.losses.closure?.toFixed(4)}。</p>
+      {#if rhs.history.length > 0}
+        <Card kicker="右辺" title="補正の学習の損失" subtitle="学習の 1 回ごとに選んだ窓の、膜電位の損失（元の膜電位の分散で割ったもの）">
+          <div style:--plot-height="200" {@attach plot(size => lossChart(size, rhs.history))}></div>
+        </Card>
+      {/if}
+    {/if}
     <Card kicker="右辺" title={rhs.kind === 'closure' ? '補正の係数' : '学習した係数'} subtitle={`0 でない係数 ${rhs.nnz} / ${rhs.size}`} moreLabel="式で見る">
-      {@const grid = coefficientTables(rhs.equations, r.gates.map(g => g.toLowerCase()))}
-      {@const paint = coefficientColor(Math.max(grid.limit, 1e-12))}
-      <div class="not-prose flex flex-wrap gap-8 overflow-x-auto">
-        {#snippet cell(xi: number)}
-          <td class="border border-paper px-3 py-2 text-center font-mono text-xs" style="background: {paint.fill(xi)}; color: {paint.ink(xi)}" title={String(xi)}>{xi === 0 ? '' : summaryValue(xi)}</td>
-        {/snippet}
-        {#each grid.tables as table (table.target)}
-          <div>
-            <p class="mb-1 text-sm">{@html math(table.target)} の右辺</p>
-            <table class="text-sm">
-              <thead>
-                <tr>
-                  <th class="pr-2 text-right align-bottom text-xs font-normal">ゲート</th>
-                  {#each table.columns as column (column)}<th class="px-2 pb-1 text-center align-bottom font-normal">{@html math(column)}</th>{/each}
-                </tr>
-              </thead>
-              <tbody>
-                {#each table.gates as gate, g (gate)}
-                  <tr>
-                    <th class="pr-3 text-right font-normal">{@html math(gate)}</th>
-                    {#each table.values[g] as xi, i (i)}{@render cell(xi)}{/each}
-                  </tr>
-                {/each}
-              </tbody>
-            </table>
-            {#if table.rest.length > 0}
-              <table class="mt-2 text-sm">
-                <tbody>
-                  <tr>
-                    <th class="pr-3 text-right text-xs font-normal">レートなし</th>
-                    {#each table.rest as term (term.term)}<th class="px-2 text-center font-normal">{@html math(term.term)}</th>{/each}
-                  </tr>
-                  <tr>
-                    <th></th>
-                    {#each table.rest as term (term.term)}{@render cell(term.xi)}{/each}
-                  </tr>
-                </tbody>
-              </table>
-            {/if}
-          </div>
-        {/each}
-      </div>
-      <div {@attach node => void node.replaceChildren(Plot.legend({ color: { type: 'diverging', scheme: 'RdBu', domain: [-grid.limit, grid.limit], pivot: 0, label: '係数' } }))}></div>
+      <Coefficients equations={rhs.equations} gates={r.gates} />
       <table>
         <tbody>
           {@render row('設定', setup('右辺'))}

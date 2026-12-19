@@ -29,12 +29,12 @@ export type CompressorOwn =
   | { kind: 'pca'; ratios: number[]; kept: number; explained: number; components: number[][]; mean: number[] }
   | { kind: 'ae'; hidden: number }
   | { kind: 'kam'; criterion: number };
-/** 右辺に固有の中身（rhs/own.json）。SINDy は項ライブラリ、ほかの設定、0 でない係数の数と全係数の数、対象ごとの式。閉包（Galerkin + 補正）は SINDy と同じ形で補正の係数を持ち、losses に Galerkin だけと補正後の窓の損失。Galerkin と閉包の projection は、射影を膜電位への効きで重み付けたもの（無ければ PCA の向き）。閉包の base は土台の項で、kam なら KAM の右辺（無ければ Galerkin の項）。anchor は補正に (ψ − V) を掛けたもの。UDE は層の形と学習の損失。 */
+/** 右辺に固有の中身（rhs/own.json）。SINDy は項ライブラリ、ほかの設定、0 でない係数の数と全係数の数、対象ごとの式。閉包（Galerkin + 補正）は SINDy と同じ形で補正の係数を持ち、losses に Galerkin だけと補正後の窓の損失、history に学習の 1 回ごとの選んだ窓の損失（書き出す前の形式の run は空）。Galerkin と閉包の projection は、射影を膜電位への効きで重み付けたもの（無ければ PCA の向き）。閉包の base は土台の項で、kam なら KAM の右辺（無ければ Galerkin の項）。anchor は補正に (ψ − V) を掛けたもの。UDE は層の形と学習の損失。 */
 export type RhsOwn =
   | { kind: 'sindy'; library: string[]; settings: string[]; nnz: number; size: number; equations: SindyEquation[] }
   | { kind: 'ude'; layers: number[][]; losses: Record<string, number | null> }
   | { kind: 'galerkin'; projection?: 'current' }
-  | { kind: 'closure'; library: string[]; settings: string[]; nnz: number; size: number; equations: SindyEquation[]; losses: Record<string, number | null>; projection?: 'current'; base?: 'kam'; anchor?: true }
+  | { kind: 'closure'; library: string[]; settings: string[]; nnz: number; size: number; equations: SindyEquation[]; losses: Record<string, number | null>; history: number[]; projection?: 'current'; base?: 'kam'; anchor?: true }
   | { kind: 'kam' };
 /** 学習器の右辺を関数として見るもの（rhs/field.json）。V は膜電位の格子 [mV]、latents は潜在ごとに、z の格子と、学習器の右辺 learned と元のモデルの潜在の速さ original の
  * (V, z) の格子（z の行 × V の列、有限でなければ null。元のモデルは群のゲートを decoder の曲線の上に置き、元のゲートの式で動かしたもの）。潜在が 2 本以上ならほかの潜在を学習データの平均に置いた断面。
@@ -44,6 +44,9 @@ export type RhsField = {
   latents: { latent: string; z: number[]; learned: (number | null)[][]; original: (number | null)[][] }[];
   gates: GateField[] | null;
 };
+/** KAM + 補正（土台が KAM の閉包）の補正の項だけを、(V, ψ) の格子で読んだもの。格子は右辺の格子（RhsField）と同じで、values は ψ の行 × V の列（読めない項を含めば null）。
+ * anchor なら補正に (ψ − V) を掛けた値で、ψ = V の対角線の上で 0 になる。 */
+export type CorrectionField = { V: number[]; z: number[]; values: (number | null)[][]; anchor: boolean };
 /** 群のゲート 1 本の、膜電位を V に固定したときの比べ。steady は元のゲートの定常値 x̄(V) と、学習器の z が落ち着く先 z∞(V)（右辺が正から負へ 0 を横切る所）を
  * decoder でゲートに戻した値、tau は元のゲートの時定数 τ(V) = 1/(α + β) と、学習器の z がそこへ戻る時定数 −1/(∂f/∂z)（潜在が 1 本なので、戻したどのゲートもこの速さで戻る）[ms]。 */
 export type GateField = { gate: string; steady: Line[]; tau: Line[] };
@@ -66,6 +69,7 @@ export type GateSpace = {
 /** 学習器 1 本。欄は学習器の run の置き場に 1 つずつ対応する：組み立て（spec.json）の label・setup・latents・gates、ゲートの空間（compressor/decode.json と学習データ）、
  * 圧縮器に固有の中身（compressor/own.json）、右辺に固有の中身（rhs/own.json）、右辺の格子（rhs/field.json）。学習データの上の作り直しと z は、学習の系列 train の入力のページが見せる。
  * label は群の名前（h+n）、setup は組み立ての表、gates は群のゲート、train は学習した入力（学習の系列の名前。学習しない KAM は null）、gateOrder は区画の型の状態の並び（ゲートの色をほかのページと揃えるのに使う）、space は群のゲートの空間の軌道と圧縮の軸、field は右辺を関数として見るもの（膜電位も同定する形は null）。
+ * correction は KAM + 補正の補正の項だけを (V, ψ) の格子で読んだもの（KAM + 補正でなければ null）。
  * trail はゲートの空間に描いた学習データの軌道の、学習した区画 comps と描いた区画 shown、学習データの長さ duration [ms] と描いた時間の範囲 window（学習データを持たない KAM は null で、space.data も空）。
  * training は学習データの中身（学習しない KAM は null）、dataset はそのうち学習に使った列の時系列、io は圧縮器と右辺が学習で何を受けて何を返すか。 */
 export type Learner = {
@@ -80,6 +84,7 @@ export type Learner = {
   compressor: CompressorOwn;
   rhs: RhsOwn;
   field: RhsField | null;
+  correction: CorrectionField | null;
   trail: { comps: string[]; shown: string[]; duration: number; window: Window } | null;
   training: Training | null;
   dataset: TrainingSet | null;

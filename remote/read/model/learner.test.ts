@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { decodeAt, errorOf, reconstructor } from '../lib/comparison.ts';
-import { equationsOf, factorOf, finiteDifference, levelsOf, pcaLatents, pcaRebuilt, stableRoot, steadyOf } from './learner.ts';
+import { equationsOf, factorOf, monomialOf, ratesOf, finiteDifference, levelsOf, pcaLatents, pcaRebuilt, stableRoot, steadyOf } from './learner.ts';
 import { strided } from '../lib/waves.ts';
 
 // sympy の sp.latex の出力そのまま（研究コードの項のカタログの形）。
@@ -168,4 +168,21 @@ test('PCA writes the gates to z and back exactly as compress.py does, and the te
   expect(Number(back[0][2].toFixed(6))).toBe(Number((0.2 + 0.6 * 0.28).toFixed(6)));
   const slope = finiteDifference(Float64Array.from([0, 1, 4, 9]), 1);
   expect(Array.from(slope)).toEqual([0, 2, 4, 6]);
+});
+
+test('a monomial of 1, z_{1} and V becomes a function of z and V, and anything else is unreadable', () => {
+  expect(monomialOf('1')!(2, 3)).toBe(1);
+  expect(monomialOf('z_{1}')!(2, 3)).toBe(2);
+  expect(monomialOf('V z_{1}')!(2, 3)).toBe(6);
+  expect(monomialOf('z_{1}^{2}')).toBeNull();
+});
+
+test('a rate factor names its gate and direction, a sum names each, and no factor is an empty list', () => {
+  expect(ratesOf(ALPHA)).toEqual([{ kind: 'alpha', gate: 'n' }]);
+  expect(ratesOf(String.raw`\left(${ALPHA} + ${BETA}\right)`)).toEqual([
+    { kind: 'alpha', gate: 'n' },
+    { kind: 'beta', gate: 'n' },
+  ]);
+  expect(ratesOf('')).toEqual([]);
+  expect(ratesOf(String.raw`\gamma(V)`)).toBeNull();
 });
