@@ -10,6 +10,9 @@ nets:
   traub19NaDRc14: { target: traub19, stim: c14, replace_targets: [c05, c07, soma, c09, c11] }
   traub19NaDRdend: { target: traub19, stim: soma, replace_targets: [c05, c07, c09, c11] }
   traub19soma: { target: traub19, stim: soma, replace_targets: [soma] }
+  traub19Ca: { target: traub19, stim: soma, replace_targets: [c01, c02, c03, c04, c06, c10, c12, c13, c14, c15, c16, c17] }
+  traub19NaDRCa: { target: traub19, stim: soma, replace_targets: [c01, c02, c03, c04, c05, c06, c07, soma, c09, c10, c11, c12, c13, c14, c15, c16, c17] }
+  traub19NaDRCac14: { target: traub19, stim: c14, replace_targets: [c01, c02, c03, c04, c05, c06, c07, soma, c09, c10, c11, c12, c13, c14, c15, c16, c17] }
   traub7soma: { target: traub19, comps: [c05, c06, c07, soma, c09, c10, c11], stim: soma, replace_targets: [soma] }
 currents:
   kistler(mean, sigma): { current_type: random&kistler, current_params: { duration: 2000, mean: $mean, seed: 0, sigma: $sigma, silence_duration: 10 }, dt: 0.01 }
@@ -30,6 +33,20 @@ models:
   kam-closure-cells(anchor):
     - model: kam-closure(anchor=$anchor,net=traub19NaDRdend,teacher=train9k,grouping=h+n+c)
     - model: kam-closure(anchor=$anchor,net=traub19soma,teacher=train9k,grouping=h+n+a+c)
+  kam-cells-bs:
+    - { model: kam(grouping=h+n+c), net: traub19NaDRdend }
+    - { model: kam(grouping=h+n+a+c_b+s), net: traub19soma }
+  kam-closure-cells-bs(anchor):
+    - model: kam-closure(anchor=$anchor,net=traub19NaDRdend,teacher=train9k,grouping=h+n+c)
+    - model: kam-closure(anchor=$anchor,net=traub19soma,teacher=train9k,grouping=h+n+a+c_b+s)
+  kam-cells-rc:
+    - { model: kam(grouping=h+n+c), net: traub19NaDRdend }
+    - { model: kam(grouping=h+n+a+c), net: traub19soma }
+    - { model: kam(grouping=r+c), net: traub19Ca }
+  kam-closure-cells-rc(anchor):
+    - model: kam-closure(anchor=$anchor,net=traub19NaDRdend,teacher=train9k,grouping=h+n+c)
+    - model: kam-closure(anchor=$anchor,net=traub19soma,teacher=train9k,grouping=h+n+a+c)
+    - model: kam-closure(anchor=$anchor,net=traub19Ca,teacher=train9k,grouping=r+c)
   closure(compressor, anchor, learn, net): { cell: Traub, form: hybrid, grouping: h+n+c, compressor: $compressor, d: 1, rhs: closure, rhs_params: { projection: pca, anchor: $anchor, learn_compressor: $learn, lr: 0.0001, steps: 300, window_ms: 20, batch: 32, l1: 0, clip: 1 }, fit: { net: $net, current: train9k } }
 experiments:
   kam-closure-ladder:
@@ -45,6 +62,21 @@ experiments:
       - traub19NaDR-kistler(mean=15,sigma=20)
       - traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)
       - traub19NaDRc14-steady(duration=2000,value=68.56)
+      - traub1-kistler(mean=0,sigma=20)
+      - traub1-quasi
+  kam-closure-break:
+    description: "kam-closure-ladder の最後の段（soma は h+n+a+c、Na と DR を持つ 4 区画は h+n+c、補正の係数は区画の組ごと）から、KAM の前提のうち速さの条件（式(10)）が大きく外れる組を足し、KAM が崩れたところを補正が戻せるかを見る。効きの向きはどれもそろう。足すのは、soma の b+s（どちらも膜電位を上げる側で、時定数が桁違い）と、Ca だけの区画の r+c（どちらも下げる側で、時定数が桁違い。r は静止電位の近くで定常値が 1 に張り付く）。補正の係数は区画の組ごとに、その組の区画で学ぶ。学習は学習電流を 19 区画の soma に入れた軌道。テストは Na と DR を持つ 5 区画と Ca だけの 12 区画を置き換え（組の当たらない区画は元のまま）、kam-closure-ladder と同じ電流を入れる。物差しは soma の coincidence factor Γ。"
+    models:
+      - kam-cells
+      - kam-closure-cells(anchor=true)
+      - kam-cells-bs
+      - kam-closure-cells-bs(anchor=true)
+      - kam-cells-rc
+      - kam-closure-cells-rc(anchor=true)
+    sim:
+      - traub19NaDRCa-kistler(mean=15,sigma=20)
+      - traub19NaDRCa-steady(duration=2000,value=3.01+9.04+15.06)
+      - traub19NaDRCac14-steady(duration=2000,value=68.56)
       - traub1-kistler(mean=0,sigma=20)
       - traub1-quasi
   gpu-memory:
@@ -101,3 +133,14 @@ experiments:
         - pca-sindy(net=traub19soma,teacher=train1k,grouping=h+n_a+c)
       cells: [1024]
       ncu: true
+  results:
+    description: "スライドと修論が値を読む実験。試行錯誤の実験（kam-closure-ladder、kam-closure-break など）から切り離し、ここの値をそのまま載せる。条件を変えるのは、試行錯誤の実験で確かめて載せる値を替えると決めたときだけ。モデルは、区画の型ごとに KAM の前提を満たす組（soma は h+n+a+c、Na と DR を持つ 4 区画は h+n+c）の KAM と、それに補正（(ψ − V) を掛ける形で、係数は区画の組ごとに、その組の区画で学ぶ）を足した KAM + 補正。学習は学習電流を 19 区画の soma に入れた軌道。テストは 19 区画の Na と DR を持つ 5 区画を置き換え（Ca だけの区画と受動の区画は元のまま）、soma に Kistler 1997 の揺らぐ電流（平均を 15 μA/cm² にずらしたもの）と、Traub 1991 の図 8・9 の定常電流（soma へ 0.1・0.3・0.5 nA、樹状突起 c14 へ 1.5 nA を 2 s。区画の面積で μA/cm² に直したもの）を入れ、soma の単一区画にも揺らぐ電流と Kepler 1992 の図 8 の準周期の電流を入れる。物差しは soma の coincidence factor Γ と、発火の様式（波形）。"
+    models:
+      - kam-cells
+      - kam-closure-cells(anchor=true)
+    sim:
+      - traub19NaDR-kistler(mean=15,sigma=20)
+      - traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)
+      - traub19NaDRc14-steady(duration=2000,value=68.56)
+      - traub1-kistler(mean=0,sigma=20)
+      - traub1-quasi
