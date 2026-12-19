@@ -21,10 +21,25 @@
   import { summaryValue } from '../../../lib/draw/text.ts';
   import { equationTex, gateDomain, gridEdges, pcaTex, levelsOn, spaceOn, WIDTHS, windowOf, arcTicks, flatRows, symmetricLimit } from '../../../lib/draw/learned.ts';
 
-  /** 補正の学習の損失の推移。横は学習の回数、縦は選んだ窓の膜電位の損失。 */
-  export function lossChart(size: Size, history: number[]): Element {
+  /** 損失の推移の移動平均の幅（学習の回数）。 */
+  const LOSS_SMOOTH = 25;
+  /** 補正の学習の損失の推移。横は学習の回数、縦は膜電位の損失。1 回ごとの選んだ窓の値（細い灰色）に、直前 LOSS_SMOOTH 回の平均と、全部の窓での学習の前と後の値（破線）を重ねる。 */
+  export function lossChart(size: Size, history: number[], losses: Record<string, number | null> = {}): Element {
+    const smooth = history.map((_, i) => {
+      const from = Math.max(0, i - LOSS_SMOOTH + 1);
+      const part = history.slice(from, i + 1);
+      return { x: i + 1, y: part.reduce((a, b) => a + b, 0) / part.length };
+    });
+    const ends = [
+      { label: '全部の窓（学習の前）', value: losses.galerkin },
+      { label: '全部の窓（学習の後）', value: losses.closure },
+    ].flatMap(e => (typeof e.value === 'number' ? [{ label: e.label, value: e.value }] : []));
     return lineChart(size, {
-      traces: [{ label: '損失', points: history.map((y, i) => ({ x: i + 1, y })), color: SERIES[0] }],
+      traces: [
+        { label: '1 回ごと（選んだ 32 本の窓）', points: history.map((y, i) => ({ x: i + 1, y })), color: PALETTE.neutral },
+        { label: `直前 ${LOSS_SMOOTH} 回の平均`, points: smooth, color: SERIES[0] },
+        ...ends.map((e, k) => ({ label: `${e.label} ${e.value.toFixed(3)}`, points: [{ x: 1, y: e.value }, { x: Math.max(2, history.length), y: e.value }], color: SERIES[k + 1], dashed: true })),
+      ],
       xDomain: [1, Math.max(2, history.length)],
       xLabel: '学習の回数',
       yLabel: '窓の膜電位の損失',
@@ -363,7 +378,7 @@
       <p class="note !my-0">{rhs.base === 'kam' ? 'KAM の右辺' : 'Galerkin の項（z から戻したゲートを元の式で動かし、PCA の向きへ射影したもの）'}に、下の係数の補正を足す。窓ごとの膜電位の損失：補正なし {rhs.losses.galerkin?.toFixed(4)} → 補正後 {rhs.losses.closure?.toFixed(4)}。</p>
       {#if rhs.history.length > 0}
         <Card kicker="右辺" title="補正の学習の損失" subtitle="学習の 1 回ごとに選んだ窓の、膜電位の損失（元の膜電位の分散で割ったもの）">
-          <div style:--plot-height="200" {@attach plot(size => lossChart(size, rhs.history))}></div>
+          <div style:--plot-height="200" {@attach plot(size => lossChart(size, rhs.history, rhs.losses))}></div>
         </Card>
       {/if}
     {/if}
