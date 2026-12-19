@@ -1,9 +1,14 @@
 <!-- スライド kam-on-traub（../kam-on-traub.svx）が置く図。図の名前 name を受け、その場で計算する図を描く：入力の電流は inputs.svelte、
-  Traub で KAM を試す群分けと比較は comparison.svelte、群分けごとの i-f カーブは ifcurve.svelte（both は比べを左、群分けを右に並べる）。群分けと比較は、スライドに収まるよう左に図と表、右に操作欄を置く。 -->
+  Traub で KAM を試す群分けと比較は comparison.svelte、群分けごとの i-f カーブは ifcurve.svelte（both は比べを左、群分けを右に並べる）、
+  区画の種類ごとのまとめる組は compartments.svelte、ゲートの性質は gates.svelte、定常値と時定数の曲線は curves.svelte、1 細胞の状態の数は states.svelte。群分けと比較は、スライドに収まるよう左に図と表、右に操作欄を置く。 -->
 <script lang="ts">
   import Inputs from './inputs.svelte';
   import Comparison from './comparison.svelte';
   import IfCurve from './ifcurve.svelte';
+  import Compartments from './compartments.svelte';
+  import Gates from './gates.svelte';
+  import Curves from './curves.svelte';
+  import States from './states.svelte';
 
   let { name }: { name: string } = $props();
 </script>
@@ -17,6 +22,14 @@
     <div class="pane"><Comparison name="comparison" /></div>
     <div class="pane"><Comparison name="grouping" /></div>
   </div>
+{:else if name === 'compartments'}
+  <Compartments />
+{:else if name === 'gates'}
+  <Gates />
+{:else if name === 'steady' || name === 'tau'}
+  <div class="curves"><Curves kind={name} /></div>
+{:else if name === 'states'}
+  <States />
 {:else if name === 'grouping' || name === 'comparison'}
   <div class="on-slide">
     <Comparison {name} />
@@ -26,6 +39,10 @@
 {/if}
 
 <style>
+  .curves {
+    font-size: 0.75em;
+    --plot-height: 300;
+  }
   .if {
     font-size: 0.75em;
     --plot-height: 420;
