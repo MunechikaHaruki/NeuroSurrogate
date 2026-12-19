@@ -44,8 +44,11 @@ export function kamModel(model: ModelDecl): boolean {
 }
 
 /** 群 1 つの学習器の spec。学習の入力を鍵で指す。KAM は学習しないので CPU で組み、学習の入力も学習区画も持たない。 */
-export function partSpec(model: ModelDecl, group: Group): Spec {
-  const { cell, form, train_comps } = model.config;
+export function partSpec(model: ModelDecl, full: Group): Spec {
+  const { cell, form } = model.config;
+  // 当てる区画はモデルの spec が持つ。学習する群は、当てる区画で学ぶ
+  const { comps, ...group } = full;
+  const train_comps = comps ?? model.config.train_comps;
   if (isKam(group)) return { format: FORMATS.part, device: 'cpu', kind: 'part', cell, form, group };
   return {
     format: FORMATS.part,
@@ -70,7 +73,9 @@ export function modelSpec(model: ModelDecl): Spec {
     cell,
     form,
   };
-  return { ...base, parts: groups.map(group => hashOf(partSpec(model, group))) };
+  const parts = groups.map(group => hashOf(partSpec(model, group)));
+  if (groups.every(g => g.comps === undefined)) return { ...base, parts };
+  return { ...base, parts, comps: groups.map(g => g.comps ?? null) };
 }
 
 /** 学習器のファイルの名前：モデルの仕方の名前（学習器の関数の呼び出しと -fit-…）に、群の状態を小文字で + につないだもの（kam.h+n、sindy.compressor=pca.h+n、closure.compressor=kam.anchor=true.learn=false.h+n+c）。 */

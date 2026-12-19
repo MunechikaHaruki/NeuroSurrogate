@@ -25,6 +25,8 @@ export type Group = {
   /** 潜在次元。 */
   d: number;
   rhs: 'sindy' | 'ude' | 'kam' | 'closure' | 'galerkin';
+  /** 当てる区画の名前。区画のゲートの組ごとに群を変えるモデル（部品の並び）だけが持ち、無ければ置き換える区画の全部。 */
+  comps?: string[];
   compressor_params: Record<string, unknown>;
   /** sindy は library_specs と optimizer、ude は学習の hyperparams。 */
   rhs_params: { library_specs?: LibrarySpec[]; [key: string]: unknown };
@@ -84,6 +86,8 @@ export type Spec =
       form: SurrogateConfig['form'];
       /** 学習器（runs/parts/）のハッシュの並び（群の順）。 */
       parts: string[];
+      /** 群ごとに当てる区画（群の順）。区画のゲートの組ごとに群を変えるモデルだけが持つ。 */
+      comps?: (string[] | null)[];
     }
   | { format: number; device: Device; kind: 'sim'; input: Input; model: Model | null }
   | {

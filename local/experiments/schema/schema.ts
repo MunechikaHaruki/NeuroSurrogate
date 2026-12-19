@@ -151,7 +151,7 @@ export function plansOf(doc: unknown): Plan[] {
   const calledCurrents = new Set(currentCalls.flatMap(c => called(c, currents, '').via));
   const idle = Object.keys(currents).filter(c => !calledCurrents.has(c));
   if (idle.length > 0) throw new Error(`${where}：どの系列も呼ばない電流の関数 ${idle.join(', ')}`);
-  const netsUsed = new Set([...series.map(netKeyOf), ...fits.map(f => f.net)]);
+  const netsUsed = new Set([...series.map(netKeyOf), ...all.flatMap(m => m.nets)]);
   const idleNets = Object.keys(body.nets).filter(n => !netsUsed.has(n));
   if (idleNets.length > 0) throw new Error(`${where}：どの系列も学習データも引かないネット ${idleNets.join(', ')}`);
   return plans;

@@ -59,20 +59,30 @@ def save_part(folder: Path, part: tuple[Any, Any]) -> None:
 def assemble(runs: Path, model: dict) -> Surrogate:
     """モデルの spec が並べた学習器を読み、サロゲートに組む。
 
-    学習器は同じ区画の型・形で、同じ学習の入力・学習区画で学習したもの (KAM は学習の
-    入力を持たない) に限る。
+    学習器は同じ区画の型・形で、同じ学習の入力で学習したもの (KAM は学習の入力を持たない)
+    に限る。モデルの spec が群ごとに当てる区画 comps を持てば、学習器は学習区画が違って
+    よく (区画のゲートの組ごとの群)、持たなければ学習区画もそろえる。
     """
     parts = [_spec(runs, "parts", key) for key in model["parts"]]
     kinds = {(p["cell"], p["form"]) for p in parts}
     if kinds != {(model["cell"], model["form"])}:
         raise ValueError(f"学習器の区画の型・形がそろわない: {kinds}")
-    if len({(p.get("input"), tuple(p.get("train_comps") or ())) for p in parts}) > 1:
+    comps = model.get("comps")
+    if comps is not None and len(comps) != len(parts):
+        raise ValueError("comps は学習器と同じ数だけ並べる")
+    keys = {
+        (p.get("input"), None if comps else tuple(p.get("train_comps") or ())) for p in parts
+    }
+    if len(keys) > 1:
         raise ValueError("学習器の学習の入力・学習区画がそろわない")
     base = part_config(runs, parts[0])
     config = Config.from_dict(
         {
             **base.to_dict(),
-            "groups": [p["group"] for p in parts],
+            "groups": [
+                {**p["group"], "comps": comps[i] if comps else None}
+                for i, p in enumerate(parts)
+            ],
         }
     )
     learned = [joblib.load(runs / "parts" / key / PART_FILE) for key in model["parts"]]

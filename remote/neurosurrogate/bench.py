@@ -90,7 +90,7 @@ def batch_input(
         inputs = [replace(surrogate, run, targets) for run in inputs]
     cells = []
     for comp in inputs[0].net.nodes:
-        if surrogate is not None and comp.name in targets:
+        if surrogate is not None and comp.name in targets and surrogate.at(comp.name):
             cells.append(surrogate_column_cell(surrogate, comp))
         else:
             cells.append(column_cell(comp))

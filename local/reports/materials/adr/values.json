@@ -4,7 +4,9 @@
  "taken": [
   {"values": "compressors、training（h+n の soma の単一区画を除く）", "date": "2026-12-08", "commit": "20fa9f2b", "experiments": ["all-groupings-1comp", "limits-by-net", "limits-by-fit"]},
   {"values": "training の h+n の soma の単一区画", "date": "2026-12-03", "commit": "39b0c851", "experiments": ["hn-limits-by-net"]},
-  {"values": "closure_voltage、rhs", "date": "2026-12-14", "commit": "4ad6272d", "experiments": ["closure-by-net"]}
+  {"values": "closure_voltage、rhs", "date": "2026-12-14", "commit": "4ad6272d", "experiments": ["closure-by-net"]},
+  {"values": "学習に使う区画（スライドの表 2 は adr.svx に直接書いた）", "date": "2026-12-16", "commit": "fe00a042", "experiments": ["grouping-ladder"]},
+  {"values": "Galerkin + 補正のつまみ、補正の土台、群を広げる（スライドの表 3〜5 は adr.svx に直接書いた）", "date": "2026-12-19", "commit": "fe00a042", "experiments": ["tuning", "tuning-closure", "kam-closure-ladder"]}
  ],
  "compressors": [
   {"grouping": "a+c", "compressor": "pca", "gamma": 0.779},

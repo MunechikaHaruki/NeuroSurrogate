@@ -329,9 +329,12 @@ def _sim(root: Path, spec: dict) -> dict:
     # 右辺も KAM の 1 組は元のモデルの波形と decoder だけで描くので、射影と傾きは学習した学習器だけ
     learned = any(g.rhs != "kam" for g in surrogate.config.groups)
     for comp in targets if learned else []:
-        projected = _project(surrogate, original, net.index(comp))
+        at = surrogate.at(comp)
+        if at is None:
+            continue
+        projected = _project(at, original, net.index(comp))
         _write_waves(root / "projected" / comp, [projected], current=False)
-        slopes = _slopes(surrogate, original, net.index(comp), net)
+        slopes = _slopes(at, original, net.index(comp), net)
         if slopes is not None:
             _write_waves(root / "slope" / comp, [slopes[0]], current=False)
             _write_waves(root / "predicted" / comp, [slopes[1]], current=False)

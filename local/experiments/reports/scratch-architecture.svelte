@@ -25,10 +25,10 @@
     { model: 'closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)', a: 'PCA', b: 'Galerkin + SINDy 補正', data: '7 区画' },
     { model: 'closure(compressor=pca,anchor=false,learn=true,net=traub19NaDR)', a: 'PCA（向きも学ぶ）', b: 'Galerkin + SINDy 補正', data: '' },
     { model: 'closure(compressor=pca,anchor=false,learn=true,net=traub7NaDR)', a: 'PCA（向きも学ぶ）', b: 'Galerkin + SINDy 補正', data: '7 区画' },
-    { model: 'closure(compressor=kam,anchor=false,learn=false,net=traub19NaDR)', a: 'KAM', b: 'KAM + SINDy 補正', data: '' },
-    { model: 'closure(compressor=kam,anchor=false,learn=false,net=traub7NaDR)', a: 'KAM', b: 'KAM + SINDy 補正', data: '7 区画' },
-    { model: 'closure(compressor=kam,anchor=true,learn=false,net=traub19NaDR)', a: 'KAM', b: 'KAM + (ψ − V)・SINDy 補正', data: '' },
-    { model: 'closure(compressor=kam,anchor=true,learn=false,net=traub7NaDR)', a: 'KAM', b: 'KAM + (ψ − V)・SINDy 補正', data: '7 区画' },
+    { model: 'kam-closure(anchor=false,net=traub19NaDR,teacher=train9k,grouping=h+n+c)', a: 'KAM', b: 'KAM + SINDy 補正', data: '' },
+    { model: 'kam-closure(anchor=false,net=traub7NaDR,teacher=train9k,grouping=h+n+c)', a: 'KAM', b: 'KAM + SINDy 補正', data: '7 区画' },
+    { model: 'kam-closure(anchor=true,net=traub19NaDR,teacher=train9k,grouping=h+n+c)', a: 'KAM', b: 'KAM + (ψ − V)・SINDy 補正', data: '' },
+    { model: 'kam-closure(anchor=true,net=traub7NaDR,teacher=train9k,grouping=h+n+c)', a: 'KAM', b: 'KAM + (ψ − V)・SINDy 補正', data: '7 区画' },
   ];
   const label = (r: (typeof ROWS)[number]) => (r.b.startsWith(r.a) ? r.b : `${r.a} + ${r.b}`) + (r.data ? `（${r.data}で学習）` : '');
   const LABELS: Record<string, string> = Object.fromEntries(ROWS.map(r => [r.model, label(r)]));
@@ -42,11 +42,11 @@
     'closure(compressor=pca,anchor=false,learn=false,net=traub19NaDR)': '#e9a3c9',
     'closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)': '#d62828',
     'closure(compressor=pca,anchor=false,learn=true,net=traub7NaDR)': '#1d4ed8',
-    'closure(compressor=kam,anchor=false,learn=false,net=traub7NaDR)': '#2a9d8f',
-    'closure(compressor=kam,anchor=true,learn=false,net=traub7NaDR)': '#7b2cbf',
+    'kam-closure(anchor=false,net=traub7NaDR,teacher=train9k,grouping=h+n+c)': '#2a9d8f',
+    'kam-closure(anchor=true,net=traub7NaDR,teacher=train9k,grouping=h+n+c)': '#7b2cbf',
   };
   /** 出すモデル（チェックで切り替える）。 */
-  let shown = $state<string[]>(['kam(grouping=h+n+c)', 'closure(compressor=kam,anchor=false,learn=false,net=traub7NaDR)', 'closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)', 'closure(compressor=kam,anchor=true,learn=false,net=traub7NaDR)']);
+  let shown = $state<string[]>(['kam(grouping=h+n+c)', 'kam-closure(anchor=false,net=traub7NaDR,teacher=train9k,grouping=h+n+c)', 'closure(compressor=pca,anchor=false,learn=false,net=traub7NaDR)', 'kam-closure(anchor=true,net=traub7NaDR,teacher=train9k,grouping=h+n+c)']);
   const SHAPES = [
     { input: `traub1-${KISTLER}`, title: 'soma だけ' },
     { input: `traub7NaDR-${KISTLER_15}`, title: 'soma を挟む 7 区画（平均 15）' },

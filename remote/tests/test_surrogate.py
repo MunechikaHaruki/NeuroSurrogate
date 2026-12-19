@@ -403,6 +403,38 @@ def test_an_ae_grid_covers_every_gate_on_one_common_range() -> None:
         assert len(plane["latents"]) == group.d
 
 
+def test_groups_that_name_their_compartments_replace_each_compartment_with_its_own() -> None:
+    """群が当てる区画を持てば、区画ごとに当たる群だけで型を組み、当たる群の無い区画は
+    元のまま残す。同じゲートの群も、区画が重ならなければ並べられる。"""
+    kam = {"compressor": "kam", "d": 1, "rhs": "kam"}
+    config = Config.from_dict(
+        {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": None,
+            "groups": [
+                {"gates": ["H", "N", "C"], **kam, "comps": ["c05", "c07"]},
+                {"gates": ["H", "N", "A", "C"], **kam, "comps": ["soma"]},
+            ],
+        }
+    )
+    parts = [fit_group(config, g, None) for g in config.groups]
+    s = Surrogate(config, parts)
+    assert s.at("c09") is None
+    soma = s.at("soma")
+    assert soma is not None
+    assert [g.gates for g in soma.config.groups] == [["H", "N", "A", "C"]]
+    run = _dc("traub19", value=5.0, duration=40.0).run_input()
+    net = replace(s, run, ["c05", "c07", "soma", "c09"]).net
+    types = {n.name: n.type.name for n in net.nodes}
+    assert types["c05"] == types["c07"] != types["soma"]
+    assert types["c09"] == run.net.nodes[run.net.index("c09")].type.name
+    with pytest.raises(ValueError, match="重なっている"):
+        Config.from_dict(
+            {**config.to_dict(), "groups": [{**g.__dict__, "comps": ["soma"]} for g in config.groups]}
+        )
+
+
 def test_a_kam_learner_describes_itself_without_training_data() -> None:
     """KAM の学習器は学習データを読まずに書き出す。
 

@@ -313,6 +313,11 @@ function netOf(key: string, nets: Nets, where: string): z.infer<typeof NetBody> 
 // 宣言のモデルの段 models は関数の表で、本体はモデル 1 つの全部：細胞 cell と形 form、群分け grouping（群の中のゲートは +、群どうしは _。h+n_a+c）、
 // 学習器の圧縮器 compressor・潜在の本数 d・右辺 rhs とその設定、学習データ fit（ネットの鍵 net と、教師電流の電流の関数の呼び出し current）。学習しない KAM は fit を持たない。
 // 実験はモデルを関数の呼び出しで引き、呼び出しがそのままモデルの名前になる。
+// 本体が部品の並びなら、区画のゲートの組ごとに群を変えるモデル：部品はモデルの関数の呼び出しで、部品の群はその部品の区画にだけ当たる。
+// 当てる区画は、学習する部品なら学習データのネットの置き換える区画（学習と置き換えの区画は一致する）、学習しない KAM の部品は net に書くネットの置き換える区画。
+
+/** 部品 1 つ。model はモデルの関数の呼び出し、net は学習しない部品が当てる区画のネットの鍵。 */
+const Layer = z.strictObject({ model: z.string(), net: z.string().optional() });
 
 /** モデルの関数の本体。grouping は群分けの名前（引数から入ると + で分かれた並びになるので、+ でつなぎ直す）。 */
 const ModelBody = z.strictObject({
@@ -329,11 +334,48 @@ const ModelBody = z.strictObject({
 
 /** 宣言のモデル 1 つ。name はモデルの関数の呼び出し、method は呼び出しから群分けの引数を除いたもの（群分けを引数に持たなければ呼び出しのまま。画面の行の名前と、学習器の置き場の名前）、
  * grouping は群分けの名前、fit は学習データの `<ネットの鍵>-<電流の関数の呼び出し>`（学習の系列の名前。学習しない KAM は null）。 */
-export type ModelOf = ModelDecl & { method: string; grouping: string; fit: string | null };
+export type ModelOf = ModelDecl & { method: string; grouping: string; fit: string | null; nets: string[] };
+
+/** 部品の並びのモデル。部品の群に当てる区画を付けて並べ、学習の入力は部品でそろえる。 */
+function layeredOf(call: string, layers: unknown, models: Fns, currents: Fns, nets: Nets, where: string): ModelOf {
+  const at = `${where}モデル ${call}`;
+  const items = parsed(z.array(Layer).nonempty(), at, layers);
+  const parts = items.map((item, i) => {
+    const m = modelOf(item.model, models, currents, nets, `${at} の部品 ${i + 1} の `);
+    if (m.nets.length > 1) throw new Error(`${at}：部品 ${item.model} が部品の並び`);
+    if (m.fit && item.net) throw new Error(`${at}：学習する部品 ${item.model} は学習データのネットの区画に当たる（net は書かない）`);
+    if (!m.fit && !item.net) throw new Error(`${at}：学習しない部品 ${item.model} は当てる区画のネット net を書く`);
+    const key = item.net ?? m.nets[0]!;
+    const comps = netOf(key, nets, `${at} の部品 ${item.model} の `).replace_targets;
+    return { m, key, groups: m.config.groups.map(g => ({ ...g, comps: [...comps] })) };
+  });
+  const [first] = parts;
+  for (const { m } of parts) {
+    const same = (k: 'cell' | 'form' | 'data') => JSON.stringify(m.config[k]) === JSON.stringify(first!.m.config[k]);
+    if (!same('cell') || !same('form') || !same('data'))
+      throw new Error(`${at}：部品の細胞・形・学習の入力がそろわない（${m.name}）`);
+  }
+  const learned = parts.filter(p => p.m.fit);
+  const train = learned.flatMap(p => p.groups[0]!.comps);
+  const config = {
+    ...first!.m.config,
+    groups: parts.flatMap(p => p.groups),
+    train_comps: learned.length > 0 ? [...new Set(train)] : null,
+  };
+  return {
+    name: call,
+    config,
+    method: call,
+    grouping: parts.map(p => p.m.grouping).join('_'),
+    fit: learned[0]?.m.fit ?? null,
+    nets: parts.map(p => p.key),
+  };
+}
 
 /** モデルの関数の呼び出しを値にする。学習データは鍵の細胞・抜き出す区画・注入する区画で教師電流を回し、学習には鍵の置き換える区画の全部を使う。項ライブラリを持たない右辺には library_specs を外す。 */
 export function modelOf(call: string, models: Fns, currents: Fns, nets: Nets, where = ''): ModelOf {
   const { fn, args, value } = called(call, models, where);
+  if (Array.isArray(value)) return layeredOf(call, value, models, currents, nets, where);
   const body = parsed(ModelBody, `${where}モデル ${call}`, value);
   const { cell, form, grouping, fit, ...group } = body;
   const rhs_params = { ...(group.rhs_params ?? {}) };
@@ -355,7 +397,7 @@ export function modelOf(call: string, models: Fns, currents: Fns, nets: Nets, wh
     : rest.length === 0
       ? fn.name
       : `${fn.name}(${rest.map(p => `${p}=${valueText(args[p], call)}`).join(',')})`;
-  return { ...modelFrom(call, part, grouping), method, grouping, fit: fit ? `${fit.net}-${fit.current}` : null };
+  return { ...modelFrom(call, part, grouping), method, grouping, fit: fit ? `${fit.net}-${fit.current}` : null, nets: fit ? [fit.net] : [] };
 }
 
 /** モデルの関数の呼び出しの学習データが引くネットの鍵と電流の呼び出し（使わない鍵と電流の関数を見つけるため）。 */

@@ -277,6 +277,32 @@ test('the declaration file lists whole experiments with a description in the wri
   for (const w of wrong) expect(() => plansOf(w)).toThrow();
 });
 
+test('a model whose body lists parts puts the groups of each part on its own compartments, and learns each part there', () => {
+  const table = {
+    ...MODEL_TABLE,
+    cells: [{ model: 'kam(grouping=h+n+c)', net: 'traub19soma' }, { model: 'kam(grouping=h+n)', net: 'traub1' }],
+    'learned(grouping)': [{ model: 'sindy(net=traub19soma,grouping=$grouping)' }, { model: 'sindy(net=traub19NaDR,grouping=h+n)' }],
+  };
+  const models = fnsOf(table, 'test');
+  const kam = modelOf('cells', models, CURRENTS, NETS);
+  expect(kam.config.groups.map(g => [g.gates, g.comps])).toEqual([
+    [['H', 'N', 'C'], ['soma']],
+    [['H', 'N'], ['soma']],
+  ]);
+  expect(kam.nets).toEqual(['traub19soma', 'traub1']);
+  expect(kam.fit).toBeNull();
+  const learned = modelOf('learned(grouping=a+c)', models, CURRENTS, NETS);
+  expect(learned.config.groups.map(g => g.comps)).toEqual([['soma'], ['c05', 'c07', 'soma', 'c09', 'c11']]);
+  expect(learned.config.train_comps).toEqual(['soma', 'c05', 'c07', 'c09', 'c11']);
+  expect(learned.method).toBe('learned(grouping=a+c)');
+  const wrong = (layers: unknown) => () => modelOf('w', fnsOf({ ...MODEL_TABLE, w: layers }, 'test'), CURRENTS, NETS);
+  // 学習しない部品は当てる区画のネットを書き、学習する部品は学習データのネットに当たる
+  expect(wrong([{ model: 'kam(grouping=h+n)' }])).toThrow(/net/);
+  expect(wrong([{ model: 'sindy(net=traub19soma,grouping=h+n)', net: 'traub1' }])).toThrow(/net は書かない/);
+  // 学習の入力は部品でそろえる
+  expect(wrong([{ model: 'sindy(net=traub19soma,grouping=h+n)' }, { model: 'short(duration=1000,seed=1)' }])).toThrow(/そろわない/);
+});
+
 test('a function whose body is a call binds some arguments, and resolves to the body of the call it binds', () => {
   const currents = fnsOf({ ...CURRENT_TABLE, train9k: 'train(duration=9000)' }, 'test');
   const models = fnsOf(

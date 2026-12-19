@@ -63,6 +63,8 @@ class Group:
     rhs: str = "sindy"
     compressor_params: dict = field(default_factory=dict)
     rhs_params: dict = field(default_factory=dict)
+    # 当てる区画の名前 (None は置き換える区画の全部)。区画のゲートの組ごとに群を変えるとき書く
+    comps: list[str] | None = None
 
 
 @dataclass(frozen=True)
@@ -98,8 +100,16 @@ class Config:
         learned = [g for group in self.groups for g in group.gates]
         if unknown := [g for g in learned if g not in self.cell_type.states]:
             raise ValueError(f"{self.cell} に無い状態: {unknown}")
-        if len(set(learned)) != len(learned):
-            raise ValueError(f"群が重なっている: {learned}")
+        for i, a in enumerate(self.groups):
+            for b in self.groups[i + 1 :]:
+                shared = set(a.gates) & set(b.gates)
+                apart = (
+                    a.comps is not None
+                    and b.comps is not None
+                    and not set(a.comps) & set(b.comps)
+                )
+                if shared and not apart:
+                    raise ValueError(f"同じ区画に当たる群が重なっている: {sorted(shared)}")
         for group in self.groups:
             if group.rhs == "ude" and group.compressor != "ae":
                 raise ValueError("ude は encoder・decoder を更新するので compressor=ae")
@@ -177,6 +187,19 @@ class Surrogate:
 
     config: Config
     parts: list[tuple[Any, Any]]
+
+    def at(self, comp: str) -> "Surrogate | None":
+        """区画 comp に当たる群だけのサロゲート。どの群も区画を限らなければ自分、当たる群が
+        無ければ None (その区画は置き換えない)。"""
+        keep = [
+            i for i, g in enumerate(self.config.groups) if g.comps is None or comp in g.comps
+        ]
+        if len(keep) == len(self.config.groups):
+            return self
+        if not keep:
+            return None
+        config = replace_dc(self.config, groups=[self.config.groups[i] for i in keep])
+        return Surrogate(config, [self.parts[i] for i in keep])
 
     @cached_property
     def training_data(self) -> xr.Dataset:
@@ -492,7 +515,7 @@ def _rhs_fn(rhs):
 def surrogate_cell(s: Surrogate) -> CellType:
     """学習したものから、置換に使う区画の型を組む。"""
     config, cell = s.config, s.config.cell_type
-    name = f"{cell.name}_{config.form}_surr"
+    name = f"{cell.name}_{config.form}_surr_" + "_".join(group_label(g) for g in config.groups)
     if config.form == "sindy":
         compressor, rhs = s.parts[0]
         d = config.groups[0].d
@@ -560,6 +583,10 @@ def surrogate_cell(s: Surrogate) -> CellType:
 
 def surrogate_column_cell(s: Surrogate, comp: Compartment) -> ColumnCell:
     """置き換えた区画を GPU 用にする。式は surrogate_cell の hybrid と同じ。"""
+    sub = s.at(comp.name)
+    if sub is None:
+        raise ValueError(f"{comp.name} に当たる群が無い")
+    s = sub
     config, cell = s.config, s.config.cell_type
     if config.form != "hybrid":
         raise NotImplementedError("GPU のカーネルは hybrid の形だけ")
@@ -663,17 +690,25 @@ def applicable(config: Config, series: EvalSeries) -> bool:
 
 
 def replace(s: Surrogate, run: RunInput, targets) -> RunInput:
-    """targets の区画の型をサロゲートに差し替えた実行入力。一部だけの置換はしない。"""
+    """targets の区画の型をサロゲートに差し替えた実行入力。一部だけの置換はしない。
+
+    群が当てる区画を限るなら、区画ごとに当たる群だけで型を組み、当たる群の無い区画は
+    元のまま残す。"""
     if not targets:
         raise ValueError("置換する区画を名前で挙げる")
     if reasons := rejections(s.config, run.net, targets):
         raise ValueError("置き換えられない区画:\n  " + "\n  ".join(reasons))
-    cell = surrogate_cell(s)
+    cells: dict[tuple[int, ...], CellType] = {}
     nodes = []
     for node in run.net.nodes:
-        nodes.append(
-            Compartment(node.name, cell, node.params) if node.name in targets else node
-        )
+        sub = s.at(node.name) if node.name in targets else None
+        if sub is None:
+            nodes.append(node)
+            continue
+        key = tuple(id(g) for g in sub.config.groups)
+        if key not in cells:
+            cells[key] = surrogate_cell(sub)
+        nodes.append(Compartment(node.name, cells[key], node.params))
     return RunInput(run.dt, Net(nodes, run.net.edges), run.stim_idx, run.current)
 
 
@@ -683,9 +718,13 @@ def replace(s: Surrogate, run: RunInput, targets) -> RunInput:
 def summary(s: Surrogate) -> dict[str, Any]:
     """組んだモデルの 1 刻みの演算コスト (置換後・元・差)。
 
-    学習器の指標は describe_group が持つ。
+    学習器の指標は describe_group が持つ。群が当てる区画を限るなら、最初の群の最初の
+    区画に当たる型で数える。
     """
-    surr = surrogate_cell(s).opcost.to_dict()
+    first = s.config.groups[0].comps
+    one = s if first is None else s.at(first[0])
+    assert one is not None
+    surr = surrogate_cell(one).opcost.to_dict()
     orig = s.config.cell_type.opcost.to_dict()
     return {
         **{f"cost/surrogate/{k}": v for k, v in surr.items()},
