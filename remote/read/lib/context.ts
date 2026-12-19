@@ -33,9 +33,14 @@ export function modelOf(plan: PlanEntry, name: string): PlanModel {
   return model;
 }
 
-/** まとめて減らした状態の数。群ごとに ゲートの数 − 潜在の本数 の和。 */
+/** まとめて減らした状態の数。群ごとに ゲートの数 − 潜在の本数 を、同じ区画に当たる群どうしで足す。
+ * 群が当てる区画 comps を持つモデル（区画のゲートの組ごとに群を変えるもの）は、区画ごとに足して一番多い区画の数にする（別の区画の群どうしは足さない）。 */
 export function reducedOf(model: PlanModel): number {
-  return model.config.groups.reduce((sum, g) => sum + g.gates.length - g.d, 0);
+  const groups = model.config.groups;
+  if (!groups.some(g => g.comps)) return groups.reduce((sum, g) => sum + g.gates.length - g.d, 0);
+  const byComp = new Map<string, number>();
+  for (const g of groups) for (const comp of g.comps ?? []) byComp.set(comp, (byComp.get(comp) ?? 0) + g.gates.length - g.d);
+  return Math.max(...byComp.values());
 }
 
 /** 系列の刺激が入る区間 [ms]（最初の点の入力で読む。duration を掃引しても決まる）。前後の silence_duration は電流が 0 の無刺激の区間で、掃引の 0 の点とは別のもの。 */

@@ -5,25 +5,24 @@
   "input": {
     "spec": {
       "target": "traub19",
-      "current_type": "random&kistler",
+      "current_type": "lin&steady",
       "dt": 0.01,
       "current_params": {
         "duration": 2000,
-        "mean": 0,
-        "seed": 0,
-        "sigma": 20,
-        "silence_duration": 10
+        "silence_duration": 10,
+        "value": 68.56
       },
-      "stim": "soma",
-      "comps": [
-        "soma"
-      ]
+      "stim": "c14"
     }
   },
   "model": {
-    "surrogate": "b9b3cbe72eeb",
+    "surrogate": "9db530d0683a",
     "replace_targets": [
-      "soma"
+      "c05",
+      "c07",
+      "soma",
+      "c09",
+      "c11"
     ]
   }
 }

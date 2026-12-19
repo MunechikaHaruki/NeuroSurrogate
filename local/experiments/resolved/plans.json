@@ -2,16 +2,16 @@
   "experiments": [
     {
       "id": "kam-closure-ladder",
-      "description": "KAM に補正（(ψ − V) を掛ける）を足すモデルを、KAM の前提（時定数が近く、膜電位への効きの向きがそろう）を満たす組で、群を大きくしていく。h・n に、K(C) の c、K(A) の a を足す。KAM の重みは区画ごとのコンダクタンスで決まり、チャネルの無いゲートは効かないので、群は区画ごとに、その区画が持つゲートだけで働く（A を持たない区画では h・n・c、soma では h・n・a・c）。最後の 1 つは区画のゲートの組ごとに補正を分けたもの（A を持たない 4 区画は h・n・c、soma は h・n・a・c で、補正の係数も組ごとに、その組の区画で学ぶ）。学習は学習電流を 19 区画の soma に入れ、Na と DR を持つ 5 区画の軌道で学ぶ。テストは 19 区画の Na と DR を持つ 5 区画を置き換え、soma に Kistler 1997 の揺らぐ電流（平均 0 では元のモデルがほとんど発火しないので、平均を 15 μA/cm² にずらしたもの）1 本と、Traub 1991 の図 8・9 の定常電流（soma へ 0.1・0.3・0.5 nA、樹状突起 c14 へ 1.5 nA を 2 s。区画の面積で μA/cm² に直したもの）を入れ、壊れていないかの確認に soma の単一区画にも揺らぐ電流と、Kepler 1992 の図 8 の準周期の電流（HH 用の大きさを Traub に合わせて 1/3 に縮めたもの）を入れる。物差しは coincidence factor Γ。",
+      "description": "KAM に補正（(ψ − V) を掛ける）を足すモデルを、KAM の前提（時定数が近く、膜電位への効きの向きがそろう）を満たす組で、群を大きくしていく。h+n、h+n+c と、最後は区画のゲートの組ごとに群と補正を分けたもの（A を持たない 4 区画は h+n+c、soma は h+n+a+c で、補正の係数も組ごとに、その組の区画で学ぶ）。学習は学習電流を 19 区画の soma に入れ、Na と DR を持つ 5 区画の軌道で学ぶ。テストは 19 区画の Na と DR を持つ 5 区画を置き換え、soma に Kistler 1997 の揺らぐ電流（平均 0 では元のモデルがほとんど発火しないので、平均を 15 μA/cm² にずらしたもの）1 本と、Traub 1991 の図 8・9 の定常電流（soma へ 0.1・0.3・0.5 nA、樹状突起 c14 へ 1.5 nA を 2 s。区画の面積で μA/cm² に直したもの）を入れ、壊れていないかの確認に soma の単一区画にも揺らぐ電流と、Kepler 1992 の図 8 の準周期の電流（HH 用の大きさを Traub に合わせて 1/3 に縮めたもの）を入れる。物差しは coincidence factor Γ。",
       "groupings": [
         "h+n",
         "h+n+c",
-        "h+n+a+c",
-        "h+n+c_h+n+a+c"
+        "c05・c07・c09・c11 h+n+c／soma h+n+a+c"
       ],
       "methods": [
         "kam",
         "kam-closure(anchor=true,net=traub19NaDR,teacher=train9k)",
+        "kam-cells",
         "kam-closure-cells(anchor=true)"
       ],
       "models": [
@@ -208,12 +208,30 @@
           ]
         },
         {
-          "name": "kam(grouping=h+n+a+c)",
+          "name": "kam-cells",
           "config": {
             "cell": "Traub",
             "form": "hybrid",
             "data": null,
             "groups": [
+              {
+                "gates": [
+                  "H",
+                  "N",
+                  "C"
+                ],
+                "compressor": "kam",
+                "d": 1,
+                "rhs": "kam",
+                "compressor_params": {},
+                "rhs_params": {},
+                "comps": [
+                  "c05",
+                  "c07",
+                  "c09",
+                  "c11"
+                ]
+              },
               {
                 "gates": [
                   "H",
@@ -225,85 +243,20 @@
                 "d": 1,
                 "rhs": "kam",
                 "compressor_params": {},
-                "rhs_params": {}
+                "rhs_params": {},
+                "comps": [
+                  "soma"
+                ]
               }
             ],
             "train_comps": null
           },
-          "method": "kam",
-          "grouping": "h+n+a+c",
+          "method": "kam-cells",
+          "grouping": "c05・c07・c09・c11 h+n+c／soma h+n+a+c",
           "fit": null,
-          "nets": []
-        },
-        {
-          "name": "kam-closure(anchor=true,net=traub19NaDR,teacher=train9k,grouping=h+n+a+c)",
-          "config": {
-            "cell": "Traub",
-            "form": "hybrid",
-            "data": {
-              "target": "traub19",
-              "current_type": "train",
-              "dt": 0.01,
-              "current_params": {
-                "duration": 9000
-              },
-              "stim": "soma"
-            },
-            "groups": [
-              {
-                "gates": [
-                  "H",
-                  "N",
-                  "A",
-                  "C"
-                ],
-                "compressor": "kam",
-                "d": 1,
-                "rhs": "closure",
-                "compressor_params": {},
-                "rhs_params": {
-                  "library_specs": [
-                    {
-                      "type": "traub_gate_forward"
-                    },
-                    {
-                      "type": "traub_gate_backward"
-                    },
-                    {
-                      "type": "traub_gate_forward_product"
-                    },
-                    {
-                      "type": "traub_gate_backward_product"
-                    },
-                    {
-                      "type": "basis"
-                    }
-                  ],
-                  "projection": "pca",
-                  "anchor": true,
-                  "learn_compressor": false,
-                  "lr": 0.0001,
-                  "steps": 300,
-                  "window_ms": 20,
-                  "batch": 32,
-                  "l1": 0,
-                  "clip": 1
-                }
-              }
-            ],
-            "train_comps": [
-              "c05",
-              "c07",
-              "soma",
-              "c09",
-              "c11"
-            ]
-          },
-          "method": "kam-closure(anchor=true,net=traub19NaDR,teacher=train9k)",
-          "grouping": "h+n+a+c",
-          "fit": "traub19NaDR-train9k",
           "nets": [
-            "traub19NaDR"
+            "traub19NaDRdend",
+            "traub19soma"
           ]
         },
         {
@@ -419,7 +372,7 @@
             ]
           },
           "method": "kam-closure-cells(anchor=true)",
-          "grouping": "h+n+c_h+n+a+c",
+          "grouping": "c05・c07・c09・c11 h+n+c／soma h+n+a+c",
           "fit": "traub19NaDRdend-train9k",
           "nets": [
             "traub19NaDRdend",
@@ -664,43 +617,23 @@
           "series": "traub1-quasi"
         },
         {
-          "model": "kam(grouping=h+n+a+c)",
+          "model": "kam-cells",
           "series": "traub19NaDR-kistler(mean=15,sigma=20)"
         },
         {
-          "model": "kam(grouping=h+n+a+c)",
+          "model": "kam-cells",
           "series": "traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)"
         },
         {
-          "model": "kam(grouping=h+n+a+c)",
+          "model": "kam-cells",
           "series": "traub19NaDRc14-steady(duration=2000,value=68.56)"
         },
         {
-          "model": "kam(grouping=h+n+a+c)",
+          "model": "kam-cells",
           "series": "traub1-kistler(mean=0,sigma=20)"
         },
         {
-          "model": "kam(grouping=h+n+a+c)",
-          "series": "traub1-quasi"
-        },
-        {
-          "model": "kam-closure(anchor=true,net=traub19NaDR,teacher=train9k,grouping=h+n+a+c)",
-          "series": "traub19NaDR-kistler(mean=15,sigma=20)"
-        },
-        {
-          "model": "kam-closure(anchor=true,net=traub19NaDR,teacher=train9k,grouping=h+n+a+c)",
-          "series": "traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)"
-        },
-        {
-          "model": "kam-closure(anchor=true,net=traub19NaDR,teacher=train9k,grouping=h+n+a+c)",
-          "series": "traub19NaDRc14-steady(duration=2000,value=68.56)"
-        },
-        {
-          "model": "kam-closure(anchor=true,net=traub19NaDR,teacher=train9k,grouping=h+n+a+c)",
-          "series": "traub1-kistler(mean=0,sigma=20)"
-        },
-        {
-          "model": "kam-closure(anchor=true,net=traub19NaDR,teacher=train9k,grouping=h+n+a+c)",
+          "model": "kam-cells",
           "series": "traub1-quasi"
         },
         {
@@ -725,7 +658,7 @@
         }
       ],
       "benches": [],
-      "declared": "models:\n  - kam(grouping=h+n)\n  - kam-closure(anchor=true,net=traub19NaDR,teacher=train9k,grouping=h+n)\n  - kam(grouping=h+n+c)\n  - kam-closure(anchor=true,net=traub19NaDR,teacher=train9k,grouping=h+n+c)\n  - kam(grouping=h+n+a+c)\n  - kam-closure(anchor=true,net=traub19NaDR,teacher=train9k,grouping=h+n+a+c)\n  - kam-closure-cells(anchor=true)\nsim:\n  - traub19NaDR-kistler(mean=15,sigma=20)\n  - traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)\n  - traub19NaDRc14-steady(duration=2000,value=68.56)\n  - traub1-kistler(mean=0,sigma=20)\n  - traub1-quasi\n"
+      "declared": "models:\n  - kam(grouping=h+n)\n  - kam-closure(anchor=true,net=traub19NaDR,teacher=train9k,grouping=h+n)\n  - kam(grouping=h+n+c)\n  - kam-closure(anchor=true,net=traub19NaDR,teacher=train9k,grouping=h+n+c)\n  - kam-cells\n  - kam-closure-cells(anchor=true)\nsim:\n  - traub19NaDR-kistler(mean=15,sigma=20)\n  - traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)\n  - traub19NaDRc14-steady(duration=2000,value=68.56)\n  - traub1-kistler(mean=0,sigma=20)\n  - traub1-quasi\n"
     },
     {
       "id": "gpu-memory",

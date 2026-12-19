@@ -24,20 +24,22 @@ models:
   ae-sindy(net, teacher, grouping): { cell: Traub, form: hybrid, grouping: $grouping, compressor: ae, d: 1, rhs: sindy, compressor_params: { epochs: 1000, lr: 0.03 }, rhs_params: { optimizer: { type: stlsq, threshold: 0.01, normalize_columns: false, alpha: 2.0 } }, fit: { net: $net, current: $teacher } }
   galerkin(projection, net): { cell: Traub, form: hybrid, grouping: h+n+c, compressor: pca, d: 1, rhs: galerkin, rhs_params: { projection: $projection }, fit: { net: $net, current: train9k } }
   kam-closure(anchor, net, teacher, grouping): { cell: Traub, form: hybrid, grouping: $grouping, compressor: kam, d: 1, rhs: closure, rhs_params: { projection: pca, anchor: $anchor, learn_compressor: false, lr: 0.0001, steps: 300, window_ms: 20, batch: 32, l1: 0, clip: 1 }, fit: { net: $net, current: $teacher } }
+  kam-cells:
+    - { model: kam(grouping=h+n+c), net: traub19NaDRdend }
+    - { model: kam(grouping=h+n+a+c), net: traub19soma }
   kam-closure-cells(anchor):
     - model: kam-closure(anchor=$anchor,net=traub19NaDRdend,teacher=train9k,grouping=h+n+c)
     - model: kam-closure(anchor=$anchor,net=traub19soma,teacher=train9k,grouping=h+n+a+c)
   closure(compressor, anchor, learn, net): { cell: Traub, form: hybrid, grouping: h+n+c, compressor: $compressor, d: 1, rhs: closure, rhs_params: { projection: pca, anchor: $anchor, learn_compressor: $learn, lr: 0.0001, steps: 300, window_ms: 20, batch: 32, l1: 0, clip: 1 }, fit: { net: $net, current: train9k } }
 experiments:
   kam-closure-ladder:
-    description: "KAM に補正（(ψ − V) を掛ける）を足すモデルを、KAM の前提（時定数が近く、膜電位への効きの向きがそろう）を満たす組で、群を大きくしていく。h・n に、K(C) の c、K(A) の a を足す。KAM の重みは区画ごとのコンダクタンスで決まり、チャネルの無いゲートは効かないので、群は区画ごとに、その区画が持つゲートだけで働く（A を持たない区画では h・n・c、soma では h・n・a・c）。最後の 1 つは区画のゲートの組ごとに補正を分けたもの（A を持たない 4 区画は h・n・c、soma は h・n・a・c で、補正の係数も組ごとに、その組の区画で学ぶ）。学習は学習電流を 19 区画の soma に入れ、Na と DR を持つ 5 区画の軌道で学ぶ。テストは 19 区画の Na と DR を持つ 5 区画を置き換え、soma に Kistler 1997 の揺らぐ電流（平均 0 では元のモデルがほとんど発火しないので、平均を 15 μA/cm² にずらしたもの）1 本と、Traub 1991 の図 8・9 の定常電流（soma へ 0.1・0.3・0.5 nA、樹状突起 c14 へ 1.5 nA を 2 s。区画の面積で μA/cm² に直したもの）を入れ、壊れていないかの確認に soma の単一区画にも揺らぐ電流と、Kepler 1992 の図 8 の準周期の電流（HH 用の大きさを Traub に合わせて 1/3 に縮めたもの）を入れる。物差しは coincidence factor Γ。"
+    description: "KAM に補正（(ψ − V) を掛ける）を足すモデルを、KAM の前提（時定数が近く、膜電位への効きの向きがそろう）を満たす組で、群を大きくしていく。h+n、h+n+c と、最後は区画のゲートの組ごとに群と補正を分けたもの（A を持たない 4 区画は h+n+c、soma は h+n+a+c で、補正の係数も組ごとに、その組の区画で学ぶ）。学習は学習電流を 19 区画の soma に入れ、Na と DR を持つ 5 区画の軌道で学ぶ。テストは 19 区画の Na と DR を持つ 5 区画を置き換え、soma に Kistler 1997 の揺らぐ電流（平均 0 では元のモデルがほとんど発火しないので、平均を 15 μA/cm² にずらしたもの）1 本と、Traub 1991 の図 8・9 の定常電流（soma へ 0.1・0.3・0.5 nA、樹状突起 c14 へ 1.5 nA を 2 s。区画の面積で μA/cm² に直したもの）を入れ、壊れていないかの確認に soma の単一区画にも揺らぐ電流と、Kepler 1992 の図 8 の準周期の電流（HH 用の大きさを Traub に合わせて 1/3 に縮めたもの）を入れる。物差しは coincidence factor Γ。"
     models:
       - kam(grouping=h+n)
       - kam-closure(anchor=true,net=traub19NaDR,teacher=train9k,grouping=h+n)
       - kam(grouping=h+n+c)
       - kam-closure(anchor=true,net=traub19NaDR,teacher=train9k,grouping=h+n+c)
-      - kam(grouping=h+n+a+c)
-      - kam-closure(anchor=true,net=traub19NaDR,teacher=train9k,grouping=h+n+a+c)
+      - kam-cells
       - kam-closure-cells(anchor=true)
     sim:
       - traub19NaDR-kistler(mean=15,sigma=20)

@@ -9,22 +9,21 @@
       "dt": 0.01,
       "current_params": {
         "duration": 2000,
-        "mean": 15,
+        "mean": 0,
         "seed": 0,
         "sigma": 20,
         "silence_duration": 10
       },
-      "stim": "soma"
+      "stim": "soma",
+      "comps": [
+        "soma"
+      ]
     }
   },
   "model": {
-    "surrogate": "7e741c0ca9af",
+    "surrogate": "9db530d0683a",
     "replace_targets": [
-      "c05",
-      "c07",
-      "soma",
-      "c09",
-      "c11"
+      "soma"
     ]
   }
 }

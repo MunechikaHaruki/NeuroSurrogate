@@ -10,13 +10,13 @@
       "current_params": {
         "duration": 2000,
         "silence_duration": 10,
-        "value": 9.04
+        "value": 3.01
       },
       "stim": "soma"
     }
   },
   "model": {
-    "surrogate": "b9b3cbe72eeb",
+    "surrogate": "9db530d0683a",
     "replace_targets": [
       "c05",
       "c07",

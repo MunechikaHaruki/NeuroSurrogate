@@ -333,7 +333,7 @@ const ModelBody = z.strictObject({
 });
 
 /** 宣言のモデル 1 つ。name はモデルの関数の呼び出し、method は呼び出しから群分けの引数を除いたもの（群分けを引数に持たなければ呼び出しのまま。画面の行の名前と、学習器の置き場の名前）、
- * grouping は群分けの名前、fit は学習データの `<ネットの鍵>-<電流の関数の呼び出し>`（学習の系列の名前。学習しない KAM は null）。 */
+ * grouping は群分けの名前（部品の並びのモデルは部品ごとに「当てる区画 群分け」を ／ でつないだもの）、fit は学習データの `<ネットの鍵>-<電流の関数の呼び出し>`（学習の系列の名前。学習しない KAM は null）。 */
 export type ModelOf = ModelDecl & { method: string; grouping: string; fit: string | null; nets: string[] };
 
 /** 部品の並びのモデル。部品の群に当てる区画を付けて並べ、学習の入力は部品でそろえる。 */
@@ -366,7 +366,8 @@ function layeredOf(call: string, layers: unknown, models: Fns, currents: Fns, ne
     name: call,
     config,
     method: call,
-    grouping: parts.map(p => p.m.grouping).join('_'),
+    // 群分けの名前は部品ごとに「当てる区画 群分け」を ／ でつなぐ（_ は同じ区画の群どうしの区切りなので使わない）
+    grouping: parts.map(p => `${p.groups[0]!.comps.join('・')} ${p.m.grouping}`).join('／'),
     fit: learned[0]?.m.fit ?? null,
     nets: parts.map(p => p.key),
   };

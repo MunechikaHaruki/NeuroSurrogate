@@ -117,8 +117,15 @@ export function resolved(plan: Plan): Record<string, Spec> {
     if (!model) throw new Error(`${plan.id} にモデル ${name} が無い`);
     return hashOf(modelSpec(model));
   };
+  /** 書いた学習器の中身のハッシュ。モデルは学習器をハッシュで指すので、同じ中身（部品の並びのモデルの学習しない KAM など）は先に出た名前の 1 ファイルだけにする。 */
+  const learners = new Set<string>();
   for (const m of plan.models) {
-    for (const group of m.config.groups) put(`${plan.id}/parts/${partName(group, m.method)}.json`, partSpec(m, group));
+    for (const group of m.config.groups) {
+      const spec = partSpec(m, group);
+      if (learners.has(hashOf(spec))) continue;
+      learners.add(hashOf(spec));
+      put(`${plan.id}/parts/${partName(group, m.method)}.json`, spec);
+    }
     put(`${plan.id}/models/${m.name}.json`, modelSpec(m));
   }
   for (const [name, s] of Object.entries(plan.series))
