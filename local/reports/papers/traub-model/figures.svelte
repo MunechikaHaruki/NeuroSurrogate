@@ -10,7 +10,14 @@
   import { math, texText } from '../../../lib/draw/tex.ts';
   import { CHI_TAU, DENSITY, Q_TAU, SOMA, crossings, simulate, tauRange, type Gate } from './model.ts';
 
-  let { name, caption }: { name: 'currents' | 'structure' | 'burst' | 'modes'; caption: string } = $props();
+  /** merged を渡すと structure で、ゲートをまとめる区画（0 始まり）とまとめるゲートを MERGED の色で示す（研究報告のスライドが使う）。 */
+  let {
+    name,
+    caption,
+    merged,
+  }: { name: 'currents' | 'structure' | 'burst' | 'modes'; caption: string; merged?: { compartments: number[]; gates: string[] } } = $props();
+  /** まとめる区画とゲートの色（研究報告のスライドの青）。 */
+  const MERGED = '#3333b3';
 
   /** 図の中の字の大きさ [cqw]。本文は 2.4cqw。 */
   const TEXT = 2.1;
@@ -218,13 +225,15 @@
       {/each}
       <!-- 見出しの下の段：その電流に掛かるゲート -->
       {#each GATES as gates, j (gates)}
-        <text x={COLUMN_X + COLUMN_W * (j + 0.5)} y={TOP - 0.25 * FONT} text-anchor="middle" font-style="italic">{gates}</text>
+        <text x={COLUMN_X + COLUMN_W * (j + 0.5)} y={TOP - 0.25 * FONT} text-anchor="middle" font-style="italic"
+          >{#each [...gates] as ch, c (c)}<tspan fill={merged?.gates.includes(ch) ? MERGED : undefined} font-weight={merged?.gates.includes(ch) ? 'bold' : undefined}>{ch}</tspan>{/each}</text
+        >
       {/each}
       <!-- 細胞体の行の地 -->
       <rect x={STRIP_X - 26} y={rowY(SOMA)} width={W - STRIP_X + 26} height={ROW} fill={PALETTE.line} opacity="0.6" />
       <!-- 区画の列：円柱を横から見た長方形、幅は半径に比例 -->
       {#each Array.from({ length: 19 }, (_, k) => k) as k (k)}
-        <rect x={STRIP_X - halfWidth(k)} y={rowY(k) + 1.5} width={2 * halfWidth(k)} height={ROW - 3} fill="white" stroke={PALETTE.ink} stroke-width="1.5" />
+        <rect x={STRIP_X - halfWidth(k)} y={rowY(k) + 1.5} width={2 * halfWidth(k)} height={ROW - 3} fill={merged?.compartments.includes(k) ? MERGED : 'white'} stroke={PALETTE.ink} stroke-width="1.5" />
         {#each COLUMNS as column, j (column)}
           {#if DENSITY[j][k] > 0}
             <rect x={COLUMN_X + COLUMN_W * j + 4} y={rowY(k) + 3} width={Math.max((DENSITY[j][k] / 30) * BAR_FULL, 2)} height={ROW - 6} fill={PALETTE.green} />
