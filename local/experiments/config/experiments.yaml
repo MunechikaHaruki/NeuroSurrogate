@@ -18,6 +18,7 @@ currents:
   kistler(mean, sigma): { current_type: random&kistler, current_params: { duration: 2000, mean: $mean, seed: 0, sigma: $sigma, silence_duration: 10 }, dt: 0.01 }
   steady(duration, value): { current_type: lin&steady, current_params: { duration: $duration, silence_duration: 10, value: $value }, dt: 0.01 }
   quasi: { current_type: periodic&quasi, current_params: { amplitude: 5, duration: 520, mean: 5, period: 80, silence_duration: 10 }, dt: 0.01 }
+  quasi-at(mean, amplitude): { current_type: periodic&quasi, current_params: { amplitude: $amplitude, duration: 520, mean: $mean, period: 80, silence_duration: 10 }, dt: 0.01 }
   train(duration): { current_type: train, current_params: { duration: $duration }, dt: 0.01 }
   train9k: train(duration=9000)
   train1k: train(duration=1000)
@@ -149,7 +150,7 @@ experiments:
       cells: [1024]
       ncu: true
   results:
-    description: "スライドと修論が値を読む実験。試行錯誤の実験（kam-closure-ladder、kam-closure-break など）から切り離し、ここの値をそのまま載せる。条件を変えるのは、試行錯誤の実験で確かめて載せる値を替えると決めたときだけ。モデルは、区画の型ごとに KAM の前提を満たす組（soma は h+n+a+c、Na と DR を持つ 4 区画は h+n+c）の KAM と、それに補正（(ψ − V) を掛ける形で、係数は区画の組ごとに、その組の区画で学ぶ）を足した KAM + 補正。学習は学習電流を 19 区画の soma に入れた軌道。テストは 19 区画の Na と DR を持つ 5 区画を置き換え（Ca だけの区画と受動の区画は元のまま）、soma に Kistler 1997 の揺らぐ電流（平均を 15 μA/cm² にずらしたもの）と、Traub 1991 の図 8・9 の定常電流（soma へ 0.1・0.3・0.5 nA、樹状突起 c14 へ 1.5 nA を 2 s。区画の面積で μA/cm² に直したもの）を入れ、soma の単一区画にも揺らぐ電流と Kepler 1992 の図 8 の準周期の電流を入れる。物差しは soma の coincidence factor Γ と、発火の様式（波形）。"
+    description: "スライドと修論が値を読む実験。試行錯誤の実験（kam-closure-ladder、kam-closure-break など）から切り離し、ここの値をそのまま載せる。条件を変えるのは、試行錯誤の実験で確かめて載せる値を替えると決めたときだけ。モデルは、区画の型ごとに KAM の前提を満たす組（soma は h+n+a+c、Na と DR を持つ 4 区画は h+n+c）の KAM と、それに補正（(ψ − V) を掛ける形で、係数は区画の組ごとに、その組の区画で学ぶ）を足した KAM + 補正。学習は学習電流を 19 区画の soma に入れた軌道。テストは 19 区画の Na と DR を持つ 5 区画を置き換え（Ca だけの区画と受動の区画は元のまま）、soma に Kistler 1997 の揺らぐ電流（平均を 15 μA/cm² にずらしたもの）と、Traub 1991 の図 8・9 の定常電流（soma へ 0.1・0.3・0.5 nA、樹状突起 c14 へ 1.5 nA を 2 s。区画の面積で μA/cm² に直したもの）を入れ、19 区画には、Kepler 1992 の図 8 の準周期の電流も、単一区画で使った強さの 3 倍で入れる（区画をつなぐと電流が隣へ逃げるため）。soma の単一区画にも揺らぐ電流と準周期の電流を入れる。物差しは soma の coincidence factor Γ と、発火の様式（波形）。"
     models:
       - kam-cells
       - kam-closure-cells(anchor=true)
@@ -157,5 +158,6 @@ experiments:
       - traub19NaDR-kistler(mean=15,sigma=20)
       - traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)
       - traub19NaDRc14-steady(duration=2000,value=68.56)
+      - traub19NaDR-quasi-at(mean=15,amplitude=15)
       - traub1-kistler(mean=0,sigma=20)
       - traub1-quasi

@@ -1,5 +1,5 @@
 <!--
-  研究報告のスライド（../slide.svx）の結果の図。API（limits-by-current の h+n+c）から読んで、ビューアと同じ計算でスライド向けに描く。
+  研究報告のスライド（../slide.svx）の結果の図。API（実験 results の 19 区画、KAM と KAM + 補正）から読んで、ビューアと同じ計算でスライド向けに描く。
   name で図を選ぶ：vram（gpu-memory の並列数ごとの 1 細胞あたりの VRAM）、if（過分極から脱分極への切り替えと、定常電流の電流 1 点の膜電位と i-f カーブ）、
   tests（テスト電流の Kistler の揺らぐ電流と準周期の電流への応答）、net と closure（scratch-architecture の区画を増やした 2 つの形の応答と、張り付き・Γ・発火の数の表。closure は補正を足したモデルも並べる）、coef（学習した係数の表）、space（ゲート空間の 3D）、field（(V, z) 平面の dz/dt の左右）。
   図は小さい幅で描いて SVG ごと引き伸ばすので、文字もスライドの幅に合わせて大きくなる。
@@ -9,7 +9,7 @@
   import type { Snippet } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import type { BenchReply } from '../../../shared/api/bench.ts';
-  import type { InputsReply, SpikeTrain } from '../../../shared/api/inputs.ts';
+  import type { InputsReply } from '../../../shared/api/inputs.ts';
   import type { GateSpace, ModelReply, RhsField } from '../../../shared/api/model.ts';
   import { ask } from '../../lib/app/api.ts';
   import { lineChart, responseChart, stimulusChart } from '../../lib/draw/charts.ts';
@@ -26,37 +26,34 @@
   let { name, children, stacked = false }: { name: 'vram' | 'if' | 'tests' | 'net' | 'closure' | 'coef' | 'space' | 'field'; children?: Snippet; stacked?: boolean } = $props();
 
   /** 図にする実験とモデルと入力。 */
-  const EXPERIMENT = 'limits-by-current';
+  const EXPERIMENT = 'results';
   const MODEL = 'pca-sindy(net=traub19soma,teacher=train9k,grouping=h+n+c)';
-  const STEADY = 'traub1-steady(duration=300,value=0+2.5+5+7.5+10)';
-  /** 膜電位を重ねて見せる、定常電流の掃引の点の値 [μA/cm²]。 */
-  const SHOWN_CURRENT = 7.5;
+  const STEADY = 'traub19NaDR-steady(duration=300,value=0+7.5+15+22.5+30)';
   /** 列の名前 → スライドでの呼び名。 */
-  const LABELS: Record<string, string> = { 'kam(grouping=h+n+c)': 'KAM', 'pca-sindy(net=traub19soma,teacher=train9k,grouping=h+n+c)': 'PCA + SINDy' };
+  const LABELS: Record<string, string> = { 'kam-cells': 'KAM', 'kam-closure-cells(anchor=true)': 'KAM + 補正' };
 
-  /** 定常電流の膜電位を描く範囲 [ms]（1 発ごとのずれが見えればよい）。 */
-  const STEADY_WINDOW: [number, number] = [0, 100];
-  /** 定常電流のページに添える、Kepler 1992 の図5 の過分極から脱分極への切り替えと、描く範囲 [ms]。 */
-  const SWITCH = 'traub1-switch';
-  const SWITCH_WINDOW: [number, number] = [10, 45];
-  /** テスト電流：Kistler 1997 の揺らぐ電流（σ の掃引の点 KISTLER_SIGMA）と、Kepler 1992 の図8 の準周期の電流。 */
-  const KISTLER = 'traub1-kistler(mean=0,sigma=10+15+20)';
-  const KISTLER_SIGMA = 20;
-  const QUASI = 'traub1-quasi';
+  /** 細胞体へ 0.5 nA を 2 s 入れた系列（Traub 1991 の図 8・9 の条件）。最初のバーストの区間と、バーストのあとの単発の繰り返しの区間 [ms]。 */
+  const LONG = 'traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)';
+  const LONG_POINT = 2;
+  const BURST_WINDOW: [number, number] = [15, 80];
+  const PERIOD_WINDOW: [number, number] = [300, 700];
+  /** テスト電流：Kistler 1997 の揺らぐ電流（平均を 15 にずらしたもの）と、Kepler 1992 の図8 の準周期の電流（19 区画なので強さを 3 倍に）。 */
+  const KISTLER = 'traub19NaDR-kistler(mean=15,sigma=20)';
+  const QUASI = 'traub19NaDR-quasi-at(mean=15,amplitude=15)';
   /** 電流の図の上に添える式（研究コードの currents.py の定義どおり。準周期の式は原典に無く、図8 に似せて組んだもの）。 */
-  const KISTLER_FORMULA = String.raw`I(t_k) \overset{\text{iid}}{\sim} \mathcal{N}(0, \sigma^2),\ \sigma = 20,\ t_k = 2k\ \mathrm{ms}`;
-  const QUASI_FORMULA = String.raw`I(t) = 5 + \tfrac{5}{1.5}\left[\sin\tfrac{2\pi t}{80} + \tfrac{1}{2}\sin\tfrac{2\sqrt{2}\,\pi t}{80}\right]`;
+  const KISTLER_FORMULA = String.raw`I(t_k) \overset{\text{iid}}{\sim} \mathcal{N}(15, \sigma^2),\ \sigma = 20,\ t_k = 2k\ \mathrm{ms}`;
+  const QUASI_FORMULA = String.raw`I(t) = 15 + \tfrac{15}{1.5}\left[\sin\tfrac{2\pi t}{80} + \tfrac{1}{2}\sin\tfrac{2\sqrt{2}\,\pi t}{80}\right]`;
   /** 2000 ms の揺らぐ電流のうち、膜電位を描く範囲 [ms]（Γ は全区間の値）。 */
   const KISTLER_WINDOW: [number, number] = [0, 520];
   /** テスト電流のページで描く範囲 [ms]。初見で追える長さに絞る（Γ は全区間の値）。 */
-  const TESTS_WINDOW: [number, number] = [0, 200];
+  const TESTS_WINDOW: [number, number] = [80, 480];
 
   /** 区画を増やした図と補正の図で見せる、区画を増やした 2 つの形（入力、使った区画、置き換えた Na と DR を持つ 5 区画、呼び名）。
    * 電流はどちらも Kistler の揺らぐ電流（σ=20）の平均を 15 にずらしたもの（平均 0 では元のモデルがほとんど発火しない）を soma に入れる。補正と同じ入力なので、補正の実験から読む。 */
   const CLOSURE = 'scratch-architecture';
   const KISTLER_15 = 'kistler(mean=15,sigma=20)';
   /** その電流で走らせる長さ [ms]。張り付きは、この長さに対する割合で見せる。 */
-  const NET_DURATION = Number(/duration=(\d+)/.exec(KISTLER_15)![1]);
+  const NET_DURATION = 2000;
   const NA_DR = ['c05', 'c07', 'soma', 'c09', 'c11'];
   const NET_SHAPES = [
     { input: `traub7NaDR-${KISTLER_15}`, used: ['c05', 'c06', 'c07', 'soma', 'c09', 'c10', 'c11'], replaced: NA_DR, title: 'soma を挟む 7 区画' },
@@ -106,7 +103,8 @@
     const out = [];
     if (name === 'if') {
       out.push(ask('inputs', { experiment: EXPERIMENT, input: STEADY, models }));
-      out.push(ask('inputs', { experiment: EXPERIMENT, input: SWITCH, models, window: SWITCH_WINDOW }));
+      out.push(ask('inputs', { experiment: EXPERIMENT, input: LONG, models, window: BURST_WINDOW }));
+      out.push(ask('inputs', { experiment: EXPERIMENT, input: LONG, models, window: PERIOD_WINDOW }));
     } else if (name === 'tests') {
       out.push(ask('inputs', { experiment: EXPERIMENT, input: KISTLER, models, window: TESTS_WINDOW }));
       out.push(ask('inputs', { experiment: EXPERIMENT, input: QUASI, models, window: TESTS_WINDOW }));
@@ -167,20 +165,6 @@
     });
   }
 
-  /** 発火 1 本ごとの指標の表の行（元のモデルと列の順）。切り替えの入力 s の、脱分極へ切り替えてから最初の発火までの latency [ms] と、その山 [mV]（eFEL の peak_voltage）。 */
-  function spikeRows(s: InputsReply): { label: string; latency: number | null; peak: number | null }[] {
-    // 切り替えの時刻は、電流が初めて最大（脱分極の値）になった時刻
-    const current = s.points[0]!.current;
-    const high = Math.max(...current.map(p => p.y));
-    const onset = current.find(p => p.y >= high)?.x ?? 0;
-    const row = (label: string, train: SpikeTrain | undefined) => ({
-      label,
-      latency: train?.times[0] === undefined ? null : train.times[0] - onset,
-      peak: train?.features['peak_voltage']?.[0] ?? null,
-    });
-    return [row('元のモデル', s.spikes.original[0]), ...s.columns.map(c => row(c.model, s.spikes.columns[c.model]?.[0]))];
-  }
-
   /** 形 1 つの表の行（元のモデルと列の順）。張り付き [%]（−40 mV を越えたまま 5 ms より長く続いた時間の合計の、走らせた長さに対する割合）、Γ（元のモデルは無し）、発火の数。 */
   function netRows(r: InputsReply): { label: string; stuck: number; gamma: number | null; count: number }[] {
     const percent = (ms: number) => (100 * ms) / NET_DURATION;
@@ -193,7 +177,7 @@
     return rows;
   }
 
-  /** 掃引の点 SHOWN_CURRENT の、元のモデルと列の膜電位を重ねた線（元は実線、列は破線。色は i-f カーブと同じ順）。 */
+  /** 掃引の点 k の、元のモデルと列の膜電位を重ねた線（元は実線、列は破線。色は i-f カーブと同じ順）。 */
   /** headroom は縦軸の上に足す余白の、線の幅に対する割合（右上に凡例の箱を重ねるとき、線が箱の下に収まるように）。 */
   /** skip に名前のある線は描かない（色は labels の順のまま）。 */
   function voltageChart(size: Size, r: InputsReply, k: number, labels: string[], window?: [number, number], headroom = 0, skip: string[] = []): Element {
@@ -326,44 +310,29 @@
     <!-- 凡例は上に置かず、tests は図ごとの右上の箱、if と net と closure は表の名前に線の見本を付けて兼ねる（下に一文を置く場所を空ける） -->
     {#if name === 'if'}
       {@const r = inputs[0]}
-      {@const s = inputs[1]}
-      {@const k = r.input.values.indexOf(SHOWN_CURRENT)}
-      {@const rows = spikeRows(s)}
-      <!-- 左は切り替えの立ち上がり、右は定常電流の続く発火。左右とも同じ幅で描き、同じ縮尺にする -->
+      {@const burst = inputs[1]}
+      {@const period = inputs[2]}
+      <!-- 線の凡例（3 つの図で共通） -->
+      <div style="display: flex; gap: 2cqw; justify-content: center; font-size: 2.1cqw;">
+        {#each labels as label, i (label)}<span style="display: inline-flex; align-items: center; gap: 0.5cqw; white-space: nowrap;">{@render swatch(i)}{labelOf(label)}</span>{/each}
+      </div>
+      <!-- 左は細胞体へ 0.5 nA の最初のバースト、右上はそのあとの単発の繰り返し、右下は i-f カーブ -->
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3cqw; font-size: 2.1cqw; text-align: center; align-items: start;">
         <div>
-          <div {@attach fitted(size => currentChart(size, s, 0, SWITCH_WINDOW), 360, 65)}></div>
-          <div {@attach fitted(size => voltageChart(size, s, 0, labels, SWITCH_WINDOW), 360, 165)}></div>
-          最初の発火（cf. Kepler et al. 1992 fig 5）
-          <!-- 最初の発火の latency と山の高さ。列はモデルで、列の名前に線の見本を付けてこのページの凡例にする -->
-          <table style="margin: 0.6cqw auto 0; border-collapse: collapse; font-size: 0.85em; line-height: 1.3;">
-            <tbody>
-              <tr>
-                <th></th>
-                {#each rows as row, i (row.label)}<th style="padding: 0 0.6cqw; font-weight: normal; white-space: nowrap;">{@render swatch(i)} {labelOf(row.label)}</th>{/each}
-              </tr>
-              <tr>
-                <th style="padding: 0 0.8cqw; font-weight: normal; text-align: left;">latency (ms)</th>
-                {#each rows as row (row.label)}<td style="padding: 0 0.8cqw;">{row.latency === null ? '—' : row.latency.toFixed(1)}</td>{/each}
-              </tr>
-              <tr>
-                <th style="padding: 0 0.8cqw; font-weight: normal; text-align: left;">山の高さ (mV)</th>
-                {#each rows as row (row.label)}<td style="padding: 0 0.8cqw;">{row.peak === null ? '—' : row.peak.toFixed(1)}</td>{/each}
-              </tr>
-            </tbody>
-          </table>
+          <div {@attach fitted(size => voltageChart(size, burst, LONG_POINT, labels, BURST_WINDOW), 360, 205)}></div>
+          最初のバースト（細胞体へ 0.5 nA）
           <div style="text-align: left; font-size: 1.15em;">{@render children?.()}</div>
         </div>
         <div>
-          <div {@attach fitted(size => voltageChart(size, r, k, labels, STEADY_WINDOW), 360, 110)}></div>
-          定常電流の入力（{SHOWN_CURRENT} μA/cm²）
-          <div {@attach fitted(size => rateChart(size, r), 360, 140)}></div>
+          <div {@attach fitted(size => voltageChart(size, period, LONG_POINT, labels, PERIOD_WINDOW), 360, 100)}></div>
+          バーストのあとの単発の繰り返し（同じ電流）
+          <div {@attach fitted(size => rateChart(size, r), 360, 115)}></div>
           I-f カーブ
         </div>
       </div>
     {:else if name === 'tests'}
       {@const shown = [
-        { r: inputs[0], k: inputs[0].input.values.indexOf(KISTLER_SIGMA), window: TESTS_WINDOW, title: 'Kistler et al. 1997', formula: KISTLER_FORMULA },
+        { r: inputs[0], k: 0, window: TESTS_WINDOW, title: 'Kistler et al. 1997', formula: KISTLER_FORMULA },
         { r: inputs[1], k: 0, window: TESTS_WINDOW, title: 'cf. Kepler et al. 1992 fig 8', formula: QUASI_FORMULA },
       ]}
       <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2cqw; font-size: 2.1cqw; text-align: center; align-items: start;">
