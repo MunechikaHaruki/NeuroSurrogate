@@ -26,7 +26,7 @@ models:
   pca-sindy(net, teacher, grouping): { cell: Traub, form: hybrid, grouping: $grouping, compressor: pca, d: 1, rhs: sindy, rhs_params: { optimizer: { type: stlsq, threshold: 0.01, normalize_columns: false, alpha: 2.0 } }, fit: { net: $net, current: $teacher } }
   ae-sindy(net, teacher, grouping): { cell: Traub, form: hybrid, grouping: $grouping, compressor: ae, d: 1, rhs: sindy, compressor_params: { epochs: 1000, lr: 0.03 }, rhs_params: { optimizer: { type: stlsq, threshold: 0.01, normalize_columns: false, alpha: 2.0 } }, fit: { net: $net, current: $teacher } }
   galerkin(projection, net): { cell: Traub, form: hybrid, grouping: h+n+c, compressor: pca, d: 1, rhs: galerkin, rhs_params: { projection: $projection }, fit: { net: $net, current: train9k } }
-  kam-closure(anchor, net, teacher, grouping): { cell: Traub, form: hybrid, grouping: $grouping, compressor: kam, d: 1, rhs: closure, rhs_params: { projection: pca, anchor: $anchor, learn_compressor: false, lr: 0.0001, steps: 300, window_ms: 20, batch: 32, l1: 0, clip: 1 }, fit: { net: $net, current: $teacher } }
+  kam-closure(anchor, net, teacher, grouping): { cell: Traub, form: hybrid, grouping: $grouping, compressor: kam, d: 1, rhs: closure, rhs_params: { projection: pca, anchor: $anchor, learn_compressor: false, lr: 0.001, steps: 100, window_ms: 20, batch: 32, l1: 0, clip: 1 }, fit: { net: $net, current: $teacher } }
   kam-cells:
     - { model: kam(grouping=h+n+c), net: traub19NaDRdend }
     - { model: kam(grouping=h+n+a+c), net: traub19soma }
@@ -47,6 +47,10 @@ models:
     - model: kam-closure(anchor=$anchor,net=traub19NaDRdend,teacher=train9k,grouping=h+n+c)
     - model: kam-closure(anchor=$anchor,net=traub19soma,teacher=train9k,grouping=h+n+a+c)
     - model: kam-closure(anchor=$anchor,net=traub19Ca,teacher=train9k,grouping=r+c)
+  kam-closure-trial(net, grouping, lr, steps): { cell: Traub, form: hybrid, grouping: $grouping, compressor: kam, d: 1, rhs: closure, rhs_params: { projection: pca, anchor: true, learn_compressor: false, lr: $lr, steps: $steps, window_ms: 20, batch: 32, l1: 0, clip: 1 }, fit: { net: $net, current: train9k } }
+  kam-closure-cells-trial(lr, steps):
+    - model: kam-closure-trial(net=traub19NaDRdend,grouping=h+n+c,lr=$lr,steps=$steps)
+    - model: kam-closure-trial(net=traub19soma,grouping=h+n+a+c,lr=$lr,steps=$steps)
   closure(compressor, anchor, learn, net): { cell: Traub, form: hybrid, grouping: h+n+c, compressor: $compressor, d: 1, rhs: closure, rhs_params: { projection: pca, anchor: $anchor, learn_compressor: $learn, lr: 0.0001, steps: 300, window_ms: 20, batch: 32, l1: 0, clip: 1 }, fit: { net: $net, current: train9k } }
 experiments:
   kam-closure-ladder:
@@ -78,6 +82,17 @@ experiments:
       - traub19NaDRCa-steady(duration=2000,value=3.01+9.04+15.06)
       - traub19NaDRCac14-steady(duration=2000,value=68.56)
       - traub1-kistler(mean=0,sigma=20)
+      - traub1-quasi
+  closure-lr:
+    description: "KAM + 補正（区画の組ごと。soma は h+n+a+c、Na と DR を持つ 4 区画は h+n+c）の学習率を変えて比べる、試行錯誤の実験。補正の項は学習データの上の大きさでそろえてあるので、学習率は項によらず補正の変わる量を決める。試行を短くするため、学習の回数は results より少なくする。テストは results と同じ原著の条件と 19 区画の Kistler に、壊れていないかの確認として単一区画の準周期を足したもの。物差しは soma の coincidence factor Γ と発火の様式（波形）と、学習の窓の損失。"
+    models:
+      - kam-cells
+      - kam-closure-cells(anchor=true)
+      - kam-closure-cells-trial(lr=0.01,steps=100)
+    sim:
+      - traub19NaDR-kistler(mean=15,sigma=20)
+      - traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)
+      - traub19NaDRc14-steady(duration=2000,value=68.56)
       - traub1-quasi
   gpu-memory:
     description: "19 区画の Traub を、元のモデルと、Na と DR を持つ 5 区画を全部 h+n+c の KAM、または h+n+c の PCA と SINDy のサロゲートに置き換えたモデルで、細胞を並べて GPU で回す。1 スレッドが 1 区画を持ち、どのモデルも区画ごとに膜電位に効かない状態（その区画に無いチャネルのゲート）は持ち越さない。見るのは性能でなく ncu の値だけ（1 刻みに VRAM へ書く量、レジスタから溢れた量、カーネルのコードと定数の大きさ）なので、入力は短い定常電流 1 本で足りる。"

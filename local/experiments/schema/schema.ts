@@ -121,6 +121,13 @@ function yamlOf(fields: unknown): string {
 
 /** 宣言を解決済みの実験の並びにする（書いた順）。doc は宣言の YAML を読んだ二つの文書。
  * どの実験も呼ばないモデルの関数・電流の関数・ネットの鍵と、中身の同じモデルを二つの呼び出しで書いたものがあれば投げる。 */
+/** モデルの呼び出しが通る関数の名前。部品の並びのモデルなら、部品の呼び出しが通る関数も含める。 */
+function modelVia(name: string, fns: Fns): string[] {
+  const { via, value } = called(name, fns, '');
+  const parts = Array.isArray(value) ? (value as { model: string }[]).flatMap(p => modelVia(p.model, fns)) : [];
+  return [...via, ...parts];
+}
+
 export function plansOf(doc: unknown): Plan[] {
   const where = 'config/experiments.yaml';
   const [, body] = parsed(Document, where, doc);
@@ -135,7 +142,7 @@ export function plansOf(doc: unknown): Plan[] {
     if (same !== undefined && same !== m.name) throw new Error(`${where}：モデル ${m.name} と ${same} の中身が同じ（同じモデルは一つの呼び出しで）`);
     contents.set(content, m.name);
   }
-  const calledModels = new Set(all.flatMap(m => called(m.name, models, '').via));
+  const calledModels = new Set(all.flatMap(m => modelVia(m.name, models)));
   const idleModels = Object.keys(models).filter(f => !calledModels.has(f));
   if (idleModels.length > 0) throw new Error(`${where}：どの実験も呼ばないモデルの関数 ${idleModels.join(', ')}`);
   const series = plans.flatMap(p => Object.keys(p.series));

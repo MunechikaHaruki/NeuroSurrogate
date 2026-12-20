@@ -240,6 +240,9 @@ test('the declaration file lists whole experiments with a description in the wri
     ['b', 'd'],
     ['a', 'd'],
   ]);
+  // 部品の並びのモデルの中だけで呼ぶ関数も、呼ばれていると数える
+  const layered = { 'kam(grouping)': MODEL_TABLE['kam(grouping)'], cells: [{ model: 'kam(grouping=h+n)', net: 'traub1' }] };
+  expect(plansOf(doc({ e: { ...one, models: ['cells'] } }, layered)).map(p => p.id)).toEqual(['e']);
   const wrong = [
     doc({}),
     doc({ e: { models: ['kam(grouping=h+n)'], sim: [STEADY] } }),

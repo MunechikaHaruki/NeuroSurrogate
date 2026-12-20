@@ -655,6 +655,9 @@ def test_kam_closure_starts_from_kam() -> None:
     assert isinstance(compressor, KamCompressor) and isinstance(rhs, Closure)
     assert rhs.base == "kam" and rhs.components is None
     assert all(np.isfinite(v) for v in rhs.losses.values())
+    # 項は学習データの上の大きさで割ってそろえ、書き出す係数は元の項に掛かるもの
+    assert rhs.scale is not None and np.all(np.asarray(rhs.scale) > 0)
+    assert np.allclose(rhs.describe()["xi"], np.asarray(rhs.xi) / np.asarray(rhs.scale))
     node = s.config.train_node()
     z, v = jnp.asarray([-60.0]), jnp.asarray(-50.0)
     full = dict(zip(CELLS["Traub"].states, node.init[1:], strict=True))

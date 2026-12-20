@@ -44,7 +44,7 @@ from ..physics.simulate import (
     simulate,
     times,
 )
-from .closure import Closure, fit_closure
+from .closure import Closure, feature_scale, fit_closure
 from .compress import FITS, PCA, fill_fit_results
 from .sindy import Roles, SINDy, fit_sindy
 from .ude import fit_ude
@@ -354,6 +354,16 @@ def _fit_closure(
     positions = config.positions(group)
     raw = {i: gate_matrix(data, i)[:, positions] for i in target_ids}
     encoded = {i: np.asarray(compressor.encode(raw[i])) for i in target_ids}
+    # 補正の項を学習データの上の大きさで割ってそろえる (桁の違う項でも学習の 1 回の動きが同じ程度になる)
+    thin = slice(None, None, 10)
+    base = replace_dc(
+        base,
+        scale=feature_scale(
+            base,
+            np.concatenate([encoded[i][thin] for i in target_ids]),
+            np.concatenate([potential(data, i)[thin] for i in target_ids]),
+        ),
+    )
     states = np.stack(
         [
             encoded[int(c)][:, latent[v]]

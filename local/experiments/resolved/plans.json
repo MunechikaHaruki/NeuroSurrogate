@@ -86,8 +86,8 @@
                   "projection": "pca",
                   "anchor": true,
                   "learn_compressor": false,
-                  "lr": 0.0001,
-                  "steps": 300,
+                  "lr": 0.001,
+                  "steps": 100,
                   "window_ms": 20,
                   "batch": 32,
                   "l1": 0,
@@ -183,8 +183,8 @@
                   "projection": "pca",
                   "anchor": true,
                   "learn_compressor": false,
-                  "lr": 0.0001,
-                  "steps": 300,
+                  "lr": 0.001,
+                  "steps": 100,
                   "window_ms": 20,
                   "batch": 32,
                   "l1": 0,
@@ -305,8 +305,8 @@
                   "projection": "pca",
                   "anchor": true,
                   "learn_compressor": false,
-                  "lr": 0.0001,
-                  "steps": 300,
+                  "lr": 0.001,
+                  "steps": 100,
                   "window_ms": 20,
                   "batch": 32,
                   "l1": 0,
@@ -351,8 +351,8 @@
                   "projection": "pca",
                   "anchor": true,
                   "learn_compressor": false,
-                  "lr": 0.0001,
-                  "steps": 300,
+                  "lr": 0.001,
+                  "steps": 100,
                   "window_ms": 20,
                   "batch": 32,
                   "l1": 0,
@@ -775,8 +775,8 @@
                   "projection": "pca",
                   "anchor": true,
                   "learn_compressor": false,
-                  "lr": 0.0001,
-                  "steps": 300,
+                  "lr": 0.001,
+                  "steps": 100,
                   "window_ms": 20,
                   "batch": 32,
                   "l1": 0,
@@ -821,8 +821,8 @@
                   "projection": "pca",
                   "anchor": true,
                   "learn_compressor": false,
-                  "lr": 0.0001,
-                  "steps": 300,
+                  "lr": 0.001,
+                  "steps": 100,
                   "window_ms": 20,
                   "batch": 32,
                   "l1": 0,
@@ -961,8 +961,8 @@
                   "projection": "pca",
                   "anchor": true,
                   "learn_compressor": false,
-                  "lr": 0.0001,
-                  "steps": 300,
+                  "lr": 0.001,
+                  "steps": 100,
                   "window_ms": 20,
                   "batch": 32,
                   "l1": 0,
@@ -1007,8 +1007,8 @@
                   "projection": "pca",
                   "anchor": true,
                   "learn_compressor": false,
-                  "lr": 0.0001,
-                  "steps": 300,
+                  "lr": 0.001,
+                  "steps": 100,
                   "window_ms": 20,
                   "batch": 32,
                   "l1": 0,
@@ -1048,8 +1048,8 @@
                   "projection": "pca",
                   "anchor": true,
                   "learn_compressor": false,
-                  "lr": 0.0001,
-                  "steps": 300,
+                  "lr": 0.001,
+                  "steps": 100,
                   "window_ms": 20,
                   "batch": 32,
                   "l1": 0,
@@ -1200,8 +1200,8 @@
                   "projection": "pca",
                   "anchor": true,
                   "learn_compressor": false,
-                  "lr": 0.0001,
-                  "steps": 300,
+                  "lr": 0.001,
+                  "steps": 100,
                   "window_ms": 20,
                   "batch": 32,
                   "l1": 0,
@@ -1246,8 +1246,8 @@
                   "projection": "pca",
                   "anchor": true,
                   "learn_compressor": false,
-                  "lr": 0.0001,
-                  "steps": 300,
+                  "lr": 0.001,
+                  "steps": 100,
                   "window_ms": 20,
                   "batch": 32,
                   "l1": 0,
@@ -1287,8 +1287,8 @@
                   "projection": "pca",
                   "anchor": true,
                   "learn_compressor": false,
-                  "lr": 0.0001,
-                  "steps": 300,
+                  "lr": 0.001,
+                  "steps": 100,
                   "window_ms": 20,
                   "batch": 32,
                   "l1": 0,
@@ -1648,6 +1648,478 @@
       ],
       "benches": [],
       "declared": "models: [kam-cells, kam-closure-cells(anchor=true), kam-cells-bs, kam-closure-cells-bs(anchor=true), kam-cells-rc, kam-closure-cells-rc(anchor=true)]\nsim:\n  - traub19NaDRCa-kistler(mean=15,sigma=20)\n  - traub19NaDRCa-steady(duration=2000,value=3.01+9.04+15.06)\n  - traub19NaDRCac14-steady(duration=2000,value=68.56)\n  - traub1-kistler(mean=0,sigma=20)\n  - traub1-quasi\n"
+    },
+    {
+      "id": "closure-lr",
+      "description": "KAM + 補正（区画の組ごと。soma は h+n+a+c、Na と DR を持つ 4 区画は h+n+c）の学習率を変えて比べる、試行錯誤の実験。補正の項は学習データの上の大きさでそろえてあるので、学習率は項によらず補正の変わる量を決める。試行を短くするため、学習の回数は results より少なくする。テストは results と同じ原著の条件と 19 区画の Kistler に、壊れていないかの確認として単一区画の準周期を足したもの。物差しは soma の coincidence factor Γ と発火の様式（波形）と、学習の窓の損失。",
+      "groupings": [
+        "c05・c07・c09・c11 h+n+c／soma h+n+a+c"
+      ],
+      "methods": [
+        "kam-cells",
+        "kam-closure-cells(anchor=true)",
+        "kam-closure-cells-trial(lr=0.01,steps=100)"
+      ],
+      "models": [
+        {
+          "name": "kam-cells",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": null,
+            "groups": [
+              {
+                "gates": [
+                  "H",
+                  "N",
+                  "C"
+                ],
+                "compressor": "kam",
+                "d": 1,
+                "rhs": "kam",
+                "compressor_params": {},
+                "rhs_params": {},
+                "comps": [
+                  "c05",
+                  "c07",
+                  "c09",
+                  "c11"
+                ]
+              },
+              {
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C"
+                ],
+                "compressor": "kam",
+                "d": 1,
+                "rhs": "kam",
+                "compressor_params": {},
+                "rhs_params": {},
+                "comps": [
+                  "soma"
+                ]
+              }
+            ],
+            "train_comps": null
+          },
+          "method": "kam-cells",
+          "grouping": "c05・c07・c09・c11 h+n+c／soma h+n+a+c",
+          "fit": null,
+          "nets": [
+            "traub19NaDRdend",
+            "traub19soma"
+          ]
+        },
+        {
+          "name": "kam-closure-cells(anchor=true)",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "current_type": "train",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 9000
+              },
+              "stim": "soma"
+            },
+            "groups": [
+              {
+                "gates": [
+                  "H",
+                  "N",
+                  "C"
+                ],
+                "compressor": "kam",
+                "d": 1,
+                "rhs": "closure",
+                "compressor_params": {},
+                "rhs_params": {
+                  "library_specs": [
+                    {
+                      "type": "traub_gate_forward"
+                    },
+                    {
+                      "type": "traub_gate_backward"
+                    },
+                    {
+                      "type": "traub_gate_forward_product"
+                    },
+                    {
+                      "type": "traub_gate_backward_product"
+                    },
+                    {
+                      "type": "basis"
+                    }
+                  ],
+                  "projection": "pca",
+                  "anchor": true,
+                  "learn_compressor": false,
+                  "lr": 0.001,
+                  "steps": 100,
+                  "window_ms": 20,
+                  "batch": 32,
+                  "l1": 0,
+                  "clip": 1
+                },
+                "comps": [
+                  "c05",
+                  "c07",
+                  "c09",
+                  "c11"
+                ]
+              },
+              {
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C"
+                ],
+                "compressor": "kam",
+                "d": 1,
+                "rhs": "closure",
+                "compressor_params": {},
+                "rhs_params": {
+                  "library_specs": [
+                    {
+                      "type": "traub_gate_forward"
+                    },
+                    {
+                      "type": "traub_gate_backward"
+                    },
+                    {
+                      "type": "traub_gate_forward_product"
+                    },
+                    {
+                      "type": "traub_gate_backward_product"
+                    },
+                    {
+                      "type": "basis"
+                    }
+                  ],
+                  "projection": "pca",
+                  "anchor": true,
+                  "learn_compressor": false,
+                  "lr": 0.001,
+                  "steps": 100,
+                  "window_ms": 20,
+                  "batch": 32,
+                  "l1": 0,
+                  "clip": 1
+                },
+                "comps": [
+                  "soma"
+                ]
+              }
+            ],
+            "train_comps": [
+              "c05",
+              "c07",
+              "c09",
+              "c11",
+              "soma"
+            ]
+          },
+          "method": "kam-closure-cells(anchor=true)",
+          "grouping": "c05・c07・c09・c11 h+n+c／soma h+n+a+c",
+          "fit": "traub19NaDRdend-train9k",
+          "nets": [
+            "traub19NaDRdend",
+            "traub19soma"
+          ]
+        },
+        {
+          "name": "kam-closure-cells-trial(lr=0.01,steps=100)",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "current_type": "train",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 9000
+              },
+              "stim": "soma"
+            },
+            "groups": [
+              {
+                "gates": [
+                  "H",
+                  "N",
+                  "C"
+                ],
+                "compressor": "kam",
+                "d": 1,
+                "rhs": "closure",
+                "compressor_params": {},
+                "rhs_params": {
+                  "library_specs": [
+                    {
+                      "type": "traub_gate_forward"
+                    },
+                    {
+                      "type": "traub_gate_backward"
+                    },
+                    {
+                      "type": "traub_gate_forward_product"
+                    },
+                    {
+                      "type": "traub_gate_backward_product"
+                    },
+                    {
+                      "type": "basis"
+                    }
+                  ],
+                  "projection": "pca",
+                  "anchor": true,
+                  "learn_compressor": false,
+                  "lr": 0.01,
+                  "steps": 100,
+                  "window_ms": 20,
+                  "batch": 32,
+                  "l1": 0,
+                  "clip": 1
+                },
+                "comps": [
+                  "c05",
+                  "c07",
+                  "c09",
+                  "c11"
+                ]
+              },
+              {
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C"
+                ],
+                "compressor": "kam",
+                "d": 1,
+                "rhs": "closure",
+                "compressor_params": {},
+                "rhs_params": {
+                  "library_specs": [
+                    {
+                      "type": "traub_gate_forward"
+                    },
+                    {
+                      "type": "traub_gate_backward"
+                    },
+                    {
+                      "type": "traub_gate_forward_product"
+                    },
+                    {
+                      "type": "traub_gate_backward_product"
+                    },
+                    {
+                      "type": "basis"
+                    }
+                  ],
+                  "projection": "pca",
+                  "anchor": true,
+                  "learn_compressor": false,
+                  "lr": 0.01,
+                  "steps": 100,
+                  "window_ms": 20,
+                  "batch": 32,
+                  "l1": 0,
+                  "clip": 1
+                },
+                "comps": [
+                  "soma"
+                ]
+              }
+            ],
+            "train_comps": [
+              "c05",
+              "c07",
+              "c09",
+              "c11",
+              "soma"
+            ]
+          },
+          "method": "kam-closure-cells-trial(lr=0.01,steps=100)",
+          "grouping": "c05・c07・c09・c11 h+n+c／soma h+n+a+c",
+          "fit": "traub19NaDRdend-train9k",
+          "nets": [
+            "traub19NaDRdend",
+            "traub19soma"
+          ]
+        }
+      ],
+      "series": {
+        "fit.traub19NaDRdend-train9k": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "train",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 9000
+            },
+            "stim": "soma"
+          },
+          "sweep": null,
+          "replace_targets": [
+            "c05",
+            "c07",
+            "c09",
+            "c11",
+            "soma"
+          ]
+        },
+        "traub19NaDR-kistler(mean=15,sigma=20)": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "random&kistler",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "mean": 15,
+              "seed": 0,
+              "sigma": 20,
+              "silence_duration": 10
+            },
+            "stim": "soma"
+          },
+          "sweep": null,
+          "replace_targets": [
+            "c05",
+            "c07",
+            "soma",
+            "c09",
+            "c11"
+          ]
+        },
+        "traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "lin&steady",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "silence_duration": 10
+            },
+            "stim": "soma"
+          },
+          "sweep": {
+            "param": "value",
+            "values": [
+              3.01,
+              9.04,
+              15.06
+            ]
+          },
+          "replace_targets": [
+            "c05",
+            "c07",
+            "soma",
+            "c09",
+            "c11"
+          ]
+        },
+        "traub19NaDRc14-steady(duration=2000,value=68.56)": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "lin&steady",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "silence_duration": 10,
+              "value": 68.56
+            },
+            "stim": "c14"
+          },
+          "sweep": null,
+          "replace_targets": [
+            "c05",
+            "c07",
+            "soma",
+            "c09",
+            "c11"
+          ]
+        },
+        "traub1-quasi": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "periodic&quasi",
+            "dt": 0.01,
+            "current_params": {
+              "amplitude": 5,
+              "duration": 520,
+              "mean": 5,
+              "period": 80,
+              "silence_duration": 10
+            },
+            "stim": "soma",
+            "comps": [
+              "soma"
+            ]
+          },
+          "sweep": null,
+          "replace_targets": [
+            "soma"
+          ]
+        }
+      },
+      "pairs": [
+        {
+          "model": "kam-cells",
+          "series": "traub19NaDR-kistler(mean=15,sigma=20)"
+        },
+        {
+          "model": "kam-cells",
+          "series": "traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)"
+        },
+        {
+          "model": "kam-cells",
+          "series": "traub19NaDRc14-steady(duration=2000,value=68.56)"
+        },
+        {
+          "model": "kam-cells",
+          "series": "traub1-quasi"
+        },
+        {
+          "model": "kam-closure-cells(anchor=true)",
+          "series": "traub19NaDR-kistler(mean=15,sigma=20)"
+        },
+        {
+          "model": "kam-closure-cells(anchor=true)",
+          "series": "traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)"
+        },
+        {
+          "model": "kam-closure-cells(anchor=true)",
+          "series": "traub19NaDRc14-steady(duration=2000,value=68.56)"
+        },
+        {
+          "model": "kam-closure-cells(anchor=true)",
+          "series": "traub1-quasi"
+        },
+        {
+          "model": "kam-closure-cells-trial(lr=0.01,steps=100)",
+          "series": "traub19NaDR-kistler(mean=15,sigma=20)"
+        },
+        {
+          "model": "kam-closure-cells-trial(lr=0.01,steps=100)",
+          "series": "traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)"
+        },
+        {
+          "model": "kam-closure-cells-trial(lr=0.01,steps=100)",
+          "series": "traub19NaDRc14-steady(duration=2000,value=68.56)"
+        },
+        {
+          "model": "kam-closure-cells-trial(lr=0.01,steps=100)",
+          "series": "traub1-quasi"
+        }
+      ],
+      "benches": [],
+      "declared": "models:\n  - kam-cells\n  - kam-closure-cells(anchor=true)\n  - kam-closure-cells-trial(lr=0.01,steps=100)\nsim:\n  - traub19NaDR-kistler(mean=15,sigma=20)\n  - traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)\n  - traub19NaDRc14-steady(duration=2000,value=68.56)\n  - traub1-quasi\n"
     },
     {
       "id": "gpu-memory",
@@ -2548,8 +3020,8 @@
                   "projection": "pca",
                   "anchor": false,
                   "learn_compressor": false,
-                  "lr": 0.0001,
-                  "steps": 300,
+                  "lr": 0.001,
+                  "steps": 100,
                   "window_ms": 20,
                   "batch": 32,
                   "l1": 0,
@@ -2627,8 +3099,8 @@
                   "projection": "pca",
                   "anchor": false,
                   "learn_compressor": false,
-                  "lr": 0.0001,
-                  "steps": 300,
+                  "lr": 0.001,
+                  "steps": 100,
                   "window_ms": 20,
                   "batch": 32,
                   "l1": 0,
@@ -2697,8 +3169,8 @@
                   "projection": "pca",
                   "anchor": true,
                   "learn_compressor": false,
-                  "lr": 0.0001,
-                  "steps": 300,
+                  "lr": 0.001,
+                  "steps": 100,
                   "window_ms": 20,
                   "batch": 32,
                   "l1": 0,
@@ -2776,8 +3248,8 @@
                   "projection": "pca",
                   "anchor": true,
                   "learn_compressor": false,
-                  "lr": 0.0001,
-                  "steps": 300,
+                  "lr": 0.001,
+                  "steps": 100,
                   "window_ms": 20,
                   "batch": 32,
                   "l1": 0,
@@ -3947,8 +4419,8 @@
                   "projection": "pca",
                   "anchor": true,
                   "learn_compressor": false,
-                  "lr": 0.0001,
-                  "steps": 300,
+                  "lr": 0.001,
+                  "steps": 100,
                   "window_ms": 20,
                   "batch": 32,
                   "l1": 0,
@@ -3993,8 +4465,8 @@
                   "projection": "pca",
                   "anchor": true,
                   "learn_compressor": false,
-                  "lr": 0.0001,
-                  "steps": 300,
+                  "lr": 0.001,
+                  "steps": 100,
                   "window_ms": 20,
                   "batch": 32,
                   "l1": 0,

@@ -93,7 +93,7 @@
     </Card>
   {/if}
   {#if closure.history.length > 0}
-    <Card kicker="補正" title="補正の学習の損失" subtitle="学習の 1 回ごとに選んだ窓の、膜電位の損失（元の膜電位の分散で割ったもの）">
+    <Card kicker="補正" title="補正の学習の損失" subtitle="学習の前に決めた同じ窓で、何回かごとに測った膜電位の損失（元の膜電位の分散で割ったもの）">
       <div style:--plot-height="200" {@attach plot(size => lossChart(size, closure.history, closure.losses))}></div>
     </Card>
   {/if}

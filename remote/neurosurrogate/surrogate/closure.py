@@ -31,6 +31,9 @@ from .sindy import SINDy
 
 _logger = logging.getLogger(__name__)
 
+PROBE_WINDOWS = 64  # 学習の途中の損失を測る、決まった窓の本数
+PROBE_EVERY = 10  # それを測る間隔 (学習の回数)
+
 
 @dataclass
 class Closure:
@@ -38,6 +41,9 @@ class Closure:
     correction は補正 (Ξ と項)。correction が None なら土台の項だけ。
 
     xi は学習の途中では JAX の値 (追跡される係数) を受け、学習の後は numpy で持つ。
+    scale は項ごとの大きさ (学習データの上の二乗平均。(ψ − V) を掛けるならそれも込み) で、
+    xi は項をこれで割ったものに掛かる (項の桁をそろえ、学習の 1 回の動きをどの項でも同じ程度に
+    する)。None なら割らない。describe は元の項に掛かる係数 xi / scale を書く。
     """
 
     cell: str
@@ -46,10 +52,11 @@ class Closure:
     correction: SINDy | None
     xi: Any
     losses: dict = field(default_factory=dict)
-    history: list = field(default_factory=list)  # 学習の 1 回ごとの、選んだ窓の膜電位の損失
+    history: list = field(default_factory=list)  # [学習の回数, 決まった窓の膜電位の損失] の並び
     projection: str = "pca"
     base: str = "galerkin"
     anchor: bool = False
+    scale: Any = None
 
     def with_xi(self, xi: Any) -> "Closure":
         return replace(self, xi=xi)
@@ -84,12 +91,17 @@ class Closure:
 
         if correction is None:
             return galerkin
-        theta, xi = correction.theta(), jnp.asarray(self.xi)
+        theta, xi = correction.theta(), self.effective()
         if self.anchor:
             return lambda z, v, s, p: galerkin(z, v, s, p) + (z[0] - v) * (
                 xi @ theta(*z, v)
             )
         return lambda z, v, s, p: galerkin(z, v, s, p) + xi @ theta(*z, v)
+
+    def effective(self) -> Any:
+        """元の項に掛かる係数 (xi を項の大きさで割ったもの)。"""
+        xi = jnp.asarray(self.xi)
+        return xi if self.scale is None else xi / jnp.asarray(self.scale)
 
     def describe(self) -> dict[str, Any]:
         shown: dict[str, Any] = {} if self.projection == "pca" else {"projection": self.projection}
@@ -99,7 +111,7 @@ class Closure:
             shown["anchor"] = True
         if self.correction is None:
             return {"kind": "galerkin", **shown}
-        own = {**self.correction.describe(), "xi": np.asarray(self.xi).tolist()}
+        own = {**self.correction.describe(), "xi": np.asarray(self.effective()).tolist()}
         return {**own, "kind": "closure", "losses": self.losses, "history": self.history, **shown}
 
     def opcost(self) -> OpCost:
@@ -123,6 +135,20 @@ class Closure:
         return galerkin + correction.opcost() + anchor
 
 
+def feature_scale(closure: Closure, z: np.ndarray, v: np.ndarray) -> np.ndarray:
+    """補正の項ごとの大きさ (z (点 × 潜在)・v (点) の上の二乗平均の平方根)。anchor なら (ψ − V) を
+    掛けた項の大きさ。0 の項は 1 にする。"""
+    assert closure.correction is not None
+    theta = closure.correction.theta()
+    values = np.asarray(
+        jax.vmap(lambda zz, vv: theta(*zz, vv))(jnp.asarray(z), jnp.asarray(v))
+    )
+    if closure.anchor:
+        values = values * (z[:, 0] - v)[:, None]
+    rms = np.sqrt(np.mean(values**2, axis=0))
+    return np.where(rms > 0, rms, 1.0)
+
+
 def fit_closure(
     init: dict[str, Any],
     voltages: Callable[[Any, Any, Any], jnp.ndarray],
@@ -135,13 +161,15 @@ def fit_closure(
     batch: int,
     l1: float,
     clip: float,
-) -> tuple[dict[str, np.ndarray], dict[str, float], list[float]]:
+) -> tuple[dict[str, np.ndarray], dict[str, float], list[list[float]]]:
     """係数の木 init (補正の xi と、学ぶならほかの係数) を、窓ごとの膜電位の二乗誤差で決める。
 
     voltages(係数の木, 窓の頭, 窓の注入電流) は置き換えたネットを走らせた、置き換えた
     区画の膜電位 (時刻 × 区画)。starts (窓が先頭の軸の木)・currents・targets は窓ごとの
     頭・注入電流・元のモデルの膜電位。損失は元の膜電位の分散で割り、xi に L1 の罰則を足す。
-    返すのは学んだ係数の木と、学習の前後の窓の損失と、1 回ごとの選んだ窓の損失 (罰則を除く)。
+    返すのは学んだ係数の木と、学習の前後の全部の窓の損失と、学習の途中の損失の記録。記録は
+    学習の前に決めた PROBE_WINDOWS 本の窓 (全体に等間隔) で PROBE_EVERY 回ごとに測った損失で
+    ([回数, 損失] の並び。0 回目 = 学習の前と、最後の回を含む。罰則を除く)、点どうしで同じ窓を比べる。
     """
     n_windows = len(currents)
     if n_windows == 0:
@@ -168,19 +196,23 @@ def fit_closure(
         return optax.apply_updates(params, updates), opt_state, loss, fit
 
     every = jnp.arange(n_windows)
+    count = min(PROBE_WINDOWS, n_windows)
+    probe = jnp.asarray(np.linspace(0, n_windows - 1, count).round().astype(int))
+    probe_fit = jax.jit(lambda params: loss_fn(params, probe)[1])
     params = jax.tree.map(jnp.asarray, init)
     start_fit = float(jax.jit(loss_fn)(params, every)[1])
     opt_state = optimizer.init(params)
     key = jax.random.PRNGKey(0)
-    history = []
+    history = [[0, float(probe_fit(params))]]
     for k in range(steps):
         key, sub = jax.random.split(key)
         params, opt_state, loss, fit = step(params, opt_state, sub)
-        history.append(fit)
+        if (k + 1) % PROBE_EVERY == 0 or k + 1 == steps:
+            history.append([k + 1, float(probe_fit(params))])
         if (k + 1) % 50 == 0:
             _logger.info(f"[closure] step {k + 1}/{steps}  loss={float(loss):.6f}")
     end_fit = float(jax.jit(loss_fn)(params, every)[1])
     if not np.isfinite(end_fit):
         raise ValueError("補正の学習が発散した (lr か窓を小さくする)")
     learned = {k: np.asarray(v) for k, v in params.items()}
-    return learned, {"galerkin": start_fit, "closure": end_fit}, [float(f) for f in history]
+    return learned, {"galerkin": start_fit, "closure": end_fit}, history

@@ -21,26 +21,23 @@
   import { summaryValue } from '../../../lib/draw/text.ts';
   import { equationTex, gateDomain, gridEdges, pcaTex, levelsOn, spaceOn, WIDTHS, windowOf, arcTicks, flatRows, symmetricLimit } from '../../../lib/draw/learned.ts';
 
-  /** 損失の推移の移動平均の幅（学習の回数）。 */
-  const LOSS_SMOOTH = 25;
-  /** 補正の学習の損失の推移。横は学習の回数、縦は膜電位の損失。1 回ごとの選んだ窓の値（細い灰色）に、直前 LOSS_SMOOTH 回の平均と、全部の窓での学習の前と後の値（破線）を重ねる。 */
-  export function lossChart(size: Size, history: number[], losses: Record<string, number | null> = {}): Element {
-    const smooth = history.map((_, i) => {
-      const from = Math.max(0, i - LOSS_SMOOTH + 1);
-      const part = history.slice(from, i + 1);
-      return { x: i + 1, y: part.reduce((a, b) => a + b, 0) / part.length };
-    });
+  /** 補正の学習の損失の推移。横は学習の回数（0 は学習の前）、縦は膜電位の損失。実線は学習の前に決めた同じ窓で何回かごとに測った損失、
+   * 測った点に丸を打つ。破線は全部の窓での学習の前と後の損失。 */
+  export function lossChart(size: Size, history: [number, number][], losses: Record<string, number | null> = {}): Element {
+    const last = Math.max(1, history.at(-1)?.[0] ?? 1);
     const ends = [
       { label: '全部の窓（学習の前）', value: losses.galerkin },
       { label: '全部の窓（学習の後）', value: losses.closure },
     ].flatMap(e => (typeof e.value === 'number' ? [{ label: e.label, value: e.value }] : []));
     return lineChart(size, {
       traces: [
-        { label: '1 回ごと（選んだ 32 本の窓）', points: history.map((y, i) => ({ x: i + 1, y })), color: PALETTE.neutral },
-        { label: `直前 ${LOSS_SMOOTH} 回の平均`, points: smooth, color: SERIES[0] },
-        ...ends.map((e, k) => ({ label: `${e.label} ${e.value.toFixed(3)}`, points: [{ x: 1, y: e.value }, { x: Math.max(2, history.length), y: e.value }], color: SERIES[k + 1], dashed: true })),
+        { label: '決まった窓', points: history.map(([x, y]) => ({ x, y })), color: SERIES[0] },
+        { label: '決まった窓', points: history.map(([x, y]) => ({ x, y })), color: SERIES[0], dots: true },
+        ...ends.map((e, k) => ({ label: `${e.label} ${e.value.toFixed(3)}`, points: [{ x: 0, y: e.value }, { x: last, y: e.value }], color: SERIES[k + 1], dashed: true })),
       ],
-      xDomain: [1, Math.max(2, history.length)],
+      xDomain: [0, last],
+      // 縦軸は 0 から（丸が下端で切れないよう、上も少し空ける）
+      yDomain: [0, 1.1 * Math.max(...history.map(([, y]) => y), ...ends.map(e => e.value), 1e-9)],
       xLabel: '学習の回数',
       yLabel: '窓の膜電位の損失',
     });
@@ -377,7 +374,7 @@
     {#if rhs.kind === 'closure'}
       <p class="note !my-0">{rhs.base === 'kam' ? 'KAM の右辺' : 'Galerkin の項（z から戻したゲートを元の式で動かし、PCA の向きへ射影したもの）'}に、下の係数の補正を足す。窓ごとの膜電位の損失：補正なし {rhs.losses.galerkin?.toFixed(4)} → 補正後 {rhs.losses.closure?.toFixed(4)}。</p>
       {#if rhs.history.length > 0}
-        <Card kicker="右辺" title="補正の学習の損失" subtitle="学習の 1 回ごとに選んだ窓の、膜電位の損失（元の膜電位の分散で割ったもの）">
+        <Card kicker="右辺" title="補正の学習の損失" subtitle="学習の前に決めた同じ窓で、何回かごとに測った膜電位の損失（元の膜電位の分散で割ったもの）">
           <div style:--plot-height="200" {@attach plot(size => lossChart(size, rhs.history, rhs.losses))}></div>
         </Card>
       {/if}
