@@ -14,7 +14,7 @@
   import { ask } from '../../lib/app/api.ts';
   import { lineChart, responseChart, stimulusChart } from '../../lib/draw/charts.ts';
   import { PALETTE, SERIES } from '../../lib/draw/palette.ts';
-  import { axis, PLOT_BASE, type Size } from '../../lib/draw/plot.ts';
+  import { axis, fitted, PLOT_BASE, type Size } from '../../lib/draw/plot.ts';
   import { math } from '../../lib/draw/tex.ts';
   import { summaryValue } from '../../lib/draw/text.ts';
   import { rateCurves } from '../../lib/draw/rate.ts';
@@ -142,27 +142,6 @@
     const first = terms.slice(0, half).join(' ');
     const second = terms.slice(half).join(' ');
     return String.raw`\begin{aligned}\frac{dz}{dt} &= ${first} \\ &\quad ${second} + \cdots\end{aligned}`;
-  }
-
-  /** 図を幅 width・高さ height で描き、SVG を引き伸ばして置く（文字も同じ比で大きくなる）。 */
-  function fitted(make: (size: Size) => Element, width: number, height: number): Attachment<HTMLElement> {
-    return node => {
-      const element = make({ width, height });
-      const svgs = element.tagName.toLowerCase() === 'svg' ? [element] : [...element.querySelectorAll(':scope > svg')];
-      for (const svg of svgs) {
-        const w = Number(svg.getAttribute('width'));
-        const h = Number(svg.getAttribute('height'));
-        svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-        svg.removeAttribute('width');
-        svg.removeAttribute('height');
-        const style = (svg as SVGElement).style;
-        style.width = `${(w / width) * 100}%`;
-        style.height = 'auto';
-        style.maxWidth = 'none';
-        style.display = 'block';
-      }
-      node.replaceChildren(element);
-    };
   }
 
   /** i-f カーブの線。元のモデルは実線、ほかは破線で、点も打つ。 */

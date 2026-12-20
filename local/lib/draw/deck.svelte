@@ -534,6 +534,10 @@
     font-weight: 400;
     color: var(--deck-accent);
   }
+  /* 数式の中の和文も本文と同じゴシックにする（KaTeX の \text は既定で明朝に落ちる） */
+  .deck-stage :global(.slide-body .katex .text) {
+    font-family: KaTeX_Main, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  }
   .deck-stage :global(.slide-body h3) {
     margin: 0;
     font-size: 2.5cqw;

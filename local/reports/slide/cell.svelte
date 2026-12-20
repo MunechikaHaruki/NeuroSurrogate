@@ -39,10 +39,10 @@
   const total = $derived(boxes[boxes.length - 1].x + boxes[boxes.length - 1].width);
 </script>
 
-<svg viewBox={`-1 -9 ${total + 2} 35`} style="width: 100%; height: auto; display: block;">
+<svg viewBox={`-1 -9 ${total + 2} 36`} style="width: 100%; height: auto; display: block;">
   <line x1="0" y1="0" x2={total} y2="0" stroke={PALETTE.line} stroke-width="1" />
   {#each boxes as box (box.name)}
     <rect x={box.x} y={-box.height / 2} width={box.width} height={box.height} rx="2" fill={box.isReplaced ? PALETTE.green : 'white'} stroke={box.isUsed ? PALETTE.ink : PALETTE.neutral} stroke-width={box.isUsed ? 1 : 0.6} stroke-dasharray={box.isUsed ? undefined : '2 1.5'} />
   {/each}
-  <text x={boxes[SOMA].x + SOMA_WIDTH / 2} y="22" text-anchor="middle" font-size="11" fill={PALETTE.ink}>soma</text>
+  <text x={boxes[SOMA].x + SOMA_WIDTH / 2} y="23" text-anchor="middle" font-size="11" fill={PALETTE.ink}>soma</text>
 </svg>

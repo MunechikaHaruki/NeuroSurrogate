@@ -32,6 +32,27 @@ export function plot(draw: (size: Size) => Element): Attachment<HTMLElement> {
   };
 }
 
+/** 幅 width・高さ height で描いた図を、置いた場所の幅いっぱいに SVG ごと引き伸ばす（文字も幅に合わせて大きくなる。スライド用）。 */
+export function fitted(make: (size: Size) => Element, width: number, height: number): Attachment<HTMLElement> {
+  return node => {
+    const element = make({ width, height });
+    const svgs = element.tagName.toLowerCase() === 'svg' ? [element] : [...element.querySelectorAll(':scope > svg')];
+    for (const svg of svgs) {
+      const w = Number(svg.getAttribute('width'));
+      const h = Number(svg.getAttribute('height'));
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      svg.removeAttribute('width');
+      svg.removeAttribute('height');
+      const style = (svg as SVGElement).style;
+      style.width = `${(w / width) * 100}%`;
+      style.height = 'auto';
+      style.maxWidth = 'none';
+      style.display = 'block';
+    }
+    node.replaceChildren(element);
+  };
+}
+
 /** 図の地。背景は透明で、字体は置いた場所に合わせ、軸の名前は矢印なしで中央に置く。 */
 export const PLOT_STYLE = { background: 'transparent', fontFamily: 'inherit', fontSize: '12px' };
 export const PLOT_BASE = { style: PLOT_STYLE, marginLeft: 65, marginRight: 20, marginTop: 30, marginBottom: 40 };
