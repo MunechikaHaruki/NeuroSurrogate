@@ -56,8 +56,8 @@
   const NET_DURATION = 2000;
   const NA_DR = ['c05', 'c07', 'soma', 'c09', 'c11'];
   const NET_SHAPES = [
-    { input: `traub7NaDR-${KISTLER_15}`, used: ['c05', 'c06', 'c07', 'soma', 'c09', 'c10', 'c11'], replaced: NA_DR, title: 'soma を挟む 7 区画' },
-    { input: `traub19NaDR-${KISTLER_15}`, used: undefined, replaced: NA_DR, title: '19 区画全部' },
+    { input: `traub7NaDR-${KISTLER_15}`, used: ['c05', 'c06', 'c07', 'soma', 'c09', 'c10', 'c11'], replaced: NA_DR, title: 'soma を挟む 7 コンパートメント' },
+    { input: `traub19NaDR-${KISTLER_15}`, used: undefined, replaced: NA_DR, title: '19 コンパートメント全部' },
   ];
   /** 補正の図で並べる列と呼び名（補正は 7 区画の細胞で学んだもの）。 */
   const CLOSURE_LABELS: Record<string, string> = {

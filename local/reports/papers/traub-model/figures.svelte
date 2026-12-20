@@ -213,7 +213,7 @@
 {/snippet}
 
 {#snippet structure()}
-  <svg viewBox="0 0 {W} {H}" style="width: {STRUCTURE_SHOWN}cqw; display: block" role="img" aria-label="19 区画の列と、区画ごとの最大コンダクタンス">
+  <svg viewBox="0 0 {W} {H}" style="width: {STRUCTURE_SHOWN}cqw; display: block" role="img" aria-label="19 コンパートメントの列と、コンパートメントごとの最大コンダクタンス">
     <g font-size={FONT} fill={PALETTE.ink}>
       <!-- 見出し：K の 4 つはまとめる -->
       <text x={COLUMN_X + COLUMN_W * 0.5} y={TOP - 2.5 * FONT} text-anchor="middle">Na</text>
@@ -256,8 +256,8 @@
 
 {#snippet burstFigure()}
   <div class="legend">
-    <span class="legend-item">{@render swatch(SOMA_COLOR)}細胞体（区画 9）</span>
-    <span class="legend-item">{@render swatch(DENDRITE_COLOR)}尖端側 0.6λ（区画 15）</span>
+    <span class="legend-item">{@render swatch(SOMA_COLOR)}細胞体（コンパートメント 9）</span>
+    <span class="legend-item">{@render swatch(DENDRITE_COLOR)}尖端側 0.6λ（コンパートメント 15）</span>
   </div>
   <div style="width: {BURST.shown}cqw" {@attach place(burstRows)}></div>
 {/snippet}

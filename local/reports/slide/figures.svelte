@@ -20,7 +20,7 @@
       { file: 'embodied_2.png', caption: 'Kuniyoshi et al. 2023', height: 19 },
     ],
     neuron: [{ file: 'pyramidal.png', caption: 'モルモットの CA3 錐体細胞（NeuroMorpho.Org）', height: 11 }],
-    compartments: [{ file: 'traub_comp.png', caption: '19 区画のモデル（Traub et al. 1991）', height: 7 }],
+    compartments: [{ file: 'traub_comp.png', caption: '19 コンパートメントのモデル（Traub et al. 1991）', height: 7 }],
     rate: [],
   };
 
