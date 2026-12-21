@@ -17,8 +17,8 @@ nets:
 currents:
   kistler(mean, sigma): { current_type: random&kistler, current_params: { duration: 2000, mean: $mean, seed: 0, sigma: $sigma, silence_duration: 10 }, dt: 0.01 }
   steady(duration, value): { current_type: lin&steady, current_params: { duration: $duration, silence_duration: 10, value: $value }, dt: 0.01 }
-  quasi: { current_type: periodic&quasi, current_params: { amplitude: 5, duration: 520, mean: 5, period: 80, silence_duration: 10 }, dt: 0.01 }
-  quasi-at(mean, amplitude): { current_type: periodic&quasi, current_params: { amplitude: $amplitude, duration: 520, mean: $mean, period: 80, silence_duration: 10 }, dt: 0.01 }
+  quasi: { current_type: periodic&quasi, current_params: { amplitude: 5, duration: 2000, mean: 5, period: 80, silence_duration: 10 }, dt: 0.01 }
+  quasi-at(mean, amplitude): { current_type: periodic&quasi, current_params: { amplitude: $amplitude, duration: 2000, mean: $mean, period: 80, silence_duration: 10 }, dt: 0.01 }
   train(duration): { current_type: train, current_params: { duration: $duration }, dt: 0.01 }
   train9k: train(duration=9000)
   train1k: train(duration=1000)

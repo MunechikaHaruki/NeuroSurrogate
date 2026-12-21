@@ -9,7 +9,7 @@
       "dt": 0.01,
       "current_params": {
         "amplitude": 5,
-        "duration": 520,
+        "duration": 2000,
         "mean": 5,
         "period": 80,
         "silence_duration": 10
