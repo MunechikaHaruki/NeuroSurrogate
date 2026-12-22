@@ -8,7 +8,7 @@ export type Written = { scripts: string[]; voice?: Voice };
 /** 書き換え 1 つ。原稿は at 枚目（0 始まり）を from から to へ（ファイルの側が from でなければ断られる）、または声の設定。 */
 export type Change = { name: string } & ({ at: number; from: string; to: string } | { voice: Voice });
 
-/** 口の URL。ビューアの入口（viewer.svelte）が、置いた画面から受け取って入れる。無ければ空で、原稿は読むだけになる。 */
+/** 口の URL。ビューアの状態（viewer/state.svelte.ts）が、置いた画面から受け取って入れる。無ければ空で、原稿は読むだけになる。 */
 let endpoint = '';
 
 /** 口の URL を決める。 */

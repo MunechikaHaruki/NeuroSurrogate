@@ -13,6 +13,7 @@ const ALLOWED: Record<string, string[]> = {
   remote: ['remote/', 'shared/'],
   'local/experiments': LOCAL,
   'local/experiments/schema': LOCAL,
+  'local/viewer': LOCAL,
   'local/lib/app': LOCAL,
   'local/lib/draw': LOCAL,
   'local/reports/materials/kam-on-traub': [...LOCAL, 'remote/neurosurrogate/physics/'],

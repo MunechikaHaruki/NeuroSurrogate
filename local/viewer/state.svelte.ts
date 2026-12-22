@@ -1,0 +1,150 @@
+// ビューアの状態。左の目次（./nav.svelte）と本文（../viewer.svelte）が同じものを読む。置く画面が一つ作り、二つの部品に渡す。
+// 目次と実験は API が組んで返し、ここは宣言も run の形も読まない。active のあいだだけ、目次と開いているものを 5 秒ごとに読み直し、
+// run が増えたときだけ図の答えを忘れて読み直させる（version）。active でなければ、目次を一度読むだけで問い合わせない。
+import type { Component } from 'svelte';
+import { parse } from 'yaml';
+import type { ExperimentView, Experiments, Rerun } from '../../shared/api/experiments.ts';
+import { call, connect, forget } from '../lib/app/api.ts';
+import { setCover, type Cover } from '../lib/app/cover.ts';
+import { hash } from '../lib/app/hash.svelte.ts';
+import type { Page, SvxMeta } from '../lib/app/report.ts';
+import { connectScript } from '../lib/app/script.ts';
+import { connectThesis } from '../lib/app/thesis.ts';
+
+/** Svelte のページ ../reports/<名前>.svelte と ../reports/<まとまり>/<名前>.svelte。module の page が道案内の一文を出す。 */
+const SVELTE_PAGES = import.meta.glob<{ default: Component; page: Page }>(
+  ['../reports/*.svelte', '../reports/*/*.svelte', '!../reports/scratch/**'],
+  { eager: true },
+);
+/** svx の report ../reports/<名前>.svx と ../reports/<まとまり>/<名前>.svx を読み込む関数。開いたときだけ呼ぶ。 */
+const SVX_REPORTS = import.meta.glob<{ default: Component }>([
+  '../reports/*.svx',
+  '../reports/*/*.svx',
+  '!../reports/scratch/**',
+]);
+/** 同じ svx の原文。目次は frontmatter だけを読み、本体（と置く図の計算）は開いたときに読み込む。 */
+const SVX_SOURCES = import.meta.glob<string>(['../reports/*.svx', '../reports/*/*.svx', '!../reports/scratch/**'], {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+});
+/** svx の原文の frontmatter（--- で囲んだ先頭の YAML）。 */
+const frontmatter = (source: string) => parse(source.split(/^---$/m)[1] ?? '') as SvxMeta;
+
+/** パス ../reports/[<まとまり>/]<名前>.<拡張子> から report の名前と、まとまり（直下なら空）。 */
+function placeOf(path: string): { name: string; group: string } {
+  const parts = path.replace(/^\.\.\/reports\/|\.(svelte|svx)$/g, '').split('/');
+  return { name: parts.at(-1)!, group: parts.length > 1 ? parts[0]! : '' };
+}
+// 直下の report の図のディレクトリ（../reports/<名前>/）の部品も同じ形に当たるので、page を出すものだけを取る
+const sveltePages = Object.entries(SVELTE_PAGES)
+  .filter(([, m]) => m.page !== undefined)
+  .map(([path, m]) => ({ ...placeOf(path), ...m.page, page: m.default }));
+const svxReports = Object.entries(SVX_REPORTS).map(([path, load]) => ({
+  ...placeOf(path),
+  ...frontmatter(SVX_SOURCES[path]!),
+  load,
+}));
+
+/** 状態を見に行く間隔（ms）。 */
+export const POLL = 5000;
+
+/** 目次の一行。note は名前の下に薄く出す（回し直しの目安）。 */
+type Item = { name: string; group: string; description: string; note?: string };
+
+/** 回し直しの目安。置き場ごとの回した数と全部の数（使わない置き場は —）と、回した run の計算にかかった時間の和。 */
+function rerunText({ seconds, places }: Rerun): string {
+  const counts = Object.entries(places).map(
+    ([place, { done, total }]) => `${place} ${total === 0 ? '–' : `${done}/${total}`}`,
+  );
+  const time = seconds < 90 ? `${Math.round(seconds)}秒` : `${Math.round(seconds / 60)}分`;
+  return `${counts.join(' ')} ${time}`;
+}
+
+/** 読み直した答えの中身が前と同じなら、前のものを返す（同じ中身で図を描き直させない）。 */
+const keep = <T>(before: T, next: T): T => (JSON.stringify(before) === JSON.stringify(next) ? before : next);
+
+/**
+ * 置く画面が渡すもの。endpoint は中継の URL（{ op, body } を POST すると API の口 op の答えを返す。../lib/app/api.ts）、
+ * thesis は修論を組む口の URL（無ければ修論は組めない）、script はスライドの原稿と声の設定を書き戻す口の URL（無ければ原稿は読むだけ）、cover はスライドの表紙に出す発表者（無ければ出さない）。
+ */
+type Links = { endpoint: string; thesis?: string; script?: string; cover?: Cover };
+
+export class Viewer {
+  /** 実験の目次（読み直すたびに入れ替わる）。 */
+  nav = $state.raw<Experiments | null>(null);
+  /** 開いている実験（実験を開いていなければ null）。読み直すたびに入れ替わる。 */
+  view = $state.raw<ExperimentView | null>(null);
+  /** 完成した run の数。増えたら図の答えを忘れて読み直させる。 */
+  version = $state(0);
+  error = $state('');
+  /** 本文を見せているか。置く画面がほかのものを開いているあいだは偽。 */
+  active = $state(false);
+
+  /** 開いているもの。URL の # の頭（実験の id か report の名前）で、どれにも当たらなければ最初の実験。 */
+  opened = $derived(this.openedOf(this.nav, hash().split('/')[0]!));
+  experiment = $derived(this.nav?.experiments.find(e => e.id === this.opened));
+  svxReport = $derived(svxReports.find(r => r.name === this.opened));
+  sveltePage = $derived(sveltePages.find(r => r.name === this.opened));
+
+  /** 左の目次の二つ。宣言の実験をそのまま見る experiments と、svx の report と Svelte のページを、直下を先に、まとまりごとに名前の順に並べた reports。 */
+  layers = $derived<{ title: string; note: string; items: Item[] }[]>([
+    {
+      title: 'experiments',
+      note: '宣言の実験をそのまま見る',
+      items: (this.nav?.experiments ?? []).map(e => ({
+        name: e.id,
+        group: '',
+        description: e.description,
+        note: rerunText(e.rerun),
+      })),
+    },
+    {
+      title: 'reports',
+      note: '結果と考えをまとめる',
+      items: [...sveltePages, ...svxReports]
+        .map(({ name, group, description }) => ({ name, group, description }))
+        .sort((a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name)),
+    },
+  ]);
+
+  constructor({ endpoint, thesis = '', script = '', cover }: Links) {
+    connect(endpoint);
+    connectThesis(thesis);
+    connectScript(script);
+    setCover(cover);
+  }
+
+  private openedOf(current: Experiments | null, head: string): string {
+    const known =
+      current?.experiments.some(e => e.id === head) || [...sveltePages, ...svxReports].some(r => r.name === head);
+    return known ? head : (current?.experiments[0]?.id ?? head);
+  }
+
+  /** 目次と、active なら開いている実験を読み直す。run が増えていれば図の答えを忘れる。 */
+  private async refresh(): Promise<void> {
+    const current = await call('experiments', {});
+    if (current.runs !== this.version) {
+      forget();
+      this.version = current.runs;
+    }
+    this.nav = keep(this.nav, current);
+    if (this.active) {
+      const head = this.openedOf(current, hash().split('/')[0]!);
+      const next = current.experiments.some(e => e.id === head) ? await call('experiment', { experiment: head }) : null;
+      this.view = keep(this.view, next);
+    }
+    this.error = '';
+  }
+
+  read = (): Promise<void> =>
+    this.refresh().catch((e: unknown) => {
+      this.error = e instanceof Error ? e.message : String(e);
+    });
+
+  /** active のあいだの読み直しを始め、止める手続きを返す。$effect か onMount から呼ぶ。 */
+  start = (): (() => void) => {
+    const timer = setInterval(() => this.active && void this.read(), POLL);
+    return () => clearInterval(timer);
+  };
+}

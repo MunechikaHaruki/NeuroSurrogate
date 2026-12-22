@@ -5,7 +5,7 @@ import { askHost, posted } from './host.ts';
 /** 組んである PDF。url はブラウザが開ける URL、at は組んだ時刻（ミリ秒）。まだ組んでいなければ null。 */
 export type Printed = { url: string; at: number } | null;
 
-/** 口の URL。ビューアの入口（viewer.svelte）が、置いた画面から受け取って入れる。無ければ空。 */
+/** 口の URL。ビューアの状態（viewer/state.svelte.ts）が、置いた画面から受け取って入れる。無ければ空。 */
 let endpoint = '';
 
 /** 口の URL を決める。 */
@@ -15,7 +15,7 @@ export function connectThesis(url: string): void {
 
 /** 口へ頼む。 */
 async function send(init?: RequestInit): Promise<Printed> {
-  if (!endpoint) throw new Error('この画面は修論を組む口を持たない（viewer.svelte の thesis）');
+  if (!endpoint) throw new Error('この画面は修論を組む口を持たない（viewer/state.svelte.ts の thesis）');
   return await askHost<Printed>(endpoint, init);
 }
 

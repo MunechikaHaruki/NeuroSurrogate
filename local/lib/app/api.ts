@@ -38,7 +38,7 @@ export function relay(base: string): (request: unknown) => Promise<unknown> {
   };
 }
 
-/** 中継の URL。ビューアの入口（viewer.svelte）が、置いた画面から受け取って入れる。 */
+/** 中継の URL。ビューアの状態（viewer/state.svelte.ts）が、置いた画面から受け取って入れる。 */
 let endpoint = '';
 
 /** 中継の URL を決める。 */
@@ -48,7 +48,7 @@ export function connect(url: string): void {
 
 /** ビューアから中継へ { op, body } を送る。中継が断れば、その文で投げる。 */
 export const call: Call = async (op, body) => {
-  if (!endpoint) throw new Error('中継の URL が無い（viewer.svelte の endpoint）');
+  if (!endpoint) throw new Error('中継の URL が無い（viewer/state.svelte.ts の endpoint）');
   const response = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

@@ -1,4 +1,4 @@
-// ビューアの置き方の検査：入口 viewer.svelte が、実験の画面（experiments/ の experiments.svelte と runs/）と書き物 reports/ を並べ、両方が使う部品は lib/（app/・draw/）に置く。実験の画面と書き物は互いを使わず、実験の画面は隣の宣言（config/・schema/・resolved/）も読まない（API の答えだけを使う）。
+// ビューアの置き方の検査：入口 viewer.svelte（本文）と viewer/（状態と左の目次）が、実験の画面（experiments/ の experiments.svelte と runs/）と書き物 reports/ を並べ、両方が使う部品は lib/（app/・draw/）に置く。実験の画面と書き物は互いを使わず、実験の画面は隣の宣言（config/・schema/・resolved/）も読まない（API の答えだけを使う）。
 // 実験と書き物の名前は URL の # で重ならず、svx の report と Svelte のページは道案内を持ち、
 // ビューアの外から引くのは口の型と元のモデルの物理定数と、local/package.json の依存だけ。
 import { expect, test } from 'bun:test';
@@ -23,7 +23,8 @@ const APART = ['diagrams', 'scratch'];
 
 /** ビューアを作る場所と、そこから引いてよい場所。入口は全部、実験の画面と書き物は自分と lib/ だけ、lib/ は自分だけ。 */
 const PLACES: Record<string, string[]> = {
-  'viewer.svelte': ['experiments/experiments.svelte', 'reports/', 'lib/'],
+  'viewer.svelte': ['experiments/experiments.svelte', 'viewer/', 'lib/'],
+  'viewer/': ['viewer/', 'lib/'],
   'experiments/experiments.svelte': ['experiments/runs/', 'experiments/reports/', 'lib/'],
   'experiments/runs/': ['experiments/runs/', 'lib/'],
   'experiments/reports/': ['lib/'],
