@@ -10,12 +10,12 @@ spec の種類は 4 つ (`kind`)。学習の入力の元のモデル → 学習�
 `runs/inputs/<入力の鍵>/original/` がそれにあたる:
 
 - `part`  学習器 1 つ (群 1 つを潜在へまとめる圧縮器と右辺)。`input` は学習の
-          入力の鍵で、`cell`・`form`・`train_comps`・`group` で学習する。KAM は学習しないので
-          `input` と `train_comps` を持たず、`cell` と `group` だけで決まる。
-          置き場は `runs/parts/<ハッシュ>/`
+          入力の鍵で、`cell`・`form`・`train_comps`・`group` で学習する。
+          KAM は学習しないので `input` と `train_comps` を持たず、
+          `cell` と `group` だけで決まる。置き場は `runs/parts/<ハッシュ>/`
 - `model` 学習器の並びを組んだモデル。`parts` は学習器のハッシュの並び (群の順)、
-          `cell`・`form`。学習はせず、組んだ演算コストを書く。
-          置き場は `runs/models/<ハッシュ>/`
+          `cell`・`form`。学習はせず、学習器がそろうかを確かめるだけで、組み立ては
+          spec.json が持つ。置き場は `runs/models/<ハッシュ>/`
 - `sim`   入力 × モデルのシミュレーション。`input` は電流 1 本 (`{spec}`。掃引は
           手元が点ごとの入力に開いて送る)。`model` は
           `{surrogate, replace_targets}` か null (元のモデル)。置き場は
@@ -37,8 +37,8 @@ gpu でも GPU を使うのは AE の学習だけで、シミュレーション�
 JSON の nan は null):
 
     spec.json  meta.json (kind = part / model / original / replaced / bench,
-               name, created, elapsed = 計算にかかった秒, units = sim の電流パラメータの単位,
-               env = 回した環境:
+               name, created, elapsed = 計算にかかった秒,
+               units = sim の電流パラメータの単位, env = 回した環境:
                backend、device、jax と python の版、host、コードとイメージの版)
     part       learner.joblib (圧縮器と右辺)、compressor/decode.json (潜在 →
                ゲートの曲線を潜在の軸ごとに。区画の型の状態の並びも)、
@@ -49,18 +49,20 @@ JSON の nan は null):
                向きと平均も、KAM は Kepler 1992 の式(10)の左辺)、
                学習した学習器だけ fit.json (学習に使った区画の名前)。KAM は学習データを
                持たないので、decode を ψ の範囲で書き、右辺の格子は書かない
-    model      summary.json (組んだ 1 刻みの演算コスト。学習器の中身は学習器の run)
-    sim        waves/。学習した学習器で置き換えたモデルは加えて、projected/<comp>/ (置換した
-               comp の original/ のゲートを潜在へ射影したもの。waves と同じ形で I_ext.f64 は
-               持たない) と、その上の潜在の傾きの正解 (射影の前進差分) slope/<comp>/ と、
-               学習器の右辺が返す dz/dt の predicted/<comp>/ (どちらも同じ形)。KAM のモデルは
-               waves/ だけ。
-               run は生データだけを持ち、スパイクの特徴量 (spikes.py) と元のモデルとの差は API が
-               頼まれるたびに波形から計算する
+    model      無し (組み立ては spec.json、学習器の中身は学習器の run。
+               1 刻みの演算の回数は、API が頼まれるたびに costs.py が数える)
+    sim        waves/。学習した学習器で置き換えたモデルは、群を当てた区画ごとに加えて、
+               projected/<comp>/ (original/ のゲートを潜在へ射影したもの)、その傾きの
+               正解 (前進差分) slope/<comp>/、学習器の右辺が返す dz/dt の
+               predicted/<comp>/ を持つ (どれも waves と同じ形で I_ext.f64 は無い)。
+               KAM のモデルは waves/ だけ。
+               run は生データだけを持ち、スパイクの特徴量 (spikes.py) と元のモデルとの
+               比べは、API が頼まれるたびに波形から計算する
     bench      <細胞の数>/ に、bench.json (bench.py が自分で測った時間・状態の置き方・
-               発火の回数)、jax.memory_stats.{placed,after}.json、nvidia-smi.{apps,gpu}.csv、
-               ncu.csv (`ncu` が真なら)、ptxas.txt と cuobjdump.txt (1 刻みのカーネルの
-               コードと定数の大きさ)。どれもツールの出力のままで、API の bench の口
+               発火の回数)、jax.memory_stats.{placed,after}.json、
+               nvidia-smi.{apps,gpu}.csv、ncu.csv (`ncu` が真なら)、
+               ptxas.txt と cuobjdump.txt (1 刻みのカーネルのコードと定数の大きさ)。
+               どれもツールの出力のままで、API の bench の口
                (remote/read/bench.ts) もそのまま返す
 
     waves/meta.json           t0, dt, 点ごとの長さ n (sim は入力 1 本なので点 0 だけ),
@@ -70,234 +72,73 @@ JSON の nan は null):
     waves/<点>/I_ext.f64      waves/<点>/I_internal.f64 (node ごとに連続)
 
 途中で落ちても半端な run を残さないよう、隣の一時ディレクトリ (`<名前>.partial`)
-に書いてから名前を変える。一時ディレクトリには書いているプロセスの pid を置き、図は
-それで「計算中」を出す。ディレクトリが既にあれば回さない。置換できない組み合わせは何も書かずに
-終了コード 3、同じ run を生きた別のプロセスが書いていれば終了コード 4。
+に書いてから名前を変える。一時ディレクトリには書いているプロセスの pid を置き、API は
+それで「計算中」を返す。ディレクトリが既にあれば回さない。
+置換できない組み合わせは何も書かずに終了コード 3、同じ run を生きた別のプロセスが
+書いていれば終了コード 4。
 """
 
 import argparse
 import json
 import logging
-import math
 import os
 import platform
 import shutil
 import sys
 import time
-from collections.abc import Hashable, Sequence
 from datetime import datetime
 from pathlib import Path
-from typing import Any
 
 import jax
 import numpy as np
-import pandas as pd
-import xarray as xr
 
-from .bench import OWN_FILE, cache, run_checked
-from .physics.simulate import (
-    EvalSeries,
-    gate_matrix,
-    i_internal,
-    latent_dataset,
-    potential,
-    simulate,
+from .bench import OWN_FILE, measure_ncu, run_checked
+from .physics.simulate import SimSpec, potential, simulate
+from .store import (
+    assemble,
+    load_model,
+    part_config,
+    read_waves,
+    save_part,
+    train_waves,
+    write_json,
+    write_waves,
 )
-from .store import assemble, load_model, part_config, save_part, train_root
-from .surrogate.model import (
-    Surrogate,
-    applicable,
-    describe_group,
-    fit_group,
-    group_latents,
-    latent_slopes,
-    replace,
-    summary,
-)
+from .surrogate.describe import describe_group, latents_on
+from .surrogate.fit import fit_group
+from .surrogate.model import rejections, replace
 
 # spec の種類ごとの形式の版。段取りが spec に入れる = 形式を変えたらその種類の鍵が変わる
 # (shared/spec.ts の FORMATS と揃える)
 _FORMATS = {"part": 29, "model": 15, "sim": 16, "bench": 14}
 _NOT_REPLACEABLE = 3
 _RUNNING = 4
-_CLAIM_GRACE = 60.0  # [s] 書きかけを作ってから pid を置くまでの猶予 (これより古く pid の無いものは残骸)
+# 書きかけを作ってから pid を置くまでの猶予 [s] (これより古く pid の無いものは残骸)
+_CLAIM_GRACE = 60.0
 _DIVERGE_V = 1e3  # |V| [mV] の発散の閾値 (生理的な範囲は ±200 程度)
 _logger = logging.getLogger(__name__)
-
-
-# --- 波形の形式 ---------------------------------------------------------------
-
-
-def _write_f64(path: Path, array: np.ndarray) -> None:
-    path.write_bytes(np.ascontiguousarray(array, dtype="<f8").tobytes())
-
-
-def _read_f64(path: Path) -> np.ndarray:
-    return np.frombuffer(path.read_bytes(), dtype="<f8")
-
-
-def _comp_columns(features: Sequence[Sequence[Any]], comp_id: int) -> list[int]:
-    """features の中で comp `comp_id` の列 (並び順のまま)。"""
-    return [i for i, (comp, _, _) in enumerate(features) if comp == comp_id]
-
-
-def _write_waves(
-    root: Path,
-    waves: list[xr.Dataset],
-    names: dict[str, int] | None = None,
-    current: bool = True,
-) -> None:
-    """点の並びの波形を `root` へ書く。全点が同じ features を持つ。
-
-    current でなければ注入電流 I_ext.f64 を書かない (射影と傾きは waves の写しを持たない)。
-    """
-    first = waves[0]
-    features = [(int(c), str(v), bool(g)) for c, v, g in first.indexes["features"]]
-    nodes = [int(i) for i in first["node_id"].values] if "I_internal" in first else None
-    time = first["time"].values
-    meta = {
-        "t0": float(time[0]),
-        "dt": float(time[1] - time[0]),
-        "n": [ds.sizes["time"] for ds in waves],
-        "features": features,
-        "nodes": nodes,
-        "names": names,
-    }
-    root.mkdir(parents=True)
-    (root / "meta.json").write_text(json.dumps(meta))
-    for index, ds in enumerate(waves):
-        point = root / str(index)
-        point.mkdir()
-        values = ds["vars"].to_numpy()
-        for comp in sorted({c for c, _, _ in features}):
-            _write_f64(
-                point / f"comp{comp}.f64", values[:, _comp_columns(features, comp)].T
-            )
-        if current:
-            _write_f64(point / "I_ext.f64", ds["I_ext"].to_numpy())
-        if nodes is not None:
-            _write_f64(point / "I_internal.f64", ds["I_internal"].to_numpy().T)
-
-
-def _read_waves(root: Path) -> list[xr.Dataset]:
-    """`_write_waves` の逆。"""
-    meta = json.loads((root / "meta.json").read_text())
-    features, nodes = meta["features"], meta["nodes"]
-    index = pd.MultiIndex.from_tuples(
-        [tuple(f) for f in features], names=("comp_id", "variable", "gate")
-    )
-    waves = []
-    for point_index, n in enumerate(meta["n"]):
-        point = root / str(point_index)
-        values = np.empty((n, len(features)), dtype=np.float64)
-        for comp in sorted({c for c, _, _ in features}):
-            columns = _comp_columns(features, comp)
-            raw = _read_f64(point / f"comp{comp}.f64")
-            values[:, columns] = raw.reshape(len(columns), n).T
-        data: dict[str, Any] = {
-            "vars": (("time", "features"), values),
-            "I_ext": (("time",), _read_f64(point / "I_ext.f64")),
-        }
-        coords: dict[Hashable, Any] = {
-            "time": meta["t0"] + np.arange(n) * meta["dt"],
-            **xr.Coordinates.from_pandas_multiindex(index, "features"),
-        }
-        if nodes is not None:
-            raw = _read_f64(point / "I_internal.f64")
-            data["I_internal"] = (("time", "node_id"), raw.reshape(len(nodes), n).T)
-            coords["node_id"] = nodes
-        waves.append(xr.Dataset(data, coords=coords))
-    return waves
-
-
-def _jsonable(value: Any) -> Any:
-    """JSON に書ける素の値へ。nan と inf は null にする (JSON に無い値なので)。"""
-    if isinstance(value, np.generic):
-        value = value.item()
-    if isinstance(value, float):
-        return value if math.isfinite(value) else None
-    if isinstance(value, dict):
-        return {str(k): _jsonable(v) for k, v in value.items()}
-    if isinstance(value, list | tuple):
-        return [_jsonable(v) for v in value]
-    return value
-
-
-def _write_json(path: Path, value: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(_jsonable(value), ensure_ascii=False))
 
 
 # --- 4 種類の run ---------------------------------------------------------------
 
 
-def _names(series: EvalSeries) -> dict[str, int]:
-    net = series.spec.net
-    return {comp: net.index(comp) for comp in net.names}
-
-
 def _part(root: Path, spec: dict) -> dict:
-    """学習の入力の元のモデルの波形を読んで学習器 1 つを学習し、その中身を書く。
-    KAM は学習しないので学習の入力を持たず、区画の型の式から組んで書く。"""
+    """学習の入力の元のモデルの波形から学習器 1 つを学習し
+    (KAM は区画の型の式から組み)、学習器とその中身を書く。"""
     runs = root.parents[1]
-    config = part_config(runs, spec)
-    data = (
-        _read_waves(train_root(runs, spec["input"]) / "waves")[0]
-        if "input" in spec
-        else None
-    )
-    group = config.groups[0]
+    config, data = part_config(runs, spec), train_waves(runs, spec)
+    [group] = config.groups
     part = fit_group(config, group, data)
     save_part(root, part)
-    files, fits = describe_group(config, group, part, data)
-    for path, value in files.items():
-        _write_json(root / path, value)
-    if fits:
-        assert config.data is not None
-        names = [config.data.net.nodes[comp_id].name for comp_id in sorted(fits)]
-        _write_json(root / "fit.json", {"comps": names})
+    for path, value in describe_group(config, group, part, data).items():
+        write_json(root / path, value)
     return {}
 
 
 def _model(root: Path, spec: dict) -> dict:
-    """学習器を組み、組んだモデルの演算コストを書く。"""
-    surrogate = assemble(root.parents[1], spec)
-    _write_json(root / "summary.json", summary(surrogate))
+    """並べた学習器が 1 つのモデルに組めるか (型・形・学習の入力) を確かめる。"""
+    assemble(root.parents[1], spec)
     return {}
-
-
-def _project(surrogate: Surrogate, ds: xr.Dataset, comp_id: int) -> xr.Dataset:
-    """元のモデルの区画のゲートを、各群の圧縮器で潜在へ落とした [V, 潜在]。"""
-    config = surrogate.config
-    latents, names = [], []
-    for (compressor, _), group in zip(surrogate.parts, config.groups, strict=True):
-        gates = gate_matrix(ds, comp_id)[:, config.positions(group)]
-        latents.append(compressor.encode(gates))
-        names.extend(group_latents(group))
-    return latent_dataset(
-        potential(ds, comp_id),
-        np.concatenate(latents, axis=1),
-        names,
-        i_internal(ds, comp_id),
-        comp_id,
-        float(ds["time"][1] - ds["time"][0]),
-    )
-
-
-def _slopes(
-    surrogate: Surrogate, ds: xr.Dataset, comp_id: int, net: Any
-) -> tuple[xr.Dataset, xr.Dataset] | None:
-    """元のモデルの区画の軌道の上の、潜在の傾きの正解と学習器の右辺 ([V, 潜在] の形)。"""
-    slopes = latent_slopes(surrogate, ds, comp_id, net.nodes[comp_id].resolved_params)
-    if slopes is None:
-        return None
-    names = [n for g in surrogate.config.groups for n in group_latents(g)]
-    dt = float(ds["time"][1] - ds["time"][0])
-    v, u = potential(ds, comp_id), i_internal(ds, comp_id)
-    return (
-        latent_dataset(v, slopes[0], names, u, comp_id, dt),
-        latent_dataset(v, slopes[1], names, u, comp_id, dt),
-    )
 
 
 def _diverged(v: np.ndarray) -> bool:
@@ -306,39 +147,40 @@ def _diverged(v: np.ndarray) -> bool:
 
 
 def _sim(root: Path, spec: dict) -> dict:
-    """入力をモデルで回して波形を書く。置き換えたモデルなら、
-    置換した区画の射影も書く。"""
-    model = spec["model"]
-    targets = model["replace_targets"] if model else []
-    series = EvalSeries.from_dict({**spec["input"], "replace_targets": targets})
-    point = series.spec
-    if model is None:
-        _write_waves(root / "waves", [simulate(point.run_input())], _names(series))
-        return {"units": series.units}
-    runs = root.parents[2]
-    surrogate = load_model(runs, model["surrogate"])
-    if not applicable(surrogate.config, series):
-        print(f"{model['surrogate']} は {targets} を置換できない")
-        sys.exit(_NOT_REPLACEABLE)
-    [original] = _read_waves(root.parent / "original/waves")
-    ds = simulate(replace(surrogate, point.run_input(), targets))
-    if broken := [c for c in targets if _diverged(potential(ds, point.net.index(c)))]:
-        _logger.warning("置換系の電位が発散 (%s): %s", point.current_type, broken)
-    _write_waves(root / "waves", [ds], _names(series))
+    """入力をモデルで回して波形を書く。学習した学習器で置き換えたモデルなら、置き換えた
+    区画の、元のモデルの軌道の上の潜在と傾きも書く (KAM の図は元のモデルの波形と decoder
+    だけで描くので書かない)。"""
+    point, model = SimSpec.from_dict(spec["input"]["spec"]), spec["model"]
     net = point.net
-    # 右辺も KAM の 1 組は元のモデルの波形と decoder だけで描くので、射影と傾きは学習した学習器だけ
-    learned = any(g.rhs != "kam" for g in surrogate.config.groups)
-    for comp in targets if learned else []:
-        at = surrogate.at(comp)
-        if at is None:
+    names = {comp: net.index(comp) for comp in net.names}
+    extra = {"units": point.units}
+    if model is None:
+        write_waves(root / "waves", simulate(point.run_input()), names)
+        return extra
+    surrogate = load_model(root.parents[2], model["surrogate"])
+    targets = model["replace_targets"]
+    if reasons := rejections(surrogate.config, net, targets):
+        print(
+            f"{model['surrogate']} は {targets} を置換できない:", *reasons, sep="\n  "
+        )
+        sys.exit(_NOT_REPLACEABLE)
+    ds = simulate(replace(surrogate, point.run_input(), targets))
+    if broken := [c for c in targets if _diverged(potential(ds, names[c]))]:
+        _logger.warning(
+            "置き換えたモデルの電位が発散 (%s): %s", point.current_type, broken
+        )
+    write_waves(root / "waves", ds, names)
+    if not any(group.learned for group in surrogate.config.groups):
+        return extra
+    original = read_waves(root.parent / "original/waves")
+    for comp in targets:
+        here = surrogate.at(comp)
+        if here is None:  # 当たる群が無く、元のまま残した区画
             continue
-        projected = _project(at, original, net.index(comp))
-        _write_waves(root / "projected" / comp, [projected], current=False)
-        slopes = _slopes(at, original, net.index(comp), net)
-        if slopes is not None:
-            _write_waves(root / "slope" / comp, [slopes[0]], current=False)
-            _write_waves(root / "predicted" / comp, [slopes[1]], current=False)
-    return {"units": series.units}
+        params = net.nodes[names[comp]].resolved_params
+        for place, waves in latents_on(here, original, names[comp], params).items():
+            write_waves(root / place / comp, waves, current=False)
+    return extra
 
 
 def _bench(root: Path, spec: dict) -> dict:
@@ -347,16 +189,15 @@ def _bench(root: Path, spec: dict) -> dict:
     `<細胞の数>/` に、ツールごとの出力をそのまま書く。
     """
     runs = root.parents[1]
-    gpu = {"JAX_PLATFORMS": "cuda", "XLA_PYTHON_CLIENT_PREALLOCATE": "false"}
-    env = {**os.environ, **gpu}
+    env = {**os.environ, "JAX_PLATFORMS": "cuda"}
     command = [sys.executable, "-m", "neurosurrogate.bench", str(root / "spec.json")]
     for cells in spec["cells"]:
         out = root / str(cells)
         text = run_checked([*command, str(runs), str(cells), "--out", str(out)], env)
         row = json.loads(text.strip().splitlines()[-1])
-        _write_json(out / OWN_FILE, row)
+        write_json(out / OWN_FILE, row)
         if spec.get("ncu"):
-            cache(root / "spec.json", runs, cells, row["compartments"], env, out)
+            measure_ncu(root / "spec.json", runs, cells, row["compartments"], env, out)
         _logger.info("bench %s cells %s", root.name, cells)
     return {}
 
@@ -384,8 +225,10 @@ def _writer_alive(partial: Path) -> bool:
 
 
 def _claim(partial: Path, name: str) -> None:
-    """書きかけの置き場を作って pid を置く。生きた書き手か、作られたばかりで pid をまだ置いていない書き手が
-    いれば退く (同じ元のモデルを二つの評価が同時に回すとき、相手の書きかけを消さない)。残骸だけを片付けて取り直す。"""
+    """書きかけの置き場を作って pid を置く。生きた書き手か、
+    作られたばかりで pid をまだ置いていない書き手がいれば退く
+    (同じ元のモデルを二つの評価が同時に回すとき、相手の書きかけを消さない)。
+    残骸だけを片付けて取り直す。"""
     for _ in range(2):
         try:
             partial.mkdir(parents=True)
@@ -408,8 +251,9 @@ def _claim(partial: Path, name: str) -> None:
 
 
 def _check_device(spec: dict) -> None:
-    """spec の device (cpu か gpu) と、この JAX の backend が合うか。選ぶのは呼ぶ側 (JAX_PLATFORMS)。
-    gpu の学習でも、1 細胞を順に進めるシミュレーションは CPU が速いので既定を CPU にし、GPU は AE の学習だけが使う。"""
+    """spec の device (cpu か gpu) と、この JAX の backend が合うか。
+    選ぶのは呼ぶ側 (JAX_PLATFORMS)。gpu の学習でも、1 細胞を順に進めるシミュレーションは
+    CPU が速いので既定を CPU にし、GPU は AE の学習だけが使う。"""
     if jax.default_backend() != spec["device"]:
         raise ValueError(
             f"spec は {spec['device']} で回す run だが、"
@@ -458,7 +302,7 @@ def _run(spec_path: Path, root: Path, name: str) -> None:
             "env": _env(),
             **extra,
         }
-        _write_json(partial / "meta.json", meta)
+        write_json(partial / "meta.json", meta)
         (partial / "pid").unlink()
     except BaseException:
         shutil.rmtree(partial, ignore_errors=True)

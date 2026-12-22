@@ -1,4 +1,4 @@
-"""ネットを解くシミュレータと、波形 (xarray) の形と、実験の記述 (SimSpec・EvalSeries)。
+"""ネットを解くシミュレータと、波形 (xarray) の形と、入力の記述 (SimSpec)。
 
 シミュレータは前進 Euler (JAX) の simulate。
 
@@ -17,8 +17,8 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-from .cells import NETS, Net
 from .currents import CURRENTS, PARAM_UNITS
+from .nets import NETS, Net
 
 # --- 実行入力 --------------------------------------------------------------------
 
@@ -53,7 +53,7 @@ def coupling(net: Net) -> tuple[np.ndarray, np.ndarray]:
 
 
 @dataclass(frozen=True)
-class _Group:
+class _Batch:
     """同じ型の区画をまとめて vmap で解く単位。"""
 
     kernel: Any
@@ -62,11 +62,11 @@ class _Group:
     params: Any  # 区画ごとの params を束ねた NamedTuple (param_cls が無ければ None)
 
 
-def _groups(net: Net) -> list[_Group]:
+def _batches(net: Net) -> list[_Batch]:
     buckets: dict[str, list[int]] = {}
     for i, comp in enumerate(net.nodes):
         buckets.setdefault(comp.type.name, []).append(i)
-    groups = []
+    batches = []
     for indices in buckets.values():
         comps = [net.nodes[i] for i in indices]
         cell = comps[0].type
@@ -75,39 +75,31 @@ def _groups(net: Net) -> list[_Group]:
             params = jax.tree.map(
                 lambda *xs: jnp.asarray(xs), *[c.resolved_params for c in comps]
             )
-        groups.append(
-            _Group(cell.kernel, len(cell.states), np.array(indices, np.int32), params)
+        batches.append(
+            _Batch(cell.kernel, len(cell.states), np.array(indices, np.int32), params)
         )
-    return groups
+    return batches
 
 
-def _layout(net: Net) -> tuple[pd.MultiIndex, np.ndarray, np.ndarray]:
-    """features の座標、初期値、区画ごとの状態の開始位置。"""
-    n = len(net.nodes)
-    comp_ids, names, gates, inits = [], [], [], []
-    for i, comp in enumerate(net.nodes):
-        comp_ids.append(i)
-        names.append("V")
-        gates.append(False)
-        inits.append(comp.init[0])
-    offsets = np.full(n, -1, dtype=np.int32)
-    offset = n
-    for i, comp in enumerate(net.nodes):
-        states = comp.type.states
-        if states:
-            offsets[i] = offset
-            comp_ids.extend([i] * len(states))
-            names.extend(states)
-            gates.extend([True] * len(states))
-            inits.extend(comp.init[1:])
-            offset += len(states)
-    index = pd.MultiIndex.from_arrays(
-        [comp_ids, names, gates], names=("comp_id", "variable", "gate")
-    )
-    return index, np.array(inits, dtype=np.float64), offsets
+def layout(net: Net) -> tuple[pd.MultiIndex, np.ndarray]:
+    """features の座標と初期値。全区画の電位のあとに、区画ごとの状態が続く。"""
+    features = [(i, "V", False) for i in range(len(net.nodes))]
+    inits = [comp.init for comp in net.nodes]
+    values = [init[0] for init in inits]
+    for i, (comp, init) in enumerate(zip(net.nodes, inits, strict=True)):
+        features.extend((i, name, True) for name in comp.type.states)
+        values.extend(init[1:])
+    index = pd.MultiIndex.from_tuples(features, names=("comp_id", "variable", "gate"))
+    return index, np.array(values, dtype=np.float64)
 
 
-def _deriv(laplacian, areas, stim_idx, offsets, groups):
+def _state_offsets(net: Net) -> np.ndarray:
+    """区画ごとの状態の開始位置 (並びは layout と同じ。初期値は作らない)。"""
+    counts = [len(comp.type.states) for comp in net.nodes]
+    return len(counts) + np.cumsum([0, *counts[:-1]], dtype=np.int32)
+
+
+def _deriv(laplacian, areas, stim_idx, offsets, batches):
     """状態 x と注入電流 u_t から dx/dt を返す関数。"""
     n = laplacian.shape[0]
 
@@ -116,7 +108,7 @@ def _deriv(laplacian, areas, stim_idx, offsets, groups):
         # kernel は電流密度を受ける: coupling を面積で割り、密度の注入を足す
         i_in = (v @ laplacian / areas).at[stim_idx].add(u_t)
         dx = jnp.zeros_like(x)
-        for g in groups:
+        for g in batches:
             idx = g.indices
             state_idx = offsets[idx][:, None] + np.arange(g.n_state)
             in_axes = (None if g.params is None else 0, 0, 0, 0)
@@ -131,24 +123,6 @@ def _deriv(laplacian, areas, stim_idx, offsets, groups):
     return deriv
 
 
-def _state_offsets(net: Net) -> np.ndarray:
-    """区画ごとの状態の開始位置 (_layout と同じ並び。初期値は作らない)。"""
-    n = len(net.nodes)
-    offsets = np.full(n, -1, dtype=np.int32)
-    offset = n
-    for i, comp in enumerate(net.nodes):
-        if comp.type.states:
-            offsets[i] = offset
-            offset += len(comp.type.states)
-    return offsets
-
-
-def layout(net: Net) -> tuple[pd.MultiIndex, np.ndarray]:
-    """features の座標と初期値。"""
-    index, init, _ = _layout(net)
-    return index, init
-
-
 def rollout(net: Net, stim_idx: Any, dt: float) -> Callable[[Any, Any], jnp.ndarray]:
     """前進 Euler を、微分できる形 (jnp のまま返す関数) で組む。
 
@@ -157,7 +131,7 @@ def rollout(net: Net, stim_idx: Any, dt: float) -> Callable[[Any, Any], jnp.ndar
     変換の中で組んでよい。
     """
     offsets = _state_offsets(net)
-    deriv = _deriv(_laplacian(net), _areas(net), stim_idx, offsets, _groups(net))
+    deriv = _deriv(_laplacian(net), _areas(net), stim_idx, offsets, _batches(net))
 
     def run(x0, current):
         def step(x, u_t):
@@ -188,7 +162,7 @@ def simulate(run: RunInput) -> xr.Dataset:
     return ds
 
 
-# --- 波形の読み書き -------------------------------------------------------------
+# --- 波形の形 -------------------------------------------------------------------
 
 
 def latent_names(n: int, start: int = 0) -> list[str]:
@@ -228,10 +202,6 @@ def times(ds: xr.Dataset) -> np.ndarray:
     return ds["time"].values
 
 
-def comp_ids(ds: xr.Dataset) -> np.ndarray:
-    return np.unique(ds.coords["comp_id"].values)
-
-
 def potential(ds: xr.Dataset, comp_id: int) -> np.ndarray:
     return ds["vars"].sel(gate=False, comp_id=comp_id).to_numpy().squeeze()
 
@@ -250,7 +220,7 @@ def i_internal(ds: xr.Dataset, comp_id: int) -> np.ndarray:
     return ds["I_internal"].sel(node_id=comp_id).to_numpy()
 
 
-# --- 実験の記述 ------------------------------------------------------------------
+# --- 入力の記述 ------------------------------------------------------------------
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -296,23 +266,7 @@ class SimSpec:
     def run_input(self) -> RunInput:
         return RunInput(self.dt, self.net, self.net.index(self.stim), self.current())
 
-
-@dataclass(frozen=True)
-class EvalSeries:
-    """入力 1 本: 何を、どこを置き換えて回すか。掃引は手元が点ごとの入力に開いて送る。"""
-
-    spec: SimSpec
-    replace_targets: tuple[str, ...]
-
-    @classmethod
-    def from_dict(cls, d: dict) -> Self:
-        return cls(
-            spec=SimSpec.from_dict(d["spec"]),
-            replace_targets=tuple(d["replace_targets"]),
-        )
-
     @property
     def units(self) -> dict[str, str]:
         """電流パラメータの名前 → 単位 (単位を知っているものだけ)。"""
-        params = self.spec.current_params
-        return {k: PARAM_UNITS[k] for k in params if k in PARAM_UNITS}
+        return {k: PARAM_UNITS[k] for k in self.current_params if k in PARAM_UNITS}

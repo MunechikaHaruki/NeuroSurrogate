@@ -5,11 +5,10 @@ from dataclasses import replace as dc_replace
 import numpy as np
 import pytest
 
-from neurosurrogate.physics.cells import (
+from neurosurrogate.physics.cells import TRAUB, TRAUB_STATES
+from neurosurrogate.physics.nets import (
     NETS,
-    TRAUB,
     TRAUB19_SOMA,
-    TRAUB_STATES,
     Compartment,
     traub19_params,
 )
@@ -82,14 +81,16 @@ def test_i_internal_divides_the_coupling_by_the_receiving_area() -> None:
 
 
 def test_traub19_dimensions_follow_the_paper() -> None:
-    """原著 p.637：basilar（0..7）は 2.42 µm・110 µm・1673 µm²、apical（9..18）は 2.89 µm・120 µm・2188 µm²。"""
+    """原著 p.637：basilar（0..7）は 2.42 µm・110 µm・1673 µm²、
+    apical（9..18）は 2.89 µm・120 µm・2188 µm²。"""
     areas = [traub19_params(i).area for i in range(19)]
     assert areas[:TRAUB19_SOMA] == [1.673e-5] * 8
     assert areas[TRAUB19_SOMA + 1 :] == [2.188e-5] * 10
 
 
 def test_a_net_keeps_only_the_compartments_it_is_cut_to() -> None:
-    """抜き出したネットは区画の並びと、その区画どうしの結合だけを持つ。抜いた区画との結合は切る。"""
+    """抜き出したネットは区画の並びと、その区画どうしの結合だけを持つ。
+    抜いた区画との結合は切る。"""
     net = NETS["traub19"].sub(["c07", "soma", "c09"])
     assert net.names == ["c07", "soma", "c09"]
     assert {(e.src, e.dst) for e in net.edges} == {("c07", "soma"), ("soma", "c09")}

@@ -217,6 +217,34 @@ class SINDy:
 
         return theta
 
+    def rhs(self) -> Callable:
+        """hybrid の右辺 (z, V, 状態の名前 → 値, params) → dz/dt。
+        自分の潜在と V だけを使う。
+
+        膜電位も同定した form=sindy は列の並びが違うので、
+        組む側が theta と xi を直に使う。
+        """
+        xi, theta = jnp.asarray(self.xi), self.theta()
+        return lambda z, v, s, p: xi @ theta(*z, v)
+
+    def rhs_columns(self) -> Callable:
+        """rhs と同じ式で、潜在の値の並びを受けて dz/dt の並びを返す。
+        係数 0 の項は足さない。"""
+        xi, terms = np.asarray(self.xi), self.terms()
+
+        def dz(z, v, s, p):
+            values = terms(*z, v)
+            slopes = []
+            for row in xi:
+                slope = 0.0
+                for coefficient, value in zip(row, values, strict=True):
+                    if coefficient != 0:
+                        slope = slope + float(coefficient) * value
+                slopes.append(slope)
+            return slopes
+
+        return dz
+
     def describe(self) -> dict[str, Any]:
         return {
             "kind": "sindy",

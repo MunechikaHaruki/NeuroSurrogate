@@ -2,16 +2,17 @@
 
 `uv run python -m neurosurrogate.bench <spec.json> <runs> <細胞の数>
 [--out <dir>] [--once]`。
-spec は run.py の `bench` の spec (入力と、元のモデルか学習器を組んだモデル)。1 回の呼び出しで
-1 つの細胞の数だけを測り、自分で測ったもの (時間、状態の置き方、発火の回数) を JSON で
-標準出力に書く。`--out` を渡せば、使ったツールの出力を加工せずにそのディレクトリへ
-ツールごとのファイルで書く (JAX の memory_stats、nvidia-smi の CSV、1 刻みのカーネルの
-コードの大きさとして、XLA が書いた PTX を同じ版の ptxas でコンパイルし直した ptxas -v の報告と
-cuobjdump -elf のセクションの表)。ncu の CSV は
-ncu をかぶせる側 (`cache`) が同じディレクトリに書く。API の bench の口
-(remote/read/bench.ts) はこれらをそのまま返す。細胞の数ごとに別のプロセスで呼ぶのは、XLA の先取りを
-切って VRAM を細胞の数ごとに測るためと、Nsight Compute (ncu) をかぶせるため。`--once` は
-ncu の下で 1 回だけ回す (時間は測らない)。
+spec は run.py の `bench` の spec (入力と、元のモデルか学習器を組んだモデル)。
+1 回の呼び出しで 1 つの細胞の数だけを測り、自分で測ったもの (時間、状態の置き方、
+発火の回数) を JSON で標準出力に書く。`--out` を渡せば、
+使ったツールの出力を加工せずにそのディレクトリへツールごとのファイルで書く (JAX の
+memory_stats、nvidia-smi の CSV、1 刻みのカーネルのコードの大きさとして、
+XLA が書いた PTX を同じ版の ptxas でコンパイルし直した ptxas -v の報告と cuobjdump
+-elf のセクションの表)。ncu の CSV は ncu をかぶせる側
+(`measure_ncu`) が同じディレクトリに書く。API の bench の口
+(remote/read/bench.ts) はこれらをそのまま返す。細胞の数ごとに別のプロセスで呼ぶのは、
+XLA の先取りを切って VRAM を細胞の数ごとに測るためと、Nsight Compute
+(ncu) をかぶせるため。`--once` は ncu の下で 1 回だけ回す (時間は測らない)。
 
 1 刻みがカーネル 1 回 (physics.gpu)。刻みをまたいで持ち越す状態 (V、潜在 z、縮約
 しなかったゲート) は VRAM に置いて毎刻み読み書きし、刻みの中だけで使う値はレジスタに
@@ -37,9 +38,9 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-from .physics.cells import ColumnCell, column_cell
+from .physics.columns import ColumnCell, column_cell
 from .physics.gpu import KERNEL, currents_table, stepped_net
-from .physics.simulate import EvalSeries, RunInput, coupling
+from .physics.simulate import RunInput, SimSpec, coupling
 from .store import load_model
 from .surrogate.model import replace, surrogate_column_cell
 
@@ -50,6 +51,7 @@ NCU_ATTEMPTS = 3
 STEPS = 128
 SKIP = 100
 # ncu で測る指標: レジスタ、溢れ (local)、global の書き込みと読み込み、DRAM、当たり率。
+# 図が使うのは ../read/bench/summary.ts が名指すものだけ。
 NCU_METRICS = [
     "launch__registers_per_thread",
     "launch__thread_count",
@@ -62,8 +64,8 @@ NCU_METRICS = [
     "l1tex__t_sector_hit_rate.pct",
     "lts__t_sector_hit_rate.pct",
 ]
-# ツールごとの出力のファイルの名前 (細胞の数のディレクトリの下)。
-# shared/runs.ts の BENCH と揃える。
+# ツールごとの出力のファイルの名前 (細胞の数のディレクトリの下)。読む側の
+# ../run/files.ts の BENCH と揃える (../read/bench/summary.test.ts が確かめる)。
 OWN_FILE = "bench.json"
 NCU_FILE = "ncu.csv"
 SMI_APPS_FILE = "nvidia-smi.apps.csv"
@@ -78,23 +80,20 @@ def batch_input(
     spec: dict, runs: Path
 ) -> tuple[RunInput, list[ColumnCell], list[np.ndarray]]:
     """spec の入力を、ネットと区画ごとの GPU 用の型と、系列の点ごとの電流にする。"""
-    model = spec["model"]
-    targets = model["replace_targets"] if model else []
-    inputs = [
-        EvalSeries.from_dict({**d, "replace_targets": targets}).spec.run_input()
-        for d in spec["inputs"]
+    inputs = [SimSpec.from_dict(d["spec"]).run_input() for d in spec["inputs"]]
+    currents = [run.current for run in inputs]
+    first, model = inputs[0], spec["model"]
+    if model is None:
+        return first, [column_cell(comp) for comp in first.net.nodes], currents
+    surrogate, targets = load_model(runs, model["surrogate"]), model["replace_targets"]
+    first = replace(surrogate, first, targets)
+    cells = [
+        surrogate_column_cell(surrogate, comp)
+        if comp.name in targets and surrogate.at(comp.name)
+        else column_cell(comp)
+        for comp in first.net.nodes
     ]
-    surrogate = None
-    if model is not None:
-        surrogate = load_model(runs, model["surrogate"])
-        inputs = [replace(surrogate, run, targets) for run in inputs]
-    cells = []
-    for comp in inputs[0].net.nodes:
-        if surrogate is not None and comp.name in targets and surrogate.at(comp.name):
-            cells.append(surrogate_column_cell(surrogate, comp))
-        else:
-            cells.append(column_cell(comp))
-    return inputs[0], cells, [run.current for run in inputs]
+    return first, cells, currents
 
 
 def run_checked(
@@ -159,7 +158,7 @@ def _write_raw(out: Path, name: str, text: str | None) -> None:
 
 
 def _dump_flags(dump: Path) -> str:
-    """XLA に、1 刻みのカーネルを含むモジュール (jit_fn) の PTX を dump へ書かせる旗。"""
+    """XLA に、1 刻みのカーネルを含むモジュール (jit_fn) の PTX を dump へ書かせる。"""
     flags = os.environ.get("XLA_FLAGS", "")
     return f"{flags} --xla_dump_to={dump} --xla_dump_hlo_module_re=jit_fn".strip()
 
@@ -184,15 +183,24 @@ def kernel_code(dump: Path, arch: str, out: Path) -> None:
     entries: dict[str, Path] = {}
     for ptx in sorted(dump.glob("*.ptx")):
         for line in ptx.read_text().splitlines():
-            if line.startswith(f".entry {KERNEL}") or line.startswith(f".visible .entry {KERNEL}"):
+            if line.startswith((f".entry {KERNEL}", f".visible .entry {KERNEL}")):
                 entries.setdefault(line.split()[-1].split("(")[0], ptx)
     reports, tables = [], []
     for name in sorted(entries):
         cubin = dump / f"{name}.cubin"
-        command = [_ptxas(), f"-arch=sm_{arch}", "-v", "-o", str(cubin), str(entries[name])]
+        command = [
+            _ptxas(),
+            f"-arch=sm_{arch}",
+            "-v",
+            "-o",
+            str(cubin),
+            str(entries[name]),
+        ]
         done = subprocess.run(command, capture_output=True, text=True, check=True)
         reports.append(done.stdout + done.stderr)
-        tables.append(run_checked([shutil.which("cuobjdump") or "cuobjdump", "-elf", str(cubin)]))
+        tables.append(
+            run_checked([shutil.which("cuobjdump") or "cuobjdump", "-elf", str(cubin)])
+        )
     _write_raw(out, PTXAS_FILE, "".join(reports))
     _write_raw(out, CUOBJDUMP_FILE, "".join(tables))
 
@@ -296,7 +304,7 @@ def _ncu() -> str:
     return found
 
 
-def cache(
+def measure_ncu(
     spec_path: Path, runs: Path, cells: int, kernels: int, env: dict, out: Path
 ) -> None:
     """ncu の下で回し、途中の 1 刻みのカーネルの指標の CSV を out に書く。

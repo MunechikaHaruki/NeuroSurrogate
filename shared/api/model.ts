@@ -6,16 +6,19 @@ import type { Line, State, Window } from './common.ts';
 export type ModelRequest = { experiment: string; model: string; part?: string; comps?: string[]; window?: Window };
 /** model の画面の答え。model はモデルの run の組み立てと演算の回数、learner は見る学習器の中身（その学習器の run をまだ回していなければ null）。 */
 export type ModelReply = { model: ModelView; learner: Learner | null };
-/** 組んだ 1 刻みの演算の回数の 1 行。op は演算（exp・div・pm・mul）、diff は置換系 − 元のモデル。 */
-export type CostRow = { op: string; surrogate: number; original: number; diff: number };
-/** モデル 1 本（モデルの run）。cell・form は組み立て、parts は組んだ学習器の名前（群の順）、cost は組んだ 1 刻みの演算の回数（まだ回していなければ null）。 */
+/** 区画 1 つの 1 刻みの演算の回数。pm は足し算と引き算。 */
+export type OpCounts = Record<'exp' | 'div' | 'pm' | 'mul', number>;
+/** 置き換えた区画の種類 1 つ（当たる群が同じ区画の組）の、区画 1 つあたりの数。comps は区画の名前（どの群も区画を限らないモデルでは null で、置き換えた区画はどれも同じ）、
+ * reduced は減らした状態の数（当たる群ごとの、ゲートの数 − 潜在の本数の和。比べの表の reduced と同じ数え方）、ops は置き換えた後の演算の回数。 */
+export type CompKind = { comps: string[] | null; reduced: number; ops: OpCounts };
+/** モデル 1 本（モデルの run）。cell・form は組み立て、parts は組んだ学習器の名前（群の順）、cost は 1 刻みの演算の回数（元の区画と、置き換えた区画の種類ごと。まだ回していなければ null）。 */
 export type ModelView = {
   model: string;
   run: { state: State; run: string };
   cell: string;
   form: string;
   parts: string[];
-  cost: CostRow[] | null;
+  cost: { original: OpCounts; kinds: CompKind[] } | null;
 };
 
 /** SINDy の右辺の 1 本（対象 target の時間微分）。項をレートの因子 rate（α_n(V) や (α_n + β_n)(V)。無ければ空）ごとにまとめ、
@@ -29,12 +32,22 @@ export type CompressorOwn =
   | { kind: 'pca'; ratios: number[]; kept: number; explained: number; components: number[][]; mean: number[] }
   | { kind: 'ae'; hidden: number }
   | { kind: 'kam'; criterion: number };
-/** 右辺に固有の中身（rhs/own.json）。SINDy は項ライブラリ、ほかの設定、0 でない係数の数と全係数の数、対象ごとの式。閉包（Galerkin + 補正）は SINDy と同じ形で補正の係数を持ち、losses に Galerkin だけと補正後の窓の損失、history に学習の途中の損失（学習の前に決めた同じ窓で何回かごとに測ったもの。[回数, 損失] の並びで、0 回目は学習の前。書き出す前の形式の run は空）。Galerkin と閉包の projection は、射影を膜電位への効きで重み付けたもの（無ければ PCA の向き）。閉包の base は土台の項で、kam なら KAM の右辺（無ければ Galerkin の項）。anchor は補正に (ψ − V) を掛けたもの。UDE は層の形と学習の損失。 */
+/** 疎な係数の右辺（SINDy と補正）に共通の中身。項ライブラリ、ほかの設定、0 でない係数の数と全係数の数、対象ごとの式。 */
+export type SparseRhs = {
+  library: string[];
+  settings: string[];
+  nnz: number;
+  size: number;
+  equations: SindyEquation[];
+};
+/** 土台に補正を足す右辺の、土台の選び方。どの欄も既定なら無い。projection は射影を膜電位への効きで重み付けたもの（無ければ PCA の向き）、base は土台の項で kam なら KAM の右辺（無ければ Galerkin の項）、anchor は補正に (ψ − V) を掛けたもの。 */
+export type ClosureBase = { projection?: 'current'; base?: 'kam'; anchor?: true };
+/** 右辺に固有の中身（rhs/own.json）。closure（土台 + 補正）は SINDy と同じ形で補正の係数を持ち、losses に補正を学習する前（土台だけ）と後の全部の窓の損失、history に学習の途中の損失（学習の前に決めた同じ窓で何回かごとに測ったもの。[回数, 損失] の並びで、0 回目は学習の前）。galerkin は補正を持たない土台だけのもの。UDE は層の形と学習の損失。 */
 export type RhsOwn =
-  | { kind: 'sindy'; library: string[]; settings: string[]; nnz: number; size: number; equations: SindyEquation[] }
+  | ({ kind: 'sindy' } & SparseRhs)
+  | ({ kind: 'closure'; losses: Record<'before' | 'after', number | null>; history: [number, number][] } & SparseRhs & ClosureBase)
+  | ({ kind: 'galerkin' } & ClosureBase)
   | { kind: 'ude'; layers: number[][]; losses: Record<string, number | null> }
-  | { kind: 'galerkin'; projection?: 'current' }
-  | { kind: 'closure'; library: string[]; settings: string[]; nnz: number; size: number; equations: SindyEquation[]; losses: Record<string, number | null>; history: [number, number][]; projection?: 'current'; base?: 'kam'; anchor?: true }
   | { kind: 'kam' };
 /** 学習器の右辺を関数として見るもの（rhs/field.json）。V は膜電位の格子 [mV]、latents は潜在ごとに、z の格子と、学習器の右辺 learned と元のモデルの潜在の速さ original の
  * (V, z) の格子（z の行 × V の列、有限でなければ null。元のモデルは群のゲートを decoder の曲線の上に置き、元のゲートの式で動かしたもの）。潜在が 2 本以上ならほかの潜在を学習データの平均に置いた断面。
@@ -44,7 +57,7 @@ export type RhsField = {
   latents: { latent: string; z: number[]; learned: (number | null)[][]; original: (number | null)[][] }[];
   gates: GateField[] | null;
 };
-/** KAM + 補正（土台が KAM の閉包）の補正の項だけを、(V, ψ) の格子で読んだもの。格子は右辺の格子（RhsField）と同じで、values は ψ の行 × V の列（読めない項を含めば null）。
+/** KAM + 補正（土台が KAM の closure）の補正の項だけを、(V, ψ) の格子で読んだもの。格子は右辺の格子（RhsField）と同じで、values は ψ の行 × V の列（読めない項を含めば null）。
  * anchor なら補正に (ψ − V) を掛けた値で、ψ = V の対角線の上で 0 になる。 */
 export type CorrectionField = { V: number[]; z: number[]; values: (number | null)[][]; anchor: boolean };
 /** 群のゲート 1 本の、膜電位を V に固定したときの比べ。steady は元のゲートの定常値 x̄(V) と、学習器の z が落ち着く先 z∞(V)（右辺が正から負へ 0 を横切る所）を
@@ -92,8 +105,15 @@ export type Learner = {
 };
 
 /** 学習に実際に使った列の時系列。描く区画（trail.shown）と時間の範囲（trail.window）の、内部電流 I_internal（注入した区画では注入電流も含む）・膜電位 V・群のゲート。学習データを持たない KAM は null。
- * PCA の学習器だけが、圧縮の後の rebuilt（z から decoder で戻した群のゲート）と、右辺の教師 latent（ゲートを encoder で写した潜在 z）と slope（z を pysindy の既定の差分で微分した dz/dt）を持つ（ほかは空）。 */
-export type TrainingSet = { current: Line[]; voltage: Line[]; gates: Line[]; rebuilt: Line[]; latent: Line[]; slope: Line[] };
+ * 圧縮器も学習した学習器（KAM でないもの）は、圧縮の後の rebuilt（z から decoder で戻した群のゲート）と、latent（ゲートを encoder で写した潜在 z）と slope（z を pysindy の既定の差分で微分した dz/dt。SINDy の右辺はこれを当てる）も持つ（KAM は空）。 */
+export type TrainingSet = {
+  current: Line[];
+  voltage: Line[];
+  gates: Line[];
+  rebuilt: Line[];
+  latent: Line[];
+  slope: Line[];
+};
 
 /** 学習データ。学習の入力の元のモデルの run（inputs/<鍵>/original）で、元のモデル target を電流 current（値 params、刺激する区画 stim）で
  * 長さ duration [ms]・刻み dt [ms] だけ回したもの。comps は学習に使った区画（run の書き出しから）、chosen は学習を 1 区画へ絞ったか（false は型が同じ全区画）。 */

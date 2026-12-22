@@ -14,71 +14,74 @@ description: neurosurrogate の各ファイルの docstring と依存の図を�
 flowchart RL
   subgraph physics["physics/"]
     physics_cells["cells"]
+    physics_columns["columns"]
     physics_currents["currents"]
     physics_gpu["gpu"]
     physics_kam["kam"]
+    physics_nets["nets"]
     physics_simulate["simulate"]
   end
   subgraph surrogate["surrogate/"]
     surrogate_closure["closure"]
+    surrogate_closure_fit["closure_fit"]
     surrogate_compress["compress"]
+    surrogate_config["config"]
+    surrogate_describe["describe"]
+    surrogate_fit["fit"]
     surrogate_model["model"]
     surrogate_sindy["sindy"]
     surrogate_ude["ude"]
   end
   bench["bench"]
+  compressor["compressor"]
+  costs["costs"]
+  curves["curves"]
   run["run"]
   spikes["spikes"]
   store["store"]
   bench --> physics_gpu
   bench --> store
-  physics_gpu --> physics_cells
+  compressor --> store
+  costs --> store
+  curves --> physics_kam
+  physics_columns --> physics_nets
+  physics_gpu --> physics_columns
   physics_kam --> physics_cells
-  physics_simulate --> physics_cells
+  physics_nets --> physics_cells
   physics_simulate --> physics_currents
+  physics_simulate --> physics_nets
   run --> bench
+  run --> surrogate_describe
+  run --> surrogate_fit
   store --> surrogate_model
   surrogate_closure --> physics_kam
   surrogate_closure --> surrogate_sindy
+  surrogate_closure_fit --> surrogate_closure
+  surrogate_closure_fit --> surrogate_compress
+  surrogate_closure_fit --> surrogate_model
   surrogate_compress --> physics_cells
-  surrogate_model --> physics_simulate
-  surrogate_model --> surrogate_closure
-  surrogate_model --> surrogate_ude
+  surrogate_config --> physics_simulate
+  surrogate_describe --> surrogate_model
+  surrogate_fit --> surrogate_closure_fit
+  surrogate_fit --> surrogate_ude
+  surrogate_model --> physics_columns
+  surrogate_model --> surrogate_config
   surrogate_sindy --> physics_cells
   surrogate_ude --> surrogate_compress
 ```
 
 ## physics/cells.py
 
-区画の式。状態の名前ごとに微分の式を持ち、kernel・初期値・演算コストはそこから組む。
+区画の型と式。状態の名前ごとに微分の式と演算コストを持ち、kernel はそこから組む。
 
 ```text
-レートの式と単一区画のパラメータは隣の hh.json と traub.json が持つ。
-Traub19 の区画ごとの密度・φ・寸法は原著 (Traub et al. 1991) の表 3 と p.637 どおり。
-区画は HH・Traub・passive と、Traub19 の区画の定数とネット (NETS)。kernel は
-physical_cell が組む。
+レートの式と単一区画のパラメータは隣の hh.json と traub.json が持つ。区画の型は HH と
+Traub で、区画のつながり (ネット) と区画ごとの定数は nets.py が持つ。
 ```
 
 ## physics/currents.py
 
 注入電流の名前 → 波形 (SimSpec.current_type が引く選択肢)。
-
-## physics/gpu.py
-
-細胞を並べて、刻みごとに全細胞をそろえて GPU で解く (Pallas の Triton)。
-
-```text
-1 スレッドが 1 区画を持つ。区画ごとに値 (密度・寸法・型) が違うので、区画ごとに
-カーネルを分け、1 刻みでは区画の数だけカーネルを起こす (全細胞のその区画を並べて回す)。
-全区画がその刻みを終えてから次の刻みへ進む。
-
-刻みをまたいで持ち越す状態 (各区画の V、潜在 z、縮約しなかったゲート) はすべて VRAM
-(global memory) に変数ごとの配列 (SoA) で置き、毎刻み読み込んで書き戻す。ただし、その区画の
-膜電位に効かない状態 (入る電流の最大コンダクタンスが 0。ColumnCell の idle) は持ち越さず、
-初期値の定数としてカーネルに埋め込む。隣の区画の
-V は前の刻みの値を VRAM から読む (前進 Euler。CPU の simulate と同じ)。刻みの中だけで
-使う値 (z から作り直すゲート、SINDy の項、レート) はカーネルの中の局所の値 (レジスタ)。
-```
 
 ## physics/kam.py
 
@@ -92,9 +95,43 @@ dψ/dt = Σ_i D_i ẋ_i / Σ_j D_j x̄_j'(ψ)、D_i = ∂(dV/dt)/∂x_i で動�
 導き方は Kepler, Abbott & Marder 1992 (https://doi.org/10.1007/BF00197717)。
 ```
 
+## physics/nets.py
+
+ネット: 区画のつながりと、区画ごとの定数。SimSpec.target が引く適用先 (NETS) を持つ。
+
+```text
+Traub19 の区画ごとの密度・φ・寸法は原著 (Traub et al. 1991) の表 3 と p.637 どおり。
+```
+
+## physics/columns.py
+
+GPU のカーネル用の区画。値を配列にまとめず、状態を名前 → 値 (細胞の並び) で受け渡す。
+
+```text
+持ち越す状態と、刻みごとに作り直すゲートと、膜電位に効かないので定数にする状態を分けて
+持つ。カーネルに組むのは gpu.py、置き換えた区画の分を組むのは surrogate/model.py。
+```
+
+## physics/gpu.py
+
+細胞を並べて、刻みごとに全細胞をそろえて GPU で解く (Pallas の Triton)。
+
+```text
+1 スレッドが 1 区画を持つ。区画ごとに値 (密度・寸法・型) が違うので、区画ごとに
+カーネルを分け、1 刻みでは区画の数だけカーネルを起こす (全細胞のその区画を並べて回す)。
+全区画がその刻みを終えてから次の刻みへ進む。
+
+刻みをまたいで持ち越す状態 (各区画の V、潜在 z、縮約しなかったゲート) はすべて VRAM
+(global memory) に変数ごとの配列 (SoA) で置き、毎刻み読み込んで書き戻す。
+ただし、その区画の膜電位に効かない状態 (入る電流の最大コンダクタンスが 0。
+ColumnCell の idle) は持ち越さず、初期値の定数としてカーネルに埋め込む。隣の区画の
+V は前の刻みの値を VRAM から読む (前進 Euler。CPU の simulate と同じ)。刻みの中だけで
+使う値 (z から作り直すゲート、SINDy の項、レート) はカーネルの中の局所の値 (レジスタ)。
+```
+
 ## physics/simulate.py
 
-ネットを解くシミュレータと、波形 (xarray) の形と、実験の記述 (SimSpec・EvalSeries)。
+ネットを解くシミュレータと、波形 (xarray) の形と、入力の記述 (SimSpec)。
 
 ```text
 シミュレータは前進 Euler (JAX) の simulate。
@@ -110,7 +147,40 @@ dψ/dt = Σ_i D_i ẋ_i / Σ_j D_j x̄_j'(ψ)、D_i = ∂(dV/dt)/∂x_i で動�
 
 ```text
 どちらも encode・decode・中身・decode の演算コストを持つ。fit の末尾で、学習
-データの先頭の潜在 (置換シミュの初期値 gate_inits) を埋める。
+データの先頭の潜在 (置き換えた区画の初期値 gate_inits) を埋める。
+```
+
+## surrogate/config.py
+
+サロゲートの設定: 区画の状態のどの群を、何で圧縮し、何で時間発展させるか。
+
+```text
+設定 (Config) は群 (Group) のリストで、群ごとに圧縮器と右辺を持つ。
+群に入らなかった状態は元のモデルの式のまま解く (hybrid)。
+form="sindy" は膜電位も含めて丸ごと同定する。組めない組み合わせは、
+ここで作るときに弾く。
+```
+
+## surrogate/model.py
+
+サロゲート: 学習器の並びを組んだモデルと、置換に使う区画の型と、ネットの区画の置換。
+
+```text
+群ごとの学習器は圧縮器と右辺の組で、どれも同じ口を持つ:
+圧縮器は encode・decode・gate_inits (置き換えたモデルの潜在の初期値)・describe・opcost、
+右辺は rhs() → (z, V, 状態の名前 → 値, params) ↦ dz/dt と describe・opcost。
+GPU のカーネルに載るものは、値を配列にまとめない decode_columns・rhs_columns() も持つ。
+群の decode で状態を名前で埋め、残りの状態は元の式で解く (hybrid)。
+```
+
+## surrogate/describe.py
+
+学習器の中身を、図が読む形にする。
+
+```text
+describe_group は学習器 1 つの曲線と格子と、圧縮器と右辺に固有の中身。latents_on は
+元のモデルの軌道 1 本の上の、射影した潜在と、その傾きの正解と、学習器の右辺。
+どちらも値を作るだけで、置き場とファイルに書くのは run.py。
 ```
 
 ## surrogate/sindy.py
@@ -124,22 +194,30 @@ SINDy の右辺: 項ライブラリの疎な線形結合を疎回帰で同定す
 
 ## surrogate/closure.py
 
-閉包の右辺: dz/dt = 土台の項 + SINDy と同じ項ライブラリの補正。
+補正を足す右辺: dz/dt = 土台の項 + SINDy と同じ項ライブラリの補正。
 
 ```text
-Galerkin の項は、潜在 z から decode したゲートを元のゲートの式に入れ、PCA の向きへ
-射影し直したもの (学習しない)。補正 Ξ Θ(z, V) の Θ は SINDy と同じ項ライブラリで、
-Ξ は 0 (= Galerkin そのもの) から始め、置き換えたネットを短い窓ごとに走らせた
-膜電位が元のモデルの膜電位に重なるように、勾配法で決める。各点の dz/dt に合わせる
-SINDy は Galerkin にほぼ落ちるので、合わせる相手を観測できる膜電位の軌道にする。
-補正を持たない (correction が None) ものは Galerkin の項だけの右辺 (学習しない)。
-射影の向き projection は、PCA の向き ("pca") か、KAM と同じく各ゲートの膜電位への
-効き D_i = ∂(dV/dt)/∂x_i で重み付けたもの ("current"。潜在 1 本だけ)。
-土台 base は Galerkin の項 ("galerkin") か、KAM の dψ/dt ("kam"。圧縮器も KAM)。
+土台 base は 2 つ。Galerkin の項 ("galerkin") は、潜在 z から decode したゲートを元の
+ゲートの式に入れ、PCA の向きへ射影し直したもの。KAM の dψ/dt ("kam") は圧縮器も KAM。
+どちらも学習しない。射影の向き projection は、PCA の向き ("pca") か、KAM と同じく各
+ゲートの膜電位への効き D_i = ∂(dV/dt)/∂x_i で重み付けたもの ("current"。潜在 1 本だけ)。
+
+補正 Ξ Θ(z, V) の Θ は SINDy と同じ項ライブラリで、Ξ は膜電位の軌道に合わせて決める
+(closure_fit.py)。補正を持たない (correction が None) ものは土台の項だけの右辺。
 anchor なら補正に (ψ − V) を掛け、ψ = V (落ち着いた状態) で補正が 0 になるようにする
 (KAM の土台だけ。落ち着き先は KAM と同じになり、補正は発火の途中の遅れだけを直す)。
-fit_closure は係数の木 (補正の xi と、PCA の向きも学ぶなら向きと中心) をまとめて決める。
-走らせるネットを組むのは model.py で、ここは右辺の形と学習の繰り返しだけを持つ。
+```
+
+## surrogate/closure_fit.py
+
+補正の学習: 置き換えたネットを窓ごとに走らせ、膜電位を元のモデルに合わせる。
+
+```text
+各点の dz/dt に合わせる SINDy は Galerkin にほぼ落ちるので、合わせる相手を観測できる
+膜電位の軌道にする。学習の入力のネットの学習に使う区画を置き換え、窓の頭を元の
+モデルの状態に置いて走らせ、置き換えた区画の膜電位の二乗誤差を勾配法で下げる。
+係数 Ξ は 0 (= 土台の項そのもの) から始める。learn_compressor なら PCA の向きと中心も
+同じ損失で学ぶ。
 ```
 
 ## surrogate/ude.py
@@ -152,16 +230,22 @@ UDE の右辺: 潜在の時間発展を MLP にし、encoder・decoder と同じ
 ロスで、座標と右辺を一緒に決める。
 ```
 
-## surrogate/model.py
+## surrogate/fit.py
 
-サロゲート: 区画の状態のどの群を、何で圧縮し、何で時間発展させるか。
+学習: 群 1 つの学習器 (圧縮器, 右辺) を、学習データから作る。
 
 ```text
-設定 (Config) は群のリストで、群ごとに圧縮器と右辺を持つ。群に入らなかった状態は
-元のモデルの式のまま解く (hybrid)。form="sindy" は膜電位も含めて丸ごと同定する。
-kernel・初期値・演算コストは、群と区画の式から組む。学習は群 1 つ (学習器) ごとに
-行い (fit_group)、学習器の並びをサロゲートに組む。置換に使う区画の型 (surrogate_cell)、
-置換の可否と置換、学習器とサロゲートの中身の書き出しもここが持つ。
+圧縮器を学習してから右辺を同定する。ほかの群には依らない。右辺の同定は種類ごとに
+sindy.py・ude.py・closure_fit.py が持ち、ここは学習データから列を取り出して渡す。
+```
+
+## curves.py
+
+ゲートの曲線 (定常値と時定数)。run には書かず、API が頼まれるたびに呼ぶ。
+
+```text
+`python -m neurosurrogate.curves '[{"cell": 型, "gate": 状態, "V": [膜電位]}, ...]'`
+が、頼みごとの曲線を同じ順の JSON の並びで書く。起こすのは API (../read/lib/python.ts)。
 ```
 
 ## spikes.py
@@ -171,20 +255,21 @@ kernel・初期値・演算コストは、群と区画の式から組む。学�
 ```text
 `python -m neurosurrogate.spikes '[{"dt": 刻み, "n": 長さ}, ...]'` が、標準入力の
 little-endian float64 を並びの長さで切った波形ごとに、特徴量を JSON の並びで書く
-(nan は null)。run の形式は知らない。波形を読んで渡すのも、元のモデルとの比べも
-API (../read/lib/comparison.ts) が持つ。
+(nan は null)。run の形式は知らない。起こすのは API (../read/lib/python.ts) で、
+波形を読んで渡すのも、元のモデルとの比べも API (../read/lib/comparison.ts) が持つ。
 ```
 
 ## store.py
 
-run の置き場の学習器とモデル: 学習器を書いて読み、モデルの学習器を組む。
+run の置き場のファイル: 波形と学習器と JSON を書いて読み、モデルの学習器を組む。
 
 ```text
-置き場は `runs/parts/<ハッシュ>/` (学習器 1 つ) と `runs/models/<ハッシュ>/` (学習器の
-並びを組んだモデル)。どれも spec.json を持ち、学習器の spec は学習の入力を鍵で、モデルの
-spec は学習器をハッシュで指す。学習データは学習の入力の元のモデル
-`runs/inputs/<鍵>/original/` (単発の入力なので点は 1 つ)。KAM の学習器は学習しないので
-学習の入力を指さず、群のゲートと区画の型だけで決まる。
+置き場は `runs/parts/<ハッシュ>/` (学習器 1 つ)、`runs/models/<ハッシュ>/`
+(学習器の並びを組んだモデル)、`runs/inputs/<鍵>/original/` (入力 1 本の元のモデル)。
+どれも spec.json を持ち、学習器の spec は学習の入力を鍵で、
+モデルの spec は学習器をハッシュで指す。学習データは置き場を持たず、
+学習の入力の元のモデルがそれにあたる。KAM の学習器は学習しないので学習の入力を指さず、
+群のゲートと区画の型だけで決まる。ファイルの形の一覧は run.py にある。
 ```
 
 ## bench.py
@@ -194,16 +279,17 @@ GPU の実測: 細胞を並べ、刻みごとに全細胞をそろえて回し�
 ```text
 `uv run python -m neurosurrogate.bench <spec.json> <runs> <細胞の数>
 [--out <dir>] [--once]`。
-spec は run.py の `bench` の spec (入力と、元のモデルか学習器を組んだモデル)。1 回の呼び出しで
-1 つの細胞の数だけを測り、自分で測ったもの (時間、状態の置き方、発火の回数) を JSON で
-標準出力に書く。`--out` を渡せば、使ったツールの出力を加工せずにそのディレクトリへ
-ツールごとのファイルで書く (JAX の memory_stats、nvidia-smi の CSV、1 刻みのカーネルの
-コードの大きさとして、XLA が書いた PTX を同じ版の ptxas でコンパイルし直した ptxas -v の報告と
-cuobjdump -elf のセクションの表)。ncu の CSV は
-ncu をかぶせる側 (`cache`) が同じディレクトリに書く。API の bench の口
-(remote/read/bench.ts) はこれらをそのまま返す。細胞の数ごとに別のプロセスで呼ぶのは、XLA の先取りを
-切って VRAM を細胞の数ごとに測るためと、Nsight Compute (ncu) をかぶせるため。`--once` は
-ncu の下で 1 回だけ回す (時間は測らない)。
+spec は run.py の `bench` の spec (入力と、元のモデルか学習器を組んだモデル)。
+1 回の呼び出しで 1 つの細胞の数だけを測り、自分で測ったもの (時間、状態の置き方、
+発火の回数) を JSON で標準出力に書く。`--out` を渡せば、
+使ったツールの出力を加工せずにそのディレクトリへツールごとのファイルで書く (JAX の
+memory_stats、nvidia-smi の CSV、1 刻みのカーネルのコードの大きさとして、
+XLA が書いた PTX を同じ版の ptxas でコンパイルし直した ptxas -v の報告と cuobjdump
+-elf のセクションの表)。ncu の CSV は ncu をかぶせる側
+(`measure_ncu`) が同じディレクトリに書く。API の bench の口
+(remote/read/bench.ts) はこれらをそのまま返す。細胞の数ごとに別のプロセスで呼ぶのは、
+XLA の先取りを切って VRAM を細胞の数ごとに測るためと、Nsight Compute
+(ncu) をかぶせるため。`--once` は ncu の下で 1 回だけ回す (時間は測らない)。
 
 1 刻みがカーネル 1 回 (physics.gpu)。刻みをまたいで持ち越す状態 (V、潜在 z、縮約
 しなかったゲート) は VRAM に置いて毎刻み読み書きし、刻みの中だけで使う値はレジスタに
@@ -211,6 +297,32 @@ ncu の下で 1 回だけ回す (時間は測らない)。
 レジスタの数と溢れ (local memory))。持ち越す状態の数から出した量の予想は自分で書く。
 細胞 i には系列の点 i mod 点の数 の電流を入れる。発火の回数は、同じ電流の細胞どうしで
 揃うかの確かめに使う。
+```
+
+## compressor.py
+
+学習器の圧縮器そのものを列に当てる (encode か decode)。run には書かず、API が
+
+```text
+頼まれるたびに呼ぶ。
+
+`python -m neurosurrogate.compressor '{"part": 学習器の run の置き場, "op": "encode" か
+"decode", "columns": 列の数}'` が、標準入力の列 (little-endian float64。列ごとに連続。
+encode なら群のゲート、decode なら潜在) を圧縮器に通し、出てきた列を JSON の並びで書く。
+起こすのは API (../read/lib/python.ts) で、run に式も全範囲の曲線も無い AE だけに使う
+(PCA と KAM は API が run のファイルから計算する。../read/lib/compress.ts)。
+```
+
+## costs.py
+
+区画 1 つの 1 刻みの演算の回数。run には書かず、API が頼まれるたびに呼ぶ。
+
+```text
+`python -m neurosurrogate.costs '{"runs": 置き場, "model": 鍵, "comps": [区画]}'` が、
+元の区画 (original) と、組んだモデルで置き換えた区画ごと (replaced。comps の順) の演算の
+回数を JSON で書く。区画の null は、どの群も区画を限らないモデルの区画 (どこでも同じ)。
+どの区画を 1 つの種類とみなすかと、減らした状態の数は API が持つ
+(../read/lib/kinds.ts)。起こすのも API (../read/lib/python.ts)。
 ```
 
 ## run.py
@@ -228,12 +340,12 @@ spec の種類は 4 つ (`kind`)。学習の入力の元のモデル → 学習�
 `runs/inputs/<入力の鍵>/original/` がそれにあたる:
 
 - `part`  学習器 1 つ (群 1 つを潜在へまとめる圧縮器と右辺)。`input` は学習の
-          入力の鍵で、`cell`・`form`・`train_comps`・`group` で学習する。KAM は学習しないので
-          `input` と `train_comps` を持たず、`cell` と `group` だけで決まる。
-          置き場は `runs/parts/<ハッシュ>/`
+          入力の鍵で、`cell`・`form`・`train_comps`・`group` で学習する。
+          KAM は学習しないので `input` と `train_comps` を持たず、
+          `cell` と `group` だけで決まる。置き場は `runs/parts/<ハッシュ>/`
 - `model` 学習器の並びを組んだモデル。`parts` は学習器のハッシュの並び (群の順)、
-          `cell`・`form`。学習はせず、組んだ演算コストを書く。
-          置き場は `runs/models/<ハッシュ>/`
+          `cell`・`form`。学習はせず、学習器がそろうかを確かめるだけで、組み立ては
+          spec.json が持つ。置き場は `runs/models/<ハッシュ>/`
 - `sim`   入力 × モデルのシミュレーション。`input` は電流 1 本 (`{spec}`。掃引は
           手元が点ごとの入力に開いて送る)。`model` は
           `{surrogate, replace_targets}` か null (元のモデル)。置き場は
@@ -255,8 +367,8 @@ gpu でも GPU を使うのは AE の学習だけで、シミュレーション�
 JSON の nan は null):
 
     spec.json  meta.json (kind = part / model / original / replaced / bench,
-               name, created, elapsed = 計算にかかった秒, units = sim の電流パラメータの単位,
-               env = 回した環境:
+               name, created, elapsed = 計算にかかった秒,
+               units = sim の電流パラメータの単位, env = 回した環境:
                backend、device、jax と python の版、host、コードとイメージの版)
     part       learner.joblib (圧縮器と右辺)、compressor/decode.json (潜在 →
                ゲートの曲線を潜在の軸ごとに。区画の型の状態の並びも)、
@@ -267,18 +379,20 @@ JSON の nan は null):
                向きと平均も、KAM は Kepler 1992 の式(10)の左辺)、
                学習した学習器だけ fit.json (学習に使った区画の名前)。KAM は学習データを
                持たないので、decode を ψ の範囲で書き、右辺の格子は書かない
-    model      summary.json (組んだ 1 刻みの演算コスト。学習器の中身は学習器の run)
-    sim        waves/。学習した学習器で置き換えたモデルは加えて、projected/<comp>/ (置換した
-               comp の original/ のゲートを潜在へ射影したもの。waves と同じ形で I_ext.f64 は
-               持たない) と、その上の潜在の傾きの正解 (射影の前進差分) slope/<comp>/ と、
-               学習器の右辺が返す dz/dt の predicted/<comp>/ (どちらも同じ形)。KAM のモデルは
-               waves/ だけ。
-               run は生データだけを持ち、スパイクの特徴量 (spikes.py) と元のモデルとの差は API が
-               頼まれるたびに波形から計算する
+    model      無し (組み立ては spec.json、学習器の中身は学習器の run。
+               1 刻みの演算の回数は、API が頼まれるたびに costs.py が数える)
+    sim        waves/。学習した学習器で置き換えたモデルは、群を当てた区画ごとに加えて、
+               projected/<comp>/ (original/ のゲートを潜在へ射影したもの)、その傾きの
+               正解 (前進差分) slope/<comp>/、学習器の右辺が返す dz/dt の
+               predicted/<comp>/ を持つ (どれも waves と同じ形で I_ext.f64 は無い)。
+               KAM のモデルは waves/ だけ。
+               run は生データだけを持ち、スパイクの特徴量 (spikes.py) と元のモデルとの
+               比べは、API が頼まれるたびに波形から計算する
     bench      <細胞の数>/ に、bench.json (bench.py が自分で測った時間・状態の置き方・
-               発火の回数)、jax.memory_stats.{placed,after}.json、nvidia-smi.{apps,gpu}.csv、
-               ncu.csv (`ncu` が真なら)、ptxas.txt と cuobjdump.txt (1 刻みのカーネルの
-               コードと定数の大きさ)。どれもツールの出力のままで、API の bench の口
+               発火の回数)、jax.memory_stats.{placed,after}.json、
+               nvidia-smi.{apps,gpu}.csv、ncu.csv (`ncu` が真なら)、
+               ptxas.txt と cuobjdump.txt (1 刻みのカーネルのコードと定数の大きさ)。
+               どれもツールの出力のままで、API の bench の口
                (remote/read/bench.ts) もそのまま返す
 
     waves/meta.json           t0, dt, 点ごとの長さ n (sim は入力 1 本なので点 0 だけ),
@@ -288,7 +402,8 @@ JSON の nan は null):
     waves/<点>/I_ext.f64      waves/<点>/I_internal.f64 (node ごとに連続)
 
 途中で落ちても半端な run を残さないよう、隣の一時ディレクトリ (`<名前>.partial`)
-に書いてから名前を変える。一時ディレクトリには書いているプロセスの pid を置き、図は
-それで「計算中」を出す。ディレクトリが既にあれば回さない。置換できない組み合わせは何も書かずに
-終了コード 3、同じ run を生きた別のプロセスが書いていれば終了コード 4。
+に書いてから名前を変える。一時ディレクトリには書いているプロセスの pid を置き、API は
+それで「計算中」を返す。ディレクトリが既にあれば回さない。
+置換できない組み合わせは何も書かずに終了コード 3、同じ run を生きた別のプロセスが
+書いていれば終了コード 4。
 ```

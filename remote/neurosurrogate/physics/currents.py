@@ -1,7 +1,6 @@
 """注入電流の名前 → 波形 (SimSpec.current_type が引く選択肢)。"""
 
 import functools
-import inspect
 import math
 from collections.abc import Callable
 from typing import Literal
@@ -10,13 +9,14 @@ import numpy as np
 
 
 def _current_generator(fn: Callable) -> Callable:
-    """silence_duration/duration を引数に持たない apply(active, dt) 返し関数を
-    build(dt) 返し関数に昇格。"""
+    """active な区間を埋める関数 apply(active, dt) を返す fn を、前後に無刺激の区間
+    silence_duration [ms] を置いた全長 duration [ms] の波形 build(dt) を返す関数にする。
+    """
 
     @functools.wraps(fn)
     def wrapper(
         *args, silence_duration: float = 10.0, duration: float = 120.0, **kwargs
-    ):
+    ) -> Callable[[float], np.ndarray]:
         apply = fn(*args, **kwargs)
 
         def build(dt: float) -> np.ndarray:
@@ -24,33 +24,14 @@ def _current_generator(fn: Callable) -> Callable:
             silence_steps = int(silence_duration / dt)
             if iteration - silence_steps <= silence_steps:
                 raise ValueError(
-                    f"silence_duration={silence_duration} is too long"
-                    f" (duration={duration})"
+                    f"無刺激の区間 {silence_duration} が長さ {duration} に収まらない"
                 )
-            dset_i_ext = np.zeros(iteration)
-            apply(dset_i_ext[silence_steps : iteration - silence_steps], dt)
-            return dset_i_ext
+            current = np.zeros(iteration)
+            apply(current[silence_steps : iteration - silence_steps], dt)
+            return current
 
         return build
 
-    orig_params = list(inspect.signature(fn).parameters.values())
-    wrapper.__signature__ = inspect.signature(fn).replace(  # type: ignore[attr-defined]
-        parameters=orig_params
-        + [
-            inspect.Parameter(
-                "silence_duration",
-                inspect.Parameter.KEYWORD_ONLY,
-                default=0.0,
-                annotation=float,
-            ),
-            inspect.Parameter(
-                "duration",
-                inspect.Parameter.KEYWORD_ONLY,
-                default=100.0,
-                annotation=float,
-            ),
-        ]
-    )
     return wrapper
 
 
@@ -78,12 +59,6 @@ def _generate_ramp(amplitude: float = 30, direction: Literal["up", "down"] = "up
         active[:] = np.linspace(lo, hi, len(active))
 
     return apply
-
-
-_LINEAR_FUNC: dict[str, Callable[..., Callable[[float], np.ndarray]]] = {
-    "lin&steady": _generate_steady,
-    "lin&ramp": _generate_ramp,
-}
 
 
 # ---------------------------------------------------------------------------
@@ -114,7 +89,8 @@ def _generate_chirp(
     f_stop: float = 100.0,
     baseline: float = 7.5,
 ):
-    """周波数が時間とともに変化するサイン波電流を生成する。amplitude[μA/cm²]、f_start/f_stop[Hz]"""
+    """周波数が時間とともに変化するサイン波電流を生成する。
+    amplitude[μA/cm²]、f_start/f_stop[Hz]"""
 
     def apply(active: np.ndarray, dt: float) -> None:
         n_active = len(active)
@@ -149,9 +125,10 @@ def _generate_pulse_train(
 def _generate_quasiperiodic(
     mean: float = 5.0, amplitude: float = 10.0, period: float = 80.0
 ):
-    """Kepler 1992 の図8 のような準周期の電流 (式は原典に無いので、周期の比を無理数にした
-    2 つのサインの和で作る)。I = mean + (amplitude/1.5)[sin(2πt/T) + ½ sin(2π√2 t/T)]。
-    mean/amplitude [μA/cm²]、period [ms]"""
+    """Kepler 1992 の図8 のような準周期の電流 (式は原典に無いので、
+    周期の比を無理数にした 2 つのサインの和で作る)。I = mean +
+    (amplitude/1.5)[sin(2πt/T) + ½ sin(2π√2 t/T)]。mean/amplitude [μA/cm²]、
+    period [ms]"""
 
     def apply(active: np.ndarray, dt: float) -> None:
         t = np.arange(len(active)) * dt
@@ -160,14 +137,6 @@ def _generate_quasiperiodic(
         active[:] = mean + amplitude * (slow + fast) / 1.5
 
     return apply
-
-
-_PERIODIC_FUNC: dict[str, Callable[..., Callable[[float], np.ndarray]]] = {
-    "periodic&quasi": _generate_quasiperiodic,
-    "periodic&sinousoidal": _generate_sinousoidal,
-    "periodic&chirp": _generate_chirp,
-    "periodic&pulse": _generate_pulse_train,
-}
 
 
 # ---------------------------------------------------------------------------
@@ -249,7 +218,8 @@ def _generate_poisson_synapse(
 @_current_generator
 def _generate_kistler(sigma: float = 3.0, mean: float = 0.0, seed: int = 0):
     """Kistler 1997 (doi:10.1162/neco.1997.9.5.1015) 3.1 の揺らぐ電流。2 ms ごとに
-    平均 mean・標準偏差 sigma のガウス乱数を引き、間を線形補間する。mean/sigma [μA/cm²]"""
+    平均 mean・標準偏差 sigma のガウス乱数を引き、間を線形補間する。
+    mean/sigma [μA/cm²]"""
 
     def apply(active: np.ndarray, dt: float) -> None:
         rng = np.random.default_rng(seed)
@@ -261,16 +231,8 @@ def _generate_kistler(sigma: float = 3.0, mean: float = 0.0, seed: int = 0):
     return apply
 
 
-_RANDOM_FUNC: dict[str, Callable[..., Callable[[float], np.ndarray]]] = {
-    "random": _generate_rand_pulse,
-    "random&discretized": _generate_discretized,
-    "random&poisson_synapse": _generate_poisson_synapse,
-    "random&kistler": _generate_kistler,
-}
-
-
 # ---------------------------------------------------------------------------
-# Others
+# 段と学習の電流
 # ---------------------------------------------------------------------------
 
 
@@ -292,7 +254,8 @@ def _generate_step(values: list, step_duration: int):
 
 @_current_generator
 def _generate_release(value: float = -5.0, hold: float = 100.0):
-    """過分極からの解放。最初の hold [ms] を value [μA/cm²] (負) で押さえ、そのあと 0 に戻す。"""
+    """過分極からの解放。最初の hold [ms] を value [μA/cm²] (負) で押さえ、
+    そのあと 0 に戻す。"""
 
     def apply(active: np.ndarray, dt: float) -> None:
         active[: int(hold / dt)] = value
@@ -302,22 +265,12 @@ def _generate_release(value: float = -5.0, hold: float = 100.0):
 
 @_current_generator
 def _generate_switch(before: float = -6.0, after: float = 5.0, hold: float = 10.0):
-    """値の切り替え (Kepler 1992 の図5 の、過分極から脱分極への切り替え)。最初の hold [ms] を
-    before、そのあとを after [μA/cm²] にする。"""
+    """値の切り替え (Kepler 1992 の図5 の、過分極から脱分極への切り替え)。
+    最初の hold [ms] を before、そのあとを after [μA/cm²] にする。"""
 
     def apply(active: np.ndarray, dt: float) -> None:
         active[: int(hold / dt)] = before
         active[int(hold / dt) :] = after
-
-    return apply
-
-
-@_current_generator
-def _add_white_noise(sigma: float = 0.1):
-    """既存の電流にガウスホワイトノイズを加算する。sigma [μA/cm²]"""
-
-    def apply(active: np.ndarray, _dt: float) -> None:
-        active += np.random.normal(0, sigma, len(active))
 
     return apply
 
@@ -335,29 +288,23 @@ def train(duration: float = 9000, seed: int = 991927697):
     )
 
 
-def _traub_soma_dc(value: float = 1e-4 / 3.320e-5):
-    """traub.c の soma DC 注入を再現。C は i_inj[soma]=1e-4[μA]/area[soma] を全時刻
-    一定注入 (silence 無し, T=200ms)。MC 規約では注入も密度 [μA/cm²] なので
-    builder 値がそのまま流入する。
-    既定値=1e-4/area[soma] (area[soma]=3.320e-5 [cm²], traub19 _SOMA_IDX)。"""
-    return _generate_steady(value, silence_duration=0, duration=200)
-
-
-_OTHER_FUNC: dict[str, Callable[..., Callable[[float], np.ndarray]]] = {
+# 名前は spec に入り run の鍵になる。同じ spec が同じ波形になるよう、
+# 乱数は種を引数に持つ。
+CURRENTS: dict[str, Callable[..., Callable[[float], np.ndarray]]] = {
     "train": train,
-    "_traub_soma_dc": _traub_soma_dc,
     "step": _generate_step,
     "release": _generate_release,
     "switch": _generate_switch,
-    "noise": _add_white_noise,
-}
-
-
-CURRENTS: dict[str, Callable[..., Callable[[float], np.ndarray]]] = {
-    **_OTHER_FUNC,
-    **_LINEAR_FUNC,
-    **_RANDOM_FUNC,
-    **_PERIODIC_FUNC,
+    "lin&steady": _generate_steady,
+    "lin&ramp": _generate_ramp,
+    "random": _generate_rand_pulse,
+    "random&discretized": _generate_discretized,
+    "random&poisson_synapse": _generate_poisson_synapse,
+    "random&kistler": _generate_kistler,
+    "periodic&quasi": _generate_quasiperiodic,
+    "periodic&sinousoidal": _generate_sinousoidal,
+    "periodic&chirp": _generate_chirp,
+    "periodic&pulse": _generate_pulse_train,
 }
 
 

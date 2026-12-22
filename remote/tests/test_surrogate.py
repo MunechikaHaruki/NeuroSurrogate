@@ -17,35 +17,28 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
+import xarray as xr
 from sympy.core.function import AppliedUndef
 
-from neurosurrogate.physics.cells import CELLS, NETS, OpCost, column_cell
+from neurosurrogate.physics.cells import CELLS, OpCost
+from neurosurrogate.physics.columns import column_cell
 from neurosurrogate.physics.kam import KamCompressor, KamRhs
-from neurosurrogate.physics.simulate import (
-    EvalSeries,
-    SimSpec,
-    gate_matrix,
-    potential,
-    simulate,
-)
+from neurosurrogate.physics.nets import NETS
+from neurosurrogate.physics.simulate import SimSpec, gate_matrix, potential, simulate
 from neurosurrogate.spikes import FEATURES, spike_features
 from neurosurrogate.spikes import main as spikes_main
 from neurosurrogate.surrogate.closure import Closure
 from neurosurrogate.surrogate.compress import AE, fit_ae
+from neurosurrogate.surrogate.config import Config
+from neurosurrogate.surrogate.describe import describe_group, latents_on
+from neurosurrogate.surrogate.fit import fit_group
 from neurosurrogate.surrogate.model import (
-    Config,
     Surrogate,
-    applicable,
-    describe_group,
-    fit,
-    fit_group,
-    group_latents,
-    latent_slopes,
     rejections,
     replace,
-    summary,
     surrogate_cell,
     surrogate_column_cell,
+    surrogate_cost,
 )
 from neurosurrogate.surrogate.sindy import SINDy
 from neurosurrogate.surrogate.ude import UDE
@@ -66,9 +59,29 @@ def declared_config(name: str) -> dict:
 
 
 @cache
+def _waves(spec: str) -> xr.Dataset:
+    """学習の入力 spec (JSON) を元のモデルで回した波形。"""
+    return simulate(SimSpec.from_dict(json.loads(spec)).run_input())
+
+
+def training_data(name: str) -> xr.Dataset:
+    """テスト専用の学習データ (学習の入力の元のモデルの波形)。同じ入力なら使い回す。"""
+    return _waves(json.dumps(declared_config(name)["data"], sort_keys=True))
+
+
+@cache
 def fit_declared(name: str) -> Surrogate:
-    """テスト専用の学習を回す (決定的なので使い回す)。"""
-    return fit(declared_config(name))
+    """テスト専用の学習を回し、サロゲートに組む (決定的なので使い回す)。
+
+    学習器ごとの run を組む本番と同じく、学習器はその群だけの設定で学習する。"""
+    declared = declared_config(name)
+    config = Config.from_dict(declared)
+    data = training_data(name) if config.data is not None else None
+    alone = [
+        Config.from_dict({**declared, "groups": [group]})
+        for group in declared["groups"]
+    ]
+    return Surrogate(config, [fit_group(c, c.groups[0], data) for c in alone])
 
 
 def _dc(
@@ -114,16 +127,14 @@ class _Exact:
     """群のゲートの真の微分を返す右辺。ゲートは自分の値と V だけで動くものに限る。"""
 
     def __init__(self, cell: str, gates: list[str], params) -> None:
-        derivs = CELLS[cell].derivs
-        assert derivs is not None
-        self.derivs = [derivs[g] for g in gates]
+        self.derivs = [CELLS[cell].derivs[g] for g in gates]
         self.gates = gates
         self.params = params
 
     def rhs(self):
-        def dz(z, v):
-            s = {g: z[j] for j, g in enumerate(self.gates)}
-            return jnp.stack([d(self.params, v, s) for d in self.derivs])
+        def dz(z, v, s, p):
+            own = {g: z[j] for j, g in enumerate(self.gates)}
+            return jnp.stack([d(self.params, v, own) for d in self.derivs])
 
         return dz
 
@@ -131,7 +142,8 @@ class _Exact:
         return OpCost()
 
 
-# 区画の型 → その型の soma 1 区画 (ネットと抜き出す区画)。Traub は 19 区画から soma を抜き出す。
+# 区画の型 → その型の soma 1 区画 (ネットと抜き出す区画)。
+# Traub は 19 区画から soma を抜き出す。
 _SINGLE: dict[str, tuple[str, list[str] | None]] = {
     "HodgkinHuxley": ("hh", None),
     "Traub": ("traub19", ["soma"]),
@@ -185,13 +197,12 @@ def test_exact_parts_give_the_slope_of_the_original() -> None:
     一致する。右辺へ渡す状態の組み立てと潜在の並びの担保。"""
     s = _identity_surrogate("Traub", [["N", "H"], ["A", "C"]])
     spec = _soma(value=10.0)
-    slopes = latent_slopes(
-        s, simulate(spec.run_input()), 0, spec.net.nodes[0].resolved_params
-    )
-    assert slopes is not None
-    slope, rhs = slopes
-    assert slope.shape == rhs.shape and slope.shape[1] == 4
-    np.testing.assert_allclose(rhs[:-1], slope[:-1], rtol=0, atol=1e-9)
+    original = simulate(spec.run_input())
+    waves = latents_on(s, original, 0, spec.net.nodes[0].resolved_params)
+    assert set(waves) == {"projected", "slope", "predicted"}
+    slope, predicted = (gate_matrix(waves[k], 0) for k in ("slope", "predicted"))
+    assert slope.shape == predicted.shape and slope.shape[1] == 4
+    np.testing.assert_allclose(predicted[:-1], slope[:-1], rtol=0, atol=1e-9)
     assert np.isnan(slope[-1]).all()
 
 
@@ -212,16 +223,19 @@ def test_exact_parts_give_the_slope_of_the_original() -> None:
     ],
 )
 def test_declared_fit_and_replace_finitely(name: str) -> None:
-    """学習した入力 (学習しない KAM は短い定常電流) で置き換えて回すと有限に走る (短い学習の質までは見ない)。"""
+    """学習した入力 (学習しない KAM は短い定常電流) で置き換えて回すと有限に走る
+    (短い学習の質までは見ない)。"""
     s = fit_declared(name)
-    spec = s.config.data if s.config.data is not None else _dc("traub19", value=5.0, duration=100.0)
+    spec = (
+        s.config.data
+        if s.config.data is not None
+        else _dc("traub19", value=5.0, duration=100.0)
+    )
     run = replace(s, spec.run_input(), ["soma"])
     assert np.isfinite(potential(simulate(run), 0)).all()
     cell = surrogate_cell(s)
-    latents = [z for group in s.config.groups for z in group_latents(group)]
-    assert cell.states == latents + (
-        [] if s.config.form == "sindy" else s.config.physics
-    )
+    rest = [] if s.config.form == "sindy" else s.config.physics
+    assert cell.states == s.config.latents + rest
 
 
 def test_library_gates_keep_only_those_rates() -> None:
@@ -297,7 +311,7 @@ def test_ude_updates_the_autoencoder() -> None:
     s = fit_declared("_test_traub_ude")
     ae, rhs = s.parts[0]
     assert isinstance(ae, AE) and isinstance(rhs, UDE)
-    gates = s.training_data["vars"].sel(gate=True, comp_id=0).to_numpy()[:, :8]
+    gates = gate_matrix(training_data("_test_traub_ude"), 0)[:, :8]
     before = fit_ae(gates, 3, epochs=20, lr=3e-2)
     assert not np.allclose(ae.dec_params["W2"], before.dec_params["W2"])
     assert len(ae.gate_inits) == 3
@@ -311,9 +325,8 @@ def test_hybrid_transplants_to_every_traub19_compartment() -> None:
     s = fit_declared("_test_traub_hybrid_hn")
     net = NETS["traub19"]
     assert rejections(s.config, net, net.names) == []
-    spec = SimSpec(target="traub19", current_type="train", dt=0.01)
-    v = potential(simulate(replace(s, spec.run_input(), net.names)), 8)
-    assert np.isfinite(v).all()
+    run = _dc("traub19", value=10.0, duration=60.0).run_input()
+    assert np.isfinite(simulate(replace(s, run, net.names))["vars"].to_numpy()).all()
 
 
 def test_rejections_name_each_target_and_reason() -> None:
@@ -321,9 +334,8 @@ def test_rejections_name_each_target_and_reason() -> None:
     traub = fit_declared("_test_traub_hybrid")
     assert "存在しない" in rejections(sindy.config, NETS["hh"], ["nowhere"])[0]
     assert "種類" in rejections(traub.config, NETS["hh"], ["soma"])[0]
-    hh_series = EvalSeries(_dc("hh"), ("soma",))
-    assert applicable(sindy.config, hh_series)
-    assert not applicable(sindy.config, EvalSeries(_dc("hh"), ()))
+    assert rejections(sindy.config, NETS["hh"], ["soma"]) == []
+    assert "名前で挙げる" in rejections(sindy.config, NETS["hh"], [])[0]
     with pytest.raises(ValueError, match="名前で挙げる"):
         replace(sindy, _dc("hh").run_input(), [])
 
@@ -346,25 +358,18 @@ def test_replace_swaps_only_the_named_compartments() -> None:
 def test_a_learner_describes_itself_and_lines_up() -> None:
     s = fit_declared("_test_hh_sindy")
     [group] = s.config.groups
-    files, fits = describe_group(s.config, group, s.parts[0], s.training_data)
+    files = describe_group(s.config, group, s.parts[0], training_data("_test_hh_sindy"))
     json.dumps(files)
     rhs = files["rhs/own.json"]
     assert rhs["kind"] == "sindy"
     assert np.shape(rhs["xi"]) == (len(rhs["targets"]), len(rhs["features"]))
     assert files["compressor/own.json"]["kind"] == "pca"
     decode = files["compressor/decode.json"]
-    latents = [axis["latent"] for axis in decode["axes"]]
+    assert [axis["latent"] for axis in decode["axes"]] == group.latents
     assert np.shape(decode["axes"][0]["gates"]) == (len(group.gates), 201)
     assert "compressor/plane.json" not in files  # PCA の等高線は軸に垂直な直線
     assert "rhs/field.json" not in files  # 膜電位も同定する形は右辺が電流を読む
-    assert list(fits) == [0]
-    n_time = s.training_data.sizes["time"]
-    comp_fit = fits[0]
-    assert comp_fit.latent.shape == (n_time, len(latents))
-    assert comp_fit.recon_rmse.shape == (n_time,)
-    assert float(np.mean(comp_fit.recon_rmse**2)) == pytest.approx(
-        comp_fit.summary["reconstruction_mse"]
-    )
+    assert files["fit.json"] == {"comps": ["soma"]}
 
 
 def test_a_hybrid_learner_reads_its_rhs_and_the_original_on_one_grid() -> None:
@@ -373,9 +378,10 @@ def test_a_hybrid_learner_reads_its_rhs_and_the_original_on_one_grid() -> None:
     (z が落ち着く先がある) 列を持つ。"""
     s = fit_declared("_test_traub_hybrid_hn")
     [group] = s.config.groups
-    files, _ = describe_group(s.config, group, s.parts[0], s.training_data)
+    data = training_data("_test_traub_hybrid_hn")
+    files = describe_group(s.config, group, s.parts[0], data)
     field = files["rhs/field.json"]
-    assert [f["latent"] for f in field["latents"]] == group_latents(group)
+    assert [f["latent"] for f in field["latents"]] == group.latents
     for f in field["latents"]:
         shape = (len(f["z"]), len(field["V"]))
         for name in ("learned", "original"):
@@ -390,20 +396,18 @@ def test_an_ae_grid_covers_every_gate_on_one_common_range() -> None:
     全ゲートの学習データの値を両端の外まで覆う (図を縦横同じ縮尺で描くため)。"""
     s = fit_declared("_test_hh_ae")
     [group] = s.config.groups
-    files, _ = describe_group(s.config, group, s.parts[0], s.training_data)
+    data = training_data("_test_hh_ae")
+    files = describe_group(s.config, group, s.parts[0], data)
     planes = files["compressor/plane.json"]["planes"]
     assert len(planes) == 3  # M・H・N の 2 本ずつ
-    positions = s.config.positions(group)
-    values = np.concatenate(
-        [gate_matrix(s.training_data, i)[:, positions] for i in s.config.train_ids()]
-    )
+    values = np.concatenate(s.config.train_gates(group, data))
     for plane in planes:
         assert plane["xs"] == plane["ys"]
         assert plane["xs"][0] < values.min() and plane["xs"][-1] > values.max()
         assert len(plane["latents"]) == group.d
 
 
-def test_groups_that_name_their_compartments_replace_each_compartment_with_its_own() -> None:
+def test_groups_that_name_their_compartments_replace_only_those() -> None:
     """群が当てる区画を持てば、区画ごとに当たる群だけで型を組み、当たる群の無い区画は
     元のまま残す。同じゲートの群も、区画が重ならなければ並べられる。"""
     kam = {"compressor": "kam", "d": 1, "rhs": "kam"}
@@ -431,7 +435,10 @@ def test_groups_that_name_their_compartments_replace_each_compartment_with_its_o
     assert types["c09"] == run.net.nodes[run.net.index("c09")].type.name
     with pytest.raises(ValueError, match="重なっている"):
         Config.from_dict(
-            {**config.to_dict(), "groups": [{**g.__dict__, "comps": ["soma"]} for g in config.groups]}
+            {
+                **config.to_dict(),
+                "groups": [{**g.__dict__, "comps": ["soma"]} for g in config.groups],
+            }
         )
 
 
@@ -439,15 +446,15 @@ def test_a_kam_learner_describes_itself_without_training_data() -> None:
     """KAM の学習器は学習データを読まずに書き出す。
 
     圧縮器は群ごとの式(10)の左辺だけを持ち、decode は ψ の範囲を掃く。右辺は学習しない
-    ので右辺の格子は書かない。学習区画の CompFit は無い。
+    ので、右辺の格子も学習区画も書かない。
     """
     s = fit_declared("_test_traub_kam")
     for group, part in zip(s.config.groups, s.parts, strict=True):
         alone = Config.from_dict(
             {**s.config.to_dict(), "data": None, "groups": [group.__dict__]}
         )
-        files, fits = describe_group(alone, group, part, None)
-        assert fits == {}
+        files = describe_group(alone, group, part, None)
+        assert "fit.json" not in files
         own = files["compressor/own.json"]
         assert set(own) == {"kind", "criterion"}
         assert own["criterion"] >= 0
@@ -459,30 +466,27 @@ def test_a_kam_learner_describes_itself_without_training_data() -> None:
 def test_a_learner_does_not_depend_on_the_other_groups() -> None:
     """2 つの群の学習器は、その群だけの設定で学習したものと同じ (潜在も z1 から)。"""
     s = fit_declared("_test_traub_two_groups")
-    data = s.training_data
+    data = training_data("_test_traub_two_groups")
     for group, part in zip(s.config.groups, s.parts, strict=True):
         alone = Config.from_dict({**s.config.to_dict(), "groups": [group.__dict__]})
-        files, _ = describe_group(alone, group, part, data)
+        files = describe_group(alone, group, part, data)
         assert [axis["latent"] for axis in files["compressor/decode.json"]["axes"]] == [
-            f"{'+'.join(g.lower() for g in group.gates)}.z1"
+            f"{group.label}.z1"
         ]
-        refit = describe_group(alone, group, fit_group(alone, group, data), data)[0]
+        refit = describe_group(alone, group, fit_group(alone, group, data), data)
         assert refit["rhs/own.json"] == files["rhs/own.json"]
     assert [g.gates for g in s.config.groups] == [["N", "H"], ["A", "C"]]
     assert surrogate_cell(s).states[:2] == ["n+h.z1", "a+c.z1"]
 
 
-def test_summary_counts_the_decode_and_the_physics() -> None:
+def test_the_cost_counts_the_decode_and_the_physics() -> None:
     s = fit_declared("_test_traub_hybrid_hn")
-    result = summary(s)
-    assert "cost/surr-orig/mul" in result and "nnz" not in result
     compressor, rhs = s.parts[0]
     cell = CELLS["Traub"]
-    assert cell.costs is not None and cell.dv_cost is not None
     expected = compressor.opcost() + rhs.opcost() + cell.dv_cost
     for state in s.config.physics:
         expected = expected + cell.costs[state]
-    assert surrogate_cell(s).opcost == expected
+    assert surrogate_cost(s) == expected
 
 
 def test_spike_features_count_the_spikes_of_one_trace() -> None:
@@ -490,9 +494,26 @@ def test_spike_features_count_the_spikes_of_one_trace() -> None:
     v = potential(simulate(spec.run_input()), 0)
     features = spike_features(v, spec.dt)
     assert set(features) == set(FEATURES)
-    peaks = features["peak_indices"]
-    assert len(peaks) > 0 and len(features["peak_voltage"]) == len(peaks)
-    assert spike_features(np.full_like(v, -65.0), spec.dt)["peak_indices"] == []
+    # 発火は 0 mV の上向きの横切りで数え、山は元の刻みの波形の最大そのもの
+    starts = np.flatnonzero((v[:-1] < 0) & (v[1:] >= 0)) + 1
+    ends = [*starts[1:], len(v)]
+    tops = [v[a:b].max() for a, b in zip(starts, ends, strict=True)]
+    np.testing.assert_allclose(features["peak_voltage"], tops, atol=1e-6)
+    assert spike_features(np.full_like(v, -65.0), spec.dt)["peak_time"] == []
+
+
+def test_features_of_the_onset_are_dropped_when_a_spike_has_no_onset() -> None:
+    """ゆっくり 0 mV を越えた山には始まりが無い。eFEL はそのとき始まりを隣の山と
+    組むので、始まりに依る特徴量は全部 nan にし、どの特徴量も山と同じ数で返す。"""
+    dt = 0.01
+    time = np.arange(0, 200, dt)
+    fast = 90 * np.exp(-(((time[:, None] - [60, 160]) / 0.5) ** 2)).sum(axis=1)
+    slow = 80 * np.exp(-(((time - 110) / 15) ** 2))
+    features = spike_features(-65 + fast + slow, dt)
+    assert len(features["peak_time"]) == 3
+    assert {len(values) for values in features.values()} == {3}
+    assert np.isnan(features["AP_begin_voltage"]).all()
+    assert np.isfinite(features["peak_voltage"]).all()
 
 
 def test_spike_features_cut_the_stdin_into_traces(
@@ -507,8 +528,8 @@ def test_spike_features_cut_the_stdin_into_traces(
     header = [{"dt": spec.dt, "n": len(v)}, {"dt": spec.dt, "n": len(flat)}]
     spikes_main(json.dumps(header))
     found = json.loads(capsys.readouterr().out)
-    assert found[0]["peak_indices"] == spike_features(v, spec.dt)["peak_indices"]
-    assert found[1]["peak_indices"] == []
+    assert found[0]["peak_time"] == spike_features(v, spec.dt)["peak_time"]
+    assert found[1]["peak_time"] == []
 
 
 def test_resolved_series_resolve() -> None:
@@ -518,10 +539,10 @@ def test_resolved_series_resolve() -> None:
     assert files
     for file in files:
         sim = json.loads(file.read_text())
+        spec = SimSpec.from_dict(sim["input"]["spec"])
         targets = sim["model"]["replace_targets"] if sim["model"] else []
-        series = EvalSeries.from_dict({**sim["input"], "replace_targets": targets})
-        assert len(series.spec.current()) > 0
-        assert set(series.replace_targets) <= set(series.spec.net.names)
+        assert len(spec.current()) > 0
+        assert set(targets) <= set(spec.net.names)
 
 
 @pytest.mark.parametrize("name", ["_test_traub_kam", "_test_traub_two_groups"])
@@ -546,8 +567,18 @@ def test_the_column_kernel_matches_the_cell_kernel(name: str) -> None:
     assert column.decoded and not set(column.decoded) & set(column.states)
 
 
+@pytest.mark.parametrize("name", ["_test_traub_closure", "_test_traub_ude"])
+def test_a_learner_without_a_column_form_is_refused_on_the_gpu(name: str) -> None:
+    """GPU のカーネル用の口を持たない学習器は、どれが載らないかを名前で言って断る。"""
+    s = fit_declared(name)
+    comp = _soma().net.nodes[0]
+    with pytest.raises(NotImplementedError, match="GPU のカーネルに載らない"):
+        surrogate_column_cell(s, comp)
+
+
 def test_a_column_does_not_carry_states_that_its_channels_do_not_use() -> None:
-    """19 区画では、最大コンダクタンスが 0 の電流の状態を持ち越さない。それを動かしても膜電位は変わらない。"""
+    """19 区画では、最大コンダクタンスが 0 の電流の状態を持ち越さない。
+    それを動かしても膜電位は変わらない。"""
     net = NETS["traub19"]
     idle = {node.name: column_cell(node).idle for node in net.nodes}
     assert idle["soma"] == []
@@ -580,12 +611,13 @@ def test_the_original_column_kernel_matches_the_cell_kernel() -> None:
     assert column.decoded == []
 
 
-# --- 閉包 (Galerkin + 補正) ------------------------------------------------------
+# --- 補正 (Galerkin の項か KAM の右辺に足す) --------------------------------------
 
 
 def test_closure_starts_from_galerkin_and_learns_finitely() -> None:
-    """係数 0 の閉包の右辺は、decode したゲートを元の式で動かして PCA の向きへ射影した
-    Galerkin の項そのもの。学習した係数と窓の損失は有限で、置き換えても有限に解ける。"""
+    """係数 0 の補正を足した右辺は、decode したゲートを元の式で動かして PCA の向きへ
+    射影した Galerkin の項そのもの。学習した係数と窓の損失は有限で、置き換えても
+    有限に解ける。"""
     s = fit_declared("_test_traub_closure")
     compressor, rhs = s.parts[0]
     assert isinstance(rhs, Closure)
@@ -593,7 +625,6 @@ def test_closure_starts_from_galerkin_and_learns_finitely() -> None:
     assert all(np.isfinite(v) for v in rhs.losses.values())
     node = s.config.train_node()
     params, derivs = node.resolved_params, CELLS["Traub"].derivs
-    assert derivs is not None
     z, v = jnp.asarray([0.1]), jnp.asarray(-50.0)
     full = dict(zip(CELLS["Traub"].states, node.init[1:], strict=True))
     st = {**full, **dict(zip(rhs.gates, compressor.decode(z), strict=True))}
@@ -607,7 +638,7 @@ def test_closure_starts_from_galerkin_and_learns_finitely() -> None:
 
 
 def test_galerkin_is_the_closure_without_its_correction() -> None:
-    """Galerkin だけの右辺は補正を持たず、係数 0 の閉包と同じ dz/dt を返す。"""
+    """Galerkin だけの右辺は補正を持たず、係数 0 の補正を足した右辺と同じ値を返す。"""
     s = fit_declared("_test_traub_galerkin")
     compressor, rhs = s.parts[0]
     assert isinstance(rhs, Closure) and rhs.correction is None
@@ -636,7 +667,6 @@ def test_galerkin_weighted_by_current_projects_like_kam() -> None:
     st = {**full, **dict(zip(rhs.gates, compressor.decode(z), strict=True))}
     p = node.resolved_params
     derivs, dv = CELLS["Traub"].derivs, CELLS["Traub"].dv
-    assert derivs is not None and dv is not None
     rates = np.array([float(derivs[g](p, v, st)) for g in rhs.gates])
     d = np.array(
         [
@@ -671,10 +701,11 @@ def test_kam_closure_starts_from_kam() -> None:
 
 
 def test_kam_matched_psi_keeps_the_ionic_current() -> None:
-    """電流が合う ψ は、群のゲートを x̄(ψ) に置き直しても、区画のイオン電流を元の状態と同じに保つ。"""
+    """電流が合う ψ は、群のゲートを x̄(ψ) に置き直しても、
+    区画のイオン電流を元の状態と同じに保つ。"""
     p = _soma().net.nodes[0].resolved_params
     gates = ["H", "N", "A", "C"]
-    compressor = KamCompressor("Traub", gates, CELLS["Traub"].param_cls())  # type: ignore[misc]
+    compressor = KamCompressor("Traub", gates, CELLS["Traub"].param_cls())
     rest = CELLS["Traub"].inits(p)
     states = np.tile(np.asarray(rest[1:], dtype=float), (3, 1))
     names = CELLS["Traub"].states
@@ -683,15 +714,19 @@ def test_kam_matched_psi_keeps_the_ionic_current() -> None:
     v = np.array([rest[0], -55.0, -45.0])
     psi = compressor.matched(states, v, p)
     dv = CELLS["Traub"].dv
-    assert dv is not None
     for row, vv, ps in zip(states, v, psi, strict=True):
         s = dict(zip(names, row, strict=True))
-        moved = {**s, **dict(zip(gates, compressor.decode(jnp.asarray([ps])), strict=True))}
-        assert np.isclose(float(dv(p, 0.0, vv, moved)), float(dv(p, 0.0, vv, s)), atol=1e-6)
+        moved = {
+            **s,
+            **dict(zip(gates, compressor.decode(jnp.asarray([ps])), strict=True)),
+        }
+        assert np.isclose(
+            float(dv(p, 0.0, vv, moved)), float(dv(p, 0.0, vv, s)), atol=1e-6
+        )
 
 
 def test_closure_learning_the_pca_keeps_it_orthonormal() -> None:
-    """PCA の向きも学ぶ閉包は、学んだ向きが単位の長さで、閉包の射影と同じ向きを使う。"""
+    """PCA の向きも学ぶ補正は、学んだ向きが単位の長さで、土台の射影も同じ向きを使う。"""
     s = fit_declared("_test_traub_closure_learn")
     compressor, rhs = s.parts[0]
     w = np.asarray(compressor.components)
@@ -715,5 +750,7 @@ def test_anchored_kam_closure_vanishes_where_psi_equals_v() -> None:
     for psi, v in [(-50.0, -50.0), (-60.0, -50.0)]:
         z, vj = jnp.asarray([psi]), jnp.asarray(v)
         st = {**full, **dict(zip(rhs.gates, compressor.decode(z), strict=True))}
-        same = np.allclose(np.asarray(some(z, vj, st, p)), np.asarray(kam(z, vj, st, p)))
+        same = np.allclose(
+            np.asarray(some(z, vj, st, p)), np.asarray(kam(z, vj, st, p))
+        )
         assert same == (psi == v)

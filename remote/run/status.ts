@@ -1,103 +1,107 @@
-// 実験の状態。resolved/ の実験ごとに、モデル（とその学習器・学習の入力）・系列と組・GPU の実測の置き場と状態を組みを返す。並びは名前の順で、宣言の順は答えを組む側（../read/）が宣言の写しで並べる。
-import { join } from 'node:path';
-import type { ExperimentStatus, PointRun, RunStatus, State } from '../../shared/spec.ts';
+// 実験の状態。resolved/ の実験ごとに、モデル（とその学習器・学習の入力）・系列と組・GPU の実測の置き場と状態を組んで返す。並びは名前の順で、宣言の順には答えを組む側（../read/）が宣言の写しで並べる。
 import { existsSync, readdirSync } from 'node:fs';
-import { hashOf } from '../../shared/hash.ts';
-import { dirOf, resolvedDir, runState, specAt } from './places.ts';
+import { join } from 'node:path';
+import type { State } from '../../shared/api/common.ts';
+import type { Spec } from '../../shared/spec.ts';
+import { dirOf, pointsTo, resolvedDir, runState, specAt } from './places.ts';
 
-/** resolved/ の spec 1 つの名前・置き場・状態。 */
-function runStatus(runs: string, path: string, name: string): RunStatus {
-  const id = dirOf(specAt(path));
-  return { name, id, spec: path, state: runState(runs, id) };
+/** resolved/ の spec 1 つの名前・場所・状態。id は runs/ の下の置き場、spec は resolved/ の下のパス。 */
+export type RunStatus = { name: string; id: string; spec: string; state: State };
+/** 系列の掃引の点 1 つの run。point は点の名前（shared/spec.ts の pointsOf）。 */
+export type PointRun = { point: string; run: RunStatus };
+/** 実験（resolved/ の下のディレクトリ）1 つの状態。どの state も、回っている run（書きかけ）も見た状態。 */
+export type ExperimentStatus = {
+  /** モデルごとの組み立ての run と、組んだ学習器（群の順）と、学習した入力の元のモデル（name は学習の系列の名前。学習しない KAM のモデルは null）。state は学習器と学習の入力も見た状態。 */
+  models: { model: string; state: State; run: RunStatus; parts: RunStatus[]; train: RunStatus | null }[];
+  /** 系列ごとの、掃引の点ごとの元のモデル。 */
+  series: { series: string; points: PointRun[] }[];
+  /** 系列 × モデルごとの、掃引の点ごとの置き換えたモデル。state は点を合わせた状態（pairState）。 */
+  pairs: { series: string; model: string; state: State; points: PointRun[] }[];
+  benches: { bench: string; state: State; run: RunStatus }[];
+};
+
+/** resolved/ の spec 1 つと、その名前・置き場・状態。 */
+function read(runs: string, path: string, name: string): { spec: Spec; run: RunStatus } {
+  const spec = specAt(path);
+  const id = dirOf(spec);
+  return { spec, run: { name, id, spec: path, state: runState(runs, id) } };
 }
 
-/** ディレクトリの下の .json の名前（.json を除いたもの）を名前の順に。無ければ空。 */
+/** resolved/ の下のディレクトリ dir の、.json の名前（.json を除いたもの）を名前の順に。無ければ空。 */
 function specNames(dir: string): string[] {
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir)
+  const path = join(resolvedDir(), dir);
+  if (!existsSync(path)) return [];
+  return readdirSync(path)
     .filter(f => f.endsWith('.json'))
     .map(f => f.slice(0, -'.json'.length))
     .sort();
 }
 
-/** ディレクトリの下のディレクトリの名前を名前の順に。無ければ空。 */
+/** resolved/ の下のディレクトリ dir の、ディレクトリの名前を名前の順に。無ければ空。 */
 function subdirs(dir: string): string[] {
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { withFileTypes: true })
+  const path = join(resolvedDir(), dir);
+  if (!existsSync(path)) return [];
+  return readdirSync(path, { withFileTypes: true })
     .filter(e => e.isDirectory())
     .map(e => e.name)
     .sort();
 }
 
-/** resolved/<実験>/<dir>/ の spec の、ハッシュ → 状態。モデルが指す学習器を引く。 */
-function byHash(runs: string, name: string, dir: string): Map<string, RunStatus> {
-  const found = new Map<string, RunStatus>();
-  for (const spec of specNames(join(resolvedDir(), name, dir))) {
-    const path = `${name}/${dir}/${spec}.json`;
-    found.set(hashOf(specAt(path)), runStatus(runs, path, spec));
-  }
-  return found;
-}
-
-/** モデルの状態。組んであれば済み、どれかが回っていれば計算中。 */
-function modelState(run: RunStatus, pointed: RunStatus[]): State {
+/** モデルと GPU の実測の状態。run があれば済み、それか先に要る run（before）のどれかが回っていれば計算中。 */
+function stateWith(run: RunStatus, before: State[]): State {
   if (run.state === 'done') return 'done';
-  return [run, ...pointed].some(r => r.state === 'running') ? 'running' : run.state;
+  return [run.state, ...before].includes('running') ? 'running' : run.state;
 }
 
-/** resolved/<実験>/sim/<系列>/<列>/ の点ごとの spec の、置き場と状態（点の名前の順）。名前は系列の名前。 */
-function pointRuns(runs: string, name: string, series: string, column: string): PointRun[] {
-  const dir = `${name}/sim/${series}/${column}`;
-  return specNames(join(resolvedDir(), dir)).map(point => ({
-    point,
-    run: runStatus(runs, `${dir}/${point}.json`, series),
-  }));
-}
-
-/** 組の点を合わせた状態。どれかが回っていれば計算中、どれかが置換できなければ置換できない（置換できるかはモデルと区画だけで決まる）、全部済めば済み。 */
-function pairState(points: PointRun[], before: (State | undefined)[]): State {
+/** 組の点を合わせた状態。点か、先に要る run（before）のどれかが回っていれば計算中、どれかが置換できなければ置換できない（置換できるかはモデルと区画だけで決まる）、全部済めば済み。 */
+function pairState(points: PointRun[], before: State[]): State {
   const states = points.map(p => p.run.state);
-  if (states.includes('running') || before.includes('running')) return 'running';
+  if ([...states, ...before].includes('running')) return 'running';
   if (states.includes('unreplaceable')) return 'unreplaceable';
   return states.every(s => s === 'done') ? 'done' : 'todo';
 }
 
-/** resolved/<実験>/ の spec の、置き場と状態。モデルは models/（指す学習器は parts/、学習データは学習の系列の sim/<系列>/original/single。KAM のモデルは学習の入力を直に指す）、
- * 系列は sim/<系列>/ の original とモデルの名前の下の点ごとの spec、GPU の実測は bench/。並びは名前の順で、宣言の順は使う側が持つ。 */
+/** resolved/<実験>/ の spec の、置き場と状態。学習器は parts/、モデルは models/、系列は sim/<系列>/ の original とモデルの名前の下の点ごとの spec、GPU の実測は bench/。 */
 export function experimentStatus(runs: string, name: string): ExperimentStatus {
-  const root = join(resolvedDir(), name);
-  const result: ExperimentStatus = { name, models: [], series: [], pairs: [], benches: [] };
-  const parts = byHash(runs, name, 'parts');
-  const originals = subdirs(join(root, 'sim')).map(s => ({ series: s, points: pointRuns(runs, name, s, 'original') }));
-  for (const model of specNames(join(root, 'models'))) {
+  /** sim/<系列>/<列>/ の点ごとの run（点の名前の順）。 */
+  const pointRuns = (series: string, column: string): PointRun[] => {
+    const dir = `${name}/sim/${series}/${column}`;
+    return specNames(dir).map(point => ({ point, run: read(runs, `${dir}/${point}.json`, series).run }));
+  };
+  const parts = specNames(`${name}/parts`).map(part => read(runs, `${name}/parts/${part}.json`, part));
+  const series = subdirs(`${name}/sim`).map(s => ({ series: s, points: pointRuns(s, 'original') }));
+  const originals = series.flatMap(s => s.points.map(p => p.run));
+
+  const models = specNames(`${name}/models`).map(model => {
     const path = `${name}/models/${model}.json`;
-    const spec = specAt(path);
-    if (spec.kind !== 'model') throw new Error(`resolved/${path} はモデルの spec でない`);
-    const run = runStatus(runs, path, model);
-    const own = spec.parts.map(hash => parts.get(hash)!);
-    const pointed = own.map(p => specAt(p.spec)).find(s => s.kind === 'part');
-    // 学習しない KAM の学習器は学習の入力を指さないので、KAM のモデルは学習の入力を持たない
-    const key = pointed?.kind === 'part' ? pointed.input : undefined;
-    const train =
-      key === undefined
-        ? null
-        : (originals.flatMap(s => s.points).find(p => p.run.id === `inputs/${key}/original`)?.run ?? null);
-    if (key !== undefined && !train) throw new Error(`resolved/${path} の学習の入力を回す系列が無い`);
-    result.models.push({ model, state: modelState(run, train ? [...own, train] : own), run, parts: own, train });
-  }
-  for (const { series, points } of originals) {
-    result.series.push({ series, points });
-    for (const model of subdirs(join(root, 'sim', series))) {
-      if (model === 'original') continue;
-      const own = pointRuns(runs, name, series, model);
-      const train = result.models.find(m => m.model === model)?.state;
-      const state = pairState(own, [train, ...points.map(p => p.run.state)]);
-      result.pairs.push({ series, model, state, points: own });
-    }
-  }
-  for (const bench of specNames(join(root, 'bench'))) {
-    const run = runStatus(runs, `${name}/bench/${bench}.json`, `${name} ${bench}`);
-    result.benches.push({ bench, state: run.state, run });
-  }
-  return result;
+    const { spec, run } = read(runs, path, model);
+    const own = pointsTo(spec).map(id => {
+      const part = parts.find(p => p.run.id === id);
+      if (!part) throw new Error(`resolved/${path} の学習器 ${id} が ${name}/parts/ に無い`);
+      return part;
+    });
+    // 同じモデルの学習器は同じ学習の入力で学習する。学習しない KAM は学習の入力を指さない
+    const [input] = own.flatMap(p => pointsTo(p.spec));
+    const train = originals.find(o => o.id === input) ?? null;
+    if (input !== undefined && train === null) throw new Error(`resolved/${path} の学習の入力を回す系列が無い`);
+    const pointed = own.map(p => p.run);
+    const before = [...pointed, ...(train ? [train] : [])].map(r => r.state);
+    return { model, state: stateWith(run, before), run, parts: pointed, train };
+  });
+
+  const pairs = series.flatMap(s =>
+    subdirs(`${name}/sim/${s.series}`)
+      .filter(column => column !== 'original')
+      .map(model => {
+        const points = pointRuns(s.series, model);
+        const before = [...models.filter(m => m.model === model).map(m => m.state), ...s.points.map(p => p.run.state)];
+        return { series: s.series, model, state: pairState(points, before), points };
+      }),
+  );
+  const benches = specNames(`${name}/bench`).map(bench => {
+    const { spec, run } = read(runs, `${name}/bench/${bench}.json`, `${name} ${bench}`);
+    const before = models.filter(m => pointsTo(spec).includes(m.run.id)).map(m => m.state);
+    return { bench, state: stateWith(run, before), run };
+  });
+  return { models, series, pairs, benches };
 }

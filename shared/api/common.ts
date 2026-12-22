@@ -1,6 +1,7 @@
 // 画面の口が共通に使う形：線と時間の範囲と run の状態。
-export type { State } from '../spec.ts';
 
+/** run 1 本、または組がいまどこまで回っているか。unreplaceable は置換できないと分かった組。 */
+export type State = 'done' | 'running' | 'todo' | 'unreplaceable';
 /** 線の 1 点。 */
 export type Point = { x: number; y: number };
 /** 線 1 本。 */

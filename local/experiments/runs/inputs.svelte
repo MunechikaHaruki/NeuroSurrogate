@@ -1,4 +1,4 @@
-<!-- 入力 1 本の部品。実験のページが inputs のタブに置く。実験の系列 1 つ（runs/inputs/<入力>/ の、元のモデルと置き換えた列の run）で、問い「この入力で、置換系は元の発火を保つか」を、全体のざっくりした値（タブの上の比べのカード ./compare.svelte。区画と、重ねるモデルと、詳しく見るモデルはそこで選ぶ）から 1 本ずつの詳しい図の順に、上から：
+<!-- 入力 1 本の部品。実験のページが inputs のタブに置く。実験の系列 1 つ（runs/inputs/<入力>/ の、元のモデルと置き換えた列の run）で、問い「この入力で、置き換えたモデルは元の発火を保つか」を、全体のざっくりした値（タブの上の比べのカード ./compare.svelte。区画と、重ねるモデルと、詳しく見るモデルはそこで選ぶ）から 1 本ずつの詳しい図の順に、上から：
   入力と応答（掃引の点を操作欄で選び、比べのカードで選んだ区画とモデルを重ねて、注入電流、同じ時間軸の膜電位、発火の帯、その点の発火の数と Γ の各項）、
   元のモデルの波形（データそのもの。掃引の点と区画を操作欄で選び、注入電流と、区画ごとの膜電位・内部電流・ゲート・ゲートでない状態。最初は注入する区画と置き換える区画。学習の系列なら学習データの実態）、
   1 組（比べのカードで選んだ詳しく見るモデル 1 本の、同じ時間の範囲で、どこで元からずれるか）。中身は縮約の系統で分かれ、ここは系統の中身を知らずに部品を置くだけ：
@@ -259,7 +259,7 @@
       </table>
       {#if counted.length === 0}<p class="note">重ねる列を選ぶと、その列の発火の数と Γ の各項が出る。</p>{/if}
       {#snippet info()}
-        <p>発火の数は膜電位が 0 mV を上向きに横切った回数（発火の帯は eFEL で数えるので食い違うことがある）。Γ = (N_coinc − N_model N_orig / K) / ((N_orig + N_model) / 2) / (1 − N_orig / K)（Kistler et al. 1997 の式 (4.1)）。N_coinc は元の発火の ±Δ 以内に置換系も発火した数、K は系列の長さを幅 2Δ で割ったビンの数で、N_model N_orig / K は発火の時刻が無関係なときに偶然一致する数。どちらも発火しない点と、どちらかが発散した点では Γ は決まらない。</p>
+        <p>発火は膜電位が 0 mV を上向きに横切ること。発火の帯と i-f の図も同じ線で数える（波形の終わりまで 0 mV の上に留まる最後の 1 回だけは、山が決まらないので帯に出ない）。Γ = (N_coinc − N_model N_orig / K) / ((N_orig + N_model) / 2) / (1 − N_orig / K)（Kistler et al. 1997 の式 (4.1)）。N_coinc は元の発火の ±Δ 以内に置き換えたモデルも発火した数、K は系列の長さを幅 2Δ で割ったビンの数で、N_model N_orig / K は発火の時刻が無関係なときに偶然一致する数。どちらも発火しない点と、どちらかが発散した点では Γ は決まらない。</p>
         <p>区画と、重ねるモデルと、詳しく見るモデルは、上の「元の発火を保つか」のカードで選ぶ。</p>
       {/snippet}
     </Card>
@@ -314,7 +314,7 @@
       {/each}
       {@const groups = view.models.find(m => m.name === pairModel)?.groups ?? []}
       {#if groups.length > 0}
-        <GroupGates model={pairModel} {groups} gates={w.gates} domain={shown} />
+        <GroupGates model={pairModel} {groups} {comps} gates={w.gates} domain={shown} />
       {/if}
     {/if}
     {#snippet info()}
@@ -352,9 +352,9 @@
       {:else if !ready}
         <p class="note">1 組を読んでいる。</p>
       {:else if ready.family === 'kam'}
-        <KamPair pair={ready} {scope} domain={shown} comp={r.comp} targets={r.input.replaceTargets} />
+        <KamPair pair={ready} {scope} domain={shown} comp={r.comp} />
       {:else}
-        <LearnedPair pair={ready} {scope} domain={shown} comp={r.comp} targets={r.input.replaceTargets} train={pairEntry?.train ?? null} {onTrain} />
+        <LearnedPair pair={ready} {scope} domain={shown} comp={r.comp} train={pairEntry?.train ?? null} {onTrain} />
       {/if}
     </div>
   {/if}

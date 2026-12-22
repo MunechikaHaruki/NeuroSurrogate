@@ -134,7 +134,7 @@ const LIBRARY = [
 ];
 
 /** 学習器を値にする。parts.json に差分 parts を、学習の入力の骨組みに学習の電流への差分 train を、models.json に差分 models を当てて形を確かめる。where は誤りの文に出す場所、label は学習器を指す語。
- * 圧縮器と右辺の組み合わせもここで確かめる：右辺 kam は圧縮器も kam、圧縮器 kam の右辺は kam か閉包（KAM ＋ 補正）、UDE は AE と一緒に学習するので圧縮器は ae、Galerkin は PCA の向きへ射影するので圧縮器は pca、閉包は pca か kam、SINDy と閉包でない右辺は項ライブラリを持たない。 */
+ * 圧縮器と右辺の組み合わせもここで確かめる：右辺 kam は圧縮器も kam、圧縮器 kam の右辺は kam か closure（KAM ＋ 補正）、UDE は AE と一緒に学習するので圧縮器は ae、Galerkin は PCA の向きへ射影するので圧縮器は pca、closure（土台 ＋ 補正）は pca か kam、sindy と closure でない右辺は項ライブラリを持たない。 */
 export function partOf(parts: Patch, train: Patch[] = [], where = '', label = '基準', models: Patch = {}): Part {
   const at = `${where}学習器 ${label}`;
   const model = parsed(ModelsFile, `${at} のモデル${shown(models, [])}`, patched(MODELS, models));
@@ -159,7 +159,7 @@ export function partOf(parts: Patch, train: Patch[] = [], where = '', label = '�
     throw new Error(`${at}：UDE は AE を一緒に学習するので compressor は ae`);
   if (group.rhs === 'galerkin' && group.compressor !== 'pca')
     throw new Error(`${at}：Galerkin は PCA の向きへ射影するので compressor は pca`);
-  if (group.rhs === 'closure' && group.compressor === 'ae') throw new Error(`${at}：閉包の compressor は pca か kam`);
+  if (group.rhs === 'closure' && group.compressor === 'ae') throw new Error(`${at}：右辺 closure（土台 ＋ 補正）の compressor は pca か kam`);
   if ('targets' in group.rhs_params)
     throw new Error(`${at}：学習に使う区画は学習データのネットの置き換える区画だけで決まる（rhs_params.targets は書けない）`);
   if (!USES_LIBRARY.includes(group.rhs) && group.rhs_params.library_specs !== undefined)

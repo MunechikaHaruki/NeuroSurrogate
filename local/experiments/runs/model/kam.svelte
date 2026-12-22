@@ -76,7 +76,7 @@
 {/if}
 
 {#if closure}
-  <Card kicker="補正" title="KAM に足す補正の係数" subtitle={`項 ${closure.size} 個。窓ごとの膜電位の損失：補正なし ${summaryValue(closure.losses.galerkin)} → 補正後 ${summaryValue(closure.losses.closure)}`}>
+  <Card kicker="補正" title="KAM に足す補正の係数" subtitle={`項 ${closure.size} 個。窓ごとの膜電位の損失：補正なし ${summaryValue(closure.losses.before)} → 補正後 ${summaryValue(closure.losses.after)}`}>
     <div class="overflow-x-auto">{@html math(CORRECTION, true)}</div>
     <Coefficients equations={closure.equations} gates={r.gates} />
     {#snippet info()}

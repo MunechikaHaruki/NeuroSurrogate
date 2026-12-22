@@ -1,8 +1,8 @@
 <!-- model の画面。実験のページが model のタブに置き、口 model の答えを一度に頼んで縦に並べる。縮約の系統によらない共通の層：
-  モデルの組み立て（cell type・形と、組んだ学習器と学習した入力の名前）と、組んだ 1 刻みの演算の回数、
+  モデルの組み立て（cell type・形と、組んだ学習器と学習した入力の名前）と、区画 1 つの 1 刻みの演算の回数（区画の種類ごと）、
   その下に学習器の切り替えと学習器のカード（cell type・形・群のゲート・潜在、学習した入力と使うモデル）、さらにその下を系統ごとの部品に任せる：
   学習した縮約（PCA・AE と SINDy・UDE）は ./model/learned.svelte（学習データのカードから学習した入力の inputs へ移れる）、KAM は ./model/kam.svelte。ここは系統の中身を知らない。
-  原系との比べ（入力の系列での発火の一致）は入力の画面（inputs.svelte）が持ち、ここは入力の名前だけ。 -->
+  元のモデルとの比べ（入力の系列での発火の一致）は入力の画面（inputs.svelte）が持ち、ここは入力の名前だけ。 -->
 <script lang="ts">
   import type { Window } from '../../../shared/api/common.ts';
   import type { ExperimentView } from '../../../shared/api/experiments.ts';
@@ -29,6 +29,9 @@
 
   /** 設定の行のうち、系統ごとの部品が出すもの。 */
   const SPLIT = new Set(['圧縮器', '右辺']);
+  /** 演算の回数の表の列。pm は足し算と引き算。 */
+  const OPS = ['exp', 'div', 'pm', 'mul'] as const;
+  const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 
   /** このモデルの宣言（学習した入力と組んだ学習器の名前）。 */
   const entry = $derived(view.models.find(m => m.name === model));
@@ -89,13 +92,15 @@
     {/snippet}
   </Card>
 
-  <Card kicker="モデル" title="演算の回数" subtitle="組んだ 1 刻みの、演算ごとの回数">
+  <Card kicker="モデル" title="演算の回数" subtitle="区画 1 つの 1 刻みの、演算ごとの回数。かっこの中は元の区画との差">
     {#if m.cost}
+      {@const { original, kinds } = m.cost}
       <table>
-        <thead><tr><th>演算</th><th>置換系</th><th>元のモデル</th><th>差</th></tr></thead>
+        <thead><tr><th>区画</th><th>減らした状態</th>{#each OPS as op (op)}<th class="font-mono">{op}</th>{/each}</tr></thead>
         <tbody>
-          {#each m.cost as row (row.op)}
-            <tr><td class="font-mono">{row.op}</td><td>{row.surrogate}</td><td>{row.original}</td><td>{row.diff > 0 ? `+${row.diff}` : row.diff}</td></tr>
+          <tr><td>元の区画</td><td></td>{#each OPS as op (op)}<td>{original[op]}</td>{/each}</tr>
+          {#each kinds as kind, i (i)}
+            <tr><td>{kind.comps?.join('・') ?? '置き換えた区画（どれも同じ）'}</td><td>{kind.reduced}</td>{#each OPS as op (op)}<td>{kind.ops[op]} <small>（{signed(kind.ops[op] - original[op])}）</small></td>{/each}</tr>
           {/each}
         </tbody>
       </table>
@@ -103,12 +108,12 @@
       <p class="note">モデルをまだ組んでいない。</p>
     {/if}
     {#snippet info()}
-      <p>置換系は、群ごとの圧縮器の decode と右辺、膜電位の式、群に入らなかった状態の元の式の和。差が負なら、置き換えで 1 刻みの演算が減った。</p>
+      <p>置き換えた区画の回数は、群ごとの圧縮器の decode と右辺、膜電位の式、群に入らなかった状態の元の式の和。差が負なら、置き換えで 1 刻みの演算が減った。区画ごとに群を変えるモデルは、当たる群が同じ区画を 1 行にまとめる。減らした状態の数は比べの表と同じ数え方で、比べの表は一番多い行の数を使う。</p>
     {/snippet}
   </Card>
   {#if pairs.length > 0}
     <p class="note">
-      原系との比べは入力ごとに見る：{#each pairs as p, i (p.input)}{#if i > 0}・{/if}<span class="font-mono">{p.input}</span> <small>{p.state}</small>{/each}
+      元のモデルとの比べは入力ごとに見る：{#each pairs as p, i (p.input)}{#if i > 0}・{/if}<span class="font-mono">{p.input}</span> <small>{p.state}</small>{/each}
     </p>
   {/if}
 

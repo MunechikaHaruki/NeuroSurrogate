@@ -1,7 +1,7 @@
 """群のゲート ↔ 潜在の圧縮器 (PCA と AutoEncoder)。
 
 どちらも encode・decode・中身・decode の演算コストを持つ。fit の末尾で、学習
-データの先頭の潜在 (置換シミュの初期値 gate_inits) を埋める。
+データの先頭の潜在 (置き換えた区画の初期値 gate_inits) を埋める。
 """
 
 import logging
@@ -23,7 +23,7 @@ TANH_COST = OpCost(exp=1, div=1, pm=2, mul=1)
 
 
 def fill_fit_results(compressor: Any, train_gate: np.ndarray) -> None:
-    """学習データ先頭の潜在 (置換シミュの初期値 gate_inits) を埋める。"""
+    """学習データ先頭の潜在 (置き換えた区画の初期値 gate_inits) を埋める。"""
     compressor.gate_inits = compressor.encode(train_gate)[0].tolist()
 
 

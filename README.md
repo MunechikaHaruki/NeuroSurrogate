@@ -49,8 +49,6 @@ flowchart LR
   serve -- "実験の状態（JSON）" --> cli
   exp -. "宣言" .-> cli
   serve -- "間引いた線、指標（JSON）" --> view
-  view -- "回す仕事（resolved/ のパス）" --> serve
-  serve --> orch
   format -.- exp
   format -.- cli
   format -.- view
@@ -62,27 +60,26 @@ flowchart LR
 
 ```mermaid
 sequenceDiagram
-  participant L as 手元（local/）
-  participant U as 画面
-  participant A as API（remote/serve.ts）
+  participant L as 手元（local/cli.ts）
   participant O as 段取り（remote/run-spec.ts）
-  participant R as runs/
   participant P as 計算（Python）
+  participant R as runs/
+  participant A as API（remote/serve.ts）
+  participant U as 画面
   L->>L: 宣言から spec を組み、resolved/ に書く
-  L->>A: resolved/ を送る（local/cli.ts up）
-  U->>A: resolved/ のパスで仕事を起こす
-  A->>O: 切り離して回させる
-  O->>R: spec の置き場はあるか
-  alt もうある
-    R-->>O: ある（回さない）
-  else まだない
-    O->>P: spec.json と置き場を渡す
-    P->>P: シミュレーション・置換
-    P->>R: ディレクトリを書く
+  L->>O: resolved/ とコードを送り、spec のパスで回す
+  loop 指す run（元のモデル、学習器、モデル）から順に
+    O->>R: spec の置き場はあるか
+    alt もうある
+      R-->>O: ある（回さない）
+    else まだない
+      O->>P: spec.json と置き場を渡す
+      P->>P: シミュレーション・学習・置換・GPU の実測
+      P->>R: ディレクトリを書く
+    end
   end
-  O->>R: 一覧を書き直す
-  U->>A: 線と指標を頼む（Γ の許容幅 Δ を渡す）
-  A->>R: 波形を読む
+  U->>A: 画面ごとに、線と指標を頼む
+  A->>R: 波形と係数を読む
   A->>A: eFEL から Γ まで計算する
   A-->>U: 間引いた線と指標
 ```

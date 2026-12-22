@@ -6,6 +6,7 @@
 学習データは学習の入力の `inputs/<入力>/original`) だけを守って名前を適当に付ける。
 """
 
+import io
 import json
 import os
 from pathlib import Path
@@ -15,8 +16,10 @@ import numpy as np
 import pytest
 from test_surrogate import declared_config
 
-from neurosurrogate import run
-from neurosurrogate.physics.simulate import EvalSeries, potential, simulate
+from neurosurrogate import compressor, costs, run
+from neurosurrogate.physics.simulate import SimSpec, potential, simulate
+from neurosurrogate.store import load_model, read_waves
+from neurosurrogate.surrogate.model import surrogate_cost
 
 
 def _series() -> dict:
@@ -74,20 +77,21 @@ def runs(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 def test_runs_round_trip_and_are_not_rerun(runs: Path) -> None:
     """波形は float64 で往復し、ディレクトリがあれば回し直さない。"""
-    series = EvalSeries.from_dict(_series())
-    [wave] = run._read_waves(runs / "inputs/I/original/waves")
+    spec = SimSpec.from_dict(_series()["spec"])
+    wave = read_waves(runs / "inputs/I/original/waves")
     np.testing.assert_allclose(
-        potential(wave, 0), potential(simulate(series.spec.run_input()), 0), rtol=1e-5
+        potential(wave, 0), potential(simulate(spec.run_input()), 0), rtol=1e-5
     )
-    [surr] = run._read_waves(runs / "inputs/I/R/waves")
+    surr = read_waves(runs / "inputs/I/R/waves")
     assert not np.allclose(potential(surr, 0), potential(wave, 0))
     meta = json.loads((runs / "inputs/I/R/meta.json").read_text())
     assert (meta["kind"], meta["name"], meta["units"]) == ("replaced", "inputs/I/R", {})
     original = json.loads((runs / "inputs/I/original/meta.json").read_text())
     assert original["kind"] == "original"
     before = (runs / "inputs/I/original/meta.json").read_text()
-    spec = runs.parent / "inputs_I_original.json"
-    run._run(spec, runs / "inputs/I/original", "again")
+    run._run(
+        runs.parent / "inputs_I_original.json", runs / "inputs/I/original", "again"
+    )
     assert (runs / "inputs/I/original/meta.json").read_text() == before
     assert not list(runs.glob("**/*.partial"))
 
@@ -122,7 +126,6 @@ def test_runs_hold_what_the_figures_read(runs: Path) -> None:
 
     # run は生データだけを持つ。スパイクの特徴量は API が頼まれるたびに計算する
     assert not any(runs.glob("inputs/I/*/spikes.json"))
-    assert "cost/surr-orig/mul" in strict("models/M/summary.json")
     assert strict("parts/P/rhs/own.json")["kind"] == "sindy"
     assert strict("parts/P/compressor/own.json")["kind"] == "pca"
     projected = json.loads((runs / "inputs/I/R/projected/soma/meta.json").read_text())
@@ -141,8 +144,9 @@ def test_runs_hold_what_the_figures_read(runs: Path) -> None:
 
 
 def test_a_kam_learner_needs_no_training_input(tmp_path: Path) -> None:
-    """KAM の学習器は学習の入力を指さずに回り、式(10)の左辺と decode を書く (右辺の格子と
-    fit.json は無い)。それを組んだモデルは演算コストだけを、それで置き換えた系は波形だけを書く。"""
+    """KAM の学習器は学習の入力を指さずに回り、式(10)の左辺と decode を書く
+    (右辺の格子と fit.json は無い)。それを組んだモデルは spec.json だけを、
+    それで置き換えたモデルは波形だけを書く。"""
     config = declared_config("_test_traub_kam")
     part = {"kind": "part", "cell": config["cell"], "form": config["form"]}
     keys = []
@@ -156,18 +160,48 @@ def test_a_kam_learner_needs_no_training_input(tmp_path: Path) -> None:
         keys.append(f"K{i}")
     model = {"kind": "model", "cell": config["cell"], "form": config["form"]}
     root = _put(tmp_path, "models/K", {**model, "parts": keys})
-    assert "cost/surr-orig/mul" in json.loads((root / "summary.json").read_text())
-    assert sorted(p.name for p in root.iterdir()) == [
-        "meta.json",
-        "spec.json",
-        "summary.json",
-    ]
-    # KAM の置換系は waves/ だけを書く (1 組は元のモデルの波形と decoder で描く)
+    assert sorted(p.name for p in root.iterdir()) == ["meta.json", "spec.json"]
+    # KAM で置き換えた run は waves/ だけを書く (1 組は元の波形と decoder で描く)
     series = _unreplaceable()
     series["spec"]["current_params"]["duration"] = 30.0
     _put(tmp_path, "inputs/J/original", _sim(series, None))
-    replaced = _put(tmp_path, "inputs/J/K", _sim(series, {"surrogate": "K", "replace_targets": ["soma"]}))
-    assert sorted(p.name for p in replaced.iterdir()) == ["meta.json", "spec.json", "waves"]
+    replaced = _put(
+        tmp_path,
+        "inputs/J/K",
+        _sim(series, {"surrogate": "K", "replace_targets": ["soma"]}),
+    )
+    assert sorted(p.name for p in replaced.iterdir()) == [
+        "meta.json",
+        "spec.json",
+        "waves",
+    ]
+
+
+def test_costs_and_compressor_answer_from_the_runs(
+    runs: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """API が起こす口: 演算の回数はモデルの run から、encode と decode は学習器の run の
+    圧縮器そのものから答える。"""
+    costs.main(json.dumps({"runs": str(runs), "model": "M", "comps": [None, "soma"]}))
+    found = json.loads(capsys.readouterr().out)
+    model = load_model(runs, "M")
+    assert found["original"] == model.config.cell_type.opcost.to_dict()
+    assert found["replaced"] == [surrogate_cost(model).to_dict()] * 2
+
+    def through(op: str, columns: np.ndarray) -> np.ndarray:
+        raw = io.BytesIO(columns.astype("<f8").tobytes())
+        monkeypatch.setattr("sys.stdin", io.TextIOWrapper(raw))
+        ask = {"part": str(runs / "parts/P"), "op": op, "columns": len(columns)}
+        compressor.main(json.dumps(ask))
+        return np.array(json.loads(capsys.readouterr().out))
+
+    [(own, _)] = model.parts
+    gates = np.random.default_rng(0).random((len(model.config.groups[0].gates), 5))
+    latents = through("encode", gates)
+    np.testing.assert_allclose(latents, own.encode(gates.T).T)
+    np.testing.assert_allclose(
+        through("decode", latents), np.asarray(own.decode(latents.T)).T
+    )
 
 
 def _unreplaceable() -> dict:

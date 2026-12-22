@@ -1,4 +1,4 @@
-<!-- 実験 scratch-architecture のレポート（実験のページが共通の図の上に置く）。部品の表と読み方に、スライドの「細胞の形を変えた場合」（reports/slide/results.svelte の net）と同じ 4 つの形と電流の線を、閉包を足して並べる。値は実験 scratch-architecture（1・3・7・19 区画の形と、soma に入れた揺らぐ電流）。h+n+c。 -->
+<!-- 実験 scratch-architecture のレポート（実験のページが共通の図の上に置く）。部品の表と読み方に、スライドの「細胞の形を変えた場合」（reports/slide/results.svelte の net）と同じ 4 つの形と電流の線を、補正を足したモデルも入れて並べる。値は実験 scratch-architecture（1・3・7・19 区画の形と、soma に入れた揺らぐ電流）。h+n+c。 -->
 <script lang="ts">
   import type { InputsReply } from '../../../shared/api/inputs.ts';
   import { ask } from '../../lib/app/api.ts';

@@ -1,16 +1,12 @@
-"""区画の式。状態の名前ごとに微分の式を持ち、kernel・初期値・演算コストはそこから組む。
+"""区画の型と式。状態の名前ごとに微分の式と演算コストを持ち、kernel はそこから組む。
 
-レートの式と単一区画のパラメータは隣の hh.json と traub.json が持つ。
-Traub19 の区画ごとの密度・φ・寸法は原著 (Traub et al. 1991) の表 3 と p.637 どおり。
-区画は HH・Traub・passive と、Traub19 の区画の定数とネット (NETS)。kernel は
-physical_cell が組む。
+レートの式と単一区画のパラメータは隣の hh.json と traub.json が持つ。区画の型は HH と
+Traub で、区画のつながり (ネット) と区画ごとの定数は nets.py が持つ。
 """
 
 import json
-import math
 from collections.abc import Callable
-from dataclasses import dataclass, field, fields
-from functools import cached_property
+from dataclasses import dataclass, fields
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -53,8 +49,8 @@ def total(costs: list[OpCost]) -> OpCost:
 class CellType:
     """区画の型。kernel は (params, 電流密度, V, 状態) → (dV/dt, d状態/dt)。
 
-    元のモデルは物理の式 (dv・derivs・costs) も持ち、サロゲートは学習しなかった状態を
-    それで解く。状態の並びは states、初期値は inits(params) = [V, *states]。
+    状態の並びは states、初期値は inits(params) = [V, *states]。
+    シミュレータはこれだけを読む。
     """
 
     name: str
@@ -62,14 +58,27 @@ class CellType:
     param_cls: type | None
     states: list[str]
     inits: Callable[[Any], list[float]]
-    opcost: OpCost
-    dv: Callable | None = None  # (p, u, v, s: 名前 → 値) → dV/dt
-    derivs: dict[str, Callable] | None = None  # 名前 → (p, v, s) → d/dt
-    costs: dict[str, OpCost] | None = None  # 名前 → その状態を物理で解くコスト
-    dv_cost: OpCost | None = None
-    rates: dict[str, OpCost] | None = None  # 電位だけのゲート → レートの組のコスト
-    # params の最大コンダクタンスの欄 → その電流に入る状態。欄が 0 の区画では、その状態は膜電位に効かない
-    channels: dict[str, list[str]] | None = None
+
+
+@dataclass(frozen=True)
+class PhysicalCell(CellType):
+    """元のモデルの区画の型。状態の名前ごとの物理の式と演算コストも持ち、サロゲートは
+    学習しなかった状態をそれで解く。"""
+
+    param_cls: type
+    dv: Callable  # (p, u, v, s: 名前 → 値) → dV/dt
+    derivs: dict[str, Callable]  # 名前 → (p, v, s) → d/dt
+    costs: dict[str, OpCost]  # 名前 → その状態を物理で解くコスト
+    dv_cost: OpCost
+    rates: dict[str, OpCost]  # 電位だけのゲート → レートの組のコスト
+    # params の最大コンダクタンスの欄 → その電流に入る状態。
+    # 欄が 0 の区画では、その状態は膜電位に効かない (空なら全部の状態が効くとみなす)
+    channels: dict[str, list[str]]
+
+    @property
+    def opcost(self) -> OpCost:
+        """1 刻みの演算コスト。"""
+        return self.dv_cost + total([self.costs[n] for n in self.states])
 
 
 def physical_cell(
@@ -82,79 +91,26 @@ def physical_cell(
     costs: dict[str, OpCost],
     dv_cost: OpCost,
     rates: dict[str, OpCost],
-    channels: dict[str, list[str]] | None = None,
-) -> CellType:
+    channels: dict[str, list[str]],
+) -> PhysicalCell:
     """物理の式から区画の型を組む。kernel は全状態を名前で微分する。"""
 
     def kernel(p, u, v, x):
         s = {n: x[i] for i, n in enumerate(states)}
         return dv(p, u, v, s), jnp.stack([derivs[n](p, v, s) for n in states])
 
-    return CellType(
+    return PhysicalCell(
         name=name,
         kernel=kernel,
         param_cls=param_cls,
         states=states,
         inits=inits,
-        opcost=dv_cost + total([costs[n] for n in states]),
         dv=dv,
         derivs=derivs,
         costs=costs,
         dv_cost=dv_cost,
         rates=rates,
         channels=channels,
-    )
-
-
-@dataclass(frozen=True)
-class ColumnCell:
-    """GPU のカーネル用の区画。状態を名前 → 値 (細胞の並び) で受け渡す。
-
-    kernel は (params, 電流密度, V, 状態の名前 → 値) → (dV/dt, 状態の名前 → d/dt)。
-    states は刻みをまたいで持ち越す状態 (V を除く)、latent はそのうちの潜在 z、
-    decoded は持ち越さず刻みごとに潜在から作り直すゲート (元のモデルは空)。
-    """
-
-    states: list[str]
-    inits: list[float]
-    params: Any
-    kernel: Callable
-    latent: list[str]
-    decoded: list[str]
-    idle: list[str] = field(default_factory=list)
-
-    @property
-    def carried(self) -> list[str]:
-        """VRAM に置いて持ち越す状態。idle (この区画の膜電位に効かない状態) は初期値のまま定数で渡す。"""
-        return [n for n in self.states if n not in self.idle]
-
-
-def idle_states(cell: CellType, params: Any, states: list[str]) -> list[str]:
-    """states のうち、params では膜電位に効かない状態。入る電流の最大コンダクタンスがどれも 0 のもの。
-    channels を持たない型は空 (全部効くとみなす)。"""
-    if not cell.channels:
-        return []
-    used: set[str] = set()
-    listed: set[str] = set()
-    for conductance, names in cell.channels.items():
-        listed.update(names)
-        if float(getattr(params, conductance)) != 0.0:
-            used.update(names)
-    return [n for n in states if n in listed and n not in used]
-
-
-def column_cell(comp: "Compartment") -> ColumnCell:
-    """元のモデルの区画を GPU のカーネル用にする。式は kernel と同じ dv と derivs。"""
-    cell = comp.type
-    assert cell.dv is not None and cell.derivs is not None, cell.name
-    dv, derivs, states = cell.dv, cell.derivs, cell.states
-
-    def kernel(p, u, v, s):
-        return dv(p, u, v, s), {n: derivs[n](p, v, s) for n in states}
-
-    idle = idle_states(cell, comp.resolved_params, states)
-    return ColumnCell(
-        states, list(comp.init), comp.resolved_params, kernel, [], [], idle
     )
 
 
@@ -246,12 +202,6 @@ class HHParams(NamedTuple):
     E_K: float = -12.0 - 65.0
 
 
-class PassiveParams(NamedTuple):
-    C: float = 1.0
-    G_LEAK: float = 0.3
-    E_LEAK: float = 10.6 - 65.0
-
-
 def _hh_dv(p: HHParams, u, v, s):
     i_na = p.G_NA * s["M"] ** 3 * s["H"] * (v - p.E_NA)
     i_k = p.G_K * s["N"] ** 4 * (v - p.E_K)
@@ -292,26 +242,13 @@ HH = physical_cell(
     inits=_hh_inits,
     costs={g.upper(): _rate_pair_cost(g, "hh") + _GATE_ODE_COST for g in "mhn"},
     rates={g.upper(): _rate_pair_cost(g, "hh") for g in "mhn"},
+    channels={},
     dv_cost=(
         OpCost(pm=1)  # 反転電位
         + OpCost(pm=3, mul=5) * 2  # Na, K 電流
         + OpCost(pm=1, mul=1)  # leak 電流
         + OpCost(pm=3, div=1)  # dv/dt
     ),
-)
-
-
-def _passive_kernel(p: PassiveParams, u, v, x):
-    return (-p.G_LEAK * (v - p.E_LEAK) + u) / p.C, x
-
-
-PASSIVE = CellType(
-    name="Passive",
-    kernel=_passive_kernel,
-    param_cls=PassiveParams,
-    states=[],
-    inits=lambda _: [-65.0],  # passive は静止電位を規定する params を持たない
-    opcost=OpCost(div=1, pm=2, mul=1),
 )
 
 
@@ -502,131 +439,6 @@ TRAUB = physical_cell(
     ),
 )
 
-# 区画の型。名前は大文字から始め、ネット (NETS の hh・traub19) やレートの式のファイル (traub.json) の名前と分ける。
-CELLS = {"HodgkinHuxley": HH, "Passive": PASSIVE, "Traub": TRAUB}
-
-
-# --- ネット (区画のつながり) -----------------------------------------------------
-
-
-@dataclass(frozen=True)
-class Compartment:
-    """ネットの 1 ノード。型と、型の既定と違う params だけを持つ。"""
-
-    name: str
-    type: CellType
-    params: tuple | None = None
-
-    @property
-    def resolved_params(self) -> tuple | None:
-        """明示 params、無ければ型の既定。"""
-        if self.params is not None:
-            return self.params
-        return self.type.param_cls() if self.type.param_cls is not None else None
-
-    @property
-    def init(self) -> list[float]:
-        """[V, *states] の初期値。型 × 自身の params から毎回解く。"""
-        return self.type.inits(self.resolved_params)
-
-    @property
-    def area(self) -> float:
-        """膜面積 [cm^2]。kernel は電流を密度で受けるので、coupling をこれで割る。"""
-        return getattr(self.resolved_params, "area", 1.0)
-
-
-@dataclass
-class Edge:
-    src: str
-    dst: str
-    weight: float  # 軸方向 conductance [μS]
-
-
-@dataclass
-class Net:
-    """形態だけ。どこへ電流を入れるかは実験の記述 (SimSpec.stim) が持つ。"""
-
-    nodes: list[Compartment]
-    edges: list[Edge]
-
-    @cached_property
-    def _index(self) -> dict[str, int]:
-        return {c.name: i for i, c in enumerate(self.nodes)}
-
-    @property
-    def names(self) -> list[str]:
-        return [c.name for c in self.nodes]
-
-    def index(self, name: str) -> int:
-        return self._index[name]
-
-    def sub(self, names: list[str]) -> "Net":
-        """names の区画だけを、このネットの並びのまま抜き出したネット。抜き出した区画どうしの
-        結合は残し、抜いた区画との結合は切る (その端は封じた端になる)。"""
-        if missing := [n for n in names if n not in self._index]:
-            raise ValueError(f"区画 {missing} はネット {self.names} に無い")
-        keep = set(names)
-        nodes = [c for c in self.nodes if c.name in keep]
-        edges = [e for e in self.edges if e.src in keep and e.dst in keep]
-        return Net(nodes, edges)
-
-
-# --- Traub 19 区画 (原著の表 3 と p.637) ----------------------------------------
-
-_G_NA = [0.0, 0.0, 0.0, 0.0, 0.0, 20.0, 0.0, 15.0, 30.0, 15.0, 0.0, 20.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # noqa: E501  # fmt: skip
-_G_K_DR = [0.0, 0.0, 0.0, 0.0, 0.0, 20.0, 0.0, 5.0, 15.0, 5.0, 0.0, 20.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # noqa: E501  # fmt: skip
-_G_K_A = [0.0] * 8 + [5.0] + [0.0] * 10  # soma だけ 5.0
-_G_K_C = [0.0, 5.0, 5.0, 10.0, 10.0, 10.0, 5.0, 20.0, 10.0, 20.0, 5.0, 15.0, 15.0, 15.0, 15.0, 15.0, 5.0, 5.0, 0.0]  # noqa: E501  # fmt: skip
-_G_K_AHP = [0.0] + [0.8] * 17 + [0.0]
-_G_CA = [0.0, 5.0, 5.0, 12.0, 12.0, 12.0, 5.0, 8.0, 4.0, 8.0, 5.0, 17.0, 17.0, 17.0, 10.0, 10.0, 5.0, 5.0, 0.0]  # noqa: E501  # fmt: skip
-_PHI = [7769.0] * 7 + [34530.0, 17402.0, 26404.0] + [5941.0] * 9
-# 寸法は原著 p.637。basilar（0..7）は 2.42 µm・110 µm・1673 µm²、
-# apical（9..18）は 2.89 µm・120 µm・2188 µm²
-_RAD = [2.42e-4] * 8 + [4.23e-4] + [2.89e-4] * 10
-_LEN = [1.10e-2] * 8 + [1.25e-2] + [1.20e-2] * 10
-_AREA = [1.673e-5] * 8 + [3.320e-5] + [2.188e-5] * 10
-_RI = 0.1  # KΩ·cm
-TRAUB19_SOMA = 8
-
-
-def traub19_name(i: int) -> str:
-    """細胞体は soma、他は c00..c18。"""
-    return "soma" if i == TRAUB19_SOMA else f"c{i:02d}"
-
-
-def traub19_params(i: int) -> TraubParams:
-    return TraubParams(
-        g_leak=0.1,
-        g_Na=_G_NA[i],
-        g_Ca=_G_CA[i],
-        g_K_DR=_G_K_DR[i],
-        g_K_A=_G_K_A[i],
-        g_K_AHP=_G_K_AHP[i],
-        g_K_C=_G_K_C[i],
-        phi_area=_PHI[i] * _AREA[i],
-        area=_AREA[i],
-    )
-
-
-def _g_axial(i: int, rad: list[float], length: list[float]) -> float:
-    """区画 i と i+1 の間の軸方向 conductance [μS]。"""
-    r_i = _RI * length[i] / (math.pi * rad[i] ** 2)
-    r_ip1 = _RI * length[i + 1] / (math.pi * rad[i + 1] ** 2)
-    return 2.0 / (r_i + r_ip1)
-
-
-def _traub19() -> Net:
-    nodes = [Compartment(traub19_name(i), TRAUB, traub19_params(i)) for i in range(19)]
-    edges = [
-        Edge(traub19_name(i), traub19_name(i + 1), _g_axial(i, _RAD, _LEN))
-        for i in range(18)
-    ]
-    return Net(nodes, edges)
-
-
-# SimSpec.target が名前で引く適用先。名前は区画の型と区画の数 (hh は soma 1 区画、traub19 は 19 区画)。
-# Traub の少ない区画の細胞は、traub19 から区画を抜き出して作る (SimSpec.comps)。
-NETS: dict[str, Net] = {
-    "hh": Net([Compartment("soma", HH)], []),
-    "traub19": _traub19(),
-}
+# 区画の型。名前は大文字から始め、ネット (NETS の hh・traub19) やレートの式のファイル
+# (traub.json) の名前と分ける。
+CELLS: dict[str, PhysicalCell] = {"HodgkinHuxley": HH, "Traub": TRAUB}

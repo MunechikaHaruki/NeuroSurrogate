@@ -198,7 +198,7 @@ test("a learner's compressor and right-hand side must fit together", () => {
   expect(() => learnerOf({ cell: 'Traub', form: 'hybrid', parts: { group: { compressor: 'pca', d: 1, rhs: 'ude' } } }, [TRAIN])).toThrow(/UDE/);
   expect(() => learnerOf(L['pca-sindy'], [])).toThrow(/学習データ/);
   expect(() => learnerOf(L.kam, [TRAIN])).toThrow(/KAM は学習しない/);
-  // 学習に使う区画は学習データのネットだけが決め、閉包の合わせる区画を別に書くと落ちる
+  // 学習に使う区画は学習データのネットだけが決め、補正の合わせる区画を別に書くと落ちる
   expect(() => learnerOf({ cell: 'Traub', form: 'hybrid', parts: { group: { compressor: 'pca', d: 1, rhs: 'closure', rhs_params: { targets: ['soma'] } }, train_comps: ['soma'] } }, [TRAIN])).toThrow(/targets は書けない/);
 });
 

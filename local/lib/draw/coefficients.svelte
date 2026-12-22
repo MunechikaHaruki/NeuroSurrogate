@@ -1,5 +1,5 @@
 <!-- 学習した式の係数のヒートマップ。対象ごとに、縦をゲート、横をレートの種類 × 単項にした表（./learned.ts の coefficientTables）と、
-  レートを持たない項の行、色の凡例を置く。SINDy・閉包・KAM + 補正の係数のカードが使う。 -->
+  レートを持たない項の行、色の凡例を置く。SINDy・補正・KAM + 補正の係数のカードが使う。 -->
 <script lang="ts">
   import * as Plot from '@observablehq/plot';
   import type { SindyEquation } from '../../../shared/api/model.ts';

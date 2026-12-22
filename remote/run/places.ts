@@ -1,10 +1,13 @@
-// 置き場。手元から送られてきた resolved/（手元の local/experiments/resolve.ts が書く）からパスで spec を引き、run を置く runs/ では、spec から置き場を決め
-// （学習器は parts/<ハッシュ>/、モデルは models/<ハッシュ>/、入力 × モデルは inputs/<入力のハッシュ>/<original か <モデルのハッシュ>@<置換する区画を + でつないだもの>>/、GPU の実測は bench/<ハッシュ>/）、完成した run を並べ、run 1 本の状態（済み・計算中・置換できない・まだ）を読む。
+// 置き場。送られてきた resolved/ からパスで spec を引き、run を置く runs/ では、spec から置き場を決め
+// （学習器は parts/<ハッシュ>/、モデルは models/<ハッシュ>/、入力 × モデルは inputs/<入力の鍵>/<original か <モデルのハッシュ>@<置換する区画を + でつないだもの>>/、GPU の実測は bench/<ハッシュ>/）、
+// 完成した run を並べ、run 1 本の状態（済み・計算中・置換できない・まだ）を読む。run の中のファイルは ./files.ts。
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { IndexEntry, Spec, State } from '../../shared/spec.ts';
+import type { State } from '../../shared/api/common.ts';
 import { hashOf, inputKey } from '../../shared/hash.ts';
+import type { Spec } from '../../shared/spec.ts';
+import { RUN } from './files.ts';
 
 /** 送られてきた resolved/ の置き場。手元が組んで送る（local/experiments/remote.sh）ので、どこにあるかは SINDY_RESOLVED で受け取る
  * （計算する機械のイメージは /code/resolved、手元で回すときは local/experiments/resolved）。 */
@@ -32,14 +35,50 @@ export const PYTHON = process.env.SINDY_PYTHON?.split(' ') ?? ['uv', 'run', 'pyt
 /** 既定の run の置き場。計算する機械のイメージは SINDY_RUNS で載せた場所を指す。 */
 export const RUNS = process.env.SINDY_RUNS ?? join(fileURLToPath(new URL('../..', import.meta.url)), 'runs');
 
-/** spec の置き場（runs/ の下のパス）。置き換えたモデルの評価は、どのモデルでどこを置き換えたかがディレクトリ名で読める（3ea34b09c3f4@soma）。置換範囲だけが違う系列は同じ入力のディレクトリに並ぶ。
- * 学習データは学習の入力の元のモデル（inputs/<鍵>/original）。 */
+/** 入力の鍵 key の元のモデルの置き場。学習の入力なら、これが学習データ。 */
+export function originalOf(key: string): string {
+  return `inputs/${key}/original`;
+}
+
+/** spec の置き場（runs/ の下のパス）。置き換えたモデルの評価は、どのモデルでどこを置き換えたかがディレクトリ名で読める（3ea34b09c3f4@soma）。置換範囲だけが違う系列は同じ入力のディレクトリに並ぶ。 */
 export function dirOf(spec: Spec): string {
   if (spec.kind === 'part') return `parts/${hashOf(spec)}`;
   if (spec.kind === 'model') return `models/${hashOf(spec)}`;
   if (spec.kind === 'bench') return `bench/${hashOf(spec)}`;
-  return `inputs/${inputKey(spec)}/${spec.model === null ? 'original' : `${spec.model.surrogate}@${spec.model.replace_targets.join('+')}`}`;
+  const { model } = spec;
+  if (model === null) return originalOf(inputKey(spec));
+  return `inputs/${inputKey(spec)}/${model.surrogate}@${model.replace_targets.join('+')}`;
 }
+
+/** spec が指す run の置き場。学習器は学習の入力の元のモデルを（学習しない KAM は何も指さない）、モデルは学習器を、評価と GPU の実測はモデルを指す。 */
+export function pointsTo(spec: Spec): string[] {
+  if (spec.kind === 'part') return spec.input === undefined ? [] : [originalOf(spec.input)];
+  if (spec.kind === 'model') return spec.parts.map(hash => `parts/${hash}`);
+  return spec.model === null ? [] : [`models/${spec.model.surrogate}`];
+}
+
+/** 回した環境（run.py が meta.json に書く。同一性に入らない）。code と image は段取りが渡した版。 */
+type RunEnv = {
+  backend: string;
+  device: string;
+  jax: string;
+  python: string;
+  host: string;
+  code: string | null;
+  image: string | null;
+};
+
+/** 完成した run 1 本。id は置き場、kind は run.py が書く種類、elapsed は計算にかかった秒、units は sim の run の電流パラメータの単位（どれも同一性に入らない）。 */
+export type IndexEntry = {
+  id: string;
+  kind: 'part' | 'model' | 'original' | 'replaced' | 'bench';
+  name: string;
+  created: string;
+  elapsed: number;
+  units?: Record<string, string>;
+  env: RunEnv;
+  spec: Spec;
+};
 
 /** 置き場の下の、名前に . を含まないディレクトリ。 */
 function children(dir: string): string[] {
@@ -59,9 +98,9 @@ export function scan(runs: string): IndexEntry[] {
     for (const name of children(join(runs, 'inputs', input))) dirs.push(join(runs, 'inputs', input, name));
   const list: IndexEntry[] = [];
   for (const dir of dirs) {
-    if (!existsSync(join(dir, 'meta.json'))) continue;
-    const meta = JSON.parse(readFileSync(join(dir, 'meta.json'), 'utf8'));
-    list.push({ id: relative(runs, dir), ...meta, spec: JSON.parse(readFileSync(join(dir, 'spec.json'), 'utf8')) });
+    if (!existsSync(join(dir, RUN.meta))) continue;
+    const read = (file: string) => JSON.parse(readFileSync(join(dir, file), 'utf8'));
+    list.push({ id: relative(runs, dir), ...read(RUN.meta), spec: read(RUN.spec) });
   }
   return list.sort((a, b) => b.created.localeCompare(a.created));
 }
@@ -72,7 +111,7 @@ export function unreplaceableMark(runs: string, id: string): string {
 }
 
 /** pid のプロセスが生きているか。 */
-export function alive(pid: number): boolean {
+function alive(pid: number): boolean {
   try {
     process.kill(pid, 0);
     return true;

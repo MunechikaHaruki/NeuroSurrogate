@@ -7,8 +7,7 @@ dψ/dt = Σ_i D_i ẋ_i / Σ_j D_j x̄_j'(ψ)、D_i = ∂(dV/dt)/∂x_i で動�
 導き方は Kepler, Abbott & Marder 1992 (https://doi.org/10.1007/BF00197717)。
 """
 
-import json
-import sys
+from collections.abc import Callable
 from typing import Any
 
 import jax
@@ -17,19 +16,47 @@ import numpy as np
 
 from .cells import CELLS, OpCost, total
 
+# 1 変数の関数 f の x での微分の取り方 (f, x) → f'(x)
+Derivative = Callable[[Callable, Any], Any]
+
 # 等価電位を探す範囲 [mV]。x̄ はこの中で単調 (TS の equivalentRange と同じ)。
 _RANGE = (-120.0, 80.0)
 _RANGES = {"R": (-60.0, 80.0), "C": (-120.0, -10.0)}
 _BISECT = 40
 
 
-def _steady(cell: str, gate: str, p):
-    """V ↦ x̄(V) = α/(α+β)。ゲートの式は x の 1 次式なので、x = 0, 1 の値から読む。"""
-    deriv = CELLS[cell].derivs[gate]  # type: ignore[index]
+def grad(f: Callable, x: Any) -> Any:
+    """1 つの値 x での f の微分。"""
+    return jax.grad(f)(x)
+
+
+def _columnwise(f: Callable, x: Any) -> Any:
+    """細胞の並び x での、細胞ごとの f の微分。1 細胞ずつの grad でなく、
+    並びに 1 を向けた jvp で取る。"""
+    return jax.jvp(f, (x,), (jnp.ones_like(x),))[1]
+
+
+def effect(
+    cell: str, gate: str, p: Any, v: Any, s: dict, derivative: Derivative = grad
+) -> Any:
+    """ゲートの膜電位への効き D = ∂(dV/dt)/∂x (状態 s の名前 → 値の所で)。"""
+    dv = CELLS[cell].dv
+    return derivative(lambda x: dv(p, 0.0, v, {**s, gate: x}), s[gate])
+
+
+def gate_ends(cell: str, gate: str, p: Any, v: Any) -> tuple[Any, Any]:
+    """膜電位 v でのゲートの速さ ẋ の、x = 0 と x = 1 での値 (α と −β)。
+
+    ゲートの式 ẋ = α(1 − x) − βx は x の 1 次式なので、この 2 つで決まる。"""
+    deriv = CELLS[cell].derivs[gate]
+    return deriv(p, v, {gate: jnp.zeros_like(v)}), deriv(p, v, {gate: jnp.ones_like(v)})
+
+
+def _steady(cell: str, gate: str, p: Any) -> Callable:
+    """V ↦ x̄(V) = α/(α+β)。"""
 
     def steady(v):
-        opening = deriv(p, v, {gate: jnp.zeros_like(v)})
-        closing = deriv(p, v, {gate: jnp.ones_like(v)})
+        opening, closing = gate_ends(cell, gate, p, v)
         return opening / (opening - closing)
 
     return steady
@@ -37,22 +64,33 @@ def _steady(cell: str, gate: str, p):
 
 def _steady_cost(cell: str, gate: str) -> OpCost:
     """x̄ = α/(α+β) の演算コスト。ゲートの ODE は解かないので数えない。"""
-    rates = CELLS[cell].rates
-    assert rates is not None
-    return rates[gate] + OpCost(pm=1, div=1)
+    return CELLS[cell].rates[gate] + OpCost(pm=1, div=1)
 
 
-def _equivalent(steady, x: np.ndarray, low: float, high: float) -> np.ndarray:
-    """等価電位 v = x̄⁻¹(x) を二分法で。値域の外の x は端に寄る。"""
-    lo = np.full_like(x, low)
-    hi = np.full_like(x, high)
-    rising = float(steady(jnp.asarray(high))) > float(steady(jnp.asarray(low)))
-    for _ in range(_BISECT):
+def _bisect(
+    upper: Callable[[np.ndarray], np.ndarray],
+    shape: Any,
+    low: float,
+    high: float,
+    rounds: int,
+) -> np.ndarray:
+    """二分法。upper(中点) が真の所は上の半分へ進む。答えが範囲の外なら端に寄る。"""
+    lo, hi = np.full(shape, low), np.full(shape, high)
+    for _ in range(rounds):
         mid = (lo + hi) / 2
-        below = (np.asarray(steady(jnp.asarray(mid))) < x) == rising
-        lo = np.where(below, mid, lo)
-        hi = np.where(below, hi, mid)
+        up = upper(mid)
+        lo, hi = np.where(up, mid, lo), np.where(up, hi, mid)
     return np.asarray((lo + hi) / 2)
+
+
+def _equivalent(steady: Callable, x: np.ndarray, low: float, high: float) -> np.ndarray:
+    """等価電位 v = x̄⁻¹(x) を二分法で。値域の外の x は端に寄る。"""
+    rising = float(steady(jnp.asarray(high))) > float(steady(jnp.asarray(low)))
+
+    def upper(mid: np.ndarray) -> np.ndarray:
+        return np.asarray((np.asarray(steady(jnp.asarray(mid))) < x) == rising)
+
+    return _bisect(upper, x.shape, low, high, _BISECT)
 
 
 def equivalent_potentials(
@@ -81,20 +119,14 @@ def conditions(cell: str, gates: list[str], params: Any) -> dict[str, Any]:
     if len(gates) < 2:
         return {"criterion": 0.0, "weights": [1.0] * len(gates)}
     c = CELLS[cell]
-    assert c.dv is not None and c.derivs is not None
     init = c.inits(params)
-    v = init[0]
-    s = dict(zip(c.states, init[1:], strict=True))
+    v = jnp.asarray(init[0])
+    s = {n: jnp.asarray(x) for n, x in zip(c.states, init[1:], strict=True)}
     sensitivities, speeds = [], []
     for gate in gates:
-
-        def current(x, gate=gate):
-            return c.dv(params, 0.0, v, {**s, gate: x})
-
-        slope = jax.grad(_steady(cell, gate, params))(jnp.asarray(v))
-        sensitivities.append(float(jax.grad(current)(jnp.asarray(s[gate])) * slope))
-        opening = c.derivs[gate](params, v, {gate: jnp.zeros(())})
-        closing = c.derivs[gate](params, v, {gate: jnp.ones(())})
+        slope = grad(_steady(cell, gate, params), v)
+        sensitivities.append(float(effect(cell, gate, params, v, s) * slope))
+        opening, closing = gate_ends(cell, gate, params, v)
         speeds.append(float(opening - closing))
     weights = [d / sum(sensitivities) for d in sensitivities]
     mean = sum(w * k for w, k in zip(weights, speeds, strict=True))
@@ -105,8 +137,10 @@ def conditions(cell: str, gates: list[str], params: Any) -> dict[str, Any]:
 class KamCompressor:
     """群のゲート ↔ ψ。学習データを使わず、区画の型と params から組む。
 
-    encode は各ゲートの等価電位の平均 (射影と初期値に使う)。matched は電流が合う ψ (補正の学習の窓の頭に使う)。ψ の初期値 gate_inits は
-    区画の型の静止状態 (V やほかの状態の初期値と同じ所) を encode したもの。
+    encode は各ゲートの等価電位の平均 (射影と初期値に使う)。
+    matched は電流が合う ψ (補正の学習の窓の頭に使う)。ψ の初期値
+    gate_inits は区画の型の静止状態 (V やほかの状態の初期値と同じ所) を
+    encode したもの。
     """
 
     def __init__(self, cell: str, gates: list[str], params: Any) -> None:
@@ -128,12 +162,12 @@ class KamCompressor:
         return jnp.stack(steadies, axis=-1)
 
     def matched(self, states: np.ndarray, v: np.ndarray, params: Any) -> np.ndarray:
-        """ゲートを x̄_i(ψ) に置き直しても、区画のイオン電流が元の状態 (時刻 × 区画の型の状態) と
-        同じになる ψ (時刻) [mV]。元の状態から ψ を置いて走らせ始めるとき、膜電位の速さが飛ばない。
-        params は区画の定数 (コンダクタンス)。条件 ② (効きの向きがそろう) が成り立てば電流は ψ に
-        単調なので、二分法で解く。範囲の外なら端に寄る。"""
+        """ゲートを x̄_i(ψ) に置き直しても、区画のイオン電流が元の状態 (時刻 ×
+        区画の型の状態) と同じになる ψ (時刻) [mV]。元の状態から
+        ψ を置いて走らせ始めるとき、膜電位の速さが飛ばない。
+        params は区画の定数 (コンダクタンス)。条件 ② (効きの向きがそろう) が成り立てば
+        電流は ψ に単調なので、二分法で解く。範囲の外なら端に寄る。"""
         c = CELLS[self.cell]
-        assert c.dv is not None
 
         def current(row, vv, psi):
             s = dict(zip(c.states, row, strict=True))
@@ -145,15 +179,17 @@ class KamCompressor:
         rows, vs = jnp.asarray(states), jnp.asarray(v)
         target = np.asarray(jax.vmap(lambda r, vv: current(r, vv, None))(rows, vs))
         low, high = _RANGE
-        lo, hi = np.full(len(v), low), np.full(len(v), high)
-        rising = float(at(rows[:1], vs[:1], jnp.asarray([high]))[0]) > float(
-            at(rows[:1], vs[:1], jnp.asarray([low]))[0]
-        )
-        for _ in range(_BISECT + 10):
-            mid = (lo + hi) / 2
-            above = (np.asarray(at(rows, vs, jnp.asarray(mid))) > target) == rising
-            hi, lo = np.where(above, mid, hi), np.where(above, lo, mid)
-        return np.asarray((lo + hi) / 2)
+        ends = [
+            float(at(rows[:1], vs[:1], jnp.asarray([end]))[0]) for end in (low, high)
+        ]
+        rising = ends[1] > ends[0]
+
+        def upper(psi: np.ndarray) -> np.ndarray:
+            return np.asarray(
+                (np.asarray(at(rows, vs, jnp.asarray(psi))) > target) != rising
+            )
+
+        return _bisect(upper, len(v), low, high, _BISECT + 10)
 
     def decode_columns(self, z: list) -> list:
         """ψ → ゲートの値の並び (decode を配列にまとめずに書いたもの)。"""
@@ -164,9 +200,13 @@ class KamCompressor:
     def describe(self) -> dict[str, Any]:
         """KAM の条件 (区画の型の静止状態で): 式(10) の左辺 criterion。
 
-        式(6) の重みは静止状態の 1 点の値で、右辺は時刻ごとに重みを計算し直すので書かない。
+        式(6) の重みは静止状態の 1 点の値で、右辺は時刻ごとに重みを計算し直すので
+        書かない。
         """
-        return {"kind": "kam", "criterion": conditions(self.cell, self.gates, self.params)["criterion"]}
+        return {
+            "kind": "kam",
+            "criterion": conditions(self.cell, self.gates, self.params)["criterion"],
+        }
 
     def opcost(self) -> OpCost:
         """decode: ゲートごとに ψ でのレートの組と x̄ の割り算。"""
@@ -180,55 +220,23 @@ class KamRhs:
         self.cell = cell
         self.gates = gates
 
-    def rhs(self):
+    def rhs(self) -> Callable:
         """(ψ, V, 状態の名前 → 値, params) → dψ/dt。"""
-        cell = CELLS[self.cell]
-        assert cell.dv is not None and cell.derivs is not None
-        dv, derivs, gates, name = cell.dv, cell.derivs, self.gates, self.cell
+        return lambda z, v, s, p: jnp.atleast_1d(self._dpsi(z[0], v, s, p, grad))
 
-        def dpsi(z, v, s, p):
-            psi = z[0]
-            flow = 0.0
-            weight = 0.0
-            for gate in gates:
+    def rhs_columns(self) -> Callable:
+        """rhs と同じ式で、値を細胞の並びのまま受け、dψ/dt の並び [dψ] を返す。"""
+        return lambda z, v, s, p: [self._dpsi(z[0], v, s, p, _columnwise)]
 
-                def current(x, gate=gate):
-                    return dv(p, 0.0, v, {**s, gate: x})
-
-                d = jax.grad(current)(s[gate])
-                slope = jax.grad(_steady(name, gate, p))(psi)
-                flow = flow + d * derivs[gate](p, v, s)
-                weight = weight + d * slope
-            return jnp.atleast_1d(flow / weight)
-
-        return dpsi
-
-    def rhs_columns(self):
-        """rhs と同じ式で、値を細胞の並びのまま受け、dψ/dt の並び [dψ] を返す。
-
-        微分は 1 細胞ずつの grad でなく、細胞の並びに 1 を向けた jvp で取る。
-        """
-        cell = CELLS[self.cell]
-        assert cell.dv is not None and cell.derivs is not None
-        dv, derivs, gates, name = cell.dv, cell.derivs, self.gates, self.cell
-
-        def dpsi(z, v, s, p):
-            psi = z[0]
-            ones = jnp.ones_like(psi)
-            flow = 0.0
-            weight = 0.0
-            for gate in gates:
-
-                def current(x, gate=gate):
-                    return dv(p, 0.0, v, {**s, gate: x})
-
-                d = jax.jvp(current, (s[gate],), (ones,))[1]
-                slope = jax.jvp(_steady(name, gate, p), (psi,), (ones,))[1]
-                flow = flow + d * derivs[gate](p, v, s)
-                weight = weight + d * slope
-            return [flow / weight]
-
-        return dpsi
+    def _dpsi(self, psi: Any, v: Any, s: dict, p: Any, derivative: Derivative) -> Any:
+        flow = 0.0
+        weight = 0.0
+        for gate in self.gates:
+            d = effect(self.cell, gate, p, v, s, derivative)
+            slope = derivative(_steady(self.cell, gate, p), psi)
+            flow = flow + d * CELLS[self.cell].derivs[gate](p, v, s)
+            weight = weight + d * slope
+        return flow / weight
 
     def describe(self) -> dict[str, Any]:
         """右辺は元の式から組むので、学習した中身は無い。"""
@@ -237,37 +245,5 @@ class KamRhs:
     def opcost(self) -> OpCost:
         """ゲートごとに V での元の式、ψ での x̄' (レート 2 組分)、D_i と積和。目安。"""
         costs = CELLS[self.cell].costs
-        assert costs is not None
         per_gate = [costs[g] * 3 + OpCost(pm=2, mul=4) for g in self.gates]
         return total(per_gate) + OpCost(div=1)
-
-
-def gate_curves(cell: str, gate: str, volts: list[float], params: Any) -> dict:
-    """ゲート 1 本の、膜電位を固定したときの定常値 x̄(V) と時定数 τ(V) = 1/(α + β) [ms]。
-
-    ゲートの式 dx/dt = α(V)(1 − x) − β(V) x の、x = 0 と x = 1 での値から
-    α と β を読む。
-    """
-    derivs = CELLS[cell].derivs
-    assert derivs is not None
-    v = jnp.asarray(volts)
-    opening = derivs[gate](params, v, {gate: jnp.zeros_like(v)})
-    closing = derivs[gate](params, v, {gate: jnp.ones_like(v)})
-    speed = opening - closing
-    return {
-        "steady": np.asarray(opening / speed).tolist(),
-        "tau": np.asarray(1.0 / speed).tolist(),
-    }
-
-
-def main(header: str) -> None:
-    """頼みの並び header (JSON の [{"cell", "gate", "V"}]) のゲートごとの gate_curves を、同じ順に標準出力へ JSON の並びで書く。"""
-    found: list[Any] = []
-    for g in json.loads(header):
-        params = CELLS[g["cell"]].param_cls()  # type: ignore[misc]
-        found.append(gate_curves(g["cell"], g["gate"], g["V"], params))
-    json.dump(found, sys.stdout)
-
-
-if __name__ == "__main__":
-    main(sys.argv[1])

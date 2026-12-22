@@ -1,132 +1,109 @@
-// inputs の口の 1 組のうち、学習した縮約（圧縮器 PCA・AE と右辺 SINDy・UDE）の分：潜在ごとの z と (V, z) の相平面、学習した右辺の傾き、
-// 圧縮で元のゲートに戻せるか（列の学習器の decoder で作り直したゲートと誤差）。
-import type { Line, Window } from '../../../shared/api/common.ts';
-import type { LearnedPair } from '../../../shared/api/inputs.ts';
-import { RUN, type WaveMeta, compArray, variablesOf } from '../../../shared/runs.ts';
-import { type Context, learnersOf } from '../lib/context.ts';
-import { errorOf, rebuiltOf, reconstructor } from '../lib/comparison.ts';
-import { type Span, WAVE, arrayLine, line, slopeCompare, trajectory, wavesOf, zoomOf } from '../lib/waves.ts';
+// 1 組のうち、学習した縮約（圧縮器 PCA・AE と、KAM でない右辺）の分：潜在ごとの z と (V, z) の相平面、学習した右辺の傾きと正解の比べ、
+// 圧縮で元のゲートに戻せるか（z から decoder で作り直したゲートと誤差）。
+import type { LearnedPair, SlopeCompare } from '../../../shared/api/inputs.ts';
+import { RUN, type Waves, wavesOf } from '../../run/files.ts';
+import { type Compressor, decoded, errorOf } from '../lib/compress.ts';
+import type { Context } from '../lib/context.ts';
+import { line, trajectory } from '../lib/waves.ts';
+import { type Pair, compressorsOf, replacedOf } from './pair.ts';
 
-/** この入力の上での圧縮：列の学習器ごとに、群のゲートの元の時系列と、射影した z（projected/）から作り直した時系列（範囲 zoom）と、掃引の点の全区間のゲートごとの再構成誤差。
- * ゲートは元のモデルの run の値。 */
-export function rebuiltAt(
-  ctx: Context,
-  at: {
-    run: string;
-    original: string;
-    meta: WaveMeta;
-    projected: WaveMeta;
-    root: string;
-    id: number;
-    comp: string;
-  },
-  span: Span,
-  requested: Window | undefined,
-): Pick<LearnedPair, 'rebuilt' | 'zoom' | 'order' | 'errors'> {
-  const { run, original, meta, projected, root, id, comp } = at;
-  const zoom = zoomOf(ctx.files.column(compArray(original, RUN.waves, meta, WAVE, id, 'V')), span, requested);
-  const close = { ...span, start: zoom[0], end: zoom[1] };
-  const rebuilt: LearnedPair['rebuilt'] = [];
-  const errors: LearnedPair['errors'] = [];
-  const learners = learnersOf(ctx, run);
-  for (const { decode, own } of learners) {
-    const latents = decode.axes.map(axis => ctx.files.column(compArray(run, root, projected, WAVE, id, axis.latent)));
-    const refs = decode.gates.map(gate => compArray(original, RUN.waves, meta, WAVE, id, gate));
-    const gates = refs.map(ref => ctx.files.column(ref));
-    const built = rebuiltOf(reconstructor(decode, own), latents, decode.gates.length);
-    decode.gates.forEach((gate, g) => {
-      rebuilt.push({
-        gate,
-        comp,
-        original: line(ctx.files, refs[g], close),
-        rebuilt: built ? arrayLine(built[g], close) : [],
-      });
-      errors.push({ gate, ...errorOf(gates[g], built?.[g] ?? null) });
-    });
+/** 2 列の、どちらも有限な時刻での差の RMSE と、1 列目（正解）の標準偏差。有限な時刻が無ければどちらも NaN。 */
+function gapOf(truth: Float64Array, guess: Float64Array): { rmse: number; scale: number } {
+  let count = 0;
+  let sum = 0;
+  let squares = 0;
+  let gap = 0;
+  for (let i = 0; i < truth.length; i++) {
+    const t = truth[i];
+    const g = guess[i];
+    if (!Number.isFinite(t) || !Number.isFinite(g)) continue;
+    count += 1;
+    sum += t;
+    squares += t * t;
+    gap += (g - t) ** 2;
   }
-  return { rebuilt, zoom, order: learners[0]?.decode.order ?? [], errors };
+  if (count === 0) return { rmse: NaN, scale: NaN };
+  const mean = sum / count;
+  return { rmse: Math.sqrt(gap / count), scale: Math.sqrt(Math.max(0, squares / count - mean * mean)) };
 }
 
-/** 1 組（学習した縮約。掃引の点 1 つの、元のモデル original と列 run）の、区画 comp の潜在空間。潜在ごとに z の時系列と (V, z) の相平面。
- * projected でなければ（区画を置き換えていない）潜在は無く、replaced でなければ（発散した点）置換系を描かない。 */
-export function learnedPairOf(
-  ctx: Context,
-  at: {
-    model: string;
-    run: string;
-    comp: string;
-    id: number;
-    projected: boolean;
-    replaced: boolean;
-    original: string;
-    meta: WaveMeta;
-  },
-  span: Span,
-  zoom: Window | undefined,
-): LearnedPair {
-  const { run, id, replaced } = at;
-  const root = RUN.projected(at.comp);
-  const projected = at.projected ? ctx.files.json<WaveMeta>(run, RUN.meta(root)) : undefined;
-  const names = projected ? variablesOf(projected, id).filter(name => name !== 'V') : [];
-  const own = wavesOf(ctx, run);
-  const ownNames = variablesOf(own, id);
-  // 時系列（z・ゲート・dz/dt）は同じ範囲で返す。(V, z) 平面は全区間
-  const window = zoomOf(ctx.files.column(compArray(at.original, RUN.waves, at.meta, WAVE, id, 'V')), span, zoom);
-  const close = { ...span, start: window[0], end: window[1] };
-  const latents: Record<string, Line[]> = {};
-  for (const name of names) {
-    latents[name] = [
-      { label: '原系', points: line(ctx.files, compArray(run, root, projected!, WAVE, id, name), close) },
-    ];
-    if (replaced && ownNames.includes(name))
-      latents[name].push({
-        label: '置換系',
-        points: line(ctx.files, compArray(run, RUN.waves, own, WAVE, id, name), close),
-      });
-  }
-  const phases: Record<string, Line[]> = {};
-  if (projected) {
-    const v = compArray(run, root, projected, WAVE, id, 'V');
-    for (const name of names) {
-      phases[name] = [
-        {
-          label: '原系（射影）',
-          points: trajectory(ctx.files, v, compArray(run, root, projected, WAVE, id, name), span),
-        },
-      ];
-      if (replaced && ownNames.includes('V') && ownNames.includes(name))
-        phases[name].push({
-          label: '置換系',
-          points: trajectory(
-            ctx.files,
-            compArray(run, RUN.waves, own, WAVE, id, 'V'),
-            compArray(run, RUN.waves, own, WAVE, id, name),
-            span,
-          ),
-        });
-    }
-  }
-  const slopes =
-    projected && ctx.files.text(run, RUN.meta(RUN.slope(at.comp))) !== null
-      ? slopeCompare(
-          ctx.files,
-          names.map(name => ({
-            label: name,
-            slope: compArray(run, RUN.slope(at.comp), projected, WAVE, id, name),
-            rhs: compArray(run, RUN.predicted(at.comp), projected, WAVE, id, name),
-          })),
-          close,
-        )
-      : null;
-  const heldOut = projected
-    ? rebuiltAt(ctx, { run, original: at.original, meta: at.meta, projected, root, id, comp: at.comp }, span, window)
-    : { rebuilt: [], zoom: window, order: [], errors: [] };
+/** 潜在ごとの傾きの比べ。線と散布は拡大した範囲、ずれは全区間。膜電位も同定する形（form=sindy）は run に傾きを持たないので null。 */
+function slopesOf(ctx: Context, { run, comp, id, zoom }: Pair, latents: string[]): SlopeCompare | null {
+  if (ctx.files.text(run, `${RUN.slope(comp)}/meta.json`) === null) return null;
+  const slope = wavesOf(ctx.files, run, RUN.slope(comp));
+  const predicted = wavesOf(ctx.files, run, RUN.predicted(comp));
+  const each = latents.map(latent => ({ latent, truth: slope.column(id, latent), rhs: predicted.column(id, latent) }));
   return {
-    family: 'learned',
-    model: at.model,
-    latents,
-    phases,
-    slopes,
-    ...heldOut,
+    lines: Object.fromEntries(
+      each.map(({ latent, truth, rhs }) => [
+        latent,
+        [
+          { label: '正解', points: line(truth, zoom) },
+          { label: '右辺', points: line(rhs, zoom) },
+        ],
+      ]),
+    ),
+    match: each.map(({ latent, truth, rhs }) => ({ label: latent, points: trajectory(truth, rhs, zoom) })),
+    error: each.map(({ latent, truth, rhs }) => ({ latent, ...gapOf(truth, rhs) })),
   };
+}
+
+/** この入力の上での圧縮：学習器ごとに、群のゲートの元の時系列と、射影した z から作り直した時系列（拡大した範囲）と、全区間のゲートごとの再構成誤差。 */
+function compressionOf(
+  ctx: Context,
+  { comp, id, original, zoom }: Pair,
+  compressors: Compressor[],
+  projected: Waves,
+): Pick<LearnedPair, 'rebuilt' | 'errors'> {
+  const gates = compressors.flatMap(compressor => {
+    const { gates, axes } = compressor.decode;
+    const latents = axes.map(axis => projected.column(id, axis.latent));
+    const rebuilt = decoded(ctx, compressor, latents);
+    return gates.map((gate, g) => ({ gate, column: original.column(id, gate), rebuilt: rebuilt[g] }));
+  });
+  return {
+    rebuilt: gates.map(({ gate, column, rebuilt }) => ({
+      gate,
+      comp,
+      original: line(column, zoom),
+      rebuilt: line(rebuilt, zoom),
+    })),
+    errors: gates.map(({ gate, column, rebuilt }) => ({ gate, ...errorOf(column, rebuilt) })),
+  };
+}
+
+/** 区画に当たる学習器の潜在空間。どの学習器も当たらない区画では、潜在も圧縮も空。 */
+export function learnedPairOf(ctx: Context, pair: Pair): LearnedPair {
+  const { model, run, comp, id, replaced, diverged, span, zoom } = pair;
+  const compressors = compressorsOf(ctx, run, comp);
+  const found: LearnedPair = {
+    family: 'learned',
+    model,
+    replaced: replacedOf(ctx, run),
+    latents: {},
+    phases: {},
+    slopes: null,
+    rebuilt: [],
+    errors: [],
+    zoom: [zoom.start, zoom.end],
+    order: compressors[0]?.decode.order ?? [],
+  };
+  if (compressors.length === 0) return found;
+  const projected = wavesOf(ctx.files, run, RUN.projected(comp));
+  const names = compressors.flatMap(({ decode }) => decode.axes.map(axis => axis.latent));
+  for (const name of names) {
+    // 射影も列も [V, 潜在...] を同じ名前で持つ
+    const lines = (waves: Waves, label: string, phase = label) => {
+      const z = waves.column(id, name);
+      return {
+        latent: { label, points: line(z, zoom) },
+        phase: { label: phase, points: trajectory(waves.column(id, 'V'), z, span) },
+      };
+    };
+    const drawn = [lines(projected, '元のモデル', '元のモデル（射影）')];
+    if (!diverged) drawn.push(lines(replaced, '置き換えたモデル'));
+    found.latents[name] = drawn.map(d => d.latent);
+    found.phases[name] = drawn.map(d => d.phase);
+  }
+  return { ...found, slopes: slopesOf(ctx, pair, names), ...compressionOf(ctx, pair, compressors, projected) };
 }

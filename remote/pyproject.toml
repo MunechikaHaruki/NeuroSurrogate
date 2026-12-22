@@ -1,7 +1,7 @@
 [project]
 name = "neurosurrogate"
 version = "0.1.0"
-description = "Add your description here"
+description = "Reduced neuron models: simulation, learning of the surrogates, and what the API asks of them"
 authors = [
     { name = "MunechikaHaruki", email = "h.m.haruki.160@gmail.com" }
 ]
@@ -11,7 +11,9 @@ requires-python = ">= 3.11.0"
 dependencies = [
     "pysindy~=2.0.0",
     "scikit-learn<1.6.0",
-    "numpy >=2.3.3",
+    "numpy>=2.3.3",
+    "pandas>=2.2.3",
+    "joblib>=1.4.2",
     "xarray>=2024.7.0",
     "jax>=0.10.0",
     "optax>=0.2.8",

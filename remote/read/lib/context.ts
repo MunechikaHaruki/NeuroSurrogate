@@ -1,16 +1,17 @@
-// 答えを組む口がどれも使う、宣言の写しと run の引き方：答えを組むのに要るもの（Context）、宣言の写し（resolved/plans.json）から実験とモデルを引くこと、
-// 学習器の run を宣言の名前で引くこと、置換系の run から組んだ学習器の decoder と圧縮器の中身を引くこと。
+// どの口も最初に引くもの：答えを組むのに要る読み方（Context）と、頼まれた実験の宣言の写し（resolved/plans.json）と状態。
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { type PlanEntry, type PlanModel, type Plans, type Spec, pointsOf } from '../../../shared/spec.ts';
+import type { PlanEntry, PlanModel, Plans } from '../../../shared/spec.ts';
+import type { RunFiles } from '../../run/files.ts';
 import { resolvedDir } from '../../run/places.ts';
-import { experimentStatus } from '../../run/status.ts';
+import { type ExperimentStatus, experimentStatus } from '../../run/status.ts';
 import type { SeriesMetrics, SeriesRequest } from './comparison.ts';
-import type { RunFiles } from './waves.ts';
-import { type CompressorJson, type DecodeJson, RUN } from '../../../shared/runs.ts';
 
-/** 答えを組むのに要るもの。runs の置き場、run のファイルの読み方、系列の指標（頼み方ごとに覚える）。 */
+/** 答えを組むのに要るもの。runs の置き場、run のファイルの読み方、系列の比べ（頼み方ごとに覚える）。 */
 export type Context = { runs: string; files: RunFiles; metrics: (request: SeriesRequest) => SeriesMetrics };
+
+/** 実験 1 つの、宣言の写し（並びは宣言の順）と run の状態（並びは名前の順）。 */
+export type Experiment = { plan: PlanEntry; status: ExperimentStatus };
 
 /** 宣言の写し。手元が resolved/ と一緒に送る。 */
 export function plans(): Plans {
@@ -20,10 +21,17 @@ export function plans(): Plans {
 }
 
 /** 実験を id で引く。宣言に無ければ投げる。 */
-export function planOf(all: Plans, id: string): PlanEntry {
-  const plan = all.experiments.find(e => e.id === id);
+export function experimentOf(runs: string, id: string): Experiment {
+  const plan = plans().experiments.find(e => e.id === id);
   if (!plan) throw new Error(`実験 ${id} が宣言に無い`);
-  return plan;
+  return { plan, status: experimentStatus(runs, id) };
+}
+
+/** 宣言の名前で引いた状態。宣言にあって resolved/ に無ければ、what の名前で投げる。 */
+export function declared<T>(entry: T | undefined, what: string): T {
+  if (entry === undefined)
+    throw new Error(`${what} の spec が resolved/ に無い（手元で bun local/cli.ts write して送る）`);
+  return entry;
 }
 
 /** 実験のモデルを名前で引く。宣言に無ければ投げる。 */
@@ -31,49 +39,4 @@ export function modelOf(plan: PlanEntry, name: string): PlanModel {
   const model = plan.models.find(m => m.name === name);
   if (!model) throw new Error(`${plan.id} にモデル ${name} が無い`);
   return model;
-}
-
-/** まとめて減らした状態の数。群ごとに ゲートの数 − 潜在の本数 を、同じ区画に当たる群どうしで足す。
- * 群が当てる区画 comps を持つモデル（区画のゲートの組ごとに群を変えるもの）は、区画ごとに足して一番多い区画の数にする（別の区画の群どうしは足さない）。 */
-export function reducedOf(model: PlanModel): number {
-  const groups = model.config.groups;
-  if (!groups.some(g => g.comps)) return groups.reduce((sum, g) => sum + g.gates.length - g.d, 0);
-  const byComp = new Map<string, number>();
-  for (const g of groups) for (const comp of g.comps ?? []) byComp.set(comp, (byComp.get(comp) ?? 0) + g.gates.length - g.d);
-  return Math.max(...byComp.values());
-}
-
-/** 系列の刺激が入る区間 [ms]（最初の点の入力で読む。duration を掃引しても決まる）。前後の silence_duration は電流が 0 の無刺激の区間で、掃引の 0 の点とは別のもの。 */
-export function stimulusOf(plan: PlanEntry, series: string): [number, number] {
-  const { silence_duration: silence = 0, duration } = pointsOf(plan.series[series])[0].input.spec.current_params;
-  return [silence, duration - silence];
-}
-
-/** 実験の学習器を宣言の名前で引き、その run の置き場（parts/<id>）を返す。無いかまだ回していなければ投げる。 */
-export function learnedRun(runs: string, id: string, name: string): string {
-  const found = experimentStatus(runs, planOf(plans(), id).id);
-  const run = found.models.flatMap(m => m.parts).find(r => r.name === name);
-  if (!run) throw new Error(`${id} に学習器 ${name} が無い`);
-  if (run.state !== 'done') throw new Error(`${id} の学習器 ${name} はまだ回していない`);
-  return run.id;
-}
-
-/** 実験のモデルが学習した入力（学習の系列）の名前。学習しない KAM のモデルは null。 */
-export function trainOf(runs: string, id: string, model: string): string | null {
-  const built = experimentStatus(runs, planOf(plans(), id).id).models.find(m => m.model === model);
-  if (!built) throw new Error(`${id} にモデル ${model} が無い`);
-  return built.train?.name ?? null;
-}
-
-/** 列 run（置換系）のモデルが持つ学習器の decoder（compressor/decode.json）と圧縮器の中身（compressor/own.json）。置換系の spec が指すモデルの run の spec から、
- * それが指す学習器の run を引く（KAM の学習器も decoder を持つ）。 */
-export function learnersOf(ctx: Context, run: string): { decode: DecodeJson; own: CompressorJson }[] {
-  const sim = ctx.files.json<Spec>(run, RUN.spec);
-  if (sim.kind !== 'sim' || !sim.model) return [];
-  const model = ctx.files.json<Spec>(`models/${sim.model.surrogate}`, RUN.spec);
-  if (model.kind !== 'model') return [];
-  return model.parts.map(hash => ({
-    decode: ctx.files.json<DecodeJson>(`parts/${hash}`, RUN.decode),
-    own: ctx.files.json<CompressorJson>(`parts/${hash}`, RUN.compressor),
-  }));
 }

@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
-import { ncuColumns, perCellOf, sectionColumns, summaryOf } from './summary.ts';
+import { readFileSync } from 'node:fs';
+import { BENCH } from '../../run/files.ts';
+import { KERNEL, SPILL, STORE, ncuColumns, perCellOf, sectionColumns, summaryOf } from './summary.ts';
 
 const NCU = `==PROF== Connected to process 1
 "ID","Kernel Name","Metric Name","Metric Unit","Metric Value"
@@ -57,4 +59,14 @@ test('the ncu and cuobjdump columns come only when the detail is asked', () => {
   expect(summaryOf(1024, NCU, CUOBJDUMP).sections).toBeNull();
   expect(summaryOf(1024, NCU, CUOBJDUMP, true).ncu).toHaveLength(4);
   expect(summaryOf(1024, NCU, CUOBJDUMP).perCell).toEqual({ state: 95208 / 1024, kernel: 32488 / 1024 });
+});
+
+test('the file names, the ncu metrics and the kernel name match the ones the Python side writes', () => {
+  const python = (path: string) => readFileSync(new URL(`../../neurosurrogate/${path}`, import.meta.url), 'utf8');
+  const source = python('bench.py');
+  const files = [...source.matchAll(/^[A-Z_]+_FILE = "(.+)"$/gm)].map(m => m[1]);
+  expect(files.sort()).toEqual(Object.values(BENCH).sort());
+  const metrics = /NCU_METRICS = \[([^\]]*)\]/.exec(source)?.[1] ?? '';
+  for (const metric of [STORE, ...SPILL]) expect(metrics).toContain(`"${metric}"`);
+  expect(python('physics/gpu.py')).toContain(`KERNEL = "${KERNEL}"`);
 });

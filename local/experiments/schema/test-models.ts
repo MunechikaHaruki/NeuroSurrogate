@@ -5,7 +5,7 @@
 const OPTIMIZER = { type: 'stlsq', threshold: 0.01, normalize_columns: false, alpha: 2.0 };
 /** テストのモデルの学習器の共通の基準（学習器の基準 config/parts.json は骨組みだけなので、ここで埋める）。PCA と SINDy、潜在 1 本、soma で学習。SINDy でない右辺は optimizer を null で消す。 */
 export const TEST_PART = { group: { compressor: 'pca', d: 1, rhs: 'sindy', rhs_params: { optimizer: OPTIMIZER } }, train_comps: ['soma'] };
-/** 閉包の学習の手順。テストは形と有限性だけを見るので、窓と回数を切り詰める。 */
+/** 補正の学習の手順。テストは形と有限性だけを見るので、窓と回数を切り詰める。 */
 const CLOSURE = { optimizer: null, projection: 'pca', anchor: false, learn_compressor: false, lr: 0.0001, steps: 3, window_ms: 1, batch: 4, l1: 0, clip: 1 };
 /** テストのモデルの共通の細胞と形（モデルの基準 config/models.json は骨組みだけなので、ここで埋める）。 */
 export const TEST_MODEL = { cell: 'Traub', form: 'hybrid' };
@@ -89,7 +89,7 @@ export const TEST_DECLARATIONS: Record<
     train: { input: { spec: { comps: ['soma'] } } },
     group: { compressor: 'kam', rhs: 'closure', rhs_params: { ...CLOSURE, anchor: true } },
   },
-  /** 閉包の補正の係数と一緒に、PCA の向きと中心も膜電位の窓で学ぶ経路。 */
+  /** 補正の係数と一緒に、PCA の向きと中心も膜電位の窓で学ぶ経路。 */
   _test_traub_closure_learn: {
     grouping: 'n+h',
     train: { input: { spec: { comps: ['soma'] } } },

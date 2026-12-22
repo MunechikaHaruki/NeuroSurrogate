@@ -47,12 +47,12 @@ class UDE:
     losses: dict[str, float] = field(default_factory=dict)
 
     def rhs(self) -> Callable:
-        """(z, V) → dz/dt。"""
+        """(z, V, 状態の名前 → 値, params) → dz/dt。自分の潜在と V だけを使う。"""
         layers = [{k: jnp.asarray(v) for k, v in ly.items()} for ly in self.layers]
 
-        def dz(latent, v):
+        def dz(z, v, s, p):
             v_norm = (jnp.atleast_1d(v) - self.v_mean) / self.v_std
-            return latent_deriv(layers, jnp.atleast_1d(latent), v_norm, self.pull)
+            return latent_deriv(layers, z, v_norm, self.pull)
 
         return dz
 

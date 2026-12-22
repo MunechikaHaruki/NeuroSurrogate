@@ -1,38 +1,26 @@
-"""閉包の右辺: dz/dt = 土台の項 + SINDy と同じ項ライブラリの補正。
+"""補正を足す右辺: dz/dt = 土台の項 + SINDy と同じ項ライブラリの補正。
 
-Galerkin の項は、潜在 z から decode したゲートを元のゲートの式に入れ、PCA の向きへ
-射影し直したもの (学習しない)。補正 Ξ Θ(z, V) の Θ は SINDy と同じ項ライブラリで、
-Ξ は 0 (= Galerkin そのもの) から始め、置き換えたネットを短い窓ごとに走らせた
-膜電位が元のモデルの膜電位に重なるように、勾配法で決める。各点の dz/dt に合わせる
-SINDy は Galerkin にほぼ落ちるので、合わせる相手を観測できる膜電位の軌道にする。
-補正を持たない (correction が None) ものは Galerkin の項だけの右辺 (学習しない)。
-射影の向き projection は、PCA の向き ("pca") か、KAM と同じく各ゲートの膜電位への
-効き D_i = ∂(dV/dt)/∂x_i で重み付けたもの ("current"。潜在 1 本だけ)。
-土台 base は Galerkin の項 ("galerkin") か、KAM の dψ/dt ("kam"。圧縮器も KAM)。
+土台 base は 2 つ。Galerkin の項 ("galerkin") は、潜在 z から decode したゲートを元の
+ゲートの式に入れ、PCA の向きへ射影し直したもの。KAM の dψ/dt ("kam") は圧縮器も KAM。
+どちらも学習しない。射影の向き projection は、PCA の向き ("pca") か、KAM と同じく各
+ゲートの膜電位への効き D_i = ∂(dV/dt)/∂x_i で重み付けたもの ("current"。潜在 1 本だけ)。
+
+補正 Ξ Θ(z, V) の Θ は SINDy と同じ項ライブラリで、Ξ は膜電位の軌道に合わせて決める
+(closure_fit.py)。補正を持たない (correction が None) ものは土台の項だけの右辺。
 anchor なら補正に (ψ − V) を掛け、ψ = V (落ち着いた状態) で補正が 0 になるようにする
 (KAM の土台だけ。落ち着き先は KAM と同じになり、補正は発火の途中の遅れだけを直す)。
-fit_closure は係数の木 (補正の xi と、PCA の向きも学ぶなら向きと中心) をまとめて決める。
-走らせるネットを組むのは model.py で、ここは右辺の形と学習の繰り返しだけを持つ。
 """
 
-import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from typing import Any
 
-import jax
 import jax.numpy as jnp
 import numpy as np
-import optax
 
 from ..physics.cells import CELLS, OpCost, total
-from ..physics.kam import KamRhs
+from ..physics.kam import KamRhs, effect
 from .sindy import SINDy
-
-_logger = logging.getLogger(__name__)
-
-PROBE_WINDOWS = 64  # 学習の途中の損失を測る、決まった窓の本数
-PROBE_EVERY = 10  # それを測る間隔 (学習の回数)
 
 
 @dataclass
@@ -41,9 +29,10 @@ class Closure:
     correction は補正 (Ξ と項)。correction が None なら土台の項だけ。
 
     xi は学習の途中では JAX の値 (追跡される係数) を受け、学習の後は numpy で持つ。
-    scale は項ごとの大きさ (学習データの上の二乗平均。(ψ − V) を掛けるならそれも込み) で、
-    xi は項をこれで割ったものに掛かる (項の桁をそろえ、学習の 1 回の動きをどの項でも同じ程度に
-    する)。None なら割らない。describe は元の項に掛かる係数 xi / scale を書く。
+    scale は項ごとの大きさ (学習データの上の二乗平均。anchor なら (ψ − V) も込み) で、
+    xi は項をこれで割ったものに掛かる (項の桁をそろえ、学習の 1 回の動きをどの項でも
+    同じ程度にする)。None なら割らない。
+    describe は元の項に掛かる係数 xi / scale を書く。
     """
 
     cell: str
@@ -52,7 +41,7 @@ class Closure:
     correction: SINDy | None
     xi: Any
     losses: dict = field(default_factory=dict)
-    history: list = field(default_factory=list)  # [学習の回数, 決まった窓の膜電位の損失] の並び
+    history: list = field(default_factory=list)  # [学習の回数, 決まった窓の損失] の並び
     projection: str = "pca"
     base: str = "galerkin"
     anchor: bool = False
@@ -62,41 +51,34 @@ class Closure:
         return replace(self, xi=xi)
 
     def rhs(self) -> Callable:
-        """(z, V, 状態の名前 → 値, params) → dz/dt。状態には decode したゲートが入る。"""
-        cell = CELLS[self.cell]
-        derivs, dv = cell.derivs, cell.dv
-        assert derivs is not None and dv is not None
-        gates = self.gates
-        w = None if self.components is None else jnp.asarray(self.components)
-        correction = self.correction
-
-        def effect(v, s, p):
-            """各ゲートの膜電位への効き D_i (KAM の式(6) の重みと同じ向き)。"""
-
-            def d(gate):
-                return jax.grad(lambda x: dv(p, 0.0, v, {**s, gate: x}))(s[gate])
-
-            return jnp.stack([d(g) for g in gates])
-
-        kam = KamRhs(self.cell, gates).rhs() if self.base == "kam" else None
-
-        def galerkin(z, v, s, p):
-            if kam is not None:
-                return kam(z, v, s, p)
-            rates = jnp.stack([derivs[g](p, v, s) for g in gates])
-            if self.projection == "pca":
-                return w @ rates
-            d = effect(v, s, p)
-            return jnp.atleast_1d(d @ rates / (d @ w[0]))
-
-        if correction is None:
-            return galerkin
-        theta, xi = correction.theta(), self.effective()
+        """(z, V, 状態の名前 → 値, params) ↦ dz/dt。状態は decode したゲートを含む。"""
+        base = self._galerkin() if self.base == "galerkin" else self._kam().rhs()
+        if self.correction is None:
+            return base
+        theta, xi = self.correction.theta(), self.effective()
         if self.anchor:
-            return lambda z, v, s, p: galerkin(z, v, s, p) + (z[0] - v) * (
-                xi @ theta(*z, v)
+            return lambda z, v, s, p: (
+                base(z, v, s, p) + (z[0] - v) * (xi @ theta(*z, v))
             )
-        return lambda z, v, s, p: galerkin(z, v, s, p) + xi @ theta(*z, v)
+        return lambda z, v, s, p: base(z, v, s, p) + xi @ theta(*z, v)
+
+    def _kam(self) -> KamRhs:
+        return KamRhs(self.cell, self.gates)
+
+    def _galerkin(self) -> Callable:
+        """Galerkin の項。群のゲートの元の式の速さを、潜在の向きへ射影したもの。"""
+        derivs, w = CELLS[self.cell].derivs, jnp.asarray(self.components)
+
+        def rates(v, s, p):
+            return jnp.stack([derivs[g](p, v, s) for g in self.gates])
+
+        def weighted(z, v, s, p):
+            d = jnp.stack([effect(self.cell, g, p, v, s) for g in self.gates])
+            return jnp.atleast_1d(d @ rates(v, s, p) / (d @ w[0]))
+
+        if self.projection == "current":
+            return weighted
+        return lambda z, v, s, p: w @ rates(v, s, p)
 
     def effective(self) -> Any:
         """元の項に掛かる係数 (xi を項の大きさで割ったもの)。"""
@@ -104,115 +86,35 @@ class Closure:
         return xi if self.scale is None else xi / jnp.asarray(self.scale)
 
     def describe(self) -> dict[str, Any]:
-        shown: dict[str, Any] = {} if self.projection == "pca" else {"projection": self.projection}
+        """既定 (projection が pca、base が galerkin、anchor なし) の欄は書かない。"""
+        shown: dict[str, Any] = {}
+        if self.projection != "pca":
+            shown["projection"] = self.projection
         if self.base != "galerkin":
             shown["base"] = self.base
         if self.anchor:
             shown["anchor"] = True
         if self.correction is None:
             return {"kind": "galerkin", **shown}
-        own = {**self.correction.describe(), "xi": np.asarray(self.effective()).tolist()}
-        return {**own, "kind": "closure", "losses": self.losses, "history": self.history, **shown}
+        return {
+            **self.correction.describe(),
+            "xi": np.asarray(self.effective()).tolist(),
+            "kind": "closure",
+            "losses": self.losses,
+            "history": self.history,
+            **shown,
+        }
 
     def opcost(self) -> OpCost:
-        """土台 (群のゲートの式と射影の積和、または KAM の右辺) に補正の項を足したもの。"""
-        cell = CELLS[self.cell]
-        assert cell.costs is not None
-        if self.components is None:
-            galerkin = KamRhs(self.cell, self.gates).opcost()
+        """土台 (群のゲートの式と射影の積和か、KAM の右辺) に補正の項を足したもの。"""
+        if self.base == "kam":
+            base = self._kam().opcost()
         else:
             n_latent, n_gates = np.shape(self.components)
-            galerkin = total([cell.costs[g] for g in self.gates]) + OpCost(
-                mul=n_latent * n_gates, pm=n_latent * n_gates
-            )
+            products = OpCost(mul=n_latent * n_gates, pm=n_latent * n_gates)
+            base = total([CELLS[self.cell].costs[g] for g in self.gates]) + products
         if self.correction is None:
-            return galerkin
-        # 学習の途中 (係数が JAX に追跡されている) は値が無いので、全部の項を数える
-        traced = isinstance(self.xi, jax.core.Tracer)
-        xi = np.ones(self.xi.shape) if traced else np.asarray(self.xi)
-        correction = replace(self.correction, xi=xi)
+            return base
+        correction = replace(self.correction, xi=np.asarray(self.xi))
         anchor = OpCost(pm=1, mul=1) if self.anchor else OpCost()
-        return galerkin + correction.opcost() + anchor
-
-
-def feature_scale(closure: Closure, z: np.ndarray, v: np.ndarray) -> np.ndarray:
-    """補正の項ごとの大きさ (z (点 × 潜在)・v (点) の上の二乗平均の平方根)。anchor なら (ψ − V) を
-    掛けた項の大きさ。0 の項は 1 にする。"""
-    assert closure.correction is not None
-    theta = closure.correction.theta()
-    values = np.asarray(
-        jax.vmap(lambda zz, vv: theta(*zz, vv))(jnp.asarray(z), jnp.asarray(v))
-    )
-    if closure.anchor:
-        values = values * (z[:, 0] - v)[:, None]
-    rms = np.sqrt(np.mean(values**2, axis=0))
-    return np.where(rms > 0, rms, 1.0)
-
-
-def fit_closure(
-    init: dict[str, Any],
-    voltages: Callable[[Any, Any, Any], jnp.ndarray],
-    starts: Any,
-    currents: np.ndarray,
-    targets: np.ndarray,
-    *,
-    steps: int,
-    lr: float,
-    batch: int,
-    l1: float,
-    clip: float,
-) -> tuple[dict[str, np.ndarray], dict[str, float], list[list[float]]]:
-    """係数の木 init (補正の xi と、学ぶならほかの係数) を、窓ごとの膜電位の二乗誤差で決める。
-
-    voltages(係数の木, 窓の頭, 窓の注入電流) は置き換えたネットを走らせた、置き換えた
-    区画の膜電位 (時刻 × 区画)。starts (窓が先頭の軸の木)・currents・targets は窓ごとの
-    頭・注入電流・元のモデルの膜電位。損失は元の膜電位の分散で割り、xi に L1 の罰則を足す。
-    返すのは学んだ係数の木と、学習の前後の全部の窓の損失と、学習の途中の損失の記録。記録は
-    学習の前に決めた PROBE_WINDOWS 本の窓 (全体に等間隔) で PROBE_EVERY 回ごとに測った損失で
-    ([回数, 損失] の並び。0 回目 = 学習の前と、最後の回を含む。罰則を除く)、点どうしで同じ窓を比べる。
-    """
-    n_windows = len(currents)
-    if n_windows == 0:
-        raise ValueError("学習データが窓 1 つより短い")
-    batch = min(batch, n_windows)
-    scale = float(np.var(targets))
-    starts_j = jax.tree.map(jnp.asarray, starts)
-    currents_j, targets_j = jnp.asarray(currents), jnp.asarray(targets)
-    run = jax.vmap(voltages, in_axes=(None, 0, 0))
-
-    def loss_fn(params, idx):
-        heads = jax.tree.map(lambda a: a[idx], starts_j)
-        sim = run(params, heads, currents_j[idx])
-        fit = jnp.mean((sim - targets_j[idx]) ** 2) / scale
-        return fit + l1 * jnp.sum(jnp.abs(params["xi"])), fit
-
-    optimizer = optax.chain(optax.clip_by_global_norm(clip), optax.adam(lr))
-
-    @jax.jit
-    def step(params, opt_state, key):
-        idx = jax.random.choice(key, n_windows, (batch,), replace=False)
-        (loss, fit), grad = jax.value_and_grad(loss_fn, has_aux=True)(params, idx)
-        updates, opt_state = optimizer.update(grad, opt_state)
-        return optax.apply_updates(params, updates), opt_state, loss, fit
-
-    every = jnp.arange(n_windows)
-    count = min(PROBE_WINDOWS, n_windows)
-    probe = jnp.asarray(np.linspace(0, n_windows - 1, count).round().astype(int))
-    probe_fit = jax.jit(lambda params: loss_fn(params, probe)[1])
-    params = jax.tree.map(jnp.asarray, init)
-    start_fit = float(jax.jit(loss_fn)(params, every)[1])
-    opt_state = optimizer.init(params)
-    key = jax.random.PRNGKey(0)
-    history = [[0, float(probe_fit(params))]]
-    for k in range(steps):
-        key, sub = jax.random.split(key)
-        params, opt_state, loss, fit = step(params, opt_state, sub)
-        if (k + 1) % PROBE_EVERY == 0 or k + 1 == steps:
-            history.append([k + 1, float(probe_fit(params))])
-        if (k + 1) % 50 == 0:
-            _logger.info(f"[closure] step {k + 1}/{steps}  loss={float(loss):.6f}")
-    end_fit = float(jax.jit(loss_fn)(params, every)[1])
-    if not np.isfinite(end_fit):
-        raise ValueError("補正の学習が発散した (lr か窓を小さくする)")
-    learned = {k: np.asarray(v) for k, v in params.items()}
-    return learned, {"galerkin": start_fit, "closure": end_fit}, history
+        return base + correction.opcost() + anchor

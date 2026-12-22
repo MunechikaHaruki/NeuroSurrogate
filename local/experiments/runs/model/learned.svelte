@@ -1,8 +1,8 @@
 <!-- 学習した縮約（圧縮器 PCA・AE と右辺 SINDy・UDE を学習する）の学習器 1 本の中身。共通の層（../model.svelte）が学習器のカードの下に置く：
   学習データ（どの元のモデルをどの電流で回し、どの区画を学習に使ったか。その下に学習に使った列（内部電流・膜電位・群のゲート）の時系列。区画と時間の範囲はゲート空間の図と共有する。学習した入力のページへ移る口）、
-  圧縮器「群のゲートを潜在 z で表せるか」（設定と、PCA なら数値入りの encoder と decoder・寄与率、AE なら隠れ層の幅。ゲート空間の軌道と圧縮の軸、AE は encoder の等高線）、
+  圧縮器「群のゲートを潜在 z で表せるか」（設定と、PCA なら数値入りの encoder と decoder・寄与率、AE なら隠れ層の幅。ゲート空間の軌道と圧縮の軸、AE は encoder の等高線。学習データを圧縮する前と後のゲートと z の時間変化）、
   右辺「z の動きを式で表せるか」（SINDy なら学習した式と項ライブラリ、UDE なら層。定常値と時定数、(V, z) 平面の流れ）。開いているタブは学習器を移っても保つ。
-  学習データの上で z から戻したゲートと誤差、z の時間変化は、学習した入力（学習の系列）の入力のページの 1 組（../inputs/learned.svelte）が、ほかの入力と同じ図で見せる。
+  戻したゲートの誤差の数と、置き換えたモデルを回した z との比べは、学習した入力（学習の系列）の入力のページの 1 組（../inputs/learned.svelte）が、ほかの入力と同じ図で見せる。
   ゲート空間の学習データの軌道は、描く区画と時間の範囲（幅と始まり）を圧縮のカードの操作欄で選び、最初は学習した最初の区画の先頭 1000 ms。 -->
 <script lang="ts" module>
   /** 学習器の中で開いているタブ。学習器や実験を移っても保つ。 */
@@ -23,11 +23,11 @@
 
   /** 補正の学習の損失の推移。横は学習の回数（0 は学習の前）、縦は膜電位の損失。実線は学習の前に決めた同じ窓で何回かごとに測った損失、
    * 測った点に丸を打つ。破線は全部の窓での学習の前と後の損失。 */
-  export function lossChart(size: Size, history: [number, number][], losses: Record<string, number | null> = {}): Element {
+  export function lossChart(size: Size, history: [number, number][], losses: Partial<Record<'before' | 'after', number | null>> = {}): Element {
     const last = Math.max(1, history.at(-1)?.[0] ?? 1);
     const ends = [
-      { label: '全部の窓（学習の前）', value: losses.galerkin },
-      { label: '全部の窓（学習の後）', value: losses.closure },
+      { label: '全部の窓（学習の前）', value: losses.before },
+      { label: '全部の窓（学習の後）', value: losses.after },
     ].flatMap(e => (typeof e.value === 'number' ? [{ label: e.label, value: e.value }] : []));
     return lineChart(size, {
       traces: [
@@ -269,7 +269,7 @@
     {#snippet info()}
       <p>学習器は、群のゲートを潜在 z へまとめる圧縮器と、z の動きを決める右辺の組。下の「圧縮器」の段が前者、「右辺」の段が後者の中身。学習は圧縮器を先に当て、その z の軌道に右辺を合わせる。</p>
       <p>学習データは、置き換える前の元のモデルを学習用の電流で回した波形。学習に使った区画ごとに、群のゲートの軌道と膜電位を時刻ごとの行として並べる。</p>
-      <p>圧縮器は群のゲートの軌道だけを受けて潜在 z を作る。右辺は、その z と膜電位 V（膜電位も同定する形では隣の区画からの電流）を受け、z の時間微分を当てる。学習データの上の z、z から戻したゲート、置き換えたモデルの発火は、学習した入力のページにある。</p>
+      <p>圧縮器は群のゲートの軌道だけを受けて潜在 z を作る。右辺は、その z と膜電位 V（膜電位も同定する形では隣の区画からの電流）を受け、z の時間微分を当てる。学習データの上の z と、z から戻したゲートは下の「圧縮器」の段に、置き換えたモデルの発火は学習した入力のページにある。</p>
     {/snippet}
   </Card>
 
@@ -343,7 +343,7 @@
       <p>左はゲート {gates.map(g => g.toLowerCase()).join('・')} を座標にした空間で、赤い軸が decoder の曲線（z の値ひとつに戻すゲートの組）。発火のたびに状態が青い軌道を回り、圧縮器はその状態を赤い軸の上の目盛り z に置き換え、軸から離れた分を捨てる。{gates.length === 3 ? 'ゲートが 3 本なので、3 本とも座標にした立体で描く（AE の encoder の等高線は面になるので描かない）。' : gates.length > 3 ? 'ゲートが 4 本以上あるので、横軸と縦軸の 2 本を選んで写している。' : ''}どの軸も同じ縮尺。</p>
       {#if compressor.kind === 'pca'}<p>PCA の軸はまっすぐで、軌道が最も広がる向き（主成分）を向く。同じ z へ寄せられる状態は、軸に垂直な直線の上に並ぶ。</p>{/if}
       {#if compressor.kind === 'ae'}<p>AE の軸は曲がれる。赤の破線は encoder の等高線で、破線の上の状態はどれも、破線が軸と交わる目盛りの z へ寄せられる。破線が軸に垂直でない所では、軌道から軸へまっすぐ下ろした点とは違う目盛りに読まれる。</p>{/if}
-      <p>軸から離れた分をどれだけ捨てるか（z から戻したゲートと元のゲートの隙間）と z の時間変化は、学習した入力のページで、この学習器を使うモデルを列に選んで見る。z の目盛りや向きは圧縮器ごとに任意なので、手法の間で z の値どうしを比べない。</p>
+      <p>軸から離れた分をどれだけ捨てるか（z から戻したゲートと元のゲートの隙間）と z の時間変化は、下の「学習データを圧縮する前と後」で見る。z の目盛りや向きは圧縮器ごとに任意なので、手法の間で z の値どうしを比べない。</p>
     {/snippet}
   </Card>
 
@@ -363,7 +363,7 @@
         <div {@attach plot(size => lineChart(size, { traces: ds.latent, xDomain: w, xLabel: '時間 (ms)', yLabel: 'z' }))}></div>
       </figure>
       {#snippet info()}
-        <p>学習データの群のゲートを、上の式の encoder で z へ写し（下の図）、その z を decoder でゲートへ戻した（上の図の破線）。実線と破線の隙間が、圧縮で捨てた分。</p>
+        <p>学習データの群のゲートを、{compressor.kind === 'pca' ? '上の式の ' : ''}encoder で z へ写し（下の図）、その z を decoder でゲートへ戻した（上の図の破線）。実線と破線の隙間が、圧縮で捨てた分。</p>
       {/snippet}
     </Card>
   {/if}
@@ -372,7 +372,7 @@
   <p class="note !my-0">z の動きを式で表せるか。状態 <span class="font-mono">{r.io.rhs.state.join(', ')}</span>、与える <span class="font-mono">{r.io.rhs.given.join(', ')}</span> → 当てる <span class="font-mono">{r.io.rhs.target.join(', ')}</span>。</p>
   {#if rhs.kind === 'sindy' || rhs.kind === 'closure'}
     {#if rhs.kind === 'closure'}
-      <p class="note !my-0">{rhs.base === 'kam' ? 'KAM の右辺' : 'Galerkin の項（z から戻したゲートを元の式で動かし、PCA の向きへ射影したもの）'}に、下の係数の補正を足す。窓ごとの膜電位の損失：補正なし {rhs.losses.galerkin?.toFixed(4)} → 補正後 {rhs.losses.closure?.toFixed(4)}。</p>
+      <p class="note !my-0">{rhs.base === 'kam' ? 'KAM の右辺' : 'Galerkin の項（z から戻したゲートを元の式で動かし、PCA の向きへ射影したもの）'}に、下の係数の補正を足す。窓ごとの膜電位の損失：補正なし {rhs.losses.before?.toFixed(4)} → 補正後 {rhs.losses.after?.toFixed(4)}。</p>
       {#if rhs.history.length > 0}
         <Card kicker="右辺" title="補正の学習の損失" subtitle="学習の前に決めた同じ窓で、何回かごとに測った膜電位の損失（元の膜電位の分散で割ったもの）">
           <div style:--plot-height="200" {@attach plot(size => lossChart(size, rhs.history, rhs.losses))}></div>
@@ -398,7 +398,7 @@
         <p>ヒートマップは係数 Ξ を、当てる対象の時間微分ごとに、縦にレートの因子のゲート、横にレートの種類（α(V)・β(V)）と掛ける単項（1・z）で並べたもの。レートを含まない項（V・1・z）は下の 1 行。色は係数の符号と大きさで、白（数字なし）は疎回帰で 0 に落とした項。「式で見る」は Ξ Θ(z, V) を学習した係数で書き下したもの。項をレートの因子（α(V)・β(V)）ごとにまとめ、因子 1 つにつき 1 行で書く。レートを含まない項（V・1・z）は最後の行。0 の係数（疎回帰で落とした項）は書かない。</p>
       {/snippet}
     </Card>
-    {#if r.dataset && r.trail && r.dataset.latent.length > 0}
+    {#if rhs.kind === 'sindy' && r.dataset && r.trail}
       {@const ds = r.dataset}
       {@const w = r.trail.window}
       <Card kicker="右辺" title="SINDy に与えた教師データ" subtitle={`${r.trail.shown.join('、') || '区画なし'}、${Math.round(w[0])}–${Math.round(w[1])} ms`}>
@@ -469,7 +469,7 @@
       {#snippet info()}
         <p>横に膜電位、縦に潜在を取った平面で、学習した右辺の向きを色で塗る。青い所では z が上がり、赤い所では下がる。黒い破線（dz/dt = 0）の上下で向きが変わるので、z はいつもこの線へ引かれる。この線が上の定常値の曲線そのもの。</p>
         <p>右の図は、元のモデルが z をどう動かすはずかを同じ平面に塗ったもの。元のモデルには z が無いので、各点の z を decoder でゲートに戻し、元のゲートの式で出したゲートの速度ベクトルを PCA の軸に射影して、z の速さとみなす。右の黒い破線はこの色が 0 になる線。左右の線が同じ形なら、学習器は元のモデルと同じ所へ z を引いている。</p>
-        <p>右の線は元のゲートの式の nullcline（上と同じく decoder の曲線の上で求めたもの）。左右の線がずれる所では、学習器は z を元と違う所へ引く。軌道から遠い所は学習していないので、そこでの食い違いは置換系が軌道の外へ出たときにだけ効く。学習データと入力の軌道を重ねた (V, z) 平面は、入力のページにある。</p>
+        <p>右の線は元のゲートの式の nullcline（上と同じく decoder の曲線の上で求めたもの）。左右の線がずれる所では、学習器は z を元と違う所へ引く。軌道から遠い所は学習していないので、そこでの食い違いは置き換えたモデルが軌道の外へ出たときにだけ効く。学習データと入力の軌道を重ねた (V, z) 平面は、入力のページにある。</p>
       {/snippet}
     </Card>
   {/if}

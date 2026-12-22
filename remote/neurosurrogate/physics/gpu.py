@@ -5,9 +5,9 @@
 全区画がその刻みを終えてから次の刻みへ進む。
 
 刻みをまたいで持ち越す状態 (各区画の V、潜在 z、縮約しなかったゲート) はすべて VRAM
-(global memory) に変数ごとの配列 (SoA) で置き、毎刻み読み込んで書き戻す。ただし、その区画の
-膜電位に効かない状態 (入る電流の最大コンダクタンスが 0。ColumnCell の idle) は持ち越さず、
-初期値の定数としてカーネルに埋め込む。隣の区画の
+(global memory) に変数ごとの配列 (SoA) で置き、毎刻み読み込んで書き戻す。
+ただし、その区画の膜電位に効かない状態 (入る電流の最大コンダクタンスが 0。
+ColumnCell の idle) は持ち越さず、初期値の定数としてカーネルに埋め込む。隣の区画の
 V は前の刻みの値を VRAM から読む (前進 Euler。CPU の simulate と同じ)。刻みの中だけで
 使う値 (z から作り直すゲート、SINDy の項、レート) はカーネルの中の局所の値 (レジスタ)。
 """
@@ -22,7 +22,7 @@ import numpy as np
 from jax.experimental import pallas as pl
 from jax.experimental.pallas import triton as plt
 
-from .cells import ColumnCell
+from .columns import ColumnCell
 
 # 電流の表の列 (系列の点) の数の上限。Triton のブロックは 2 の冪にそろえる。
 POINTS = 8

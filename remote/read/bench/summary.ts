@@ -1,11 +1,14 @@
 // bench の口のまとめの表：GPU の実測の run の ncu の出力から 1 ステップの VRAM への書き込みとレジスタスピルを、cuobjdump の出力から 1 刻みのカーネルのコードと定数の大きさを、細胞の数ごとの 1 行に抜き出す（区画ごとのカーネルの和）。
 import type { BenchSummary, NcuRow, SectionRow } from '../../../shared/api/bench.ts';
-import { BENCH } from '../../../shared/runs.ts';
-import type { RunFiles } from '../lib/waves.ts';
+import { BENCH, type RunFiles } from '../../run/files.ts';
 
-/** ncu の、1 刻みの global の書き込みと、レジスタから溢れた local の読み書きの指標。 */
-const STORE = 'l1tex__t_bytes_pipe_lsu_mem_global_op_st.sum';
-const SPILL = ['l1tex__t_bytes_pipe_lsu_mem_local_op_st.sum', 'l1tex__t_bytes_pipe_lsu_mem_local_op_ld.sum'];
+/** ncu の、1 刻みの global の書き込みと、レジスタから溢れた local の読み書きの指標（測るのは neurosurrogate/bench.py の NCU_METRICS）。 */
+export const STORE = 'l1tex__t_bytes_pipe_lsu_mem_global_op_st.sum';
+export const SPILL = ['l1tex__t_bytes_pipe_lsu_mem_local_op_st.sum', 'l1tex__t_bytes_pipe_lsu_mem_local_op_ld.sum'];
+/** 1 刻みの区画ごとのカーネルの名前の頭（neurosurrogate/physics/gpu.py の KERNEL）と、cuobjdump の表の中の、その機械語と定数のセクション。 */
+export const KERNEL = 'step_comp';
+const TEXT = `.text.${KERNEL}`;
+const CONSTANT = `.nv.constant2.${KERNEL}`;
 
 /** CSV の 1 行の、引用符で囲んだ欄。 */
 function quoted(line: string): string[] {
@@ -46,8 +49,7 @@ export function sectionColumns(text: string): SectionRow[] {
   for (const line of text.split('\n')) {
     const fields = line.trim().split(/\s+/);
     const name = fields.at(-1) ?? '';
-    if (fields.length < 9 || !(name.startsWith('.text.step_comp') || name.startsWith('.nv.constant2.step_comp')))
-      continue;
+    if (fields.length < 9 || !(name.startsWith(TEXT) || name.startsWith(CONSTANT))) continue;
     rows.push({ name, bytes: Number.parseInt(fields[2], 16) });
   }
   return rows;
@@ -75,10 +77,15 @@ export function perCellOf(
 
 /** 細胞の数 1 つの、ncu の CSV から抜き出した 1 ステップの VRAM への書き込みとレジスタスピルと、cuobjdump の出力から抜き出したカーネルのコードの大きさと、1 細胞あたりの VRAM。
  * detail なら、それを出した元の列も付ける。 */
-export function summaryOf(cells: number, ncu: string | null, cuobjdump: string | null = null, detail = false): BenchSummary {
+export function summaryOf(
+  cells: number,
+  ncu: string | null,
+  cuobjdump: string | null = null,
+  detail = false,
+): BenchSummary {
   const sections = cuobjdump === null ? null : sectionColumns(cuobjdump);
-  const codeBytes = sections && sectionSum(sections, '.text.');
-  const constBytes = sections && sectionSum(sections, '.nv.constant2.');
+  const codeBytes = sections && sectionSum(sections, TEXT);
+  const constBytes = sections && sectionSum(sections, CONSTANT);
   const rows = ncu === null ? null : ncuColumns(ncu);
   const storeBytes = rows && summed(rows, STORE);
   const spillBytes = rows && summed(rows, SPILL[0]) + summed(rows, SPILL[1]);
@@ -101,8 +108,8 @@ export function summaries(files: RunFiles, run: string, cells: number[], detail 
     rows.push(
       summaryOf(
         count,
-        files.text(run, BENCH.at(count, BENCH.ncu)),
-        files.text(run, BENCH.at(count, BENCH.cuobjdump)),
+        files.text(run, `${count}/${BENCH.ncu}`),
+        files.text(run, `${count}/${BENCH.cuobjdump}`),
         detail,
       ),
     );
