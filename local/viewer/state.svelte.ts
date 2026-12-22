@@ -49,16 +49,18 @@ const svxReports = Object.entries(SVX_REPORTS).map(([path, load]) => ({
 /** 状態を見に行く間隔（ms）。 */
 export const POLL = 5000;
 
-/** 目次の一行。note は名前の下に薄く出す（回し直しの目安）。 */
-type Item = { name: string; group: string; description: string; note?: string };
+/** 目次の一行。実験なら、置き場ごとの進み progress（使わない置き場は省く）と、回し直しにかかる時間の目安 time を添える。 */
+type Item = {
+  name: string;
+  group: string;
+  description: string;
+  progress?: { place: string; done: number; total: number }[];
+  time?: string;
+};
 
-/** 回し直しの目安。置き場ごとの回した数と全部の数（使わない置き場は —）と、回した run の計算にかかった時間の和。 */
-function rerunText({ seconds, places }: Rerun): string {
-  const counts = Object.entries(places).map(
-    ([place, { done, total }]) => `${place} ${total === 0 ? '–' : `${done}/${total}`}`,
-  );
-  const time = seconds < 90 ? `${Math.round(seconds)}秒` : `${Math.round(seconds / 60)}分`;
-  return `${counts.join(' ')} ${time}`;
+/** 回し直しの目安。回した run の計算にかかった時間の和。 */
+function timeText({ seconds }: Rerun): string {
+  return seconds < 90 ? `${Math.round(seconds)}秒` : `${Math.round(seconds / 60)}分`;
 }
 
 /** 読み直した答えの中身が前と同じなら、前のものを返す（同じ中身で図を描き直させない）。 */
@@ -96,7 +98,10 @@ export class Viewer {
         name: e.id,
         group: '',
         description: e.description,
-        note: rerunText(e.rerun),
+        progress: Object.entries(e.rerun.places)
+          .map(([place, count]) => ({ place, ...count }))
+          .filter(p => p.total > 0),
+        time: timeText(e.rerun),
       })),
     },
     {
