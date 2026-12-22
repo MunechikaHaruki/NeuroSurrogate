@@ -7,7 +7,6 @@
 <script lang="ts">
   import * as Plot from '@observablehq/plot';
   import type { Snippet } from 'svelte';
-  import type { Attachment } from 'svelte/attachments';
   import type { BenchReply } from '../../../shared/api/bench.ts';
   import type { InputsReply } from '../../../shared/api/inputs.ts';
   import type { GateSpace, ModelReply, RhsField } from '../../../shared/api/model.ts';

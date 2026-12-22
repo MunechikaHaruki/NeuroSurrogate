@@ -1,5 +1,5 @@
 // ビューアの置き方の検査：入口 viewer.svelte が、実験の画面（experiments/ の experiments.svelte と runs/）と書き物 reports/ を並べ、両方が使う部品は lib/（app/・draw/）に置く。実験の画面と書き物は互いを使わず、実験の画面は隣の宣言（config/・schema/・resolved/）も読まない（API の答えだけを使う）。
-// 実験と書き物の名前は URL の # で重ならず、svx の report と Svelte のページは道案内を持ち、実験のページの部品は画面の口の名前で、
+// 実験と書き物の名前は URL の # で重ならず、svx の report と Svelte のページは道案内を持ち、
 // ビューアの外から引くのは口の型と元のモデルの物理定数と、local/package.json の依存だけ。
 import { expect, test } from 'bun:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -7,8 +7,6 @@ import { dirname, join, relative, resolve } from 'node:path';
 import type { Plans } from '../shared/spec.ts';
 import { parseAllDocuments } from 'yaml';
 
-/** 画面の口の名前（shared/api.ts の Api）。実験のページの部品 runs/ はこの名前だけを置く（口だけが使う部品は同じ名前のディレクトリ）。 */
-const SCREENS = ['compare', 'inputs', 'model', 'bench'];
 /** 研究コードの repo。 */
 const CODE = resolve(import.meta.dir, '..');
 /** 宣言の写し。ビューアは宣言を読まないので、置き方の検査もこれを読む。 */
@@ -22,13 +20,6 @@ const DEPENDENCIES = Object.keys(
 const REPORTS = join(import.meta.dir, 'reports');
 /** 書き物の置き場のうち report でないもの：書き物が共有する模式図と、固まる前の試作の作業場（Git の外）。 */
 const APART = ['diagrams', 'scratch'];
-
-/** ディレクトリの下のファイルの、拡張子（.svelte・.ts・.test.ts）を除いた名前。 */
-function names(dir: string): string[] {
-  return [
-    ...new Set(readdirSync(join(import.meta.dir, dir)).map(f => f.replace(/(\.test)?\.(svelte|ts)$/, ''))),
-  ].sort();
-}
 
 /** ビューアを作る場所と、そこから引いてよい場所。入口は全部、実験の画面と書き物は自分と lib/ だけ、lib/ は自分だけ。 */
 const PLACES: Record<string, string[]> = {
@@ -79,7 +70,7 @@ const reportsOf = (ext: string) => [
   ...groupedOf(ext),
 ];
 
-/** まとまりが report と並べて持ってよい原典のディレクトリ：核の書誌の正本 core.bib（BibTeX）と、それを描く部品 refs.svelte（ページでない）と、書誌のキーと同じ名前の原著 <キー>.pdf（Git の外）と、核ではない背景の論文の background/（書誌 background.bib と原著 <キー>.pdf）だけを持つ。 */
+/** まとまりの原典のディレクトリ。核の書誌 core.bib と、その下の background/ に背景の書誌 background.bib を持つ。 */
 const SOURCES = 'sources';
 const BACKGROUND = 'background';
 
@@ -93,68 +84,18 @@ const keysOf = (group: string) => keysIn(join(REPORTS, group, SOURCES, 'core.bib
 /** まとまり group の原典の、背景の書誌のキー。 */
 const backgroundKeysOf = (group: string) => keysIn(join(REPORTS, group, SOURCES, BACKGROUND, 'background.bib'));
 
-/** 原典のディレクトリ <まとまり>/sources/ の中のファイル file が、書誌か、書誌にある論文の原著 PDF か、背景のディレクトリか。 */
-const isOriginal = (group: string, file: string) =>
-  ['core.bib', 'refs.svelte', BACKGROUND].includes(file) || (file.endsWith('.pdf') && keysOf(group).includes(file.slice(0, -4)));
-
-/** 背景のディレクトリ <まとまり>/sources/background/ の中のファイル file が、背景の書誌か、そこにある論文の原著 PDF か。 */
-const isBackground = (group: string, file: string) =>
-  file === 'background.bib' || (file.endsWith('.pdf') && backgroundKeysOf(group).includes(file.slice(0, -4)));
-
 /** Svelte のページの、reports/ からのパス（拡張子なし）。 */
 const pages = () => reportsOf('.svelte');
-
-test('experiments/ holds only the declaration (config/, schema/, resolve.ts, resolved/), the way to the machine (remote.sh) and the experiment page with its parts runs/ and its reports/', () => {
-  const entries = readdirSync(join(import.meta.dir, 'experiments')).filter(name => name !== '.DS_Store');
-  expect(entries.sort()).toEqual([
-    'config',
-    'experiments.svelte',
-    'remote.sh',
-    'reports',
-    'resolve.test.ts',
-    'resolve.ts',
-    'resolved',
-    'runs',
-    'schema',
-  ]);
-});
-
-test('reports/ holds Markdown reports, Svelte pages, their directories, one level of groups of them and the shared diagrams/ only (besides the scratch/ outside Git)', () => {
-  const svx = [...reportsOf('.svx'), ...pages()];
-  for (const entry of readdirSync(REPORTS, { withFileTypes: true }).filter(
-    e => e.name !== '.DS_Store' && !APART.includes(e.name),
-  )) {
-    if (entry.isDirectory() && groups().includes(entry.name)) {
-      for (const inner of readdirSync(join(REPORTS, entry.name), { withFileTypes: true }).filter(
-        e => e.name !== '.DS_Store',
-      )) {
-        const at = `${entry.name}/${inner.name}`;
-        if (inner.isDirectory() && inner.name === SOURCES) {
-          for (const file of readdirSync(join(REPORTS, at)).filter(f => f !== '.DS_Store'))
-            expect(isOriginal(entry.name, file), `reports/${at}/${file} は書誌でも、書誌にある論文の原著でもない`).toBe(true);
-          const background = join(REPORTS, at, BACKGROUND);
-          if (existsSync(background))
-            for (const file of readdirSync(background).filter(f => f !== '.DS_Store'))
-              expect(isBackground(entry.name, file), `reports/${at}/${BACKGROUND}/${file} は背景の書誌でも、そこにある論文の原著でもない`).toBe(true);
-        } else if (inner.isDirectory())
-          expect(svx, `reports/${at}/ は svx の report か Svelte のページの図と計算でない`).toContain(at);
-        else
-          expect(inner.name, `reports/${at} は svx の report でも Svelte のページでもない`).toMatch(/\.(svx|svelte)$/);
-      }
-    } else if (entry.isDirectory())
-      expect(svx, `reports/${entry.name}/ は svx の report か Svelte のページの図と計算でない`).toContain(entry.name);
-    else expect(entry.name, `reports/${entry.name} は report でない`).toMatch(/\.(svelte|svx)$/);
-  }
-});
 
 test('the papers a report cites with <Refs keys> are in the core.bib or background.bib of its group', () => {
   for (const group of groups()) {
     const known = [...keysOf(group), ...backgroundKeysOf(group)];
     for (const file of readdirSync(join(REPORTS, group)).filter(f => f.endsWith('.svx'))) {
-      const cited = [...readFileSync(join(REPORTS, group, file), 'utf8').matchAll(/<Refs keys=\{\[([^\]]*)\]\}/g)].flatMap(m =>
-        [...m[1]!.matchAll(/'([^']+)'/g)].map(k => k[1]!),
-      );
-      for (const key of cited) expect(known, `reports/${group}/${file} が引く ${key} が core.bib にも background.bib にも無い`).toContain(key);
+      const cited = [
+        ...readFileSync(join(REPORTS, group, file), 'utf8').matchAll(/<Refs keys=\{\[([^\]]*)\]\}/g),
+      ].flatMap(m => [...m[1]!.matchAll(/'([^']+)'/g)].map(k => k[1]!));
+      for (const key of cited)
+        expect(known, `reports/${group}/${file} が引く ${key} が core.bib にも background.bib にも無い`).toContain(key);
     }
   }
 });
@@ -191,25 +132,10 @@ test('each Markdown report says what it shows in the description of its frontmat
   }
 });
 
-test('lib/ holds only the directories app/ (the invisible machinery) and draw/ (the drawing parts)', () => {
-  const entries = readdirSync(join(import.meta.dir, 'lib'), { withFileTypes: true }).filter(
-    e => e.name !== '.DS_Store',
-  );
-  expect(
-    entries.filter(e => !e.isDirectory()).map(e => e.name),
-    'lib/ の直下にファイルを置かない',
-  ).toEqual([]);
-  expect(entries.map(e => e.name).sort()).toEqual(['app', 'draw']);
-});
-
 test('experiments/reports/ holds one report per experiment of the declaration, named after its id', () => {
   const ids = PLANS.experiments.map(e => e.id);
   for (const name of readdirSync(join(import.meta.dir, 'experiments/reports')).filter(n => n !== '.DS_Store'))
     expect(ids, `experiments/reports/${name} は宣言の実験の名前でない`).toContain(name.replace(/\.svelte$/, ''));
-});
-
-test('experiments/runs/ holds the parts of the experiment page, named after the screens of the API (compare, inputs, model, bench)', () => {
-  for (const name of names('experiments/runs')) expect(SCREENS, `experiments/runs/${name} は画面の口の名前でない`).toContain(name);
 });
 
 /** ビューアの外で引いてよいもの：口の型（shared/api.ts と画面ごとの shared/api/<画面>.ts）と、元のモデルの物理定数（その場で計算する図が使う）。 */

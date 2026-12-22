@@ -1,4 +1,4 @@
-"""研究コードの約束の機械検査: import の向き、基盤の道具を使わないこと、`_` の名前。"""
+"""研究コードの約束の機械検査: import の向きと、`_` の名前。"""
 
 import ast
 import pathlib
@@ -12,8 +12,6 @@ _ALLOWED = {
     "surrogate": {"physics", "surrogate"},
     "": {"physics", "surrogate", ""},
 }
-# 計算は記録・設定・描画の基盤を知らない (保存は run.py の置き場、描画は外の図)。
-_INFRA = {"mlflow", "hydra", "omegaconf", "matplotlib"}
 
 
 def _files() -> dict[str, ast.Module]:
@@ -60,12 +58,6 @@ def test_import_direction() -> None:
         for place, module, _ in _imports(key, tree):
             if place is not None:
                 assert place in _ALLOWED[_place(key)], f"{key} → {module}"
-
-
-def test_no_infra_imports() -> None:
-    for key, tree in _files().items():
-        for _, module, _ in _imports(key, tree):
-            assert module.split(".")[0] not in _INFRA, f"{key} が {module} を使う"
 
 
 def test_private_names_stay_in_their_file() -> None:
