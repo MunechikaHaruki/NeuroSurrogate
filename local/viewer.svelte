@@ -7,6 +7,7 @@
   URL の # で開くものを選ぶ：無いか当たらなければ最初の実験、#<実験の id> で実験、#<report の名前> で report。置き方は ./viewer.test.ts が確かめる。
 -->
 <script lang="ts">
+  import './viewer.css';
   import Experiment from './experiments/experiments.svelte';
   import Deck from './lib/draw/deck.svelte';
   import type { Viewer } from './viewer/state.svelte.ts';
@@ -30,6 +31,7 @@
   });
 </script>
 
+<div class="viewer">
 {#if sveltePage}
   {@const SveltePage = sveltePage.page}
   <header>
@@ -63,3 +65,4 @@
     <p class="note">実験を読んでいる。</p>
   {/if}
 {/if}
+</div>

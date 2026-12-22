@@ -64,7 +64,7 @@
   {:else}
     <p class="!mt-0">群のゲートの線（v_i）が重なるほど、1 本の ψ にまとめても元の動きを保つ。</p>
     {#each pair.groups as group (group.latent)}
-      <h4 class="font-mono">{group.latent} <small class="font-sans font-normal text-muted-foreground">式(10) の左辺 {summaryValue(group.criterion)}{group.psi ? '' : '。置換系はこの点で発散したので ψ は無い'}</small></h4>
+      <h4 class="font-mono">{group.latent} <small class="font-sans font-normal text-subtle">式(10) の左辺 {summaryValue(group.criterion)}{group.psi ? '' : '。置換系はこの点で発散したので ψ は無い'}</small></h4>
       <div class="not-prose grid items-start gap-4 lg:grid-cols-[2fr_1fr]">
         <figure>
           <figcaption>時間変化 <small>原典の図 2 の形。選んだ時間の範囲</small></figcaption>

@@ -114,7 +114,7 @@
 
   {#if m.parts.length > 0}
     <div class="not-prose flex flex-wrap items-center gap-2" role="tablist">
-      <span class="text-sm text-muted-foreground">学習器</span>
+      <span class="text-sm text-subtle">学習器</span>
       {#each m.parts as name (name)}
         <button type="button" role="tab" aria-selected={name === part} class={['rounded-md border px-3 py-1 font-mono text-sm', name === part ? 'border-green bg-green/10 text-green' : 'border-line hover:bg-line/40']} onclick={() => (picked = name)}>{name}</button>
       {/each}

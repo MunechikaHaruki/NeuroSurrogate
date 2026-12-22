@@ -23,7 +23,7 @@ const APART = ['diagrams', 'scratch'];
 
 /** ビューアを作る場所と、そこから引いてよい場所。入口は全部、実験の画面と書き物は自分と lib/ だけ、lib/ は自分だけ。 */
 const PLACES: Record<string, string[]> = {
-  'viewer.svelte': ['experiments/experiments.svelte', 'viewer/', 'lib/'],
+  'viewer.svelte': ['viewer.css', 'experiments/experiments.svelte', 'viewer/', 'lib/'],
   'viewer/': ['viewer/', 'lib/'],
   'experiments/experiments.svelte': ['experiments/runs/', 'experiments/reports/', 'lib/'],
   'experiments/runs/': ['experiments/runs/', 'lib/'],

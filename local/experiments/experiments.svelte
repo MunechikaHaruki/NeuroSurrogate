@@ -90,7 +90,7 @@
   <div class="not-prose flex flex-wrap items-end gap-1 border-b border-line" role="tablist">
     {#each TABS as t (t)}
       {@const name = t === 'inputs' ? (table.rows.find(r => r.name === input)?.cells.join(' · ') ?? input) : t === 'model' ? focused : t === 'bench' ? (view.benches.length > 0 ? `${view.benches.length} 本` : '') : ''}
-      <button type="button" role="tab" aria-selected={tab === t} class={['-mb-px rounded-t-md border px-4 py-2 text-left', tab === t ? 'border-line border-b-paper bg-paper' : 'border-transparent text-muted-foreground hover:text-ink']} onclick={() => (opened.tab = t)}><span class="block font-mono text-xs font-semibold text-green">{t}</span><span class="block font-mono text-sm">{name || '—'}</span></button>
+      <button type="button" role="tab" aria-selected={tab === t} class={['-mb-px rounded-t-md border px-4 py-2 text-left', tab === t ? 'border-line border-b-paper bg-paper' : 'border-transparent text-subtle hover:text-ink']} onclick={() => (opened.tab = t)}><span class="block font-mono text-xs font-semibold text-green">{t}</span><span class="block font-mono text-sm">{name || '—'}</span></button>
     {/each}
   </div>
   <!-- inputs は選んだ状態を保つため、ほかのタブを開いている間も消さずに隠す -->

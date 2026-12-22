@@ -360,7 +360,7 @@
   {/if}
 
   <details>
-    <summary class="cursor-pointer">この入力で回した run <small class="text-muted-foreground">元のモデル {r.input.original.length} 点と、置き換えた列 {done.length} / {pairs.length} 本</small></summary>
+    <summary class="cursor-pointer">この入力で回した run <small class="text-subtle">元のモデル {r.input.original.length} 点と、置き換えた列 {done.length} / {pairs.length} 本</small></summary>
     <table>
       <thead><tr><th>モデル</th><th>状態</th></tr></thead>
       <tbody>

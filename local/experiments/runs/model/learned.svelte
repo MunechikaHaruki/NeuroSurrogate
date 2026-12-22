@@ -245,7 +245,7 @@
       {#if r.dataset && r.trail}
         {@const ds = r.dataset}
         {@const w = r.trail.window}
-        <h4>学習に使った列 <small class="font-normal text-muted-foreground">{r.trail.shown.join('、') || '区画なし'}、{Math.round(w[0])}–{Math.round(w[1])} ms</small></h4>
+        <h4>学習に使った列 <small class="font-normal text-subtle">{r.trail.shown.join('、') || '区画なし'}、{Math.round(w[0])}–{Math.round(w[1])} ms</small></h4>
         {#if ds.current.length > 0}
           <figure>
             <figcaption>内部電流 I_internal <small>隣の区画との結合電流。注入した区画では注入電流も含む</small></figcaption>
@@ -279,7 +279,7 @@
   {@const scope = t ? `${t.shown.join('、') || '区画なし'}、${Math.round(t.window[0])}–${Math.round(t.window[1])} ms` : '学習データの軌道は無い'}
   <div class="not-prose flex flex-wrap items-end gap-1 border-b border-line" role="tablist">
     {#each STAGES as st (st)}
-      <button type="button" role="tab" aria-selected={stage.tab === st} class={['-mb-px rounded-t-md border px-4 py-2 text-left', stage.tab === st ? 'border-line border-b-paper bg-paper' : 'border-transparent text-muted-foreground hover:text-ink']} onclick={() => (stage.tab = st)}
+      <button type="button" role="tab" aria-selected={stage.tab === st} class={['-mb-px rounded-t-md border px-4 py-2 text-left', stage.tab === st ? 'border-line border-b-paper bg-paper' : 'border-transparent text-subtle hover:text-ink']} onclick={() => (stage.tab = st)}
         ><span class="block text-xs font-semibold text-green">{st === 'compressor' ? '圧縮器' : '右辺'}</span><span class="block font-mono text-sm">{KIND[st === 'compressor' ? compressor.kind : rhs.kind]}</span></button
       >
     {/each}

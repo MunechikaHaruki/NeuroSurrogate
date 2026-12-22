@@ -9,8 +9,8 @@
   onMount(() => void viewer.read());
 </script>
 
-{#if viewer.error}<p class="note" aria-live="polite">停止：{viewer.error}</p>{/if}
-{#if viewer.nav && viewer.active}<p class="note">計算中 {viewer.nav.running} 件、run {viewer.nav.runs} 本。{POLL / 1000} 秒ごとに読み直す。</p>{/if}
+{#if viewer.error}<p class="text-xs leading-7 text-subtle" aria-live="polite">停止：{viewer.error}</p>{/if}
+{#if viewer.nav && viewer.active}<p class="text-xs leading-7 text-subtle">計算中 {viewer.nav.running} 件、run {viewer.nav.runs} 本。{POLL / 1000} 秒ごとに読み直す。</p>{/if}
 {#each viewer.layers as layer (layer.title)}
   <section>
     <h3>{layer.title} <small class="font-normal text-neutral">{layer.note}</small></h3>

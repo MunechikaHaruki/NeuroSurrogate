@@ -76,11 +76,11 @@
     {/each}
     <!-- 軸の名前と範囲の端：ゲートの 1 本目は手前下の辺、2 本目は左手前の縦の辺、3 本目は右下の辺 -->
     <HTML position={[0, -1.12, 1.12]}><span class="pointer-events-none {large} text-ink">{labels[0]}</span></HTML>
-    <HTML position={[-1, -1.12, 1.12]}><span class="pointer-events-none {small} text-muted-foreground">{edge(view.domain[0])}</span></HTML>
-    <HTML position={[1, -1.12, 1.12]}><span class="pointer-events-none {small} text-muted-foreground">{edge(view.domain[1])}</span></HTML>
+    <HTML position={[-1, -1.12, 1.12]}><span class="pointer-events-none {small} text-subtle">{edge(view.domain[0])}</span></HTML>
+    <HTML position={[1, -1.12, 1.12]}><span class="pointer-events-none {small} text-subtle">{edge(view.domain[1])}</span></HTML>
     <HTML position={[-1.12, 0, 1.12]}><span class="pointer-events-none {large} text-ink">{labels[1]}</span></HTML>
-    <HTML position={[-1.12, 1, 1.12]}><span class="pointer-events-none {small} text-muted-foreground">{edge(view.domain[1])}</span></HTML>
+    <HTML position={[-1.12, 1, 1.12]}><span class="pointer-events-none {small} text-subtle">{edge(view.domain[1])}</span></HTML>
     <HTML position={[1.12, -1.12, 0]}><span class="pointer-events-none {large} text-ink">{labels[2]}</span></HTML>
-    <HTML position={[1.12, -1.12, -1]}><span class="pointer-events-none {small} text-muted-foreground">{edge(view.domain[1])}</span></HTML>
+    <HTML position={[1.12, -1.12, -1]}><span class="pointer-events-none {small} text-subtle">{edge(view.domain[1])}</span></HTML>
   </Canvas>
 </div>

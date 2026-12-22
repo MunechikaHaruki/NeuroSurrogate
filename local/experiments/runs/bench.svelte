@@ -124,16 +124,16 @@
     <p class="note">この実験は GPU の実測を持たない。</p>
   {:else}
     <div class="not-prose flex flex-wrap items-center gap-2">
-      <span class="text-sm text-muted-foreground">系列</span>
+      <span class="text-sm text-subtle">系列</span>
       {#each series as name (name)}
         <button type="button" class={['rounded-md border px-3 py-1 font-mono text-sm', name === input ? 'border-green bg-green/10 text-green' : 'border-line hover:bg-line/40']} onclick={() => (chosenSeries = name)}>{name}</button>
       {/each}
     </div>
     <div class="not-prose flex flex-wrap items-center gap-2">
-      <span class="text-sm text-muted-foreground">モデル</span>
+      <span class="text-sm text-subtle">モデル</span>
       {#each models as b (b.name)}
         <button type="button" class={['rounded-md border px-3 py-1 font-mono text-sm', b.name === shown?.name ? 'border-green bg-green/10 text-green' : 'border-line hover:bg-line/40']} onclick={() => (chosenModel = b.model)}
-          >{b.model ?? '元のモデル'}{#if b.run.state !== 'done'}<small class="ml-1 text-muted-foreground">{b.run.state}</small>{/if}</button
+          >{b.model ?? '元のモデル'}{#if b.run.state !== 'done'}<small class="ml-1 text-subtle">{b.run.state}</small>{/if}</button
         >
       {/each}
     </div>
@@ -157,7 +157,7 @@
                 {#each grid.cells as count (count)}
                   {@const path = `${count}/${name}`}
                   <td
-                    >{#if grid.sizes[path] !== undefined}<button type="button" class="text-green underline" onclick={() => open(b.name, path)}>開く</button> <small class="text-muted-foreground">{size(grid.sizes[path])}</small>{:else}—{/if}</td
+                    >{#if grid.sizes[path] !== undefined}<button type="button" class="text-green underline" onclick={() => open(b.name, path)}>開く</button> <small class="text-subtle">{size(grid.sizes[path])}</small>{:else}—{/if}</td
                   >
                 {/each}
               </tr>
