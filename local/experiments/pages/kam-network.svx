@@ -9,22 +9,22 @@ description: "KAM の速さと戻し方を小さなネットワークで直す�
 
 <Gamma />
 
-## 直す 2 つの仮定
+## モデルの形
 
-|  | KAM の仮定 | KAM + NN |
-| --- | --- | --- |
-| 速さ | $\psi$ は、まとめたゲートの速さの重み付き平均で動く | $\dot\psi = (\text{KAM})\; e^{N_0(\psi, V)}$ |
-| 戻し方 | どのゲートも同じ $\psi$ での定常値にいる：$x_i = \bar x_i(\psi)$ | $x_i = \bar x_i\!\left(V + (\psi - V)\, e^{N_i(\psi, V)}\right)$ |
+| モデル | ゲート $x_g$（$g = h, n, a, c$） | $\psi$ の速さ | 学ぶもの |
+| --- | --- | --- | --- |
+| KAM | $\bar x_g(\psi)$ | $F_{\rm KAM}$ | なし |
+| KAM、ψ を 2 本 | $h, n$ は $\bar x_g(\psi_1)$、$a, c$ は $\bar x_g(\psi_2)$ | $\psi_1, \psi_2$ がそれぞれの $F_{\rm KAM}$ | なし |
+| KAM + 補正 | $\bar x_g(\psi)$ | $F_{\rm KAM} + \textcolor{#cc3333}{(\psi - V)\sum_k \xi_k\,\theta_k(\psi, V)}$ | $\xi_k$ |
+| KAM + NN（速さだけ） | $\bar x_g(\psi)$ | $\textcolor{#cc3333}{r_0}\,F_{\rm KAM}$ | $r_0$ |
+| KAM + NN | $\bar x_g\bigl(V + \textcolor{#cc3333}{r_g}\,(\psi - V)\bigr)$ | $\textcolor{#cc3333}{r_0}\,F_{\rm KAM}$ | $r_0$ と $r_g$ |
 
-- $N$ は $(\psi, V)$ を受ける、幅 8 の tanh 2 段のネットワーク。$N = 0$（KAM と同じ）から学ぶ。重みは soma と樹状突起で別。
-- 倍率は指数なので必ず正。$\psi$ は必ず $V$ へ向かい、落ち着く先も KAM と同じ。
-- 状態は増えない。比べる相手の「$\psi$ を 2 本」は、学習せずに $h, n$ と $a, c$ を分けたもので、まとめる区画ごとに状態が 1 つ増える。
+赤が KAM に足した部分。$F_{\rm KAM}$ は KAM の $\psi$ の速さで、まとめたゲートの速さの重み付き平均。$\bar x_g$ はゲートの定常値。
 
-今の補正は速さに項を足す形で、戻し方は直さない：
-
-$$
-\dot\psi = (\text{KAM}) + (\psi - V)\sum_k \xi_k\,\theta_k(\psi, V)
-$$
+- 倍率 $r_0, r_h, r_n, r_a, r_c$ は、$(\psi, V)$ を受ける幅 8 の tanh 2 段のネットワークが出す。全部 1（KAM と同じ）から学ぶ。重みは soma と樹状突起で別。
+- 倍率は指数で出すので必ず正。$\psi$ は必ず $V$ へ向かい、落ち着く先も KAM と同じ。
+- 状態が増えるのは「ψ を 2 本」だけで、まとめる区画ごとに 1 つ。
+- 「4 つの値で学習」は学習電流だけ、「種 1」「種 2」は学習の乱数だけを KAM + NN から変えたもの。
 
 ## 一定の電流での発火の様式
 

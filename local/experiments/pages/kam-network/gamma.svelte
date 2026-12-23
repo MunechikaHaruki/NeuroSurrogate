@@ -3,13 +3,13 @@
   import Compare, { type Group, type Row } from '../blocks/compare.svelte';
 
   const BEST = 'network-mixed';
-  const SPEED = '速さ';
-  const BOTH = '速さと戻し方';
-  /** 欄は、学ぶもの、学習電流。 */
+  const SPEED = 'r₀';
+  const BOTH = 'r₀ と r_g';
+  /** 欄は、学ぶもの（ページの「モデルの形」の表の記号）、学習電流。 */
   const ROWS: Row[] = [
     { model: 'kam', label: 'KAM', cells: ['学ばない', ''] },
     { model: 'kam-two', label: 'KAM、ψ を 2 本', cells: ['学ばない', ''] },
-    { model: 'corrected', label: 'KAM + 補正', cells: ['足す項', '4 つの値'] },
+    { model: 'corrected', label: 'KAM + 補正', cells: ['ξ', '4 つの値'] },
     { model: 'network-speed', label: 'KAM + NN（速さだけ）', cells: [SPEED, '種類を混ぜる'] },
     { model: 'network-train', label: 'KAM + NN（4 つの値で学習）', cells: [BOTH, '4 つの値'] },
     { model: BEST, label: 'KAM + NN', cells: [BOTH, '種類を混ぜる'] },
