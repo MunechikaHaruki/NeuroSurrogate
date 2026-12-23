@@ -1,0 +1,116 @@
+---
+description: "KAM ＋ NN のアーキテクチャを、元のモデルと KAM との式の違いで見せる 3 枚"
+slides: true
+voice:
+  speaker: ナースロボ＿タイプＴ
+  style: ノーマル
+  speed: 1.3 # 話す速さ（1 が標準）
+  pause: 0.3 # 文と文の間の休み（秒）
+  slidePause: 1.5 # スライドをめくるときの休み（秒）
+  readings:
+    KAM: カム
+    NN: エヌエヌ
+---
+
+<script>
+  import Architecture from './kam-nn/architecture.svelte';
+  import Network from './kam-nn/network.svelte';
+</script>
+
+## 元のモデル、KAM、KAM + NN の式の違い
+
+<div style="font-size: 0.72em;">
+
+|  | 元のモデル | KAM | KAM + NN |
+| --- | --- | --- | --- |
+| 覚える状態 | $V,\ h,\ n,\ a,\ c$ | $V,\ \psi$ | $V,\ \psi$ |
+| ゲート $x_g$ | $\dot x_g = k_g(V)\,[\bar x_g(V) - x_g]$ | $x_g = \bar x_g(\psi)$ | $x_g = \bar x_g\bigl(V + \textcolor{#cc3333}{r_g}\,(\psi - V)\bigr)$ |
+| $\psi$ の速さ | なし | $\dot\psi = F_{\rm KAM}$ | $\dot\psi = \textcolor{#cc3333}{r_0}\,F_{\rm KAM}$ |
+| 膜電位 $V$ | 元の式 | 元の式 | 元の式 |
+
+</div>
+
+$$
+F_{\rm KAM} = \frac{\sum_g D_g\,\dot x_g}{\sum_g D_g\,\bar x_g'(\psi)}, \qquad
+\textcolor{#cc3333}{(r_0, r_h, r_n, r_a, r_c)} = e^{\mathrm{NN}(\psi,\,V)}
+$$
+
+<div style="font-size: 2.1cqw">
+
+$g = h, n, a, c$。$\bar x_g = \alpha_g/(\alpha_g+\beta_g)$：定常値、$k_g = \alpha_g + \beta_g$：近づく速さ、$D_g = \partial \dot V/\partial x_g$：膜電位への効き。赤を全部 1 にすると KAM
+
+</div>
+
+<aside class="points">
+
+- 状態の数は KAM と同じ
+- 違いは赤い倍率だけ
+- 倍率 1 で KAM
+
+</aside>
+
+<aside>
+
+元のモデル、KAM、KAMプラスNNを、式で並べます。
+元のモデルは、4つのゲートをそれぞれ微分方程式で解きます。
+KAMは、4つの代わりにプサイを1つだけ覚え、4つとも同じプサイでの定常値で作ります。
+KAMプラスNNが足すのは、赤い倍率だけです。ゲートごとに定常値を読む電位をずらし、プサイの速さも変えます。倍率は、プサイと膜電位からニューラルネットワークが出します。
+
+</aside>
+
+---
+
+## 1 刻みの計算のアーキテクチャ
+
+<Architecture />
+
+<div style="font-size: 2.1cqw">
+
+$g = h, n, a, c$。赤が KAM に足した部分で、$r = 1$ なら KAM。速さの式に入る $V$ の矢印は、下の段では省いた
+
+</div>
+
+<aside class="points">
+
+- 上が元、下が KAM + NN
+- ゲートは状態から計算値に変わる
+- NN は倍率を出すだけ
+
+</aside>
+
+<aside>
+
+同じことを、1刻みの計算の流れで見ます。
+上の元のモデルでは、ゲートが覚える状態です。下では、覚えるのは膜電位とプサイだけで、ゲートはそこから計算します。
+赤いニューラルネットワークは、ゲートの式に4つ、プサイの式に1つ、倍率を渡します。
+膜電位の式は、元のままです。
+
+</aside>
+
+---
+
+## NN の中身
+
+<Network />
+
+<div style="font-size: 2.1cqw">
+
+重みとバイアスは 24 + 72 + 45 = 141 個。細胞体用と樹状突起用の 2 組で 282 個。$\mathbf{W}_3 = \mathbf{0},\ \mathbf{b}_3 = \mathbf{0}$（倍率が全部 1、KAM）から学習を始める。$\mathbf{u}$ は正規化した入力
+
+</div>
+
+<aside class="points">
+
+- 2 → 8 → 8 → 5
+- 倍率は必ず正
+- KAM から学習を始める
+
+</aside>
+
+<aside>
+
+ニューラルネットワークは、プサイと膜電位の2つを受け、8個の層を2段通して、倍率を5つ出します。
+最後に指数を取るので、倍率は必ず正です。だから、プサイが膜電位へ向かう向きは変わりません。
+学習は、倍率が全部1、つまりKAMそのものから始めて、膜電位が元のモデルに合うように重みを決めます。
+
+</aside>
