@@ -24,7 +24,7 @@ flowchart LR
     end
     client["送る<br/>experiments/remote.sh"]
     cli["エージェントの入口<br/>cli.ts"]
-    view["使う側（ビューア）<br/>viewer.svelte・experiments/runs/・reports/"]
+    view["使う側（ビューア）<br/>viewer.svelte・experiments/・reports/"]
   end
   subgraph machine["計算する機械 remote/（Dockerfile のイメージ）"]
     orch["段取り<br/>run-spec.ts・run/"]

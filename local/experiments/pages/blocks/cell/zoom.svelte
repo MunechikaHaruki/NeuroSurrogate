@@ -1,4 +1,4 @@
-<!-- 図の時間の範囲（表示の幅と始まり）の操作欄。入力のタブ（../inputs.svelte）が上に 1 つだけ置き、タブの図はみなその範囲を描く（whole で幅に入力の全体を足す）。
+<!-- 図の時間の範囲（表示の幅と始まり）の操作欄。1 マスの理由（./cell.svelte）と元のモデルの波形（./original.svelte）が 1 つずつ置き、それぞれの図はみなその範囲を描く（whole で幅に入力の全体を足す）。
   範囲は今の範囲 zoom を見せ、動かしたら onZoom で返す。 -->
 <script lang="ts" module>
   /** 表示の幅の選択肢 [ms]。 */
@@ -6,7 +6,7 @@
 </script>
 
 <script lang="ts">
-  import type { Window } from '../../../../shared/api/common.ts';
+  import type { Window } from '../../../../../shared/api/common.ts';
 
   let {
     zoom,

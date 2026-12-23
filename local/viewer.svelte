@@ -1,6 +1,6 @@
 <!--
   ビューアの本文。左の目次（./viewer/nav.svelte）で選んだものを描く。状態（./viewer/state.svelte.ts の Viewer）は置く画面が一つ作り、目次とここに渡して、左列と本文に置くだけにする。
-  並べるのは 2 つ。実験の画面： ./experiments/experiments.svelte（宣言 config/experiments.yaml の実験 1 つのページ。タブの部品は run の置き場と同じ名前で ./experiments/runs/）、
+  並べるのは 2 つ。実験の画面： ./experiments/experiments.svelte（宣言 config/experiments.yaml の実験 1 つのページ。ページは ./experiments/pages/、2 つ以上のページが使う部品は ./experiments/pages/blocks/）、
   書き物：./reports/（人が文章を書く svx の report <名前>.svx と、Svelte のページ <名前>.svelte（修論 thesis など）。置く図と計算と原稿は同じ名前のディレクトリ <名前>/。
   どちらも一段のディレクトリ <まとまり>/ に束ねてよく、目次はまとまりごとに字下げして並べる）。
   画面に出ない仕組み（API への口、URL の # の読み取り、選び方、report の約束）は ./lib/app/、描く部品（Plot、色、数式、カードと枠）は ./lib/draw/、書き物が共有する静的な模式図は ./reports/diagrams/、固まる前の試作の作業場（Git の外。目次に出さず、置く画面が並べる）は ./reports/scratch/。実験の画面と書き物は互いを使わず、両方が ./lib/ を使う。

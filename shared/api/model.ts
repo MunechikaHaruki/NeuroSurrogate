@@ -1,10 +1,10 @@
 // model の画面（口 model）の形：モデル 1 本の組み立てと演算の回数と、その学習器 1 本の中身。
 import type { Line, State, Window } from './common.ts';
 
-/** model の画面の頼み方。model は宣言の名前（実験の models の一覧）、part は見る学習器（宣言の名前。省けばモデルの最初の学習器）、
+/** model の画面の頼み方。model は宣言の名前（実験の models の一覧）、part は見る学習器（宣言の名前。省けばモデルの最初の学習器。null なら学習器の中身を返さない：演算の回数だけを使うとき）、
  * comps はゲートの空間に学習データの軌道を描く区画（省けば学習した最初の区画）、window はその時間の範囲（省けば全体）。 */
-export type ModelRequest = { experiment: string; model: string; part?: string; comps?: string[]; window?: Window };
-/** model の画面の答え。model はモデルの run の組み立てと演算の回数、learner は見る学習器の中身（その学習器の run をまだ回していなければ null）。 */
+export type ModelRequest = { experiment: string; model: string; part?: string | null; comps?: string[]; window?: Window };
+/** model の画面の答え。model はモデルの run の組み立てと演算の回数、learner は見る学習器の中身（part が null か、その学習器の run をまだ回していなければ null）。 */
 export type ModelReply = { model: ModelView; learner: Learner | null };
 /** 区画 1 つの 1 刻みの演算の回数。pm は足し算と引き算。 */
 export type OpCounts = Record<'exp' | 'div' | 'pm' | 'mul', number>;

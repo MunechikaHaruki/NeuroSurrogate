@@ -1,15 +1,15 @@
-<!-- KAM の 1 組。共通の入力の部品（../inputs.svelte）が、詳しく見るモデルが KAM のときに置く。
+<!-- KAM の 1 組。共通の入力の部品（./cell.svelte）が、詳しく見るモデルが KAM のときに置く。
   Kepler, Abbott & Marder 1992（https://doi.org/10.1007/BF00197717）の図 2 の形：元のモデルの膜電位と、群のゲートの等価電位 v_i = x̄_i⁻¹(x_i) を
   同じ mV の時間軸に重ね、置き換えたモデルを回した ψ を破線で足す。v_i の線が重なれば、その群は 1 本の ψ にまとめてよい。
   隣に図 4 の形の (V, 電位) 平面：同じものを時刻を消した軌道と、ψ̇ = 0 の線 ψ = V。群ごとに 1 組。 -->
 <script lang="ts">
-  import type { Point, Window } from '../../../../shared/api/common.ts';
-  import type { KamPair } from '../../../../shared/api/inputs.ts';
-  import { lineChart, pathChart, type Trace } from '../../../lib/draw/charts.ts';
-  import { gateColor, PALETTE, SERIES } from '../../../lib/draw/palette.ts';
-  import { plot, type Size } from '../../../lib/draw/plot.ts';
-  import Card from '../../../lib/draw/Card.svelte';
-  import { summaryValue } from '../../../lib/draw/text.ts';
+  import type { Point, Window } from '../../../../../shared/api/common.ts';
+  import type { KamPair } from '../../../../../shared/api/inputs.ts';
+  import { lineChart, pathChart, type Trace } from '../../../../lib/draw/charts.ts';
+  import { gateColor, PALETTE, SERIES } from '../../../../lib/draw/palette.ts';
+  import { plot, type Size } from '../../../../lib/draw/plot.ts';
+  import Card from '../../../../lib/draw/Card.svelte';
+  import { summaryValue } from '../../../../lib/draw/text.ts';
 
   let {
     pair,
@@ -20,7 +20,7 @@
     pair: KamPair;
     /** 見出しの、モデル・区画・掃引の点。 */
     scope: string;
-    /** 図の時間の範囲（タブの範囲。../inputs.svelte が持つ）。 */
+    /** 図の時間の範囲（./cell.svelte が持つ）。 */
     domain: Window;
     /** 比べる区画。 */
     comp: string;
@@ -56,9 +56,9 @@
   }
 </script>
 
-<Card kicker="1 組" title="等価電位" subtitle={scope}>
+<Card kicker="理由" title="まとめたゲートの等価電位" subtitle={scope}>
   {#if pair.groups.length === 0}
-    <p class="note">{comp} は {pair.model} が置き換えていないので、群は無い。上のカードの「区画」で、置き換えた区画（{pair.replaced.join('・')}）を選ぶ。</p>
+    <p class="note">{comp} は {pair.model} が置き換えていないので、群は無い。先頭の表の「区画」で、置き換えた区画（{pair.replaced.join('・')}）を選ぶ。</p>
   {:else}
     <p class="!mt-0">群のゲートの線（v_i）が重なるほど、1 本の ψ にまとめても元の動きを保つ。</p>
     {#each pair.groups as group (group.latent)}

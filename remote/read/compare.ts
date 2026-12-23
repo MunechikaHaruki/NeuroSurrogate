@@ -1,4 +1,4 @@
-// 比べ（全部のタブの上のカード）の答え。実験の全部の系列の、掃引の点 × 回し終えたモデルの Γ を 1 つの表に組む。
+// Γ の表の答え。実験の全部の系列の、掃引の点 × 回し終えたモデルの Γ を 1 つの表に組む。
 // 選んでいる系列やモデルには依らない。線も 1 組も返さない（系列 1 つの中身は inputs の口）。
 import type { CompareReply, CompareRequest, CompareSeries } from '../../shared/api/compare.ts';
 import { type Context, experimentOf } from './lib/context.ts';

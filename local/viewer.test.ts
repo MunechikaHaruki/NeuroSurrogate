@@ -1,4 +1,4 @@
-// ビューアの置き方の検査：入口 viewer.svelte（本文）と viewer/（状態と左の目次）が、実験の画面（experiments/ の experiments.svelte と runs/）と書き物 reports/ を並べ、両方が使う部品は lib/（app/・draw/）に置く。実験の画面と書き物は互いを使わず、実験の画面は隣の宣言（config/・schema/・resolved/）も読まない（API の答えだけを使う）。
+// ビューアの置き方の検査：入口 viewer.svelte（本文）と viewer/（状態と左の目次）が、実験の画面（experiments/ の experiments.svelte と pages/）と書き物 reports/ を並べ、両方が使う部品は lib/（app/・draw/）に置く。実験の画面と書き物は互いを使わず、実験の画面は隣の宣言（config/・schema/・resolved/）も読まない（API の答えだけを使う）。
 // 実験と書き物の名前は URL の # で重ならず、svx の report と Svelte のページは道案内を持ち、
 // ビューアの外から引くのは口の型と元のモデルの物理定数と、local/package.json の依存だけ。
 import { expect, test } from 'bun:test';
@@ -25,9 +25,9 @@ const APART = ['diagrams', 'scratch'];
 const PLACES: Record<string, string[]> = {
   'viewer.svelte': ['viewer.css', 'experiments/experiments.svelte', 'viewer/', 'lib/'],
   'viewer/': ['viewer/', 'lib/'],
-  'experiments/experiments.svelte': ['experiments/runs/', 'experiments/reports/', 'lib/'],
-  'experiments/runs/': ['experiments/runs/', 'lib/'],
-  'experiments/reports/': ['lib/'],
+  'experiments/experiments.svelte': ['experiments/pages/', 'lib/'],
+  'experiments/pages/blocks/': ['experiments/pages/blocks/', 'lib/'],
+  'experiments/pages/': ['experiments/pages/blocks/', 'lib/'],
   'reports/': ['reports/', 'lib/'],
   'lib/': ['lib/'],
 };
@@ -133,10 +133,9 @@ test('each Markdown report says what it shows in the description of its frontmat
   }
 });
 
-test('experiments/reports/ holds one report per experiment of the declaration, named after its id', () => {
-  const ids = PLANS.experiments.map(e => e.id);
-  for (const name of readdirSync(join(import.meta.dir, 'experiments/reports')).filter(n => n !== '.DS_Store'))
-    expect(ids, `experiments/reports/${name} は宣言の実験の名前でない`).toContain(name.replace(/\.svelte$/, ''));
+test('experiments/pages/ holds one page per experiment of the declaration, named after its id, and the blocks they share', () => {
+  const names = readdirSync(join(import.meta.dir, 'experiments/pages')).filter(n => n !== '.DS_Store' && n !== 'blocks');
+  expect(names.sort()).toEqual(PLANS.experiments.map(e => `${e.id}.svelte`).sort());
 });
 
 /** ビューアの外で引いてよいもの：口の型（shared/api.ts と画面ごとの shared/api/<画面>.ts）と、元のモデルの物理定数（その場で計算する図が使う）。 */

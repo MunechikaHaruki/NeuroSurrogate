@@ -1,14 +1,14 @@
-<!-- 学習した縮約（圧縮器 PCA・AE と右辺 SINDy・UDE）の 1 組。共通の入力の部品（../inputs.svelte）が、詳しく見るモデルがこの系統のときに置く。
+<!-- 学習した縮約（圧縮器 PCA・AE と右辺 SINDy・UDE）の 1 組。共通の入力の部品（./cell.svelte）が、詳しく見るモデルがこの系統のときに置く。
   ずれを圧縮と式に分けて見る：潜在ごとに z（元のモデルは列の圧縮器で写した射影、破線は置き換えたモデルを回した z）と (V, z) 平面、その直下に元の状態を学習した右辺に入れた傾き、
   下に圧縮で元のゲートに戻せるか（戻したゲートと誤差の表）。傾きと圧縮は「何が小さいか」を見るもので、ずれの原因の判定ではない。 -->
 <script lang="ts">
-  import type { Line, Window } from '../../../../shared/api/common.ts';
-  import type { GateRebuild, LearnedPair } from '../../../../shared/api/inputs.ts';
-  import { lineChart, pathChart, type Trace } from '../../../lib/draw/charts.ts';
-  import { gateColor, SERIES } from '../../../lib/draw/palette.ts';
-  import { plot, type Size } from '../../../lib/draw/plot.ts';
-  import Card from '../../../lib/draw/Card.svelte';
-  import { summaryValue } from '../../../lib/draw/text.ts';
+  import type { Line, Window } from '../../../../../shared/api/common.ts';
+  import type { GateRebuild, LearnedPair } from '../../../../../shared/api/inputs.ts';
+  import { lineChart, pathChart, type Trace } from '../../../../lib/draw/charts.ts';
+  import { gateColor, SERIES } from '../../../../lib/draw/palette.ts';
+  import { plot, type Size } from '../../../../lib/draw/plot.ts';
+  import Card from '../../../../lib/draw/Card.svelte';
+  import { summaryValue } from '../../../../lib/draw/text.ts';
 
   let {
     pair,
@@ -21,7 +21,7 @@
     pair: LearnedPair;
     /** 見出しの、モデル・区画・掃引の点。 */
     scope: string;
-    /** 図の時間の範囲（タブの範囲。../inputs.svelte が持つ）。 */
+    /** 図の時間の範囲（./cell.svelte が持つ）。 */
     domain: Window;
     /** 比べる区画。 */
     comp: string;
@@ -58,9 +58,9 @@
   const share = (e: { rmse: number | null; range: number } | undefined) => (!e || e.rmse === null || e.range === 0 ? '—' : `${((e.rmse / e.range) * 100).toFixed(1)} %`);
 </script>
 
-<Card kicker="1 組" title="置き換えた区画は、どこで元からずれるか" subtitle={`${scope}。${onTrain ? '学習データの上' : '学習に無い入力の上'}。潜在ごとに z と、その直下に学習した式の傾き。下に圧縮`}>
+<Card kicker="理由" title="潜在の動きと、その式" moreLabel="圧縮で元のゲートに戻せるか" subtitle={`${scope}。${onTrain ? '学習データの上' : '学習に無い入力の上'}。潜在ごとに z と、その直下に学習した式の傾き`}>
   {#if Object.keys(pair.latents).length === 0}
-    <p class="note">{comp} は {pair.model} が置き換えていないので、潜在は無い。上のカードの「区画」で、置き換えた区画（{pair.replaced.join('・')}）を選ぶ。</p>
+    <p class="note">{comp} は {pair.model} が置き換えていないので、潜在は無い。先頭の表の「区画」で、置き換えた区画（{pair.replaced.join('・')}）を選ぶ。</p>
   {:else}
     {@const z = domain}
     {@const slopes = pair.slopes}
@@ -89,11 +89,11 @@
     {#if !slopes}
       <p class="note">{comp} は膜電位まで同定する形なので、右辺の傾きは比べない。</p>
     {/if}
-
-    <h4>圧縮で元のゲートに戻せるか</h4>
+  {/if}
+  {#snippet more()}
     <figure>
       <figcaption>群のゲートの時間変化 <small>実線：元のゲート、破線：列の圧縮器で z に落として戻したゲート</small></figcaption>
-      <div style:--plot-height="260" {@attach plot(size => rebuiltChart(size, pair.rebuilt, pair.order, z))}></div>
+      <div style:--plot-height="260" {@attach plot(size => rebuiltChart(size, pair.rebuilt, pair.order, domain))}></div>
     </figure>
     <table>
       <thead><tr><th>ゲート</th><th>元のゲートが動く幅（最大 − 最小）</th><th>戻したゲートとのずれ（RMSE）</th><th>ずれ ÷ 動く幅</th></tr></thead>
@@ -104,9 +104,9 @@
       </tbody>
     </table>
     {#if train && !onTrain}
-      <p class="note">学習データの上の同じ誤差は、学習した入力 <span class="font-mono">{train}</span> を入力の切り替えで選び、同じ列を見る。</p>
+      <p class="note">学習データの上の同じ誤差は、学習した入力 <span class="font-mono">{train}</span> を先頭の表で選んで見る。</p>
     {/if}
-  {/if}
+  {/snippet}
   {#snippet info()}
     <p>元のモデルの z は、元のモデルのゲートをこの列の圧縮器で潜在へ写したもの（射影）で、生データではない。図はどれも同じ時間の範囲を描く（最初は最初の発火の少し前から 50 ms）。</p>
     <p>z の時間変化の破線は、置き換えたモデルを最初から回したときの z。ずれには、圧縮で消えた分、右辺の誤差、膜電位が違うことの跳ね返り、発火の時刻のずれの積み重ねが全部混ざる。発火する系では最後のものが大きい。(V, z) 平面は時刻を消すので、時刻のずれを除いた軌道の形を比べられる。</p>

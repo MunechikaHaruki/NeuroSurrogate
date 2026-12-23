@@ -19,7 +19,7 @@ function costOf(ctx: Context, model: PlanModel, run: string): ModelView['cost'] 
   return { original, kinds: kinds.map((kind, i) => ({ ...kind, ops: replaced[i] })) };
 }
 
-/** モデル 1 本の組み立てと演算の回数と、その学習器 1 本（part。省けば最初の学習器）。まだ回していなければ、演算の回数と学習器は null。 */
+/** モデル 1 本の組み立てと演算の回数と、その学習器 1 本（part。省けば最初の学習器、null なら中身を組まない）。まだ回していなければ、演算の回数と学習器は null。 */
 export function model(ctx: Context, request: ModelRequest): ModelReply {
   const { plan, status } = experimentOf(ctx.runs, request.experiment);
   const entry = modelOf(plan, request.model);
@@ -28,7 +28,7 @@ export function model(ctx: Context, request: ModelRequest): ModelReply {
     status.models.find(m => m.model === name),
     `${plan.id} のモデル ${name}`,
   );
-  const part = request.part === undefined ? parts[0] : parts.find(p => p.name === request.part);
+  const part = request.part ? parts.find(p => p.name === request.part) : parts[0];
   if (!part) throw new Error(`${name} は学習器 ${request.part} を組んでいない`);
   return {
     model: {
@@ -39,6 +39,6 @@ export function model(ctx: Context, request: ModelRequest): ModelReply {
       parts: parts.map(p => p.name),
       cost: run.state === 'done' ? costOf(ctx, entry, run.id) : null,
     },
-    learner: part.state === 'done' ? learnerOf(ctx, part.id, train?.name ?? null, request) : null,
+    learner: request.part !== null && part.state === 'done' ? learnerOf(ctx, part.id, train?.name ?? null, request) : null,
   };
 }

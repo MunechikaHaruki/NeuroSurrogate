@@ -1,10 +1,10 @@
-<!-- 1 組で選んだモデルの群のゲートを、元のモデルの run から群ごとに描く図。縮約の系統（KAM・学習した縮約）によらず、入力の部品（../inputs.svelte）が「元のモデルの波形」のカードの下に置く。
-  群は実験の答えのモデルの groups、線は入力の答えの whole（元のモデルの波形）のゲートのうち、群のゲートで、群を当てる区画のもの。時間の範囲はタブの範囲（domain）。 -->
+<!-- 選んでいるモデルの群のゲートを、元のモデルの run から群ごとに描く図。縮約の系統（KAM・学習した縮約）によらず、元のモデルの波形（./original.svelte）が下に置く。
+  群は実験の答えのモデルの groups、線は入力の答えの whole（元のモデルの波形）のゲートのうち、群のゲートで、群を当てる区画のもの。時間の範囲は domain。 -->
 <script lang="ts">
-  import type { Line, Window } from '../../../../shared/api/common.ts';
-  import type { ExperimentView } from '../../../../shared/api/experiments.ts';
-  import { lineChart } from '../../../lib/draw/charts.ts';
-  import { plot } from '../../../lib/draw/plot.ts';
+  import type { Line, Window } from '../../../../../shared/api/common.ts';
+  import type { ExperimentView } from '../../../../../shared/api/experiments.ts';
+  import { lineChart } from '../../../../lib/draw/charts.ts';
+  import { plot } from '../../../../lib/draw/plot.ts';
 
   let {
     model,
@@ -13,7 +13,7 @@
     gates,
     domain,
   }: {
-    /** 1 組で選んだモデルの名前。 */
+    /** 選んでいるモデルの名前。 */
     model: string;
     /** 群ごとのゲート（状態の名前の並び）と、当てる区画（限らなければ null）。 */
     groups: ExperimentView['models'][number]['groups'];
@@ -21,7 +21,7 @@
     comps: string[];
     /** 元のモデルの波形のゲートの線。 */
     gates: Line[];
-    /** 図の時間の範囲（タブの範囲）。 */
+    /** 図の時間の範囲。 */
     domain: Window;
   } = $props();
 

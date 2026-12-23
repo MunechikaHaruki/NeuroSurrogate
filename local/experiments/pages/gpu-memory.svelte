@@ -1,30 +1,37 @@
-<!-- GPU の実測の部品。実験の GPU の実測を系列とモデルのボタンで 1 本ずつ切り替えて（inputs の入力の選び方と同じ）、run に置いたツールの出力の目録（細胞の数/ファイル）を並べ、押したファイルの中身を API から読んで新しいタブで開く。
-  その下に、並列数ごとの 1 細胞あたりの VRAM の図と、1 ステップの VRAM への書き込みの表（ncu.csv と cuobjdump.txt の元の列は、開いたときだけ読む）。実験のページが bench のタブに置く。 -->
+<!-- 実験 gpu-memory のページ。1 細胞あたりの VRAM の実測が主役で、
+  並列数ごとの図、1 ステップの書き込みの表（ncu.csv と cuobjdump.txt の元の列は、開いたときだけ読む）、畳んだツールの出力の目録（押したファイルの中身を API から読んで新しいタブで開く）を置く。発火の一致は見ない（入力は 100 ms の一定の電流 1 本）。 -->
 <script lang="ts">
+  import * as Plot from '@observablehq/plot';
   import type { BenchReply } from '../../../shared/api/bench.ts';
   import { ask } from '../../lib/app/api.ts';
   import Card from '../../lib/draw/Card.svelte';
-  import * as Plot from '@observablehq/plot';
-  import { axis, plot, PLOT_BASE, type Size } from '../../lib/draw/plot.ts';
   import { SERIES } from '../../lib/draw/palette.ts';
+  import { axis, plot, PLOT_BASE, type Size } from '../../lib/draw/plot.ts';
+  import { eq, tex } from '../../lib/draw/tex.ts';
+  import { experiment as current } from './blocks/context.ts';
+  import Page from './blocks/page.svelte';
 
-  let { experiment, version }: { experiment: string; version: number } = $props();
+  const LABELS: Record<string, string> = {
+    'kam(grouping=h+n+c)': 'KAM',
+    'pca-sindy(net=traub19soma,teacher=train9k,grouping=h+n+c)': 'PCA + SINDy',
+  };
+  /** モデルの呼び名。元のモデルは null。 */
+  const nameOf = (model: string | null) => (model === null ? '元のモデル' : (LABELS[model] ?? model));
+  const opened = current();
+  const experiment = $derived(opened.view.id);
+
   let reply = $state<BenchReply | null>(null);
   let error = $state('');
-  /** 測った系列（宣言の順）。 */
-  const series = $derived([...new Set(reply?.benches.map(b => b.input) ?? [])]);
-  /** 見る系列とモデル。選ぶ前は最初のもの。 */
-  let chosenSeries = $state('');
+  /** ツールの出力を見るモデル。選ぶ前は最初のもの。 */
   let chosenModel = $state<string | null>(null);
-  const input = $derived(series.includes(chosenSeries) ? chosenSeries : series[0]);
-  const models = $derived(reply?.benches.filter(b => b.input === input) ?? []);
+  const models = $derived(reply?.benches ?? []);
   const shown = $derived(models.find(b => b.model === chosenModel) ?? models[0]);
 
   /** ncu.csv と cuobjdump.txt の元の列も読むか。1 ステップの書き込みの表の「元の列」を開いたときだけ。 */
   let detail = $state(false);
   $effect(() => {
     const body = { experiment, detail };
-    void version;
+    void opened.version;
     let stale = false;
     // 読み直しの間も前の答えを出しておく（空にするとカードが作り直され、開いた説明が閉じる）
     error = '';
@@ -77,16 +84,16 @@
     for (const b of models)
       for (const row of b.summary) {
         if (!row.perCell) continue;
-        const model = b.model ?? '元のモデル';
+        const model = nameOf(b.model);
         all.push({ cells: row.cells, model, part: STATE, bytes: row.perCell.state });
         all.push({ cells: row.cells, model, part: KERNEL, bytes: row.perCell.kernel });
       }
     return all;
   });
 
-  /** 測った細胞の数ごとに横へ並べ、その中にモデルの棒を立て、持ち越す状態とカーネルを積む。 */
+  /** 測った細胞の数ごとに横へ並べ、その中にモデルの棒を立て、持ち越す状態とカーネルを積む。棒の上の数はその和。 */
   function costChart({ width, height }: Size): Element {
-    const order = models.map(b => b.model ?? '元のモデル');
+    const order = models.map(b => nameOf(b.model));
     return Plot.plot({
       ...PLOT_BASE,
       width: Math.max(280, width),
@@ -94,10 +101,10 @@
       marginTop: 50,
       marginBottom: 50,
       fx: { axis: 'bottom', ...axis('並列数（細胞）'), tickFormat: (n: number) => n.toLocaleString() },
-      x: { axis: 'top', domain: order, label: null },
-      y: { ...axis('1 細胞あたりの VRAM (B)'), grid: true },
+      x: { axis: 'top', domain: order, label: null, tickSize: 0 },
+      y: { ...axis('1 細胞あたりの VRAM (B)'), grid: true, insetTop: 18 },
       color: { domain: [STATE, KERNEL], range: [SERIES[0], SERIES[1]], legend: true },
-      marks: [Plot.barY(bars, { fx: 'cells', x: 'model', y: 'bytes', fill: 'part', order: [STATE, KERNEL], tip: true }), Plot.ruleY([0])],
+      marks: [Plot.barY(bars, { fx: 'cells', x: 'model', y: 'bytes', fill: 'part', order: [STATE, KERNEL], tip: true }), Plot.text(bars, Plot.groupX({ y: 'sum', text: (v: number[]) => `${Math.round(v.reduce((sum, n) => sum + n, 0)).toLocaleString()} B` }, { fx: 'cells', x: 'model', y: 'bytes', text: 'bytes', dy: -7, fontSize: 11 })), Plot.ruleY([0])],
     });
   }
 
@@ -115,25 +122,94 @@
   }
 </script>
 
-<Card kicker="生データ" title="GPU の実測" subtitle="実測ごとの、ツールの出力そのもの。リンクで開く。">
-  {#if error}
-    <p class="note" aria-live="polite">停止：{error}</p>
-  {:else if !reply}
-    <p class="note">読んでいる。</p>
-  {:else if reply.benches.length === 0}
-    <p class="note">この実験は GPU の実測を持たない。</p>
-  {:else}
-    <div class="not-prose flex flex-wrap items-center gap-2">
-      <span class="text-sm text-subtle">系列</span>
-      {#each series as name (name)}
-        <button type="button" class={['rounded-md border px-3 py-1 font-mono text-sm', name === input ? 'border-green bg-green/10 text-green' : 'border-line hover:bg-line/40']} onclick={() => (chosenSeries = name)}>{name}</button>
+<Page question="縮約で、1 細胞あたりの VRAM はどれだけ減るか">
+{#if error}
+  <p class="note" aria-live="polite">停止：{error}</p>
+{:else if !reply}
+  <p class="note">読んでいる。</p>
+{/if}
+{#if reply && bars.length > 0}
+  <Card kicker="実測" title="並列数と 1 細胞あたりの VRAM">
+    <div {@attach plot(costChart)}></div>
+    {#snippet info()}
+      <p>棒は、細胞ごとに持つ量と、全細胞で 1 つを共有する量を細胞の数で割ったものを積んだもの。細胞ごとに持つ量（持ち越す状態）は、下の表の書き込み量（1 刻みに VRAM へ書き戻す量）を細胞の数で割ったもの。共有する量は、下の表のカーネルのコードと定数の和を細胞の数で割ったもの。</p>
+      <p>縮約で持ち越す状態が減ると下の段が下がり、カーネルが大きくなると上の段が上がる。上の段は細胞の数で割るので、並列数が増えるほど薄くなる。</p>
+    {/snippet}
+  </Card>
+{/if}
+
+{#if reply && models.length > 0}
+  <Card kicker="実測" title="1 ステップの VRAM への書き込み" moreLabel="ncu.csv と cuobjdump.txt の計算に使う列" subtitle="ncu が測った、1 ステップで VRAM へ書き込んだ量">
+    <table>
+      <thead>
+        <tr><th>モデル</th><th>細胞</th><th>書き込み量</th><th>レジスタスピル</th><th>カーネルのコード</th><th>カーネルの定数</th></tr>
+      </thead>
+      <tbody>
+        {#each models as b (b.name)}
+          {#each b.summary as row (row.cells)}
+            <tr>
+              <td><span class="font-mono">{nameOf(b.model)}</span></td>
+              <td>{row.cells.toLocaleString()}</td>
+              <td>{bytes(row.storeBytes)}</td>
+              <td>{bytes(row.spillBytes)}</td>
+              <td>{bytes(row.codeBytes)}</td>
+              <td>{bytes(row.constBytes)}</td>
+            </tr>
+          {:else}
+            <tr><td><span class="font-mono">{nameOf(b.model)}</span></td><td colspan="5">まだ回していない。</td></tr>
+          {/each}
+        {/each}
+      </tbody>
+    </table>
+    {#snippet more()}
+      {#if !detail}
+        <button type="button" class="rounded-md border border-line px-3 py-1 text-sm hover:bg-line/40" onclick={() => (detail = true)}>元の列を読む</button>
+      {/if}
+      {#each models as b (b.name)}
+        {#each b.summary as row (row.cells)}
+          {#if row.ncu}
+            <h3 class="font-mono">{nameOf(b.model)}・{row.cells.toLocaleString()} 細胞・ncu.csv</h3>
+            <table>
+              <thead><tr><th>Kernel Name</th><th>Metric Name</th><th>Metric Value</th></tr></thead>
+              <tbody>
+                {#each row.ncu as line, i (i)}
+                  <tr><td><span class="font-mono">{line.kernel}</span></td><td><span class="font-mono">{line.metric}</span></td><td>{line.value.toLocaleString()}</td></tr>
+                {/each}
+              </tbody>
+            </table>
+          {/if}
+          {#if row.sections}
+            <h3 class="font-mono">{nameOf(b.model)}・{row.cells.toLocaleString()} 細胞・cuobjdump.txt</h3>
+            <table>
+              <thead><tr><th>Name</th><th>Size</th></tr></thead>
+              <tbody>
+                {#each row.sections as section (section.name)}
+                  <tr><td><span class="font-mono">{section.name}</span></td><td>{section.bytes.toLocaleString()}</td></tr>
+                {/each}
+              </tbody>
+            </table>
+          {/if}
+        {/each}
       {/each}
-    </div>
+    {/snippet}
+    {#snippet info()}
+      <p>元データは、下の「ツールの出力そのもの」の各細胞の数の <code>ncu.csv</code>。ncu は途中の 1 ステップを、区画ごとのカーネル（Kernel Name が step_comp00 など）に分けて、1 行に 1 つの指標で書いている。</p>
+      <p>書き込み量は、Metric Name が <code>l1tex__t_bytes_pipe_lsu_mem_global_op_st.sum</code> の行の Metric Value を全カーネルで足したもの。レジスタスピルは、<code>l1tex__t_bytes_pipe_lsu_mem_local_op_st.sum</code>（書き）と <code>l1tex__t_bytes_pipe_lsu_mem_local_op_ld.sum</code>（読み）の行を同じように足したもの。区画が 1 つなら足さずにそのまま。</p>
+      <p>カーネルのコードと定数は、細胞の数ごとの <code>cuobjdump.txt</code> のセクションの表（Sections: の下）の、Name が <code>.text.step_comp…</code>（機械語）と <code>.nv.constant2.step_comp…</code>（コードに埋め込んだ定数）の行の Size（16 進）を全カーネルで足したもの。cuobjdump.txt と <code>ptxas.txt</code> は、XLA が書いた 1 刻みのカーネルの PTX を同じ版の ptxas でコンパイルし直したもの。モデルの係数はここに入り、細胞の数によらず全細胞で 1 つを共有する。</p>
+      <p>持ち越す状態は毎ステップ書き戻すので、書き込み量がステップをまたいで持つ量にあたる。レジスタスピルは、レジスタに収まらず VRAM（local メモリ）へ逃げた量。</p>
+    {/snippet}
+  </Card>
+{/if}
+
+{#if reply && models.length > 0}
+  <details>
+    <summary class="cursor-pointer text-sm text-subtle">ツールの出力そのもの</summary>
+    <Card kicker="生データ" title="GPU の実測のファイル" subtitle="細胞の数ごとの、ツールが書いたファイル">
     <div class="not-prose flex flex-wrap items-center gap-2">
       <span class="text-sm text-subtle">モデル</span>
       {#each models as b (b.name)}
         <button type="button" class={['rounded-md border px-3 py-1 font-mono text-sm', b.name === shown?.name ? 'border-green bg-green/10 text-green' : 'border-line hover:bg-line/40']} onclick={() => (chosenModel = b.model)}
-          >{b.model ?? '元のモデル'}{#if b.run.state !== 'done'}<small class="ml-1 text-subtle">{b.run.state}</small>{/if}</button
+          >{nameOf(b.model)}{#if b.run.state !== 'done'}<small class="ml-1 text-subtle">{b.run.state}</small>{/if}</button
         >
       {/each}
     </div>
@@ -166,78 +242,18 @@
         </table>
       {/if}
     {/if}
-  {/if}
-</Card>
-
-{#if reply && bars.length > 0}
-  <Card kicker="図" title="並列数と 1 細胞あたりの VRAM" subtitle={`系列 ${input} の、測った細胞の数ごと、モデルごとの 1 細胞あたりの VRAM。`}>
-    <div {@attach plot(costChart)}></div>
-    {#snippet info()}
-      <p>棒は、細胞ごとに持つ量と、全細胞で 1 つを共有する量を細胞の数で割ったものを積んだもの。細胞ごとに持つ量（持ち越す状態）は、下の表の書き込み量（1 刻みに VRAM へ書き戻す量）を細胞の数で割ったもの。共有する量は、下の表のカーネルのコードと定数の和を細胞の数で割ったもの。</p>
-      <p>縮約で持ち越す状態が減ると下の段が下がり、カーネルが大きくなると上の段が上がる。上の段は細胞の数で割るので、並列数が増えるほど薄くなる。</p>
-    {/snippet}
-  </Card>
+    </Card>
+  </details>
 {/if}
 
-{#if reply && models.length > 0}
-  <Card kicker="表" title="1 ステップの VRAM への書き込み" moreLabel="ncu.csv と cuobjdump.txt の計算に使う列" subtitle={`系列 ${input} の、モデルと細胞の数ごとの、ncu が測った 1 ステップで VRAM へ書き込んだ量。`}>
-    <table>
-      <thead>
-        <tr><th>モデル</th><th>細胞</th><th>書き込み量</th><th>レジスタスピル</th><th>カーネルのコード</th><th>カーネルの定数</th></tr>
-      </thead>
-      <tbody>
-        {#each models as b (b.name)}
-          {#each b.summary as row (row.cells)}
-            <tr>
-              <td><span class="font-mono">{b.model ?? '元のモデル'}</span></td>
-              <td>{row.cells.toLocaleString()}</td>
-              <td>{bytes(row.storeBytes)}</td>
-              <td>{bytes(row.spillBytes)}</td>
-              <td>{bytes(row.codeBytes)}</td>
-              <td>{bytes(row.constBytes)}</td>
-            </tr>
-          {:else}
-            <tr><td><span class="font-mono">{b.model ?? '元のモデル'}</span></td><td colspan="5">まだ回していない。</td></tr>
-          {/each}
-        {/each}
-      </tbody>
-    </table>
-    {#snippet more()}
-      {#if !detail}
-        <button type="button" class="rounded-md border border-line px-3 py-1 text-sm hover:bg-line/40" onclick={() => (detail = true)}>元の列を読む</button>
-      {/if}
-      {#each models as b (b.name)}
-        {#each b.summary as row (row.cells)}
-          {#if row.ncu}
-            <h3 class="font-mono">{b.model ?? '元のモデル'}・{row.cells.toLocaleString()} 細胞・ncu.csv</h3>
-            <table>
-              <thead><tr><th>Kernel Name</th><th>Metric Name</th><th>Metric Value</th></tr></thead>
-              <tbody>
-                {#each row.ncu as line, i (i)}
-                  <tr><td><span class="font-mono">{line.kernel}</span></td><td><span class="font-mono">{line.metric}</span></td><td>{line.value.toLocaleString()}</td></tr>
-                {/each}
-              </tbody>
-            </table>
-          {/if}
-          {#if row.sections}
-            <h3 class="font-mono">{b.model ?? '元のモデル'}・{row.cells.toLocaleString()} 細胞・cuobjdump.txt</h3>
-            <table>
-              <thead><tr><th>Name</th><th>Size</th></tr></thead>
-              <tbody>
-                {#each row.sections as section (section.name)}
-                  <tr><td><span class="font-mono">{section.name}</span></td><td>{section.bytes.toLocaleString()}</td></tr>
-                {/each}
-              </tbody>
-            </table>
-          {/if}
-        {/each}
-      {/each}
-    {/snippet}
-    {#snippet info()}
-      <p>元データは、上の生データの各細胞の数の <code>ncu.csv</code>。ncu は途中の 1 ステップを、区画ごとのカーネル（Kernel Name が step_comp00 など）に分けて、1 行に 1 つの指標で書いている。</p>
-      <p>書き込み量は、Metric Name が <code>l1tex__t_bytes_pipe_lsu_mem_global_op_st.sum</code> の行の Metric Value を全カーネルで足したもの。レジスタスピルは、<code>l1tex__t_bytes_pipe_lsu_mem_local_op_st.sum</code>（書き）と <code>l1tex__t_bytes_pipe_lsu_mem_local_op_ld.sum</code>（読み）の行を同じように足したもの。区画が 1 つなら足さずにそのまま。</p>
-      <p>カーネルのコードと定数は、細胞の数ごとの <code>cuobjdump.txt</code> のセクションの表（Sections: の下）の、Name が <code>.text.step_comp…</code>（機械語）と <code>.nv.constant2.step_comp…</code>（コードに埋め込んだ定数）の行の Size（16 進）を全カーネルで足したもの。cuobjdump.txt と <code>ptxas.txt</code> は、XLA が書いた 1 刻みのカーネルの PTX を同じ版の ptxas でコンパイルし直したもの。モデルの係数はここに入り、細胞の数によらず全細胞で 1 つを共有する。</p>
-      <p>持ち越す状態は毎ステップ書き戻すので、書き込み量がステップをまたいで持つ量にあたる。レジスタスピルは、レジスタに収まらず VRAM（local メモリ）へ逃げた量。</p>
-    {/snippet}
-  </Card>
-{/if}
+  <h3>1 細胞あたりの VRAM の中身</h3>
+  {@html eq`\frac{\text{VRAM}}{\text{細胞}} = \underbrace{8\,\text{B} \times (\text{持ち越す状態の数})}_{\text{縮約で減る}} + \underbrace{\frac{\text{カーネルのコード} + \text{定数}}{N}}_{\text{全細胞で 1 つを共有}}`}
+  <ul>
+    <li>縮約で減るのは 1 つ目だけ。5 区画で {@html tex`h, n, c`} を 1 本にまとめ、状態は 1 細胞 121 個から 111 個になる。</li>
+    <li>カーネルは縮約の式の分だけ大きくなるが、並べる細胞の数 {@html tex`N`} で割るので、並列数が増えると消える。</li>
+    <li>式の途中の値がレジスタに収まらないと、VRAM へ溢れる（レジスタスピル）。溢れていないことを表で確かめる。</li>
+  </ul>
+
+  <h3>測り方</h3>
+  <p>1 スレッドが 1 区画を持つ GPU のカーネルで、19 区画の細胞を並べて回す。どのモデルも、その区画に無いチャネルのゲートは持ち越さない。測るのは 1 刻みに VRAM へ書く量で、速さは見ない。</p>
+</Page>
