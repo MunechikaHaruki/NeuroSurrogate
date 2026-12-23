@@ -11,16 +11,16 @@
   const BEST = network(true, 'mixed25k', 0);
   const SPEED = '速さ';
   const BOTH = '速さと戻し方';
-  /** 欄は、学ぶもの、学習電流、状態の数。 */
+  /** 欄は、学ぶもの、学習電流。 */
   const ROWS: Row[] = [
-    { model: 'kam-cells', label: 'KAM', cells: ['学ばない', '', '110'] },
-    { model: 'kam(grouping=h+n_a+c)', label: 'KAM、ψ を 2 本', cells: ['学ばない', '', '115'] },
-    { model: 'kam-closure-cells(anchor=true)', label: 'KAM + 補正', cells: ['足す項', '4 つの値', '110'] },
-    { model: network(false, 'mixed25k', 0), label: 'KAM + NN（速さだけ）', cells: [SPEED, '種類を混ぜる', '110'] },
-    { model: network(true, 'train9k', 0), label: 'KAM + NN（4 つの値で学習）', cells: [BOTH, '4 つの値', '110'] },
-    { model: BEST, label: 'KAM + NN', cells: [BOTH, '種類を混ぜる', '110'] },
-    { model: network(true, 'mixed25k', 1), label: 'KAM + NN、種 1', cells: [BOTH, '種類を混ぜる', '110'] },
-    { model: network(true, 'mixed25k', 2), label: 'KAM + NN、種 2', cells: [BOTH, '種類を混ぜる', '110'] },
+    { model: 'kam-cells', label: 'KAM', cells: ['学ばない', ''] },
+    { model: 'kam(grouping=h+n_a+c)', label: 'KAM、ψ を 2 本', cells: ['学ばない', ''] },
+    { model: 'kam-closure-cells(anchor=true)', label: 'KAM + 補正', cells: ['足す項', '4 つの値'] },
+    { model: network(false, 'mixed25k', 0), label: 'KAM + NN（速さだけ）', cells: [SPEED, '種類を混ぜる'] },
+    { model: network(true, 'train9k', 0), label: 'KAM + NN（4 つの値で学習）', cells: [BOTH, '4 つの値'] },
+    { model: BEST, label: 'KAM + NN', cells: [BOTH, '種類を混ぜる'] },
+    { model: network(true, 'mixed25k', 1), label: 'KAM + NN、種 1', cells: [BOTH, '種類を混ぜる'] },
+    { model: network(true, 'mixed25k', 2), label: 'KAM + NN、種 2', cells: [BOTH, '種類を混ぜる'] },
   ];
   const SEEDS = 'traub19NaDR-kistler-seed(mean=15,sigma=20,seed=1+2+3)';
   const GROUPS: Group[] = [
@@ -65,7 +65,7 @@
 </script>
 
 <Page question="KAM の速さと戻し方を小さなネットワークで直すと、今の補正より元の発火に近づくか">
-  <Compare fields={['学ぶもの', '学習電流', '1 細胞の状態']} rows={ROWS} groups={GROUPS} />
+  <Compare fields={['学ぶもの', '学習電流']} rows={ROWS} groups={GROUPS} states />
 
   <h3>直す 2 つの仮定</h3>
   <table>
@@ -86,7 +86,7 @@
   <ul>
     <li>{@html tex`N`} は {@html tex`(\psi, V)`} を受ける、幅 8 の tanh 2 段のネットワーク。{@html tex`N = 0`}（KAM と同じ）から学ぶ。重みは soma と樹状突起で別。</li>
     <li>倍率は指数なので必ず正。{@html tex`\psi`} は必ず {@html tex`V`} へ向かい、落ち着く先も KAM と同じ。</li>
-    <li>状態は増えない。比べる相手の「{@html tex`\psi`} を 2 本」は、学習せずに {@html tex`h, n`} と {@html tex`a, c`} を分けたもので、状態が 5 個増える。</li>
+    <li>状態は増えない。比べる相手の「{@html tex`\psi`} を 2 本」は、学習せずに {@html tex`h, n`} と {@html tex`a, c`} を分けたもので、まとめる区画ごとに状態が 1 つ増える。</li>
   </ul>
   <p>今の補正は速さに項を足す形で、戻し方は直さない：</p>
   {@html eq`\dot\psi = (\text{KAM}) + (\psi - V)\sum_k \xi_k\,\theta_k(\psi, V)`}

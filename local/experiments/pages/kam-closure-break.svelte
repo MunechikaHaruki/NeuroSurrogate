@@ -10,12 +10,12 @@
   const CORRECTED_BS = 'kam-closure-cells-bs(anchor=true)';
   const CORRECTED_RC = 'kam-closure-cells-rc(anchor=true)';
   const ROWS: Row[] = [
-    { model: 'kam-cells', label: '土台　KAM', cells: ['なし', '110'] },
-    { model: 'kam-closure-cells(anchor=true)', label: '土台　KAM + 補正', cells: ['なし', '110'] },
-    { model: 'kam-cells-bs', label: 'b, s　KAM', cells: [BS, '109'] },
-    { model: CORRECTED_BS, label: 'b, s　KAM + 補正', cells: [BS, '109'] },
-    { model: 'kam-cells-rc', label: 'r, c　KAM', cells: [RC, '98'] },
-    { model: CORRECTED_RC, label: 'r, c　KAM + 補正', cells: [RC, '98'] },
+    { model: 'kam-cells', label: '土台　KAM', cells: ['なし'] },
+    { model: 'kam-closure-cells(anchor=true)', label: '土台　KAM + 補正', cells: ['なし'] },
+    { model: 'kam-cells-bs', label: 'b, s　KAM', cells: [BS] },
+    { model: CORRECTED_BS, label: 'b, s　KAM + 補正', cells: [BS] },
+    { model: 'kam-cells-rc', label: 'r, c　KAM', cells: [RC] },
+    { model: CORRECTED_RC, label: 'r, c　KAM + 補正', cells: [RC] },
   ];
   const STEADY = 'traub19NaDRCa-steady(duration=2000,value=3.01+9.04+15.06)';
   const GROUPS: Group[] = [
@@ -45,8 +45,8 @@
 </script>
 
 <Page question="ゲートの速さが桁で違って KAM が崩れる組でも、補正は元の発火へ戻せるか">
-  <Compare fields={['土台に足した組', '1 細胞の状態']} rows={ROWS} groups={GROUPS} />
-  <p>土台は、soma の {@html tex`h, n, a, c`} と、樹状突起の 4 区画の {@html tex`h, n, c`} をまとめた形（元の細胞の状態は 121 個）。ここへ、下の 2 組を 1 つずつ足す。soma だけの細胞には Ca だけの区画が無いので、{@html tex`r, c`} の行は土台と同じ値になる。</p>
+  <Compare fields={['土台に足した組']} rows={ROWS} groups={GROUPS} states />
+  <p>土台は、soma の {@html tex`h, n, a, c`} と、樹状突起の 4 区画の {@html tex`h, n, c`} をまとめた形。ここへ、下の 2 組を 1 つずつ足す。soma だけの細胞には Ca だけの区画が無いので、{@html tex`r, c`} の行は土台と同じ値になる。</p>
 
   <h3>足した組が外す条件</h3>
   <p><a href="https://doi.org/10.1007/BF00197717">Kepler 1992</a> の 2 つの条件のうち、効きの向きはどちらの組もそろい、速さの条件（式(10)）だけを外す。</p>

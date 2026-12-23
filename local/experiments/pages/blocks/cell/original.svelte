@@ -1,5 +1,5 @@
 <!-- 元のモデルの全部のゲート（口 inputs の whole）。押したマスと同じ系列と掃引の点の、置き換える前の run の生の値で、1 マスの中身（./cell.svelte）が畳んで置く。
-  区画と時間の範囲を選び、膜電位、内部電流、ゲート、ゲートでない状態を描く。最初の区画は比べている 1 つだけ。選んだモデルがまとめるゲートの群は ./groups.svelte。 -->
+  区画と時間の範囲を選び、膜電位、内部電流、ゲート、ゲートでない状態を描く。最初の区画は比べている 1 つだけ。選んだモデルがまとめるゲートは ./groups.svelte。 -->
 <script lang="ts">
   import type { InputsReply } from '../../../../../shared/api/inputs.ts';
   import type { Window } from '../../../../../shared/api/common.ts';
@@ -21,7 +21,7 @@
     input: string;
     /** 掃引の点の番号。 */
     point: number;
-    /** 選んでいるモデル。まとめるゲートの群を描く。 */
+    /** 選んでいるモデル。まとめるゲートを描く。 */
     model: string;
     /** 最初に出す区画。 */
     comp: string;
@@ -65,8 +65,7 @@
 {:else}
   {@const r = reply}
   {@const domain = range ?? ([0, r.input.duration] as Window)}
-  {@const k = Math.min(point, r.points.length - 1)}
-  <Card kicker="データ" title="元のモデルの波形" subtitle={`${r.input.spec.target} を置き換えずに回した run ${r.input.original[k]?.run ?? ''}`}>
+  <Card kicker="データ" title="元のモデルの波形" subtitle={`${r.input.comps.length} 区画の細胞を、置き換えずに回したもの`}>
     {#snippet controls()}
       <Zoom zoom={domain} duration={r.input.duration} onZoom={w => (range = w)} whole />
       <fieldset class="control basis-full">
@@ -83,10 +82,10 @@
     {:else if r.whole}
       {@const w = r.whole}
       {@render chart('膜電位 V', '', w.voltage, domain, '膜電位 (mV)')}
-      {#if w.internal.length > 0}{@render chart('内部電流 I_internal', '隣の区画との結合電流。刺激した区画は注入電流も含む', w.internal, domain, 'I_internal (µA/cm²)')}{/if}
-      {@render chart('ゲート', '開いている割合（0〜1）', w.gates, domain, 'ゲート')}
-      {#each w.states as state (state.label)}{@render chart(state.label, 'ゲートでない状態（Traub の XI は Ca 濃度）', [state], domain, state.label)}{/each}
-      {#if groups.length > 0}<GroupGates {model} {groups} {comps} gates={w.gates} {domain} />{/if}
+      {#if w.internal.length > 0}{@render chart('区画に入る電流', '隣の区画から流れ込む電流。刺激した区画は注入電流も含む', w.internal, domain, '電流 (µA/cm²)')}{/if}
+      {@render chart('ゲート', '開いている割合（0〜1）', w.gates.map(g => ({ ...g, label: g.label.toLowerCase() })), domain, 'ゲート')}
+      {#each w.states as state (state.label)}{@const name = state.label.replace(/^XI/, 'Ca 濃度 χ')}{@render chart(name, '', [{ ...state, label: name }], domain, name)}{/each}
+      {#if groups.length > 0}<GroupGates {groups} {comps} gates={w.gates} {domain} />{/if}
     {/if}
   </Card>
 {/if}

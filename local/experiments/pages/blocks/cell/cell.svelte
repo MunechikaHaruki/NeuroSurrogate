@@ -1,17 +1,17 @@
 <!-- 1 マスの中身（口 inputs）。結果の表（../compare.svelte）で押したマス（系列・掃引の点・モデル）について、上から
   元の波形との重なり（注入電流、膜電位、発火の帯、発火の数と Γ）、
-  なぜずれるか（元のモデルとの 1 組。中身は縮約の系統で分かれ、ここは系統の中身を知らずに置くだけ：学習した縮約は ./learned.svelte、KAM は ./kam.svelte）、
-  畳んだ 2 つ：学習で決まったもの（./model.svelte。学習したモデルだけ）と、元のモデルの全部のゲート（./original.svelte）。
+  なぜずれるか（元のモデルとの 1 組。中身は縮約の系統で分かれ、ここは系統の中身を知らずに置くだけ：学習した縮約は ./why-learned.svelte、KAM は ./why-kam.svelte）、
+  畳んだ 2 つ：学習で決まったもの（./fitted.svelte。学習したモデルだけ）と、元のモデルの全部のゲート（./original.svelte）。
   なぜずれるかの時間の範囲は、選ぶまでは元の発火から最初に外れた所の周り。範囲を選べば、どちらの図もその範囲を描き、線もその範囲で間引き直す。
   モデルの呼び名 labels は表と同じもの。 -->
 <script lang="ts">
   import type { InputsReply, SpikeTrain } from '../../../../../shared/api/inputs.ts';
   import type { Window } from '../../../../../shared/api/common.ts';
-  import KamPair from './kam.svelte';
-  import LearnedPair from './learned.svelte';
+  import WhyKam from './why-kam.svelte';
+  import WhyLearned from './why-learned.svelte';
   import Original from './original.svelte';
   import Zoom from './zoom.svelte';
-  import Model from './model.svelte';
+  import Fitted from './fitted.svelte';
   import { experiment } from '../context.ts';
   import { isSteadySweep, rateCurves } from '../../../../lib/draw/rate.ts';
   import { SERIES } from '../../../../lib/draw/palette.ts';
@@ -153,7 +153,7 @@
   {@const lost = r.points[k]?.lost ?? false}
   {@const others = done.filter(m => m !== model && m in names)}
 
-  <Card kicker="理由" title="元の波形との重なり" subtitle={`${comp} の膜電位${r.input.param ? `、${r.input.points[k]}` : ''}。実線が元のモデル、破線が置き換えたモデル。発火の帯の縦線にマウスを置くと、その発火の特徴量が出る`}>
+  <Card kicker="理由" title="元の波形との重なり" subtitle={`${comp} の膜電位。実線が元のモデル、破線が置き換えたモデル。発火の帯の縦線にマウスを置くと、その発火の特徴量が出る`}>
     {#snippet controls()}
       <Zoom zoom={domain} duration={r.input.duration} onZoom={w => (range = w)} whole />
       <button type="button" disabled={firstMiss === undefined} onclick={() => (range = range ? undefined : why)}>{range ? '全体に戻す' : '最初にずれた所を拡大'}</button>
@@ -230,7 +230,7 @@
 
   {@const pair = typeof detail === 'object' ? detail.pair : null}
   {@const ready = pair && pair.model === model && !lost ? pair : null}
-  {@const scope = `${nameOf(model)}、${comp}${r.input.param ? `、${r.input.points[k]}` : ''}、${why[0].toFixed(0)}–${why[1].toFixed(0)} ms${!range && firstMiss !== undefined ? '（最初にずれた所の周り）' : ''}`}
+  {@const scope = `${nameOf(model)}、${comp}、${why[0].toFixed(0)}–${why[1].toFixed(0)} ms${!range && firstMiss !== undefined ? '（最初にずれた所の周り）' : ''}`}
   <!-- 読んでいる間は直前の高さを残す。1 組が 1 行に縮むとページが短くなり、選んでいる最中に表示位置が動くため。 -->
   <div bind:clientHeight={pairHeight} style:min-height={ready || typeof detail === 'string' || lost ? undefined : `${pairHeight}px`}>
     {#if typeof detail === 'string'}
@@ -240,16 +240,16 @@
     {:else if !ready}
       <p class="note">ずれの理由を読んでいる。</p>
     {:else if ready.family === 'kam'}
-      <KamPair pair={ready} {scope} domain={why} {comp} />
+      <WhyKam pair={ready} {scope} domain={why} {comp} />
     {:else}
-      <LearnedPair pair={ready} {scope} domain={why} {comp} train={entry?.train ?? null} onTrain={entry ? r.input.trained.includes(entry.name) : false} />
+      <WhyLearned pair={ready} {scope} domain={why} {comp} onTrain={entry ? r.input.trained.includes(entry.name) : false} />
     {/if}
   </div>
 
   {#if entry?.train}
     <details bind:open={learned}>
       <summary class="cursor-pointer text-sm">学習で決まったもの</summary>
-      {#if learned}<div class="mt-3 flex flex-col gap-4">{#key model}<Model {model} />{/key}</div>{/if}
+      {#if learned}<div class="mt-3 flex flex-col gap-4">{#key model}<Fitted {model} />{/key}</div>{/if}
     </details>
   {/if}
   <details bind:open={wide}>

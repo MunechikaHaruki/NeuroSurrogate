@@ -1,9 +1,9 @@
 // model の画面（口 model）の形：モデル 1 本の組み立てと演算の回数と、その学習器 1 本の中身。
 import type { Line, State, Window } from './common.ts';
 
-/** model の画面の頼み方。model は宣言の名前（実験の models の一覧）、part は見る学習器（宣言の名前。省けばモデルの最初の学習器。null なら学習器の中身を返さない：演算の回数だけを使うとき）、
+/** model の画面の頼み方。model は宣言の名前（実験の models の一覧）、part は見る学習器（宣言の名前。省けばモデルの最初の学習器。null なら学習器の中身を返さない：費用だけを使うとき）、net は状態の数を数える細胞を持つ系列（省けば数えない）、
  * comps はゲートの空間に学習データの軌道を描く区画（省けば学習した最初の区画）、window はその時間の範囲（省けば全体）。 */
-export type ModelRequest = { experiment: string; model: string; part?: string | null; comps?: string[]; window?: Window };
+export type ModelRequest = { experiment: string; model: string; part?: string | null; net?: string; comps?: string[]; window?: Window };
 /** model の画面の答え。model はモデルの run の組み立てと演算の回数、learner は見る学習器の中身（part が null か、その学習器の run をまだ回していなければ null）。 */
 export type ModelReply = { model: ModelView; learner: Learner | null };
 /** 区画 1 つの 1 刻みの演算の回数。pm は足し算と引き算。 */
@@ -11,14 +11,16 @@ export type OpCounts = Record<'exp' | 'div' | 'pm' | 'mul', number>;
 /** 置き換えた区画の種類 1 つ（当たる群が同じ区画の組）の、区画 1 つあたりの数。comps は区画の名前（どの群も区画を限らないモデルでは null で、置き換えた区画はどれも同じ）、
  * reduced は減らした状態の数（当たる群ごとの、ゲートの数 − 潜在の本数の和。比べの表の reduced と同じ数え方）、ops は置き換えた後の演算の回数。 */
 export type CompKind = { comps: string[] | null; reduced: number; ops: OpCounts };
-/** モデル 1 本（モデルの run）。cell・form は組み立て、parts は組んだ学習器の名前（群の順）、cost は 1 刻みの演算の回数（元の区画と、置き換えた区画の種類ごと。まだ回していなければ null）。 */
+/** 細胞 1 つが刻みをまたいで持ち越す状態の数（膜電位も数え、膜電位に効かない状態は数えない。GPU の実測が VRAM に置くものと同じ）。original は元のモデル、replaced は系列の置き換える区画を置き換えた後。 */
+export type StateCounts = { original: number; replaced: number };
+/** モデル 1 本（モデルの run）。cell・form は組み立て、parts は組んだ学習器の名前（群の順）、cost は 1 刻みの演算の回数（元の区画と、置き換えた区画の種類ごと）と、頼んだ系列の細胞の状態の数（頼まなければ null。まだ回していなければ null）。 */
 export type ModelView = {
   model: string;
   run: { state: State; run: string };
   cell: string;
   form: string;
   parts: string[];
-  cost: { original: OpCounts; kinds: CompKind[] } | null;
+  cost: { original: OpCounts; kinds: CompKind[]; states: StateCounts | null } | null;
 };
 
 /** SINDy の右辺の 1 本（対象 target の時間微分）。項をレートの因子 rate（α_n(V) や (α_n + β_n)(V)。無ければ空）ごとにまとめ、

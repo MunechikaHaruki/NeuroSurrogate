@@ -1,20 +1,18 @@
-<!-- 選んでいるモデルの群のゲートを、元のモデルの run から群ごとに描く図。縮約の系統（KAM・学習した縮約）によらず、元のモデルの波形（./original.svelte）が下に置く。
+<!-- 選んでいるモデルがまとめるゲートを、元のモデルの run から組ごとに描く図。縮約の系統（KAM・学習した縮約）によらず、元のモデルの波形（./original.svelte）が下に置く。
   群は実験の答えのモデルの groups、線は入力の答えの whole（元のモデルの波形）のゲートのうち、群のゲートで、群を当てる区画のもの。時間の範囲は domain。 -->
 <script lang="ts">
   import type { Line, Window } from '../../../../../shared/api/common.ts';
   import type { ExperimentView } from '../../../../../shared/api/experiments.ts';
   import { lineChart } from '../../../../lib/draw/charts.ts';
   import { plot } from '../../../../lib/draw/plot.ts';
+  import { compsText, gatesText } from './names.ts';
 
   let {
-    model,
     groups,
     comps,
     gates,
     domain,
   }: {
-    /** 選んでいるモデルの名前。 */
-    model: string;
     /** 群ごとのゲート（状態の名前の並び）と、当てる区画（限らなければ null）。 */
     groups: ExperimentView['models'][number]['groups'];
     /** 線を描いている区画。 */
@@ -43,11 +41,11 @@
 {#each groups as group, i (i)}
   {@const traces = linesOf(group)}
   <figure>
-    <figcaption>群 {group.gates.map(g => g.toLowerCase()).join('+')} のゲート <small>{model} が{group.comps ? ` ${group.comps.join('・')} で` : ''} 1 つにまとめるゲート</small></figcaption>
+    <figcaption>まとめるゲート {gatesText(group.gates)} <small title={group.comps?.join('・')}>{group.comps ? `${compsText(group.comps)}で` : ''}このモデルが 1 つにまとめる</small></figcaption>
     {#if traces.length > 0}
-      <div {@attach plot(size => lineChart(size, { traces, xDomain: domain, xLabel: '時間 (ms)', yLabel: 'ゲート' }))}></div>
+      <div {@attach plot(size => lineChart(size, { traces: traces.map(t => ({ ...t, label: t.label.toLowerCase() })), xDomain: domain, xLabel: '時間 (ms)', yLabel: 'ゲート' }))}></div>
     {:else}
-      <p class="note">選んだ区画には、この群をまとめる区画が無い。</p>
+      <p class="note">出している区画では、この組をまとめていない。</p>
     {/if}
   </figure>
 {/each}

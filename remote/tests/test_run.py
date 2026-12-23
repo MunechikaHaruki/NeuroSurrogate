@@ -17,9 +17,10 @@ import pytest
 from test_surrogate import declared_config
 
 from neurosurrogate import compressor, costs, run
+from neurosurrogate.physics.nets import NETS
 from neurosurrogate.physics.simulate import SimSpec, potential, simulate
 from neurosurrogate.store import load_model, read_waves
-from neurosurrogate.surrogate.model import surrogate_cost
+from neurosurrogate.surrogate.model import carried_count, surrogate_cost
 
 
 def _series() -> dict:
@@ -182,11 +183,16 @@ def test_costs_and_compressor_answer_from_the_runs(
 ) -> None:
     """API が起こす口: 演算の回数はモデルの run から、encode と decode は学習器の run の
     圧縮器そのものから答える。"""
-    costs.main(json.dumps({"runs": str(runs), "model": "M", "comps": [None, "soma"]}))
+    net = {"target": "traub19", "replace_targets": ["soma"]}
+    ask = {"runs": str(runs), "model": "M", "comps": [None, "soma"], "net": net}
+    costs.main(json.dumps(ask))
     found = json.loads(capsys.readouterr().out)
     model = load_model(runs, "M")
     assert found["original"] == model.config.cell_type.opcost.to_dict()
     assert found["replaced"] == [surrogate_cost(model).to_dict()] * 2
+    soma = NETS["traub19"].sub(["soma"]).nodes[0]
+    lost = carried_count(None, soma) - carried_count(model, soma)
+    assert found["states"]["original"] - found["states"]["replaced"] == lost
 
     def through(op: str, columns: np.ndarray) -> np.ndarray:
         raw = io.BytesIO(columns.astype("<f8").tobytes())

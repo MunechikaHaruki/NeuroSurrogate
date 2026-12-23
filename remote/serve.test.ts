@@ -490,13 +490,15 @@ test('the model screen gives how the model is built, the op cost and, unless ask
 });
 
 test('a model that changes its groups by compartment counts its ops once per kind of compartment, the way compare counts what it reduced', async () => {
-  const { cost } = (await post<ModelReply>('model', { experiment: 'c', model: 'c' })).reply.model;
+  const { cost } = (await post<ModelReply>('model', { experiment: 'c', model: 'c', net: 's' })).reply.model;
   expect(cost?.kinds.map(k => [k.comps, k.reduced])).toEqual([
     [['soma'], 0],
     [['dend'], 0],
   ]);
   // h と m はレートの式が違うので、種類ごとの回数も違う
   expect(cost?.kinds[0].ops).not.toEqual(cost?.kinds[1].ops);
+  // soma 1 区画（V・m・h・n）のゲート 1 本を変数 1 つへ置き換えるので、細胞の状態の数は変わらない
+  expect(cost?.states).toEqual({ original: 4, replaced: 4 });
   const { models } = (await post<CompareReply>('compare', { experiment: 'c' })).reply;
   expect(models.map(m => m.reduced)).toEqual([Math.max(...(cost?.kinds.map(k => k.reduced) ?? []))]);
 });
@@ -513,7 +515,7 @@ test('an input gives one pair in latent space, with the original projected, and 
   expect(Object.keys(reply.pair.latents)).toEqual(['h.z1']);
   expect(reply.pair?.latents['h.z1'].map(l => l.label)).toEqual(['元のモデル', '置き換えたモデル']);
   expect(Object.keys(reply.pair?.phases ?? {})).toEqual(['h.z1']);
-  expect(reply.pair?.phases['h.z1'].map(l => l.label)).toEqual(['元のモデル（射影）', '置き換えたモデル']);
+  expect(reply.pair?.phases['h.z1'].map(l => l.label)).toEqual(['元のモデル', '置き換えたモデル']);
   expect(Object.keys(reply.crossings)).toEqual(['m']);
   expect(reply.crossings.m[0]).toMatchObject({ diverged: false });
   expect(reply.pair?.rebuilt.map(r => [r.gate, r.comp])).toEqual([['H', 'soma']]);

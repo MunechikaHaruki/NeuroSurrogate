@@ -25,7 +25,7 @@
 <div class="not-prose flex flex-wrap gap-8 overflow-x-auto">
   {#each grid.tables as table (table.target)}
     <div>
-      <p class="mb-1 text-sm">{@html math(table.target)} の右辺</p>
+      {#if grid.tables.length > 1}<p class="mb-1 text-sm">{@html math(table.target)} の式</p>{/if}
       <table class="text-sm">
         <thead>
           <tr>

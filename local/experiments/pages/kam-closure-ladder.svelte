@@ -9,14 +9,14 @@
   const HNC = tex`h, n, c`;
   const HNAC = tex`h, n, a, c`;
   const shared = (grouping: string) => `kam-closure(anchor=true,net=traub19NaDR,teacher=train9k,grouping=${grouping})`;
-  /** 段ごとに KAM と KAM + 補正。欄は soma の組、樹状突起の組、状態の数、補正の係数。 */
+  /** 段ごとに KAM と KAM + 補正。欄は soma の組、樹状突起の組、補正の係数。 */
   const ROWS: Row[] = [
-    { model: 'kam(grouping=h+n)', label: '1　KAM', cells: [HN, HN, '116', ''] },
-    { model: shared('h+n'), label: '1　KAM + 補正', cells: [HN, HN, '116', '5 区画で共有'] },
-    { model: 'kam(grouping=h+n+c)', label: '2　KAM', cells: [HNC, HNC, '111', ''] },
-    { model: shared('h+n+c'), label: '2　KAM + 補正', cells: [HNC, HNC, '111', '5 区画で共有'] },
-    { model: 'kam-cells', label: '3　KAM', cells: [HNAC, HNC, '110', ''] },
-    { model: 'kam-closure-cells(anchor=true)', label: '3　KAM + 補正', cells: [HNAC, HNC, '110', '組ごと'] },
+    { model: 'kam(grouping=h+n)', label: '1　KAM', cells: [HN, HN, ''] },
+    { model: shared('h+n'), label: '1　KAM + 補正', cells: [HN, HN, '5 区画で共有'] },
+    { model: 'kam(grouping=h+n+c)', label: '2　KAM', cells: [HNC, HNC, ''] },
+    { model: shared('h+n+c'), label: '2　KAM + 補正', cells: [HNC, HNC, '5 区画で共有'] },
+    { model: 'kam-cells', label: '3　KAM', cells: [HNAC, HNC, ''] },
+    { model: 'kam-closure-cells(anchor=true)', label: '3　KAM + 補正', cells: [HNAC, HNC, '組ごと'] },
   ];
   const STEADY = 'traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)';
   const GROUPS: Group[] = [
@@ -47,8 +47,8 @@
 </script>
 
 <Page question="1 本にまとめるゲートを増やしても、KAM + 補正は元の発火を保つか">
-  <Compare fields={['soma の組', '樹状突起の組', '1 細胞の状態', '補正の係数']} rows={ROWS} groups={GROUPS} />
-  <p>元の細胞の状態は 121 個。まとめるのは Na と DR を持つ 5 区画（soma と樹状突起の 4 つ）だけで、Ca だけの区画と受動の区画は元のまま。</p>
+  <Compare fields={['soma の組', '樹状突起の組', '補正の係数']} rows={ROWS} groups={GROUPS} states />
+  <p>まとめるのは Na と DR を持つ 5 区画（soma と樹状突起の 4 つ）だけで、Ca だけの区画と受動の区画は元のまま。</p>
 
   <h3>段ごとの速さの差</h3>
   <p>ゲートを 1 本の等価電位 {@html tex`\psi`} にまとめてよいのは、膜電位への効きの向きがそろい、速さ {@html tex`k_i = \alpha_i + \beta_i`} が近いとき。<a href="https://doi.org/10.1007/BF00197717">Kepler 1992</a> の条件は</p>

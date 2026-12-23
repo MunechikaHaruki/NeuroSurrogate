@@ -1,6 +1,6 @@
 <!-- KAM の 1 組。共通の入力の部品（./cell.svelte）が、詳しく見るモデルが KAM のときに置く。
   Kepler, Abbott & Marder 1992（https://doi.org/10.1007/BF00197717）の図 2 の形：元のモデルの膜電位と、群のゲートの等価電位 v_i = x̄_i⁻¹(x_i) を
-  同じ mV の時間軸に重ね、置き換えたモデルを回した ψ を破線で足す。v_i の線が重なれば、その群は 1 本の ψ にまとめてよい。
+  同じ mV の時間軸に重ね、置き換えたモデルを回した ψ を破線で足す。v_i の線が重なれば、その組は 1 本の ψ にまとめてよい。
   隣に図 4 の形の (V, 電位) 平面：同じものを時刻を消した軌道と、ψ̇ = 0 の線 ψ = V。群ごとに 1 組。 -->
 <script lang="ts">
   import type { Point, Window } from '../../../../../shared/api/common.ts';
@@ -10,6 +10,7 @@
   import { plot, type Size } from '../../../../lib/draw/plot.ts';
   import Card from '../../../../lib/draw/Card.svelte';
   import { summaryValue } from '../../../../lib/draw/text.ts';
+  import { variableOf } from './names.ts';
 
   let {
     pair,
@@ -18,7 +19,7 @@
     comp,
   }: {
     pair: KamPair;
-    /** 見出しの、モデル・区画・掃引の点。 */
+    /** 見出しの、モデル・区画・時間の範囲。 */
     scope: string;
     /** 図の時間の範囲（./cell.svelte が持つ）。 */
     domain: Window;
@@ -58,11 +59,11 @@
 
 <Card kicker="理由" title="まとめたゲートの等価電位" subtitle={scope}>
   {#if pair.groups.length === 0}
-    <p class="note">{comp} は {pair.model} が置き換えていないので、群は無い。先頭の表の「区画」で、置き換えた区画（{pair.replaced.join('・')}）を選ぶ。</p>
+    <p class="note">{comp} では、このモデルはゲートをまとめていない。上の「区画」で {pair.replaced.join('・')} のどれかを選ぶ。</p>
   {:else}
-    <p class="!mt-0">群のゲートの線（v_i）が重なるほど、1 本の ψ にまとめても元の動きを保つ。</p>
+    <p class="!mt-0">ゲートの線（v_i）が重なるほど、1 本の ψ にまとめても元の動きを保つ。</p>
     {#each pair.groups as group (group.latent)}
-      <h4 class="font-mono">{group.latent} <small class="font-sans font-normal text-subtle">式(10) の左辺 {summaryValue(group.criterion)}{group.psi ? '' : '。置き換えたモデルはこの点で発散したので ψ は無い'}</small></h4>
+      <h4>{variableOf(group.latent, [], true).gates} <small class="font-normal text-subtle">式(10) の左辺 {summaryValue(group.criterion)}{group.psi ? '' : '。置き換えたモデルはこの点で発散したので ψ は無い'}</small></h4>
       <div class="not-prose grid items-start gap-4 lg:grid-cols-[2fr_1fr]">
         <figure>
           <figcaption>時間変化 <small>原典の図 2 の形。選んだ時間の範囲</small></figcaption>
@@ -78,7 +79,7 @@
   {#snippet info()}
     <p>原典の図 2 と同じ描き方。ゲートの値 x_i を、その値が定常値になる膜電位（等価電位）v_i = x̄_i⁻¹(x_i) に直すと、膜電位と同じ mV の軸に並ぶ。速さの近いゲートは発火の間も同じ線をたどり、原典の HH では v_h と v_n がほぼ重なる。</p>
     <p>KAM はそろった線を 1 本の ψ にまとめる。破線は置き換えたモデルを最初から回したときの ψ で、元のモデルの v_i の線に沿っていれば縮約が効いている。式(10) の左辺は静止状態で読んだゲートの速さのずれ。線がずれる区間は、この 1 つの数より詳しく、どこでまとめが崩れるかを示す。</p>
-    <p>右の平面は原典の図 4 の形で、時刻を消して膜電位と電位の組を描く（全区間）。灰の破線 ψ = V は ψ̇ = 0 の線で、ゲートがどれも定常値 x̄_i(V) にあれば ψ は止まり、軌道はこの線に乗る。線から離れた所ほど、ゲートが膜電位に遅れている。原典は全体を (φ, ψ) の 2 変数に縮めたので V̇ = 0 の線も描けるが、ここでは群に入らなかった状態が元の式のまま残り、V̇ が平面の上で決まらないので描かない。</p>
-    <p>等価電位は、学習器の decoder の曲線 x̄_i(ψ)（−120〜80 mV の格子）を逆に読んだもの。ゲートが飽和した所では、飽和し始める電位に寄る。</p>
+    <p>右の平面は原典の図 4 の形で、時刻を消して膜電位と電位の組を描く（全区間）。灰の破線 ψ = V は ψ̇ = 0 の線で、ゲートがどれも定常値 x̄_i(V) にあれば ψ は止まり、軌道はこの線に乗る。線から離れた所ほど、ゲートが膜電位に遅れている。原典は全体を (φ, ψ) の 2 変数に縮めたので V̇ = 0 の線も描けるが、ここではまとめなかった状態が元の式のまま残り、V̇ が平面の上で決まらないので描かない。</p>
+    <p>等価電位は、ゲートの定常値の曲線 x̄_i(ψ)（−120〜80 mV の格子）を逆に読んだもの。ゲートが飽和した所では、飽和し始める電位に寄る。</p>
   {/snippet}
 </Card>

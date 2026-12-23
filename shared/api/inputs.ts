@@ -54,11 +54,13 @@ export type InputsRequest = {
   pair?: { model: string; point: number; zoom?: Window };
   whole?: { point: number; comps: string[] };
 };
-/** 1 組（学習した縮約）の潜在空間。replaced は列が実際に置き換えた区画（系列の置き換える区画のうち、モデルの群が当たるもの）で、比べる区画がこれに無ければ latents は空。latents と phases の元のモデルは列の圧縮器で潜在へ写したもの（射影）。置き換えたモデルが発散した点では元のモデルだけ。
+/** 1 組（学習した縮約）の潜在空間。replaced は列が実際に置き換えた区画（系列の置き換える区画のうち、モデルの群が当たるもの）で、比べる区画がこれに無ければ latents は空。latents と phases の元のモデルは列の圧縮器で潜在へ写したもの。置き換えたモデルが発散した点では元のモデルだけ。
  * 時系列（latents、slopes の lines と match、rebuilt）は範囲 zoom（既定は最初の発火の 5 ms 前から 50 ms）で返し、phases は全区間。phases は潜在ごとの (V, z) の相平面（キーは latents と同じ）。 */
 export type LearnedPair = {
   family: 'learned';
   model: string;
+  /** 比べる区画のまとめ方が KAM か（まとめた 1 本は等価電位 ψ）。 */
+  kam: boolean;
   replaced: string[];
   latents: Record<string, Line[]>;
   phases: Record<string, Line[]>;

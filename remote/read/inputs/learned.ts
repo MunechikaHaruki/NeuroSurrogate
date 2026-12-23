@@ -85,6 +85,7 @@ export function learnedPairOf(ctx: Context, pair: Pair): LearnedPair {
   const found: LearnedPair = {
     family: 'learned',
     model,
+    kam: compressors.length > 0 && compressors.every(c => c.own.kind === 'kam'),
     replaced: replacedOf(ctx, run),
     latents: {},
     phases: {},
@@ -99,14 +100,14 @@ export function learnedPairOf(ctx: Context, pair: Pair): LearnedPair {
   const names = compressors.flatMap(({ decode }) => decode.axes.map(axis => axis.latent));
   for (const name of names) {
     // 射影も列も [V, 潜在...] を同じ名前で持つ
-    const lines = (waves: Waves, label: string, phase = label) => {
+    const lines = (waves: Waves, label: string) => {
       const z = waves.column(id, name);
       return {
         latent: { label, points: line(z, zoom) },
-        phase: { label: phase, points: trajectory(waves.column(id, 'V'), z, span) },
+        phase: { label, points: trajectory(waves.column(id, 'V'), z, span) },
       };
     };
-    const drawn = [lines(projected, '元のモデル', '元のモデル（射影）')];
+    const drawn = [lines(projected, '元のモデル')];
     if (!diverged) drawn.push(lines(replaced, '置き換えたモデル'));
     found.latents[name] = drawn.map(d => d.latent);
     found.phases[name] = drawn.map(d => d.phase);

@@ -14,6 +14,7 @@ const ALLOWED: Record<string, string[]> = {
   'local/experiments': LOCAL,
   'local/experiments/schema': LOCAL,
   'local/experiments/pages/blocks': LOCAL,
+  'local/experiments/pages/blocks/cell': LOCAL,
   'local/viewer': LOCAL,
   'local/lib/app': LOCAL,
   'local/lib/draw': LOCAL,

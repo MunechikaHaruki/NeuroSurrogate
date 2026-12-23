@@ -23,8 +23,8 @@
     { model: CORRECTED, label: 'KAM + 補正', color: SERIES[2] },
   ];
   const ROWS: Row[] = [
-    { model: KAM, label: 'KAM', cells: ['110'] },
-    { model: CORRECTED, label: 'KAM + 補正', cells: ['110'] },
+    { model: KAM, label: 'KAM' },
+    { model: CORRECTED, label: 'KAM + 補正' },
   ];
   const GROUPS: Group[] = [
     {
@@ -53,12 +53,12 @@
   ];
 </script>
 
-<Page question="状態を 121 個から 110 個へ減らした KAM と KAM + 補正は、元の細胞の発火を保つか">
+<Page question="状態の数を減らした KAM と KAM + 補正は、元の細胞の発火を保つか">
   <Traces experiment="results" conditions={CONDITIONS} rows={LINES} dendrite="c14" />
   <p class="caption">一定の電流を 2 s 入れ続けたときの soma の膜電位（縦軸は −85〜55 mV）。<a href="https://doi.org/10.1152/jn.1991.66.2.635">Traub 1991</a> の図 8・9 の条件で、元の細胞は、細胞体への電流を強めるとバーストから単発の発火へ移り、樹状突起へ入れると短いバーストになる。</p>
 
   <h3>発火の時刻の一致</h3>
-  <Compare fields={['1 細胞の状態']} rows={ROWS} groups={GROUPS} ops />
+  <Compare rows={ROWS} groups={GROUPS} states ops />
   <p>一定の電流では、発火の様式が同じでも、周期が少し違うだけで時刻のずれが積もり、Γ は 0 へ落ちる。この 4 条件は上の波形で見る。</p>
 
   <h3>比べた 2 つの形</h3>

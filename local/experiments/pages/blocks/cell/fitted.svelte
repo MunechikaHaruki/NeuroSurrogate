@@ -1,17 +1,21 @@
-<!-- 選んだモデルの、学習で決まったもの（口 model）。1 マスの中身（./cell.svelte）が畳んで置く。学習器が 2 本以上なら切り替え、中身は ./learner.svelte に任せる。 -->
+<!-- 選んだモデルの、学習で決まったもの（口 model）。1 マスの中身（./cell.svelte）が畳んで置く。まとめた組が 2 つ以上なら切り替え、中身は ./fitted-part.svelte に任せる。 -->
 <script lang="ts">
   import type { ModelReply } from '../../../../../shared/api/model.ts';
   import { ask } from '../../../../lib/app/api.ts';
   import { later } from '../../../../lib/app/selection.svelte.ts';
   import { experiment } from '../context.ts';
-  import LearnerView from './learner.svelte';
+  import Part from './fitted-part.svelte';
+  import { compsText, gatesText } from './names.ts';
 
   let { model }: { model: string } = $props();
   const opened = experiment();
   const id = $derived(opened.view.id);
 
-  /** モデルが組んだ学習器の名前（`<モデル>.<群>`）。 */
-  const parts = $derived(opened.view.models.find(m => m.name === model)?.parts ?? []);
+  const entry = $derived(opened.view.models.find(m => m.name === model));
+  /** モデルが組んだ学習器の名前（`<モデル>.<群>`）。並びは groups と同じ。 */
+  const parts = $derived(entry?.parts ?? []);
+  /** 切り替えの見出し：当てる区画と、まとめるゲート。 */
+  const labels = $derived((entry?.groups ?? []).map(g => [compsText(g.comps), gatesText(g.gates)].filter(Boolean).join(' の ')));
   const key = $derived(parts.join('\n'));
   let picked = $state('');
   const part = $derived(key.split('\n').includes(picked) ? picked : key.split('\n')[0]!);
@@ -32,8 +36,8 @@
 {#if parts.length > 1}
   <div class="flex flex-wrap items-center gap-2 text-sm">
     <span class="text-subtle">まとめたゲート</span>
-    {#each parts as name (name)}
-      <button type="button" aria-pressed={name === part} class={name === part ? 'text-green' : ''} onclick={() => (picked = name)}>{name.split('.').at(-1)}</button>
+    {#each parts as name, i (name)}
+      <button type="button" aria-pressed={name === part} class={name === part ? 'text-green' : ''} onclick={() => (picked = name)}>{labels[i]}</button>
     {/each}
   </div>
 {/if}
@@ -44,5 +48,5 @@
 {:else if !reply.learner}
   <p class="note">まだ学習していない。</p>
 {:else}
-  <LearnerView r={reply.learner} />
+  <Part r={reply.learner} />
 {/if}

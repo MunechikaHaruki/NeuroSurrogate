@@ -1,5 +1,5 @@
 <!-- 結果の表（口 compare）。行はモデル、列は与えた電流、マスは soma の発火の一致率 Γ。何を並べ、何と呼ぶかは置くページが決める：
-  fields は行の見出しの欄（形の式、まとめる組、状態の数など）、rows は行、groups は列のまとまり。
+  fields は行の見出しの欄（形の式、まとめる組など）、rows は行、groups は列のまとまり。
   マスを押すと、その 1 マスの中身（./cell/cell.svelte）が表のすぐ下に開き、もう一度押すと閉じる。選んだマスは URL の # に `<実験>/<系列>/<選んだモデル|重ねるモデル…>/<掃引の点の番号>` で書く。 -->
 <script lang="ts" module>
   /** 行：宣言のモデルの名前、図の凡例にも使う短い名前、見出しの欄（fields の順。HTML で、式は tex`…`）。 */
@@ -23,11 +23,14 @@
     fields = [],
     rows,
     groups,
+    states = false,
     ops = false,
   }: {
     fields?: string[];
     rows: Row[];
     groups: Group[];
+    /** 細胞 1 つの状態の数の列を出すか。最初の列の系列の細胞で数える。 */
+    states?: boolean;
     /** 1 刻みの演算の回数の列を出すか。 */
     ops?: boolean;
   } = $props();
@@ -50,11 +53,11 @@
   /** 宣言に無い名前（ページが古い）。 */
   const unknown = $derived([...rows.map(r => r.model).filter(m => !opened.view.models.some(x => x.name === m)), ...columns.map(c => c.input).filter(i => !opened.view.inputs.includes(i))]);
 
-  /** モデルの名前 → 演算の回数。1 本ずつ頼み、届いた行から埋める。 */
+  /** モデルの名前 → 演算の回数と状態の数。1 本ずつ頼み、届いた行から埋める。 */
   let costs = $state<Record<string, ModelView['cost']>>({});
   $effect(() => {
-    if (!ops) return;
-    const request = { experiment: id, part: null };
+    if (!ops && !states) return;
+    const request = { experiment: id, part: null, net: states ? groups[0]?.columns[0]?.input : undefined };
     const models = rows.map(r => r.model);
     let alive = true;
     void (async () => {
@@ -85,8 +88,8 @@
     }
     return (sum / comps).toFixed(0);
   }
-  /** 元の区画の回数（どのモデルでも同じ）。 */
-  const original = $derived(Object.values(costs).find(c => c)?.original);
+  /** 元のモデルの費用（どのモデルの答えでも同じ）。 */
+  const base = $derived(Object.values(costs).find(c => c));
 
   /** Γ の色。−1〜1 に固定し、青が 1、白が 0（偶然と同じ）、赤が負。 */
   const color = Plot.scale({ color: { type: 'diverging', scheme: 'RdBu', domain: [-1, 1], pivot: 0, clamp: true } });
@@ -135,7 +138,8 @@
         <tr>
           <th rowspan="2" class="label"></th>
           {#each fields as field (field)}<th rowspan="2">{field}</th>{/each}
-          {#if ops}<th rowspan="2" class="number">1 区画の演算<small>元は {original ? total(original) : '…'} 回</small></th>{/if}
+          {#if states}<th rowspan="2" class="number">1 細胞の状態<small>元は {base?.states?.original ?? '…'} 個</small></th>{/if}
+          {#if ops}<th rowspan="2" class="number">1 区画の演算<small>元は {base ? total(base.original) : '…'} 回</small></th>{/if}
           {#each groups as g (g.label)}<th colspan={g.columns.length} class="group first">{g.label}{#if g.note}<small>{g.note}</small>{/if}</th>{/each}
         </tr>
         <tr>
@@ -147,6 +151,7 @@
           <tr>
             <th scope="row" class="label" title={row.model}>{row.label}</th>
             {#each fields as field, i (field)}<td>{@html row.cells?.[i] ?? ''}</td>{/each}
+            {#if states}<td class="number">{costs[row.model] === undefined ? '…' : (costs[row.model]?.states?.replaced ?? '—')}</td>{/if}
             {#if ops}
               {@const found = costs[row.model]}
               <td class="number" title={found ? found.kinds.map(k => `${k.comps?.join('・') ?? '置き換えた区画'}：exp ${k.ops.exp}、割り算 ${k.ops.div}、足し引き ${k.ops.pm}、掛け算 ${k.ops.mul}`).join('\n') : ''}>{perComp(found)}</td>

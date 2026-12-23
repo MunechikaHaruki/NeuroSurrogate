@@ -1,5 +1,5 @@
 // Python だけが持つ計算（../../neurosurrogate/ の spikes.py・curves.py・costs.py・compressor.py）を、頼まれたときに子プロセスで起こす口。run には書かない。
-import type { OpCounts } from '../../../shared/api/model.ts';
+import type { OpCounts, StateCounts } from '../../../shared/api/model.ts';
 import { PROJECT, PYTHON } from '../../run/places.ts';
 
 /** neurosurrogate の module を 1 回起こす。頼み header は JSON の引数、波形は標準入力で渡し、標準出力の JSON を返す。 */
@@ -57,15 +57,17 @@ export function gateCurvesOf(cell: string, gates: string[], V: number[]): GateCu
   return gates.map(gate => curves.get(key(gate))!);
 }
 
-/** 1 刻みの演算の回数。original は元の区画、replaced は頼んだ区画ごとの置き換えた後（頼んだ順）。 */
-export type Costs = { original: OpCounts; replaced: OpCounts[] };
+/** 状態を数える細胞：適用先と、抜き出す区画（省けば全部）と、置き換える区画。 */
+export type CountedNet = { target: string; comps?: string[]; replace_targets: string[] };
+/** 1 刻みの費用。original は元の区画、replaced は頼んだ区画ごとの置き換えた後（頼んだ順）の演算の回数、states は頼んだ細胞 1 つの持ち越す状態の数（頼まなければ null）。 */
+export type Costs = { original: OpCounts; replaced: OpCounts[]; states: StateCounts | null };
 
-/** モデルと区画ごとの演算の回数。run は書き換わらないので、API が立っている間は覚えておく。 */
+/** モデルと区画と細胞ごとの費用。run は書き換わらないので、API が立っている間は覚えておく。 */
 const costs = new Map<string, Costs>();
 
-/** 置き場 runs のモデル model（models/ の下のハッシュ）の、区画 comps の演算の回数。区画の null は、どの群も区画を限らないモデルの区画。 */
-export function costsOf(runs: string, model: string, comps: (string | null)[]): Costs {
-  const ask = { runs, model, comps };
+/** 置き場 runs のモデル model（models/ の下のハッシュ）の、区画 comps の演算の回数と、細胞 net の状態の数。区画の null は、どの群も区画を限らないモデルの区画。 */
+export function costsOf(runs: string, model: string, comps: (string | null)[], net: CountedNet | null): Costs {
+  const ask = { runs, model, comps, net };
   const key = JSON.stringify(ask);
   const found = costs.get(key) ?? python<Costs>('costs', ask);
   costs.set(key, found);

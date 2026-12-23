@@ -1,4 +1,4 @@
-// 学習した縮約の学習器の見せ方の計算。実験の画面（../../experiments/pages/blocks/cell/learner.svelte）とスライドが使う。PCA の encoder と decoder の数値入りの式と、SINDy の学習した右辺を LaTeX に組む。
+// 学習した縮約の学習器の見せ方の計算。実験の画面（../../experiments/pages/blocks/cell/fitted-part.svelte）とスライドが使う。PCA の encoder と decoder の数値入りの式と、SINDy の学習した右辺を LaTeX に組む。
 // 学習データの上の時間の範囲の選び方（WIDTHS・windowOf）はモデルのページも使う。
 import * as Plot from '@observablehq/plot';
 import type { GateSpace, SindyEquation } from '../../../shared/api/model.ts';

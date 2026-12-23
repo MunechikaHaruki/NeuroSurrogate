@@ -86,12 +86,12 @@
     font-weight: 500;
     font-size: 0.8125rem;
   }
-  /* 部品のカードの中の表 */
+  /* 部品のカードの中の表（自分で余白を持つ .not-prose の中は除く） */
   article :global(.card-body table) {
     border-collapse: collapse;
     font-size: 0.8125rem;
   }
-  article :global(.card-body :is(td, th)) {
+  article :global(.card-body :is(td, th):not(.not-prose *)) {
     padding: 0.25rem 1.25rem 0.25rem 0;
     text-align: left;
   }

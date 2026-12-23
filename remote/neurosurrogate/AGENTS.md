@@ -371,14 +371,18 @@ encode なら群のゲート、decode なら潜在) を圧縮器に通し、出�
 
 ## costs.py
 
-区画 1 つの 1 刻みの演算の回数。run には書かず、API が頼まれるたびに呼ぶ。
+1 刻みの費用: 区画 1 つの演算の回数と、細胞 1 つの持ち越す状態の数。run には書かず、API が頼まれるたびに呼ぶ。
 
 ```text
-`python -m neurosurrogate.costs '{"runs": 置き場, "model": 鍵, "comps": [区画]}'` が、
+`python -m neurosurrogate.costs '{"runs": 置き場, "model": 鍵, "comps": [区画],
+"net": ネットか null}'` が、
 元の区画 (original) と、組んだモデルで置き換えた区画ごと (replaced。comps の順) の演算の
 回数を JSON で書く。区画の null は、どの群も区画を限らないモデルの区画 (どこでも同じ)。
 どの区画を 1 つの種類とみなすかと、減らした状態の数は API が持つ
-(../read/lib/kinds.ts)。起こすのも API (../read/lib/python.ts)。
+(../read/lib/kinds.ts)。
+net ({"target", "comps", "replace_targets"}) を渡せば、その細胞 1 つが刻みをまたいで
+持ち越す状態の数 (states) を、元のモデルと、replace_targets を置き換えた後で数える。
+起こすのも API (../read/lib/python.ts)。
 ```
 
 ## run.py

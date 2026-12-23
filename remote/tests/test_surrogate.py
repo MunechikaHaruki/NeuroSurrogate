@@ -34,6 +34,7 @@ from neurosurrogate.surrogate.describe import describe_group, latents_on
 from neurosurrogate.surrogate.fit import fit_group
 from neurosurrogate.surrogate.model import (
     Surrogate,
+    carried_count,
     rejections,
     replace,
     surrogate_cell,
@@ -597,6 +598,12 @@ def test_a_column_does_not_carry_states_that_its_channels_do_not_use() -> None:
         dv, _ = column.kernel(node.resolved_params, u, v, base)
         moved_dv, _ = column.kernel(node.resolved_params, u, v, moved)
         assert float(moved_dv) == float(dv), node.name
+
+
+def test_the_state_count_is_what_the_column_carries() -> None:
+    """細胞の状態の数は、GPU のカーネルが VRAM に置く数と同じ規則で数える。"""
+    for node in NETS["traub19"].nodes:
+        assert carried_count(None, node) == 1 + len(column_cell(node).carried)
 
 
 def test_the_original_column_kernel_matches_the_cell_kernel() -> None:

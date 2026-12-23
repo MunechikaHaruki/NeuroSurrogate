@@ -14,7 +14,7 @@ from typing import Any
 
 import jax.numpy as jnp
 
-from ..physics.cells import CellType, OpCost, total
+from ..physics.cells import CellType, OpCost, PhysicalCell, total
 from ..physics.columns import ColumnCell, idle_states
 from ..physics.nets import Compartment, Net
 from ..physics.simulate import RunInput
@@ -154,6 +154,20 @@ def surrogate_cost(s: Surrogate) -> OpCost:
     cell = s.config.cell_type
     learned = total([compressor.opcost() + rhs.opcost() for compressor, rhs in s.parts])
     return learned + cell.dv_cost + total([cell.costs[n] for n in s.config.physics])
+
+
+def carried_count(s: Surrogate | None, comp: Compartment) -> int:
+    """区画 comp が刻みをまたいで持ち越す状態の数 (膜電位も数える)。s で置き換えて
+    いれば潜在とまとめなかった状態、置き換えていなければ (s が None か、当たる群が
+    無い) 元の状態。膜電位に効かない状態は、GPU のカーネルと同じく数えない。"""
+    here = s.at(comp.name) if s is not None else None
+    cell = comp.type if here is None else here.config.cell_type
+    states = cell.states if here is None else here.config.physics
+    latents = [] if here is None else here.config.latents
+    if isinstance(cell, PhysicalCell):
+        idle = idle_states(cell, comp.resolved_params, states)
+        states = [n for n in states if n not in idle]
+    return 1 + len(latents) + len(states)
 
 
 # --- GPU のカーネル用の区画 ------------------------------------------------------
