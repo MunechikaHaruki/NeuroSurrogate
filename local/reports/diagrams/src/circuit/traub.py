@@ -35,7 +35,7 @@ def draw() -> schemdraw.Drawing:
     d += elm.Label().at((X_END + 0.5, BOT)).label(r"$\cdots$")
 
     # 膜容量と、イオンごとの抵抗と電池。電池の長い極（＋）は逆転電位の符号の側へ向ける。
-    d += elm.Capacitor().at((X_C, TOP)).to((X_C, BOT)).label(r"$C_m$", loc="bottom")
+    d += elm.Capacitor().at((X_C, TOP)).to((X_C, BOT)).label(r"$C$", loc="bottom")
     d += (
         elm.Resistor()
         .at((X_L, TOP))
@@ -92,7 +92,7 @@ def draw() -> schemdraw.Drawing:
         elm.Line(arrow="->")
         .at((X_NA, AXIAL + 1.2))
         .to((X_NA, AXIAL))
-        .label(r"$I_{\mathrm{ext}}$", loc="top")
+        .label(r"$I_{\mathrm{inj}}$", loc="top")
     )
     d += elm.Label().at((X_NA + 1.6, TOP + 0.4)).label(r"$\mathrm{intracellular}$")
 
@@ -106,7 +106,7 @@ def draw() -> schemdraw.Drawing:
         elm.Line(arrow="<->")
         .at((X_C - 2, TOP))
         .to((X_C - 2, BOT))
-        .label(r"$v_i$", loc="top")
+        .label(r"$V_i$", loc="top")
     )
     return d
 

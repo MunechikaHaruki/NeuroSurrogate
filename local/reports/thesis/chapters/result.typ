@@ -1,6 +1,6 @@
 #import "../figures/gamma-by-shape.typ": gamma, gamma-by-shape
 
-= 結果と考察
+= 結果と考察 <result>
 
 == 精度と妥当性
 
