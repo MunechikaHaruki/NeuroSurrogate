@@ -1,4 +1,4 @@
-// 開いている実験を、ページ（../<実験の id>.svelte）が置く部品へ渡す。ページは実験の状態を受け渡さず、部品に行と列と文だけを書く。
+// 開いている実験を、ページ（../<実験の id>.svx）が置く部品へ渡す。ページは実験の状態を受け渡さず、部品に行と列と文だけを書く。
 import { getContext, setContext } from 'svelte';
 import type { ExperimentView, Experiments } from '../../../../shared/api/experiments.ts';
 

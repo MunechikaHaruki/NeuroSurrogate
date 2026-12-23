@@ -1,0 +1,16 @@
+---
+description: "形式やコードを変えたあと、学習から画面まで通るか"
+---
+
+<script>
+  import Gamma from './test/gamma.svelte';
+  import Bench from './test/bench.svelte';
+</script>
+
+学習データが 1 s しか無いので、値は研究の根拠にしない。見るのは、下の表と図が全部埋まることだけ。
+
+<Gamma />
+
+## GPU の実測
+
+<Bench />

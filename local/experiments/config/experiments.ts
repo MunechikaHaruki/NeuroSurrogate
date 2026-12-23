@@ -1,4 +1,4 @@
-// 実験の並び。ビューアの experiments はこの順。1 つの実験は、モデルと入力の全部の組を回す。何を見る実験かは、実験のページ（../pages/<id>.svelte）が問いとして書く。
+// 実験の並び。ビューアの experiments はこの順。1 つの実験は、モデルと入力の全部の組を回す。何を見る実験かは、実験のページ（../pages/<id>.svx）が問いとして書く。
 // モデルと入力の名前は、実験の中で一意で、ページが引く。
 import type { PlanBench, PlanSeries, SurrogateConfig } from '../../../shared/spec.ts';
 import { MIXED, alone, chirp, into, kistler, pulse, quasi, steady, synapse, trainFor } from './inputs.ts';

@@ -1,15 +1,13 @@
-<!-- 実験 gpu-memory のページ。1 細胞あたりの VRAM の実測が主役で、
-  並列数ごとの図、1 ステップの書き込みの表（ncu.csv と cuobjdump.txt の元の列は、開いたときだけ読む）、畳んだツールの出力の目録（押したファイルの中身を API から読んで新しいタブで開く）を置く。発火の一致は見ない（入力は 100 ms の一定の電流 1 本）。 -->
+<!-- GPU の実測。並列数ごとの 1 細胞あたりの VRAM の図、1 ステップの書き込みの表（ncu.csv と cuobjdump.txt の元の列は、開いたときだけ読む）、
+  畳んだツールの出力の目録（押したファイルの中身を API から読んで新しいタブで開く）。 -->
 <script lang="ts">
   import * as Plot from '@observablehq/plot';
-  import type { BenchReply } from '../../../shared/api/bench.ts';
-  import { ask } from '../../lib/app/api.ts';
-  import Card from '../../lib/draw/Card.svelte';
-  import { SERIES } from '../../lib/draw/palette.ts';
-  import { axis, plot, PLOT_BASE, type Size } from '../../lib/draw/plot.ts';
-  import { eq, tex } from '../../lib/draw/tex.ts';
-  import { experiment as current } from './blocks/context.ts';
-  import Page from './blocks/page.svelte';
+  import type { BenchReply } from '../../../../shared/api/bench.ts';
+  import { ask } from '../../../lib/app/api.ts';
+  import Card from '../../../lib/draw/Card.svelte';
+  import { SERIES } from '../../../lib/draw/palette.ts';
+  import { axis, plot, PLOT_BASE, type Size } from '../../../lib/draw/plot.ts';
+  import { experiment as current } from '../blocks/context.ts';
 
   const LABELS: Record<string, string> = {
     kam: 'KAM',
@@ -122,7 +120,6 @@
   }
 </script>
 
-<Page question="縮約で、1 細胞あたりの VRAM はどれだけ減るか">
 {#if error}
   <p class="note" aria-live="polite">停止：{error}</p>
 {:else if !reply}
@@ -245,15 +242,3 @@
     </Card>
   </details>
 {/if}
-
-  <h3>1 細胞あたりの VRAM の中身</h3>
-  {@html eq`\frac{\text{VRAM}}{\text{細胞}} = \underbrace{8\,\text{B} \times (\text{持ち越す状態の数})}_{\text{縮約で減る}} + \underbrace{\frac{\text{カーネルのコード} + \text{定数}}{N}}_{\text{全細胞で 1 つを共有}}`}
-  <ul>
-    <li>縮約で減るのは 1 つ目だけ。5 区画で {@html tex`h, n, c`} を 1 本にまとめるので、持ち越す状態は区画ごとに 2 つ減る。</li>
-    <li>カーネルは縮約の式の分だけ大きくなるが、並べる細胞の数 {@html tex`N`} で割るので、並列数が増えると消える。</li>
-    <li>式の途中の値がレジスタに収まらないと、VRAM へ溢れる（レジスタスピル）。溢れていないことを表で確かめる。</li>
-  </ul>
-
-  <h3>測り方</h3>
-  <p>1 スレッドが 1 区画を持つ GPU のカーネルで、19 区画の細胞を並べて回す。どのモデルも、その区画に無いチャネルのゲートは持ち越さない。測るのは 1 刻みに VRAM へ書く量で、速さは見ない。</p>
-</Page>

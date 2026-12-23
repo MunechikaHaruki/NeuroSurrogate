@@ -21,13 +21,18 @@ const REPORTS = join(import.meta.dir, 'reports');
 /** 書き物の置き場のうち report でないもの：書き物が共有する模式図と、固まる前の試作の作業場（Git の外）。 */
 const APART = ['diagrams', 'scratch'];
 
-/** ビューアを作る場所と、そこから引いてよい場所。入口は全部、実験の画面と書き物は自分と lib/ だけ、lib/ は自分だけ。 */
+/** ビューアを作る場所と、そこから引いてよい場所。入口は全部、実験のページの文章（svx）は自分の部品だけ、その部品は自分のディレクトリと blocks/ と lib/、書き物は自分と lib/ だけ、lib/ は自分だけ。 */
 const PLACES: Record<string, string[]> = {
   'viewer.svelte': ['viewer.css', 'experiments/experiments.svelte', 'viewer/', 'lib/'],
   'viewer/': ['viewer/', 'lib/'],
   'experiments/experiments.svelte': ['experiments/pages/', 'lib/'],
   'experiments/pages/blocks/': ['experiments/pages/blocks/', 'lib/'],
-  'experiments/pages/': ['experiments/pages/blocks/', 'lib/'],
+  ...Object.fromEntries(
+    PLANS.experiments.flatMap(({ id }) => [
+      [`experiments/pages/${id}.svx`, [`experiments/pages/${id}/`]],
+      [`experiments/pages/${id}/`, [`experiments/pages/${id}/`, 'experiments/pages/blocks/', 'lib/']],
+    ]),
+  ),
   'reports/': ['reports/', 'lib/'],
   'lib/': ['lib/'],
 };
@@ -133,9 +138,19 @@ test('each Markdown report says what it shows in the description of its frontmat
   }
 });
 
-test('experiments/pages/ holds one page per experiment of the declaration, named after its id, and the blocks they share', () => {
+test('experiments/pages/ holds, per experiment of the declaration, its text <id>.svx and its figures <id>/, and the blocks they share', () => {
   const names = readdirSync(join(import.meta.dir, 'experiments/pages')).filter(n => n !== '.DS_Store' && n !== 'blocks');
-  expect(names.sort()).toEqual(PLANS.experiments.map(e => `${e.id}.svelte`).sort());
+  expect(names.sort()).toEqual(PLANS.experiments.flatMap(e => [e.id, `${e.id}.svx`]).sort());
+});
+
+test('each experiment page asks its question in the description of its frontmatter and imports every component it places', () => {
+  for (const { id } of PLANS.experiments) {
+    const [, front, body] = readFileSync(join(import.meta.dir, `experiments/pages/${id}.svx`), 'utf8').split(/^---$/m);
+    expect(front, `experiments/pages/${id}.svx の frontmatter に description が無い`).toMatch(/^description: "[^"]+"$/m);
+    const imported = [...body!.matchAll(/import (\w+) from/g)].map(m => m[1]!);
+    const placed = [...body!.matchAll(/^<([A-Z]\w*)/gm)].map(m => m[1]!);
+    expect(placed.sort(), `experiments/pages/${id}.svx が置く部品と import が違う`).toEqual(imported.sort());
+  }
 });
 
 /** ビューアの外で引いてよいもの：口の型（shared/api.ts と画面ごとの shared/api/<画面>.ts）と、元のモデルの物理定数（その場で計算する図が使う）。 */

@@ -1,0 +1,38 @@
+---
+description: "1 本にまとめるゲートを増やしても、KAM + 補正は元の発火を保つか"
+---
+
+<script>
+  import Gamma from './kam-closure-ladder/gamma.svelte';
+  import Speeds from './kam-closure-ladder/speeds.svelte';
+</script>
+
+<Gamma />
+
+まとめるのは Na と DR を持つ 5 区画（soma と樹状突起の 4 つ）だけで、Ca だけの区画と受動の区画は元のまま。
+
+## 段ごとの速さの差
+
+ゲートを 1 本の等価電位 $\psi$ にまとめてよいのは、膜電位への効きの向きがそろい、速さ $k_i = \alpha_i + \beta_i$ が近いとき。[Kepler 1992](https://doi.org/10.1007/BF00197717) の条件は
+
+$$
+\frac{\left|\sum_j \alpha_j k_j - k_i\right|}{\sum_j k_j} \ll 1 \tag{10}
+$$
+
+（$\alpha_j$ は膜電位への効きの重み）。向きはどの段もそろう。速さは $c$ を足すと離れる：$c$ は静止電位の近くで一番速く、発火の間は一番遅い。
+
+<Speeds />
+
+<div class="caption">
+
+ゲートの時定数 1/k（対数軸）。黒の破線は、KAM + 補正がまとめた 1 本の戻る速さ。色の線が離れるほど、1 本の速さでは足りない。式(10) の左辺は静止電位で読んだ値。
+
+</div>
+
+## 足した補正
+
+$$
+\dot\psi = (\text{KAM}) + (\psi - V)\sum_k \xi_k\,\theta_k(\psi, V)
+$$
+
+$\theta_k$ は、まとめたゲートのレート $\alpha_x(V),\ \beta_x(V)$ と、それに $\psi$ を掛けた項。係数 $\xi$ は 0（KAM）から始め、膜電位の軌道に合わせて決める。段 1・2 は 5 区画が同じ係数を使い、段 3 は soma と樹状突起で別に学ぶ。
