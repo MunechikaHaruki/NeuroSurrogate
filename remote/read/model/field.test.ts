@@ -28,7 +28,7 @@ test('the steady latent is where the right-hand side falls through zero as z gro
   ]);
 });
 
-test('the correction of a KAM closure is the features summed with the rates of the original gates, times (ψ − V) when anchored', () => {
+test('the correction of a KAM closure is the features summed with the rates of the original gates, times (ψ − V)', () => {
   const field = { V: [-60, -40], latents: [{ latent: 'n.z1', z: [-50, -30], learned: [], original: [] }] };
   const own = {
     kind: 'closure' as const,
@@ -36,14 +36,10 @@ test('the correction of a KAM closure is the features summed with the rates of t
     targets: ['z_{1}'],
     features: ['z_{1}', '1'],
     xi: [[2, 1]],
-    losses: { galerkin: 1, closure: 0.5 },
+    losses: { before: 1, after: 0.5 },
     history: [],
   };
   expect(correctionOf(own, field, 'Traub', ['N'])?.values).toEqual([
-    [-99, -99],
-    [-59, -59],
-  ]);
-  expect(correctionOf({ ...own, anchor: true }, field, 'Traub', ['N'])?.values).toEqual([
     [-990, 990],
     [-1770, -590],
   ]);
@@ -51,8 +47,8 @@ test('the correction of a KAM closure is the features summed with the rates of t
   const rates = [String.raw`\alpha_{n traub}{\left(V \right)}`, String.raw`\beta_{n traub}{\left(V \right)}`];
   const sum = correctionOf({ ...own, features: rates, xi: [[1, 1]] }, field, 'Traub', ['N']);
   const [curve] = gateCurvesOf('Traub', ['N'], field.V);
-  expect(sum?.values[0][1]).toBeCloseTo(1 / curve.tau[1], 12);
+  expect(sum?.values[0][1]).toBeCloseTo((-50 + 40) / curve.tau[1], 12);
   // 土台が KAM でない補正と、読めない項を持つ補正は null
-  expect(correctionOf({ ...own, base: undefined }, field, 'Traub', ['N'])).toBeNull();
+  expect(correctionOf({ ...own, base: 'galerkin' }, field, 'Traub', ['N'])).toBeNull();
   expect(correctionOf({ ...own, features: ['z_{1}^{2}', '1'] }, field, 'Traub', ['N'])).toBeNull();
 });

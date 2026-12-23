@@ -1,5 +1,5 @@
 // 計算する機械の API の値を、原稿の中で頼んでその場で描く。
-//   #ask("compare", (experiment: "limits-by-net"), d => …答え d から作る数字・表・図…)
+//   #ask("compare", (experiment: "results"), d => …答え d から作る数字・表・図…)
 // Typst は通信できないので、build.ts が原稿の ask を集めて先に API へ頼み、答えを data.json に置く。
 #let answers = if sys.inputs.at("pass", default: "") == "ask" { none } else { json("data.json") }
 

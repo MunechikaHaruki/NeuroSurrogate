@@ -1,0 +1,30 @@
+{
+  "format": 17,
+  "device": "cpu",
+  "kind": "sim",
+  "input": {
+    "spec": {
+      "target": "traub19",
+      "stim": "soma",
+      "current_type": "random&kistler",
+      "dt": 0.01,
+      "current_params": {
+        "duration": 2000,
+        "silence_duration": 10,
+        "mean": 15,
+        "sigma": 20,
+        "seed": 12
+      }
+    }
+  },
+  "model": {
+    "surrogate": "e3267ab15043",
+    "replace_targets": [
+      "c05",
+      "c07",
+      "c09",
+      "c11",
+      "soma"
+    ]
+  }
+}

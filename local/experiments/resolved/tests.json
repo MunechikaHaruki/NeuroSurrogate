@@ -128,7 +128,8 @@
         "rhs": "sindy",
         "compressor_params": {
           "epochs": 20,
-          "lr": 0.03
+          "lr": 0.03,
+          "seed": 0
         },
         "rhs_params": {
           "library_specs": [
@@ -492,15 +493,12 @@
               "type": "basis"
             }
           ],
-          "projection": "pca",
-          "anchor": false,
-          "learn_compressor": false,
           "lr": 0.0001,
           "steps": 3,
           "window_ms": 1,
           "batch": 4,
-          "l1": 0,
-          "clip": 1
+          "clip": 1,
+          "seed": 0
         }
       }
     ],
@@ -550,73 +548,12 @@
               "type": "basis"
             }
           ],
-          "projection": "pca",
-          "anchor": false,
-          "learn_compressor": false,
           "lr": 0.0001,
           "steps": 3,
           "window_ms": 1,
           "batch": 4,
-          "l1": 0,
-          "clip": 1
-        }
-      }
-    ],
-    "train_comps": [
-      "soma"
-    ]
-  },
-  "_test_traub_kam_anchor": {
-    "cell": "Traub",
-    "form": "hybrid",
-    "data": {
-      "target": "traub19",
-      "current_type": "train",
-      "dt": 0.01,
-      "current_params": {
-        "duration": 180
-      },
-      "comps": [
-        "soma"
-      ]
-    },
-    "groups": [
-      {
-        "gates": [
-          "N",
-          "H"
-        ],
-        "compressor": "kam",
-        "d": 1,
-        "rhs": "closure",
-        "compressor_params": {},
-        "rhs_params": {
-          "library_specs": [
-            {
-              "type": "traub_gate_forward"
-            },
-            {
-              "type": "traub_gate_backward"
-            },
-            {
-              "type": "traub_gate_forward_product"
-            },
-            {
-              "type": "traub_gate_backward_product"
-            },
-            {
-              "type": "basis"
-            }
-          ],
-          "projection": "pca",
-          "anchor": true,
-          "learn_compressor": false,
-          "lr": 0.0001,
-          "steps": 3,
-          "window_ms": 1,
-          "batch": 4,
-          "l1": 0,
-          "clip": 1
+          "clip": 1,
+          "seed": 0
         }
       }
     ],
@@ -677,143 +614,6 @@
     ],
     "train_comps": [
       "c07",
-      "soma"
-    ]
-  },
-  "_test_traub_closure_learn": {
-    "cell": "Traub",
-    "form": "hybrid",
-    "data": {
-      "target": "traub19",
-      "current_type": "train",
-      "dt": 0.01,
-      "current_params": {
-        "duration": 180
-      },
-      "comps": [
-        "soma"
-      ]
-    },
-    "groups": [
-      {
-        "gates": [
-          "N",
-          "H"
-        ],
-        "compressor": "pca",
-        "d": 1,
-        "rhs": "closure",
-        "compressor_params": {},
-        "rhs_params": {
-          "library_specs": [
-            {
-              "type": "traub_gate_forward"
-            },
-            {
-              "type": "traub_gate_backward"
-            },
-            {
-              "type": "traub_gate_forward_product"
-            },
-            {
-              "type": "traub_gate_backward_product"
-            },
-            {
-              "type": "basis"
-            }
-          ],
-          "projection": "pca",
-          "anchor": false,
-          "learn_compressor": true,
-          "lr": 0.0001,
-          "steps": 3,
-          "window_ms": 1,
-          "batch": 4,
-          "l1": 0,
-          "clip": 1
-        }
-      }
-    ],
-    "train_comps": [
-      "soma"
-    ]
-  },
-  "_test_traub_galerkin": {
-    "cell": "Traub",
-    "form": "hybrid",
-    "data": {
-      "target": "traub19",
-      "current_type": "train",
-      "dt": 0.01,
-      "current_params": {
-        "duration": 180
-      },
-      "comps": [
-        "soma"
-      ]
-    },
-    "groups": [
-      {
-        "gates": [
-          "N",
-          "H"
-        ],
-        "compressor": "pca",
-        "d": 1,
-        "rhs": "galerkin",
-        "compressor_params": {},
-        "rhs_params": {
-          "projection": "pca"
-        }
-      }
-    ],
-    "train_comps": [
-      "soma"
-    ]
-  },
-  "_test_traub_ude": {
-    "cell": "Traub",
-    "form": "hybrid",
-    "data": {
-      "target": "traub19",
-      "current_type": "train",
-      "dt": 0.01,
-      "current_params": {
-        "duration": 180
-      }
-    },
-    "groups": [
-      {
-        "gates": [
-          "M",
-          "N",
-          "C",
-          "A",
-          "H",
-          "B",
-          "S",
-          "R"
-        ],
-        "compressor": "ae",
-        "d": 3,
-        "rhs": "ude",
-        "compressor_params": {
-          "epochs": 20,
-          "lr": 0.03
-        },
-        "rhs_params": {
-          "epochs": 20,
-          "lr": 0.003,
-          "window": 20,
-          "batch": 16,
-          "hidden": 32,
-          "depth": 2,
-          "w_recon": 1,
-          "pull": 20
-        }
-      }
-    ],
-    "train_comps": [
       "soma"
     ]
   }

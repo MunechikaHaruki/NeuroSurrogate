@@ -1,0 +1,27 @@
+{
+  "format": 15,
+  "device": "cpu",
+  "kind": "model",
+  "cell": "Traub",
+  "form": "hybrid",
+  "parts": [
+    "f041ee7480cb",
+    "e31cba302573"
+  ],
+  "comps": [
+    [
+      "c05",
+      "c07",
+      "soma",
+      "c09",
+      "c11"
+    ],
+    [
+      "c05",
+      "c07",
+      "soma",
+      "c09",
+      "c11"
+    ]
+  ]
+}

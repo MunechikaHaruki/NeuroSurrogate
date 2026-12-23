@@ -8,6 +8,7 @@ dψ/dt = Σ_i D_i ẋ_i / Σ_j D_j x̄_j'(ψ)、D_i = ∂(dV/dt)/∂x_i で動�
 """
 
 from collections.abc import Callable
+from functools import cache
 from typing import Any
 
 import jax
@@ -83,14 +84,27 @@ def _bisect(
     return np.asarray((lo + hi) / 2)
 
 
-def _equivalent(steady: Callable, x: np.ndarray, low: float, high: float) -> np.ndarray:
-    """等価電位 v = x̄⁻¹(x) を二分法で。値域の外の x は端に寄る。"""
+@cache
+def _equivalent(cell: str, gate: str, params: Any) -> Callable:
+    """ゲートの値 x の並び → 等価電位 v = x̄⁻¹(x)。二分法を丸ごとコンパイルする
+    (学習データの数百万点に当てるため)。値域の外の x は端に寄る。"""
+    steady = _steady(cell, gate, params)
+    low, high = _RANGES.get(gate, _RANGE)
     rising = float(steady(jnp.asarray(high))) > float(steady(jnp.asarray(low)))
 
-    def upper(mid: np.ndarray) -> np.ndarray:
-        return np.asarray((np.asarray(steady(jnp.asarray(mid))) < x) == rising)
+    @jax.jit
+    def solve(x: jnp.ndarray) -> jnp.ndarray:
+        def halve(_, ends):
+            lo, hi = ends
+            mid = (lo + hi) / 2
+            upper = (steady(mid) < x) == rising
+            return jnp.where(upper, mid, lo), jnp.where(upper, hi, mid)
 
-    return _bisect(upper, x.shape, low, high, _BISECT)
+        ends = jnp.full_like(x, low), jnp.full_like(x, high)
+        lo, hi = jax.lax.fori_loop(0, _BISECT, halve, ends)
+        return jnp.asarray((lo + hi) / 2)
+
+    return solve
 
 
 def equivalent_potentials(
@@ -103,8 +117,8 @@ def equivalent_potentials(
     x = np.asarray(x, dtype=float)
     columns = []
     for j, gate in enumerate(gates):
-        low, high = _RANGES.get(gate, _RANGE)
-        columns.append(_equivalent(_steady(cell, gate, params), x[:, j], low, high))
+        solve = _equivalent(cell, gate, params)
+        columns.append(np.asarray(solve(jnp.asarray(x[:, j]))))
     return np.stack(columns, axis=1)
 
 

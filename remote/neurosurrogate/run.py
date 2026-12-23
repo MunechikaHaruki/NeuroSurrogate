@@ -55,7 +55,9 @@ JSON の nan は null):
                projected/<comp>/ (original/ のゲートを潜在へ射影したもの)、その傾きの
                正解 (前進差分) slope/<comp>/、学習器の右辺が返す dz/dt の
                predicted/<comp>/ を持つ (どれも waves と同じ形で I_ext.f64 は無い)。
-               KAM のモデルは waves/ だけ。
+               置き換えたモデル (膜電位も同定する form=sindy を除く) は windows.json
+               (短い窓ごとに元のモデルの状態から走らせた膜電位の損失。
+               surrogate/windows.py) も持つ。
                run は生データだけを持ち、スパイクの特徴量 (spikes.py) と元のモデルとの
                比べは、API が頼まれるたびに波形から計算する
     bench      <細胞の数>/ に、bench.json (bench.py が自分で測った時間・状態の置き方・
@@ -107,14 +109,16 @@ from .store import (
 from .surrogate.describe import describe_group, latents_on
 from .surrogate.fit import fit_group
 from .surrogate.model import rejections, replace
+from .surrogate.windows import window_loss
 
 # spec の種類ごとの形式の版。段取りが spec に入れる = 形式を変えたらその種類の鍵が変わる
 # (shared/spec.ts の FORMATS と揃える)
-_FORMATS = {"part": 29, "model": 15, "sim": 16, "bench": 14}
+_FORMATS = {"part": 31, "model": 15, "sim": 17, "bench": 14}
 _NOT_REPLACEABLE = 3
 _RUNNING = 4
 # 書きかけを作ってから pid を置くまでの猶予 [s] (これより古く pid の無いものは残骸)
 _CLAIM_GRACE = 60.0
+_WINDOW_MS = 20.0  # 窓の損失を測る窓の長さ (補正の学習の窓と同じ)
 _DIVERGE_V = 1e3  # |V| [mV] の発散の閾値 (生理的な範囲は ±200 程度)
 _logger = logging.getLogger(__name__)
 
@@ -147,9 +151,9 @@ def _diverged(v: np.ndarray) -> bool:
 
 
 def _sim(root: Path, spec: dict) -> dict:
-    """入力をモデルで回して波形を書く。学習した学習器で置き換えたモデルなら、置き換えた
-    区画の、元のモデルの軌道の上の潜在と傾きも書く (KAM の図は元のモデルの波形と decoder
-    だけで描くので書かない)。"""
+    """入力をモデルで回して波形を書く。置き換えたモデルなら窓の損失も書き、学習した
+    学習器で置き換えたモデルなら、置き換えた区画の、元のモデルの軌道の上の潜在と傾きも書く
+    (KAM の図は元のモデルの波形と decoder だけで描くので書かない)。"""
     point, model = SimSpec.from_dict(spec["input"]["spec"]), spec["model"]
     net = point.net
     names = {comp: net.index(comp) for comp in net.names}
@@ -170,9 +174,12 @@ def _sim(root: Path, spec: dict) -> dict:
             "置き換えたモデルの電位が発散 (%s): %s", point.current_type, broken
         )
     write_waves(root / "waves", ds, names)
+    original = read_waves(root.parent / "original/waves")
+    if surrogate.config.form == "hybrid":
+        loss = window_loss(surrogate, point.run_input(), original, targets, _WINDOW_MS)
+        write_json(root / "windows.json", {"window_ms": _WINDOW_MS, "loss": loss})
     if not any(group.learned for group in surrogate.config.groups):
         return extra
-    original = read_waves(root.parent / "original/waves")
     for comp in targets:
         here = surrogate.at(comp)
         if here is None:  # 当たる群が無く、元のまま残した区画

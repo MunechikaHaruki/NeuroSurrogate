@@ -82,7 +82,7 @@
     let sum = 0;
     let comps = 0;
     for (const kind of cost.kinds) {
-      const n = kind.comps?.length ?? 1;
+      const n = kind.comps.length;
       sum += n * total(kind.ops);
       comps += n;
     }
@@ -154,7 +154,7 @@
             {#if states}<td class="number">{costs[row.model] === undefined ? '…' : (costs[row.model]?.states?.replaced ?? '—')}</td>{/if}
             {#if ops}
               {@const found = costs[row.model]}
-              <td class="number" title={found ? found.kinds.map(k => `${k.comps?.join('・') ?? '置き換えた区画'}：exp ${k.ops.exp}、割り算 ${k.ops.div}、足し引き ${k.ops.pm}、掛け算 ${k.ops.mul}`).join('\n') : ''}>{perComp(found)}</td>
+              <td class="number" title={found ? found.kinds.map(k => `${k.comps.join('・')}：exp ${k.ops.exp}、割り算 ${k.ops.div}、足し引き ${k.ops.pm}、掛け算 ${k.ops.mul}`).join('\n') : ''}>{perComp(found)}</td>
             {/if}
             {#each columns as c, i (i)}
               {@const cell = reply?.series.find(s => s.input === c.input)?.cells[row.model]?.[c.point]}

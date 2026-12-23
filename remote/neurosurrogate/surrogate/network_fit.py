@@ -11,19 +11,16 @@
 """
 
 import logging
-from collections.abc import Callable
 from typing import Any
 
 import numpy as np
 import xarray as xr
 
-from ..physics.cells import CELLS, TraubParams
-from ..physics.columns import idle_states
 from ..physics.kam import KamCompressor, KamRhs
 from ..physics.nets import Compartment
 from ..physics.simulate import gate_matrix, potential
 from .config import Config, Group
-from .native import Kind, NativeNet
+from .native import NativeNet, replaced_net
 from .network import (
     KamNetwork,
     head_count,
@@ -127,13 +124,6 @@ def _initial(width: int, heads: int, seed: int) -> np.ndarray:
     return weights
 
 
-def _carried(node: Compartment, cell: Any, group: Group | None) -> list[str]:
-    """区画が持ち越す状態の名前。効かないものは除き、置き換えた区画は群のゲートも除く。"""
-    states = [s for s in cell.states if group is None or s not in group.gates]
-    idle = idle_states(cell, node.resolved_params, states)
-    return [s for s in states if s not in idle]
-
-
 def native_net(
     config: Config,
     group: Group,
@@ -141,67 +131,31 @@ def native_net(
     network: KamNetwork,
     targets: list[int],
 ) -> tuple[NativeNet, list[list[str]]]:
-    """学習のネットの targets を置き換えた C++ の計算と、区画ごとの持ち越す状態。"""
+    """学習のネットの targets を置き換えた C++ の計算と、区画ごとの持ち越す状態。
+    重みは、A を持つ区画と持たない区画の 2 組。"""
     assert config.data is not None
-    cell, net = CELLS[config.cell], config.data.net
     kam = KamRhs(config.cell, group.gates).rhs_columns()
-    order = {name: i for i, name in enumerate(cell.states)}
-    n_params = len(TraubParams._fields)
 
-    def rhs_of(carried: list[str], replaced: bool) -> Callable:
-        """(重み, 区画の定数と動かない状態の値, 流入電流, [V, (ψ), 状態…]) → 微分。"""
+    def part(w: Any, z: list, v: Any) -> tuple[list, Any]:
+        raw = outputs(w, network.width, network.heads, z[0], v)
+        if network.regate:
+            values = regated(compressor, z[0], v, raw[1:])
+        else:
+            values = compressor.decode_columns(z)
+        factor = positive_factor(raw[0])
+        return values, lambda state, p: [kam(z, v, state, p)[0] * factor]
 
-        def rhs(w, constants, u, x):
-            p = TraubParams(*constants[:n_params])
-            v, rest = x[0], x[1:]
-            state = {n: constants[n_params + i] for n, i in order.items()}
-            slopes = []
-            if replaced:
-                psi, rest = rest[0], rest[1:]
-                raw = outputs(w, network.width, network.heads, psi, v)
-                if network.regate:
-                    values = regated(compressor, psi, v, raw[1:])
-                else:
-                    values = compressor.decode_columns([psi])
-                state.update(zip(group.gates, values, strict=True))
-            state.update(zip(carried, rest, strict=True))
-            if replaced:
-                slopes = [kam([psi], v, state, p)[0] * positive_factor(raw[0])]
-            slopes += [cell.derivs[n](p, v, state) for n in carried]
-            return [cell.dv(p, u, v, state), *slopes]
-
-        return rhs
-
-    kinds: list[Kind] = []
-    known: dict[tuple, int] = {}
-    kind, weight_set, constants, carried_all = [], [], [], []
-    for i, node in enumerate(net.nodes):
-        replaced = i in targets
-        carried = _carried(node, cell, group if replaced else None)
-        key = (replaced, *carried)
-        if key not in known:
-            known[key] = len(kinds)
-            kinds.append((rhs_of(carried, replaced), 1 + replaced + len(carried)))
-        kind.append(known[key])
-        params = node.resolved_params
-        assert params is not None
-        weight_set.append(0 if params.g_K_A > 0 else 1)  # type: ignore[attr-defined]
-        constants.append([*params, *node.init[1:]])
-        carried_all.append(carried)
-    native = NativeNet(
-        kinds,
-        kind=kind,
-        weight_set=weight_set,
-        constants=np.array(constants, dtype=float),
-        edges=[(net.index(e.src), net.index(e.dst), e.weight) for e in net.edges],
-        area=np.array([n.area for n in net.nodes]),
-        stim=net.index(config.data.stim),
-        targets=targets,
-        sets=2,
+    return replaced_net(
+        config,
+        group,
+        part,
+        targets,
+        weight_set=[
+            0 if node.resolved_params.g_K_A > 0 else 1  # type: ignore[union-attr]
+            for node in config.data.net.nodes
+        ],
         n_weights=np.shape(network.weights)[1],
-        dt=config.data.dt,
     )
-    return native, carried_all
 
 
 def _starts(

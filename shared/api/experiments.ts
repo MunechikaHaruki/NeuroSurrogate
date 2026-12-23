@@ -5,10 +5,9 @@ import type { State } from './common.ts';
 export type Progress = '結果あり' | '計算中' | '途中' | '未着手';
 /** run の置き場（runs/ の直下）の名前。目次も画面の URL もこの名前で run を分ける。 */
 export type RunKind = 'parts' | 'models' | 'inputs' | 'bench';
-/** 目次の実験 1 つ。description は何を回して何を見るかの一文、runs は置き場ごとの、実験の run の名前（宣言の順。parts は使うモデルの宣言の順。inputs は学習の系列が先）。 */
+/** 目次の実験 1 つ。runs は置き場ごとの、実験の run の名前（宣言の順。parts は使うモデルの宣言の順。inputs は学習の系列が先）。 */
 export type ExperimentEntry = {
   id: string;
-  description: string;
   progress: Progress;
   rerun: Rerun;
   runs: Record<RunKind, string[]>;
@@ -25,13 +24,11 @@ export type Experiments = {
   measures: { coincidenceWindow: number; gammaLine: number };
 };
 
-/** 実験 1 つ。並びは宣言の順。models はモデルごとに学習した入力（学習の系列。系列の一つ。学習しない KAM のモデルは null）と組んだ学習器の名前と、群（ゲートの状態の名前の並びと、当てる区画 comps。区画を限らなければ null）、pairs は入力 × モデルの評価、benches は GPU の実測。 */
+/** 実験 1 つ。並びは宣言の順。models はモデルごとに学習した入力（学習の系列。系列の一つ。学習しない KAM のモデルは null）と組んだ学習器の名前と、群（ゲートの状態の名前の並びと、当てる区画 comps）、pairs は入力 × モデルの評価、benches は GPU の実測。 */
 export type ExperimentView = {
   id: string;
-  description: string;
-  declared: string;
   inputs: string[];
-  models: { name: string; train: string | null; parts: string[]; groups: { gates: string[]; comps: string[] | null }[] }[];
+  models: { name: string; train: string | null; parts: string[]; groups: { gates: string[]; comps: string[] }[] }[];
   parts: NamedRun[];
   pairs: { input: string; model: string; state: State }[];
   benches: NamedRun[];

@@ -21,11 +21,11 @@ class Group:
     """1 つの群: 圧縮する状態と、圧縮器と右辺。params は各 fit 関数の引数へ展開する。"""
 
     gates: list[str]
-    # "pca" | "ae" | "kam" (KAM 縮約。rhs は "kam" か、補正を足す "closure")
+    # "pca" | "ae" | "kam" (KAM 縮約。rhs は "kam" か "closure" か "network")
     compressor: str
     d: int  # 潜在次元
-    # "sindy" | "ude" | "kam" | "galerkin" (z から戻したゲートの式の射影) | "closure"
-    # (Galerkin か KAM に補正を足したもの)
+    # "sindy" | "kam" | "closure" (土台に補正を足したもの。土台は圧縮器で決まり、pca
+    # なら Galerkin の項、kam なら KAM の右辺) | "network" (KAM を NN で直すもの)
     rhs: str = "sindy"
     compressor_params: dict = field(default_factory=dict)
     rhs_params: dict = field(default_factory=dict)
@@ -65,8 +65,6 @@ class Group:
     def check(self, form: str) -> None:
         """圧縮器・右辺・形の組み合わせが組めなければ投げる。"""
         kam = self.compressor == "kam"
-        if self.rhs == "ude" and self.compressor != "ae":
-            raise ValueError("ude は encoder・decoder を更新するので compressor=ae")
         if self.rhs == "kam" and not kam:
             raise ValueError("右辺 kam は圧縮器も kam にする")
         if kam and self.rhs not in ("kam", "closure", "network"):
@@ -75,19 +73,10 @@ class Group:
             raise ValueError("network は KAM を直す右辺なので compressor=kam")
         if kam and (self.d != 1 or len(self.gates) < 2 or form != "hybrid"):
             raise ValueError("kam は 2 つ以上のゲートを d=1 の ψ にまとめる hybrid")
-        if self.rhs not in ("closure", "galerkin"):
-            return
-        if self.compressor not in ("pca", "kam") or form != "hybrid":
-            raise ValueError("closure・galerkin は pca か kam の hybrid")
-        projection = self.rhs_params["projection"]
-        if projection not in ("pca", "current"):
-            raise ValueError(f"projection は pca か current: {projection}")
-        if projection == "current" and self.d != 1:
-            raise ValueError("projection current は潜在 1 本だけ")
-        if self.rhs_params.get("learn_compressor") and kam:
-            raise ValueError("learn_compressor は PCA の向きと中心を学ぶので pca だけ")
-        if self.rhs_params.get("anchor") and not kam:
-            raise ValueError("anchor は ψ = V で補正を 0 にするので kam だけ")
+        if self.rhs == "closure" and (
+            self.compressor not in ("pca", "kam") or form != "hybrid"
+        ):
+            raise ValueError("closure は pca か kam の hybrid")
 
 
 @dataclass(frozen=True)

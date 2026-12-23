@@ -13,7 +13,7 @@
     gates,
     domain,
   }: {
-    /** 群ごとのゲート（状態の名前の並び）と、当てる区画（限らなければ null）。 */
+    /** 群ごとのゲート（状態の名前の並び）と、当てる区画。 */
     groups: ExperimentView['models'][number]['groups'];
     /** 線を描いている区画。 */
     comps: string[];
@@ -33,7 +33,7 @@
   function linesOf(group: (typeof groups)[number]): Line[] {
     return gates.filter(line => {
       const { gate, comp } = sourceOf(line.label);
-      return group.gates.includes(gate) && (group.comps?.includes(comp) ?? true);
+      return group.gates.includes(gate) && group.comps.includes(comp);
     });
   }
 </script>
@@ -41,7 +41,7 @@
 {#each groups as group, i (i)}
   {@const traces = linesOf(group)}
   <figure>
-    <figcaption>まとめるゲート {gatesText(group.gates)} <small title={group.comps?.join('・')}>{group.comps ? `${compsText(group.comps)}で` : ''}このモデルが 1 つにまとめる</small></figcaption>
+    <figcaption>まとめるゲート {gatesText(group.gates)} <small title={group.comps.join('・')}>{compsText(group.comps)}でこのモデルが 1 つにまとめる</small></figcaption>
     {#if traces.length > 0}
       <div {@attach plot(size => lineChart(size, { traces: traces.map(t => ({ ...t, label: t.label.toLowerCase() })), xDomain: domain, xLabel: '時間 (ms)', yLabel: 'ゲート' }))}></div>
     {:else}

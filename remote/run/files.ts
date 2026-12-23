@@ -2,7 +2,7 @@
 // 読むのは API（../read/）だけで、手元は run の形を知らない。
 import { existsSync, readFileSync } from 'node:fs';
 import { join, normalize } from 'node:path';
-import type { ClosureBase, NetworkRhs } from '../../shared/api/model.ts';
+import type { ClosureRhs, NetworkRhs } from '../../shared/api/model.ts';
 
 /** run の中の置き場。compressor〜fit は学習器の run、waves 以下は入力の run の波形の置き場（中身は wavesOf が引く）。 */
 export const RUN = {
@@ -19,6 +19,8 @@ export const RUN = {
   field: 'rhs/field.json',
   /** 学習に使った区画（FitJson。学習した学習器だけ）。 */
   fit: 'fit.json',
+  /** 窓の損失（WindowsJson。膜電位の式も学ぶ形を除く、置き換えたモデルだけ）。 */
+  windows: 'windows.json',
   /** 回した波形。元のモデルなら学習データにもなる。 */
   waves: 'waves',
   /** 区画ごとの、元のモデルの軌道を列の圧縮器で写した潜在と、その傾きの正解（前進差分）と、列の右辺が返す dz/dt。 */
@@ -71,15 +73,14 @@ export type CompressorJson =
   | { kind: 'kam'; criterion: number };
 /** 学習に使った区画の名前（区画の番号の順）。 */
 export type FitJson = { comps: string[] };
+/** 窓の損失：長さ window_ms の窓ごとに元のモデルの状態から走らせ直した、膜電位の二乗誤差 ÷ 分散（発散した窓があれば null）。 */
+export type WindowsJson = { window_ms: number; loss: number | null };
 /** 疎な係数の右辺：対象ごと（xi の行）に、項 features の係数。どちらも sympy の LaTeX。 */
 export type Coefficients = { targets: string[]; features: string[]; xi: number[][] };
-/** 右辺に固有の中身。補正を持つ右辺（closure）の土台の選び方は、既定の欄を書かない。closure の losses は、補正を学習する前（土台だけ。土台が KAM でも鍵は galerkin）と後（closure）の、全部の窓の損失。 */
+/** 右辺に固有の中身。 */
 export type RhsJson =
   | ({ kind: 'sindy' } & Coefficients)
-  | { kind: 'ude'; layers: number[][]; losses: Record<string, number | null> }
-  | ({ kind: 'closure'; losses: Record<'galerkin' | 'closure', number | null>; history: [number, number][] } & Coefficients &
-      ClosureBase)
-  | ({ kind: 'galerkin' } & ClosureBase)
+  | (ClosureRhs & Coefficients)
   | NetworkRhs
   | { kind: 'kam' };
 

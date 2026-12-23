@@ -1,210 +1,119 @@
-// 手元の側の出口。宣言（./config/ と ./schema/）から、実験ごとに送る spec.json を組んで resolved/ に置く。テスト専用の学習の設定も resolved/tests.json（計算する機械の pytest が読む）に、宣言の写しを resolved/plans.json（計算する機械の API が画面の答えを組むのに読む）に置く。計算する機械（../../remote/）は宣言を読まず、ここが書いた resolved/ だけを受け取って回す。
-// パスは識別のための名前で、送るのは中身だけ：学習器 `<実験>/parts/<圧縮器と右辺>.<群>.json`、それを組んだモデル `<実験>/models/<モデル>.json`、
-// 系列の掃引の点ごとの `<実験>/sim/<系列>/original/<点>.json`（元のモデル）と `<実験>/sim/<系列>/<モデル>/<点>.json`、`<実験>/bench/<GPU の実測>.json`。
-// 点の名前は掃引の `<パラメータ>=<値>` か単発の single（shared/spec.ts の pointsOf）で、1 ファイルが入力 1 本の run 1 本。宣言のモデル 1 つは、群ごとの学習器・それを組んだモデルの spec に分かれる。
-// 学習データは、実験の系列に足した学習の系列（experiments.ts の withTraining）の元のモデルの run で、学習器はその入力を鍵で指す。
-// KAM の群も学習器（学習しないので学習の入力を指さず、群のゲートと区画の型だけで決まる）。KAM と学習した学習器を混ぜたモデルは組まない。
-// 学習器の名前は中身から付け、同じ中身は実験の中で 1 ファイルにまとめ、同じ名前に違う中身が来たら投げる（名前に出ない違いがある）。
+// 手元の側の出口。宣言（./config/）から、実験ごとに送る spec.json を組んで resolved/ に置く。計算する機械（../../remote/）は宣言を読まず、resolved/ だけを受け取って回す。
+// パスは識別のための名前で、run の同一性は中身だけで決まる：
+//   <実験>/parts/<モデル>.<ゲート h+n+c>.json   学習器。モデルをまたいで中身が同じなら、先に出た名前の 1 ファイルだけ
+//   <実験>/models/<モデル>.json                 学習器の並びと、それぞれを当てる区画
+//   <実験>/sim/<系列>/<original かモデル>/<点>.json   点は掃引の <パラメータ>=<値> か single
+//   <実験>/bench/<original かモデル>.json
+//   plans.json（宣言の写し。API が並びと名前を引く）、tests.json（テスト専用のモデル。pytest が読む）
+// 学習データは、実験の先頭の学習の系列の元のモデルの run で、学習器はその入力を鍵で指す。
 // 起こすのは ../cli.ts の write・check・names。
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TESTS, trainSeries, type ModelDecl, type Series } from './schema/base.ts';
-import { EXPERIMENTS } from './schema/experiments.ts';
 import { hashOf, inputKey } from '../../shared/hash.ts';
-import { FORMATS, pointsOf, type Device, type Group, type Input, type Plans, type Spec } from '../../shared/spec.ts';
-import type { Bench, Plan } from './schema/schema.ts';
+import { FORMATS, type Group, type Input, type PlanBench, type PlanEntry, type PlanSeries, type Spec, type SurrogateConfig, pointsOf, replacedIn } from '../../shared/spec.ts';
+import { EXPERIMENTS } from './config/experiments.ts';
+import { TEST_MODELS } from './config/test-models.ts';
+import { ORIGINAL, planOf } from './plan.ts';
 
 /** 送る spec.json の置き場。 */
-export const RESOLVED = fileURLToPath(new URL('./resolved', import.meta.url));
+const RESOLVED = fileURLToPath(new URL('./resolved', import.meta.url));
 
-/** 学習器の学習は GPU（AE の学習が速い）、テストの学習は GPU の無い機械でも回るよう CPU。 */
-function trainDevice(model: ModelDecl): Device {
-  return model.name.startsWith('_test_') ? 'cpu' : 'gpu';
+/** 入力 1 本を回す spec。model が null なら元のモデル。1 細胞を順に進めるので CPU（GPU は 1 刻みの命令の往復で遅い）。 */
+export function simSpec(input: Input, model: SurrogateConfig | null): Extract<Spec, { kind: 'sim' }> {
+  return { format: FORMATS.sim, device: 'cpu', kind: 'sim', input, model: model && replacedBy(model, input) };
 }
 
-/** モデルが学習する入力の鍵。学習の系列（単発）の元のモデルの run（runs/inputs/<鍵>/original/）が学習データ。 */
-export function trainKey(model: ModelDecl): string {
-  const [point] = pointsOf(trainSeries(model.config));
-  const spec = simSpec(point.input, [], null);
-  if (spec.kind !== 'sim') throw new Error('sim の spec でない');
-  return inputKey(spec);
+/** 学習器 1 つの spec。KAM は学習しないので、学習の入力も区画も持たない。学習は GPU（AE が速い）。 */
+export function partSpec({ cell, form, data }: SurrogateConfig, { comps, ...group }: Group): Spec {
+  const base = { format: FORMATS.part, kind: 'part' as const, cell, form, group };
+  if (data === null) return { ...base, device: 'cpu' };
+  return { ...base, device: 'gpu', input: inputKey(simSpec({ spec: data }, null)), train_comps: comps };
 }
 
-/** 学習しない KAM の群か（右辺も kam）。区画の型の式だけから組む。KAM ＋ 補正（右辺 closure）は学習する。 */
-export function isKam(group: Group): boolean {
-  return group.rhs === 'kam';
-}
-
-/** KAM のモデルか（全部の群が kam）。KAM と学習した学習器を混ぜたモデルは投げる。 */
-export function kamModel(model: ModelDecl): boolean {
-  const kam = model.config.groups.filter(isKam).length;
-  if (kam > 0 && kam < model.config.groups.length) throw new Error(`${model.name} は KAM と学習器を混ぜている`);
-  return kam > 0;
-}
-
-/** 群 1 つの学習器の spec。学習の入力を鍵で指す。KAM は学習しないので CPU で組み、学習の入力も学習区画も持たない。 */
-export function partSpec(model: ModelDecl, full: Group): Spec {
-  const { cell, form } = model.config;
-  // 当てる区画はモデルの spec が持つ。学習する群は、当てる区画で学ぶ
-  const { comps, ...group } = full;
-  const train_comps = comps ?? model.config.train_comps;
-  if (isKam(group)) return { format: FORMATS.part, device: 'cpu', kind: 'part', cell, form, group };
-  return {
-    format: FORMATS.part,
-    device: trainDevice(model),
-    kind: 'part',
-    cell,
-    form,
-    group,
-    input: trainKey(model),
-    train_comps,
-  };
-}
-
-/** モデルの spec。組むだけなので CPU。学習器の並び（群の順）を持つ。KAM と学習した学習器を混ぜたモデルは投げる。 */
-export function modelSpec(model: ModelDecl): Spec {
-  kamModel(model);
-  const { cell, form, groups } = model.config;
-  const base = {
-    format: FORMATS.model,
-    device: 'cpu' as const,
-    kind: 'model' as const,
-    cell,
-    form,
-  };
+/** モデルの spec。組むだけなので CPU。 */
+export function modelSpec(model: SurrogateConfig): Spec {
+  const { cell, form, groups } = model;
   const parts = groups.map(group => hashOf(partSpec(model, group)));
-  if (groups.every(g => g.comps === undefined)) return { ...base, parts };
-  return { ...base, parts, comps: groups.map(g => g.comps ?? null) };
+  return { format: FORMATS.model, device: 'cpu', kind: 'model', cell, form, parts, comps: groups.map(g => g.comps) };
 }
 
-/** 学習器のファイルの名前：モデルの仕方の名前（学習器の関数の呼び出しと -fit-…）に、群の状態を小文字で + につないだもの（kam.h+n、sindy.compressor=pca.h+n、closure.compressor=kam.anchor=true.learn=false.h+n+c）。 */
-export function partName(group: Group, method: string): string {
-  return `${method}.${group.gates.map(gate => gate.toLowerCase()).join('+')}`;
+/** 入力の細胞の、どの区画をどのモデルで置き換えるか。 */
+const replacedBy = (model: SurrogateConfig, { spec }: Input) => ({ surrogate: hashOf(modelSpec(model)), replace_targets: replacedIn(model, spec) });
+
+/** GPU の実測の spec。系列の点を細胞に順に割り当てる。 */
+function benchSpec(series: PlanSeries, model: SurrogateConfig | null, { cells, ncu }: PlanBench): Spec {
+  const inputs = pointsOf(series).map(p => p.input);
+  return { format: FORMATS.bench, device: 'gpu', kind: 'bench', inputs, model: model && replacedBy(model, inputs[0]!), cells, ncu };
 }
 
-/** 入力 1 本をモデル（ハッシュ）で区画 targets を置き換えて回す spec。surrogate が null なら元のモデル。1 細胞を順に進めるので CPU（GPU は 1 刻みの命令の往復で遅い）。 */
-export function simSpec(input: Input, targets: string[], surrogate: string | null): Spec {
-  const model = surrogate === null ? null : { surrogate, replace_targets: targets };
-  return { format: FORMATS.sim, device: 'cpu', kind: 'sim', input, model };
-}
-
-/** GPU の実測の spec。系列の掃引の点を細胞に順に割り当て、細胞を並べて GPU で回す。surrogate はモデルのハッシュで、null なら元のモデル。 */
-export function benchSpec(series: Series, surrogate: string | null, bench: Bench): Spec {
-  const model = surrogate === null ? null : { surrogate, replace_targets: series.replace_targets };
-  return {
-    format: FORMATS.bench,
-    device: 'gpu',
-    kind: 'bench',
-    inputs: pointsOf(series).map(p => p.input),
-    model,
-    cells: bench.cells,
-    ncu: bench.ncu,
-  };
-}
-
-/** 実験が送る spec.json を、resolved/ の下のパス → 中身で並べる。 */
-export function resolved(plan: Plan): Record<string, Spec> {
+/** 実験 1 つの、送る spec.json のパス → 中身。 */
+export function resolved({ id, models, series, pairs, benches }: PlanEntry): Record<string, Spec> {
   const files: Record<string, Spec> = {};
-  /** パスに spec を置く。同じパスに違う中身が来たら投げる（名前に出ない違いがあり、片方が黙って消えて指す側が引けなくなるのを防ぐ）。 */
-  const put = (path: string, spec: Spec) => {
-    if (path in files && hashOf(files[path]) !== hashOf(spec))
-      throw new Error(`resolved/${path} に違う中身の spec が二つ来た`);
-    files[path] = spec;
-  };
-  const modelHash = (name: string) => {
-    const model = plan.models.find(m => m.name === name);
-    if (!model) throw new Error(`${plan.id} にモデル ${name} が無い`);
-    return hashOf(modelSpec(model));
-  };
-  /** 書いた学習器の中身のハッシュ。モデルは学習器をハッシュで指すので、同じ中身（部品の並びのモデルの学習しない KAM など）は先に出た名前の 1 ファイルだけにする。 */
+  const configs = new Map(models.map(m => [m.name, m.config]));
   const learners = new Set<string>();
-  for (const m of plan.models) {
-    for (const group of m.config.groups) {
-      const spec = partSpec(m, group);
+  for (const { name, config } of models) {
+    for (const group of config.groups) {
+      const spec = partSpec(config, group);
       if (learners.has(hashOf(spec))) continue;
       learners.add(hashOf(spec));
-      put(`${plan.id}/parts/${partName(group, m.method)}.json`, spec);
+      const path = `${id}/parts/${name}.${group.gates.join('+').toLowerCase()}.json`;
+      if (path in files) throw new Error(`${path} に違う中身の学習器が二つ来た`);
+      files[path] = spec;
     }
-    put(`${plan.id}/models/${m.name}.json`, modelSpec(m));
+    files[`${id}/models/${name}.json`] = modelSpec(config);
   }
-  for (const [name, s] of Object.entries(plan.series))
-    for (const point of pointsOf(s))
-      files[`${plan.id}/sim/${name}/original/${point.name}.json`] = simSpec(point.input, s.replace_targets, null);
-  for (const p of plan.pairs) {
-    const s = plan.series[p.series];
-    const hash = modelHash(p.model);
-    for (const point of pointsOf(s))
-      files[`${plan.id}/sim/${p.series}/${p.model}/${point.name}.json`] = simSpec(point.input, s.replace_targets, hash);
-  }
-  for (const b of plan.benches)
-    files[`${plan.id}/bench/${b.name}.json`] = benchSpec(
-      plan.series[b.series],
-      b.model === null ? null : modelHash(b.model),
-      b,
-    );
+  const put = (name: string, model: string | null) => {
+    for (const point of pointsOf(series[name]!))
+      files[`${id}/sim/${name}/${model ?? ORIGINAL}/${point.name}.json`] = simSpec(point.input, model === null ? null : configs.get(model)!);
+  };
+  for (const name of Object.keys(series)) put(name, null);
+  for (const p of pairs) put(p.series, p.model);
+  for (const b of benches) files[`${id}/bench/${b.name}.json`] = benchSpec(series[b.series]!, b.model === null ? null : configs.get(b.model)!, b);
   return files;
 }
 
-/** テスト専用の学習の名前 → 設定。計算する機械の pytest が読む（宣言を送らずに済むよう、組んだ設定を値で渡す）。 */
-function testConfigs(): Record<string, ModelDecl['config']> {
-  return Object.fromEntries(Object.entries(TESTS).map(([name, train]) => [name, train.config]));
-}
-
-/** 宣言の写し。実験を宣言の順に。 */
-export function plans(): Plans {
-  return { experiments: EXPERIMENTS };
-}
-
-/** 全部の実験の、送る spec.json と、テスト専用の学習（tests.json）と、宣言の写し（plans.json）。 */
+/** resolved/ に置く全部。パス → 中身。 */
 function expected(): Record<string, unknown> {
-  const files: Record<string, unknown> = { 'tests.json': testConfigs(), 'plans.json': plans() };
-  for (const e of EXPERIMENTS) Object.assign(files, resolved(e));
+  const experiments = EXPERIMENTS.map(planOf);
+  const files: Record<string, unknown> = { 'tests.json': TEST_MODELS, 'plans.json': { experiments } };
+  for (const e of experiments) Object.assign(files, resolved(e));
   return files;
-}
-
-/** resolved/ の下のファイルを全部（パスは resolved/ から）。 */
-export function resolvedFiles(dir = RESOLVED): string[] {
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { recursive: true, withFileTypes: true })
-    .filter(f => f.isFile())
-    .map(f => relative(dir, join(f.parentPath, f.name)))
-    .sort();
 }
 
 /** resolved/ のうち、今の宣言と違うファイル（足りない・余分・中身が違う）。空なら新しい。 */
-export function stale(dir = RESOLVED): string[] {
+export function stale(): string[] {
   const want = expected();
-  const have = new Set(resolvedFiles(dir));
-  const found: string[] = [];
-  for (const path of have) if (!(path in want)) found.push(`余分 ${path}`);
-  for (const [path, spec] of Object.entries(want)) {
-    if (!have.has(path)) found.push(`足りない ${path}`);
-    else if (JSON.stringify(JSON.parse(readFileSync(join(dir, path), 'utf8'))) !== JSON.stringify(spec))
-      found.push(`古い ${path}`);
+  const have = existsSync(RESOLVED)
+    ? readdirSync(RESOLVED, { recursive: true, withFileTypes: true })
+        .filter(f => f.isFile())
+        .map(f => relative(RESOLVED, join(f.parentPath, f.name)))
+    : [];
+  const found = have.filter(path => !(path in want)).map(path => `余分 ${path}`);
+  for (const [path, value] of Object.entries(want)) {
+    if (!have.includes(path)) found.push(`足りない ${path}`);
+    else if (JSON.stringify(JSON.parse(readFileSync(join(RESOLVED, path), 'utf8'))) !== JSON.stringify(value)) found.push(`古い ${path}`);
   }
   return found.sort();
 }
 
 /** resolved/ を今の宣言から書き直す。宣言に無いファイルは消す。 */
-export function write(dir = RESOLVED): void {
-  rmSync(dir, { recursive: true, force: true });
-  for (const [path, spec] of Object.entries(expected())) {
-    mkdirSync(dirname(join(dir, path)), { recursive: true });
-    writeFileSync(join(dir, path), `${JSON.stringify(spec, null, 2)}\n`);
+export function write(): void {
+  const files = Object.entries(expected());
+  rmSync(RESOLVED, { recursive: true, force: true });
+  for (const [path, value] of files) {
+    mkdirSync(dirname(join(RESOLVED, path)), { recursive: true });
+    writeFileSync(join(RESOLVED, path), `${JSON.stringify(value, null, 2)}\n`);
   }
 }
 
 /** resolved/ が今の宣言と違えば、違うファイルを挙げて投げる。 */
 export function check(): void {
   const found = stale();
-  if (found.length > 0)
-    throw new Error(`resolved/ が宣言と違う（bun local/cli.ts write で書き直す）:\n  ${found.join('\n  ')}`);
+  if (found.length > 0) throw new Error(`resolved/ が宣言と違う（bun local/cli.ts write で書き直す）:\n  ${found.join('\n  ')}`);
 }
 
-/** テスト専用のモデルと、実験ごとのモデルと系列の名前を書く。 */
+/** 実験ごとのモデルと入力の名前を書く。 */
 export function names(): void {
-  console.log(`テスト: ${Object.keys(TESTS).join(' ')}`);
-  for (const e of EXPERIMENTS)
-    console.log(`${e.id}: モデル ${e.models.map(m => m.name).join(' ')}／系列 ${Object.keys(e.series).join(' ')}`);
+  for (const { id, models, inputs } of EXPERIMENTS) console.log(`${id}: モデル ${Object.keys(models).join(' ')}／入力 ${Object.keys(inputs).join(' ')}`);
 }

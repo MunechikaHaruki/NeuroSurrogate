@@ -9,18 +9,17 @@ function model(groups: Pick<Group, 'gates' | 'd' | 'comps'>[]): PlanModel {
   );
   return {
     name: 'm',
-    method: 'kam',
-    grouping: 'g',
-    config: { cell: 'Traub', form: 'hybrid', data: null, groups: full, train_comps: null },
+    config: { cell: 'Traub', form: 'hybrid', data: null, groups: full },
   } as PlanModel;
 }
 
-test('群が当てる区画を限らなければ種類は 1 つで、群ごとの減らした数を全部足す', () => {
+test('どの群も同じ区画に当たるなら種類は 1 つで、群ごとの減らした数を全部足す', () => {
+  const comps = ['c05', 'soma'];
   const two = [
-    { gates: ['H', 'N'], d: 1 },
-    { gates: ['A', 'C', 'B'], d: 1 },
+    { gates: ['H', 'N'], d: 1, comps },
+    { gates: ['A', 'C', 'B'], d: 1, comps },
   ];
-  expect(kindsOf(model(two))).toEqual([{ comps: null, reduced: 3 }]);
+  expect(kindsOf(model(two))).toEqual([{ comps, reduced: 3 }]);
   expect(reducedOf(model(two))).toBe(3);
 });
 

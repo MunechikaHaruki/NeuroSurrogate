@@ -161,6 +161,8 @@ def op_cost(e: sp.Expr) -> OpCost:
 
 # --- 同定 ------------------------------------------------------------------------
 
+# 回帰に使う時刻の数の上限の目安。これより長い学習データは間引く
+_FIT_TIMES = 100_000
 _OPTIMIZERS: dict[str, type] = {"stlsq": ps.optimizers.STLSQ, "sr3": ps.optimizers.SR3}
 
 
@@ -275,7 +277,10 @@ def fit_sindy(
     library_specs: list[dict],
     optimizer: dict,
 ) -> SINDy:
-    """区画ごとの軌道 (x, u) から Ξ を疎回帰で同定する。軌道をまたいで微分しない。"""
+    """区画ごとの軌道 (x, u) から Ξ を疎回帰で同定する。軌道をまたいで微分しない。
+
+    速さは元の刻みで求め、長い学習データなら、回帰には間引いた時刻だけを使う
+    (隣の時刻はほとんど同じ行で、全部並べると項の表がメモリに載らない)。"""
     model = SINDy(
         xi=np.empty(0),
         targets=[sp.Symbol(n) for n in x_names],
@@ -297,7 +302,15 @@ def fit_sindy(
     sindy = ps.SINDy(
         feature_library=library, optimizer=_OPTIMIZERS[opt.pop("type")](**opt)
     )
-    sindy.fit(x, u=u, t=[t] * len(x), feature_names=[str(s) for s in model.columns])
+    speeds = [ps.FiniteDifference()._differentiate(each, t) for each in x]
+    thin = slice(None, None, 1 + len(t) // _FIT_TIMES)
+    sindy.fit(
+        [each[thin] for each in x],
+        t=[t[thin]] * len(x),
+        x_dot=[each[thin] for each in speeds],
+        u=[each[thin] for each in u],
+        feature_names=[str(s) for s in model.columns],
+    )
     model.xi = sindy.coefficients()
     if (names := sindy.get_feature_names()) != [str(e) for e in model.feature_exprs]:
         raise ValueError(f"pysindy の feature 順が展開結果と不一致: {names}")

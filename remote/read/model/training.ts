@@ -96,7 +96,6 @@ export function trainingOf(
       dt: input.dt,
       duration: waves.duration,
       comps,
-      chosen: (spec.train_comps ?? null) !== null,
     },
     dataset,
     space,

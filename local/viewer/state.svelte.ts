@@ -53,7 +53,7 @@ export const POLL = 5000;
 type Item = {
   name: string;
   group: string;
-  description: string;
+  description?: string;
   progress?: { place: string; done: number; total: number }[];
   time?: string;
 };
@@ -97,7 +97,6 @@ export class Viewer {
       items: (this.nav?.experiments ?? []).map(e => ({
         name: e.id,
         group: '',
-        description: e.description,
         progress: Object.entries(e.rerun.places)
           .map(([place, count]) => ({ place, ...count }))
           .filter(p => p.total > 0),

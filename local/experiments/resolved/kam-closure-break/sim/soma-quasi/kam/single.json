@@ -1,0 +1,29 @@
+{
+  "format": 17,
+  "device": "cpu",
+  "kind": "sim",
+  "input": {
+    "spec": {
+      "target": "traub19",
+      "comps": [
+        "soma"
+      ],
+      "stim": "soma",
+      "current_type": "periodic&quasi",
+      "dt": 0.01,
+      "current_params": {
+        "duration": 2000,
+        "silence_duration": 10,
+        "mean": 5,
+        "amplitude": 5,
+        "period": 80
+      }
+    }
+  },
+  "model": {
+    "surrogate": "e11d2117560e",
+    "replace_targets": [
+      "soma"
+    ]
+  }
+}

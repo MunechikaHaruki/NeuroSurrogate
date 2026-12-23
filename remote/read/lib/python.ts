@@ -65,8 +65,8 @@ export type Costs = { original: OpCounts; replaced: OpCounts[]; states: StateCou
 /** モデルと区画と細胞ごとの費用。run は書き換わらないので、API が立っている間は覚えておく。 */
 const costs = new Map<string, Costs>();
 
-/** 置き場 runs のモデル model（models/ の下のハッシュ）の、区画 comps の演算の回数と、細胞 net の状態の数。区画の null は、どの群も区画を限らないモデルの区画。 */
-export function costsOf(runs: string, model: string, comps: (string | null)[], net: CountedNet | null): Costs {
+/** 置き場 runs のモデル model（models/ の下のハッシュ）の、区画 comps の演算の回数と、細胞 net の状態の数。 */
+export function costsOf(runs: string, model: string, comps: string[], net: CountedNet | null): Costs {
   const ask = { runs, model, comps, net };
   const key = JSON.stringify(ask);
   const found = costs.get(key) ?? python<Costs>('costs', ask);

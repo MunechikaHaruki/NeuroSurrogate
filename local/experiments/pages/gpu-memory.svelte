@@ -12,8 +12,8 @@
   import Page from './blocks/page.svelte';
 
   const LABELS: Record<string, string> = {
-    'kam(grouping=h+n+c)': 'KAM',
-    'pca-sindy(net=traub19soma,teacher=train9k,grouping=h+n+c)': 'PCA + SINDy',
+    kam: 'KAM',
+    'pca-sindy': 'PCA + SINDy',
   };
   /** モデルの呼び名。元のモデルは null。 */
   const nameOf = (model: string | null) => (model === null ? '元のモデル' : (LABELS[model] ?? model));

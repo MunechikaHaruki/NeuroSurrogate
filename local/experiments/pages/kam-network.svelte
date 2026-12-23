@@ -7,28 +7,27 @@
   import Compare, { type Group, type Row } from './blocks/compare.svelte';
   import Page from './blocks/page.svelte';
 
-  const network = (regate: boolean, teacher: string, seed: number) => `kam-network(regate=${regate},teacher=${teacher},seed=${seed})`;
-  const BEST = network(true, 'mixed25k', 0);
+  const BEST = 'network-mixed';
   const SPEED = '速さ';
   const BOTH = '速さと戻し方';
   /** 欄は、学ぶもの、学習電流。 */
   const ROWS: Row[] = [
-    { model: 'kam-cells', label: 'KAM', cells: ['学ばない', ''] },
-    { model: 'kam(grouping=h+n_a+c)', label: 'KAM、ψ を 2 本', cells: ['学ばない', ''] },
-    { model: 'kam-closure-cells(anchor=true)', label: 'KAM + 補正', cells: ['足す項', '4 つの値'] },
-    { model: network(false, 'mixed25k', 0), label: 'KAM + NN（速さだけ）', cells: [SPEED, '種類を混ぜる'] },
-    { model: network(true, 'train9k', 0), label: 'KAM + NN（4 つの値で学習）', cells: [BOTH, '4 つの値'] },
+    { model: 'kam', label: 'KAM', cells: ['学ばない', ''] },
+    { model: 'kam-two', label: 'KAM、ψ を 2 本', cells: ['学ばない', ''] },
+    { model: 'corrected', label: 'KAM + 補正', cells: ['足す項', '4 つの値'] },
+    { model: 'network-speed', label: 'KAM + NN（速さだけ）', cells: [SPEED, '種類を混ぜる'] },
+    { model: 'network-train', label: 'KAM + NN（4 つの値で学習）', cells: [BOTH, '4 つの値'] },
     { model: BEST, label: 'KAM + NN', cells: [BOTH, '種類を混ぜる'] },
-    { model: network(true, 'mixed25k', 1), label: 'KAM + NN、種 1', cells: [BOTH, '種類を混ぜる'] },
-    { model: network(true, 'mixed25k', 2), label: 'KAM + NN、種 2', cells: [BOTH, '種類を混ぜる'] },
+    { model: 'network-mixed-s1', label: 'KAM + NN、種 1', cells: [BOTH, '種類を混ぜる'] },
+    { model: 'network-mixed-s2', label: 'KAM + NN、種 2', cells: [BOTH, '種類を混ぜる'] },
   ];
-  const SEEDS = 'traub19NaDR-kistler-seed(mean=15,sigma=20,seed=1+2+3)';
+  const SEEDS = 'kistler-seeds';
   const GROUPS: Group[] = [
     {
       label: 'スライドの電流',
       columns: [
-        { input: 'traub19NaDR-kistler(mean=15,sigma=20)', label: '揺らぐ' },
-        { input: 'traub19NaDR-quasi-at(mean=15,amplitude=15)', label: '準周期' },
+        { input: 'kistler', label: '揺らぐ' },
+        { input: 'quasi', label: '準周期' },
       ],
     },
     {
@@ -42,24 +41,24 @@
     {
       label: 'ほかの種類',
       columns: [
-        { input: 'traub19NaDR-synapse', label: 'シナプス' },
-        { input: 'traub19NaDR-chirp', label: 'チャープ' },
-        { input: 'traub19NaDR-pulse', label: '矩形' },
-        { input: 'traub19NaDRc14-kistler(mean=60,sigma=60)', label: '樹状突起' },
+        { input: 'synapse', label: 'シナプス' },
+        { input: 'chirp', label: 'チャープ' },
+        { input: 'pulse', label: '矩形' },
+        { input: 'dendrite-kistler', label: '樹状突起' },
       ],
     },
   ];
-  const STEADY = 'traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)';
+  const STEADY = 'steady';
   const CONDITIONS = [
     { input: STEADY, point: 0, label: '細胞体へ 0.1 nA' },
     { input: STEADY, point: 1, label: '細胞体へ 0.3 nA' },
     { input: STEADY, point: 2, label: '細胞体へ 0.5 nA' },
-    { input: 'traub19NaDRc14-steady(duration=2000,value=68.56)', point: 0, label: '樹状突起へ 1.5 nA' },
+    { input: 'dendrite', point: 0, label: '樹状突起へ 1.5 nA' },
   ];
   const LINES = [
     { model: null, label: '元のモデル', color: SERIES[0] },
-    { model: 'kam-cells', label: 'KAM', color: SERIES[1] },
-    { model: 'kam-closure-cells(anchor=true)', label: 'KAM + 補正', color: SERIES[2] },
+    { model: 'kam', label: 'KAM', color: SERIES[1] },
+    { model: 'corrected', label: 'KAM + 補正', color: SERIES[2] },
     { model: BEST, label: 'KAM + NN', color: SERIES[4] },
   ];
 </script>

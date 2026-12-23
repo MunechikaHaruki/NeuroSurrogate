@@ -6,9 +6,8 @@ export function gatesText(group: string | string[]): string {
   return gates.map(g => g.toLowerCase()).join(', ');
 }
 
-/** 当てる区画。多ければ数だけ、限らなければ空。 */
-export function compsText(comps: string[] | null): string {
-  if (comps === null) return '';
+/** 当てる区画。多ければ数だけ。 */
+export function compsText(comps: string[]): string {
   return comps.length > 4 ? `${comps.length} 区画` : comps.join('・');
 }
 

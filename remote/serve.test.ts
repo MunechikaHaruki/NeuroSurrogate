@@ -36,9 +36,9 @@ const GROUP = {
 };
 const INPUT = { spec: { ...SIM, stim: 'soma' } };
 /** 系列 w：電流の amplitude を 2 と 10 に振る掃引。点ごとに入力 1 本の run になる。名前の順（amplitude=10 が先）と宣言の順が逆になる値にしてある。 */
-const SWEPT = { ...INPUT, sweep: { param: 'amplitude', values: [2, 10] }, replace_targets: ['soma'] };
+const SWEPT = { ...INPUT, sweep: { param: 'amplitude', values: [2, 10] } };
 /** 系列 v：amplitude を 3 と 4 に振るが、置き換えたモデルは 1 点しか回していない（組はまだ）。 */
-const HALF = { ...INPUT, sweep: { param: 'amplitude', values: [3, 4] }, replace_targets: ['soma'] };
+const HALF = { ...INPUT, sweep: { param: 'amplitude', values: [3, 4] } };
 /** 系列 s の元のモデル。単発の入力で、学習器の学習データも兼ねる（学習の系列）。 */
 const ORIGINAL: Spec = { format: FORMATS.sim, device: 'cpu', kind: 'sim', input: INPUT, model: null };
 const TRAIN = inputKey({ format: FORMATS.sim, device: 'cpu', input: INPUT });
@@ -49,7 +49,7 @@ const PART: Spec = {
   input: TRAIN,
   cell: 'HodgkinHuxley',
   form: 'hybrid',
-  train_comps: null,
+  train_comps: ['soma'],
   group: GROUP,
 };
 const MODEL: Spec = {
@@ -59,6 +59,7 @@ const MODEL: Spec = {
   cell: 'HodgkinHuxley',
   form: 'hybrid',
   parts: [hashOf(PART)],
+  comps: [['soma']],
 };
 /** KAM の学習器とそれを組んだモデル。KAM の学習器は学習しないので学習の入力を指さない。 */
 const KAM_GROUP = {
@@ -79,14 +80,13 @@ const KAM_PART: Spec = {
 };
 const KAM_MODEL: Spec = { ...MODEL, parts: [hashOf(KAM_PART)] } as Spec;
 /** 区画のゲートの組ごとに群を変えるモデル：soma には H の群、dend には M の群を当て、axon にはどちらも当てない。 */
-const M_PART = { ...PART, group: { ...GROUP, gates: ['M'] } } as Spec;
+const M_PART = { ...PART, group: { ...GROUP, gates: ['M'] }, train_comps: ['dend'] } as Spec;
 const CELLS_MODEL = { ...MODEL, parts: [hashOf(PART), hashOf(M_PART)], comps: [['soma'], ['dend']] } as Spec;
 const CELLS_INPUT = { spec: { ...SIM, target: 'hh-3comp', stim: 'soma' } };
 const CELLS_ORIGINAL: Spec = { ...ORIGINAL, input: CELLS_INPUT };
-const CELLS_TARGETS = ['soma', 'dend', 'axon'];
 const CELLS_REPLACED: Spec = {
   ...CELLS_ORIGINAL,
-  model: { surrogate: hashOf(CELLS_MODEL), replace_targets: CELLS_TARGETS },
+  model: { surrogate: hashOf(CELLS_MODEL), replace_targets: ['soma', 'dend'] },
 };
 const REPLACED: Spec = { ...ORIGINAL, model: { surrogate: hashOf(MODEL), replace_targets: ['soma'] } };
 const KAM_REPLACED: Spec = { ...ORIGINAL, model: { surrogate: hashOf(KAM_MODEL), replace_targets: ['soma'] } };
@@ -104,54 +104,37 @@ const PLANS: Plans = {
   experiments: [
     {
       id: 'e',
-      description: '実験 e',
-      groupings: ['h'],
-      methods: ['pca'],
       models: [
         {
           name: 'm',
-          method: 'pca',
-          grouping: 'h',
-          config: { cell: 'HodgkinHuxley', form: 'hybrid', data: SIM, groups: [GROUP], train_comps: null },
+          config: { cell: 'HodgkinHuxley', form: 'hybrid', data: SIM, groups: [{ ...GROUP, comps: ['soma'] }] },
         },
       ],
-      series: { s: { ...INPUT, sweep: null, replace_targets: ['soma'] }, w: SWEPT, v: HALF },
+      series: { s: { ...INPUT, sweep: null }, w: SWEPT, v: HALF },
       pairs: [
         { model: 'm', series: 's' },
         { model: 'm', series: 'w' },
         { model: 'm', series: 'v' },
       ],
       benches: [],
-      declared: 'learners: [m]\n',
     },
     {
       id: 'k',
-      description: '実験 k',
-      groupings: ['m+h'],
-      methods: ['kam'],
       models: [
         {
           name: 'n',
-          method: 'kam',
-          grouping: 'm+h',
-          config: { cell: 'HodgkinHuxley', form: 'hybrid', data: SIM, groups: [KAM_GROUP], train_comps: null },
+          config: { cell: 'HodgkinHuxley', form: 'hybrid', data: null, groups: [{ ...KAM_GROUP, comps: ['soma'] }] },
         },
       ],
-      series: { s: { ...INPUT, sweep: null, replace_targets: ['soma'] } },
+      series: { s: { ...INPUT, sweep: null } },
       pairs: [{ model: 'n', series: 's' }],
       benches: [{ name: 'b', model: 'n', series: 's', cells: [1], ncu: false }],
-      declared: 'learners: [m]\n',
     },
     {
       id: 'c',
-      description: '実験 c',
-      groupings: ['cells'],
-      methods: ['pca'],
       models: [
         {
           name: 'c',
-          method: 'pca',
-          grouping: 'cells',
           config: {
             cell: 'HodgkinHuxley',
             form: 'hybrid',
@@ -160,17 +143,15 @@ const PLANS: Plans = {
               { ...GROUP, comps: ['soma'] },
               { ...GROUP, gates: ['M'], comps: ['dend'] },
             ],
-            train_comps: null,
           },
         },
       ],
       series: {
-        s: { ...INPUT, sweep: null, replace_targets: ['soma'] },
-        x: { ...CELLS_INPUT, sweep: null, replace_targets: CELLS_TARGETS },
+        s: { ...INPUT, sweep: null },
+        x: { ...CELLS_INPUT, sweep: null },
       },
       pairs: [{ model: 'c', series: 'x' }],
       benches: [],
-      declared: 'learners: [c]\n',
     },
   ],
 };
@@ -321,7 +302,7 @@ const placed = Bun.spawnSync([...PYTHON, '-c', LEARNERS, ...[PART, M_PART, KAM_P
 });
 if (placed.exitCode !== 0) throw new Error(placed.stderr.toString());
 waves(join(put(ORIGINAL, 'original'), 'waves'), meta(WHOLE), 10);
-const replaced = put(REPLACED, 'replaced');
+const replaced = put(REPLACED, 'replaced', { 'windows.json': { window_ms: 20, loss: 0.25 } });
 waves(join(put(KAM_REPLACED, 'replaced'), 'waves'), meta({ soma: ['m+h.z1'] }), 10);
 waves(join(replaced, 'waves'), meta(SWAPPED), 11);
 waves(join(replaced, 'projected/soma'), meta({ soma: ['h.z1'] }), 10);
@@ -373,7 +354,6 @@ test('the experiments come in the declared order with their progress and run nam
   expect(reply.experiments.map(e => e.id)).toEqual(['e', 'k', 'c']);
   expect(reply.experiments[0]).toMatchObject({
     id: 'e',
-    description: '実験 e',
     progress: '途中',
     runs: { models: ['m'], inputs: ['s', 'w', 'v'], bench: [] },
   });
@@ -408,9 +388,8 @@ test('the GPU benches count in the progress and in the running ones, like the mo
   renameSync(`${model}.partial`, model);
 });
 
-test('an experiment gives its declaration as written, the training input and learners of each model and the state of each pair', async () => {
+test('an experiment gives the training input and learners of each model and the state of each pair', async () => {
   const { reply } = await post<ExperimentView>('experiment', { experiment: 'e' });
-  expect(reply.declared).toBe('learners: [m]\n');
   expect(reply.models[0].name).toBe('m');
   expect(reply.models[0].train).toBe('s');
   expect(reply.parts.map(p => p.name)).toEqual(reply.models[0].parts);
@@ -436,7 +415,7 @@ test('an input compares the original with each model, keyed by model name', asyn
 test('the comparison is one table of Γ over every series and every model run on any of them', async () => {
   const { reply } = await post<CompareReply>('compare', { experiment: 'e' });
   expect(reply.comps).toEqual(['soma']);
-  expect(reply.models).toEqual([{ model: 'm', method: 'pca', grouping: 'h', reduced: 0 }]);
+  expect(reply.models).toEqual([{ model: 'm', reduced: 0 }]);
   expect(reply.series.map(s => [s.input, s.comp, s.points.length])).toEqual([
     ['s', 'soma', 1],
     ['w', 'soma', 2],
@@ -445,6 +424,9 @@ test('the comparison is one table of Γ over every series and every model run on
   // マスの値は、その系列を開いた inputs の値と同じ。まだ回し終えていない組のマスは無い
   const w = (await post<InputsReply>('inputs', { experiment: 'e', input: 'w' })).reply;
   expect(reply.series[1].cells.m.map(c => c.gamma)).toEqual(w.crossings.m.map(c => c.gamma?.value ?? null));
+  // 窓の損失は run の windows.json から。書いていない run では null
+  expect(reply.series[0].cells.m[0].loss).toBe(0.25);
+  expect(reply.series[1].cells.m[0].loss).toBeNull();
   expect(reply.series[2].cells).toEqual({});
   expect((await post('compare', { experiment: 'e', comp: 'dend' })).status).toBe(400);
 });
@@ -482,8 +464,7 @@ test('the model screen gives how the model is built, the op cost and, unless ask
     run: { state: 'done' },
   });
   expect(reply.model.parts).toHaveLength(1);
-  // 群が区画を限らないモデルは、置き換えた区画がどれも同じ 1 種類
-  expect(reply.model.cost?.kinds.map(k => [k.comps, k.reduced])).toEqual([[null, 0]]);
+  expect(reply.model.cost?.kinds.map(k => [k.comps, k.reduced])).toEqual([[['soma'], 0]]);
   expect(Object.keys(reply.model.cost?.original ?? {})).toEqual(['exp', 'div', 'pm', 'mul']);
   expect(reply.learner?.run).toBe(dirOf(PART));
   expect((await post('model', { experiment: 'e', model: 'm', part: 'x' })).status).toBe(400);
@@ -539,7 +520,7 @@ test('a model that changes its groups by compartment gives, in each compartment,
       replaced: reply.pair.replaced,
     };
   };
-  // axon は系列の置き換える区画に入っていても、当たる群が無いので元のまま
+  // axon は当たる群が無いので元のまま
   const replaced = ['soma', 'dend'];
   expect(await at('soma')).toEqual({ latents: ['h.z1'], gates: ['H'], order: ['M', 'H', 'N'], replaced });
   expect(await at('dend')).toEqual({ latents: ['m.z1'], gates: ['M'], order: ['M', 'H', 'N'], replaced });
@@ -565,7 +546,6 @@ test('the model screen reads its learner by declared name, with the training tra
   expect(reply.dataset?.voltage.map(l => l.label)).toEqual(['V']);
   expect(reply.dataset?.gates.map(l => l.label)).toEqual(['h']);
   expect(reply.dataset?.voltage[0].points.every(p => p.x >= 10 && p.x <= 50)).toBe(true);
-  expect(reply.training?.chosen).toBe(false);
   expect(reply.training?.duration).toBe(N * DT);
   expect(reply.io).toEqual({
     compressor: { from: ['h'], to: ['h.z1'] },

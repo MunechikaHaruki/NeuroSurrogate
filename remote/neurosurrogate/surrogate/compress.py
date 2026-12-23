@@ -163,15 +163,19 @@ def _fit_device() -> jax.Device:
     return gpus[0] if gpus else jax.devices()[0]
 
 
-def fit_ae(gates: np.ndarray, d: int, *, epochs: int, lr: float) -> AE:
-    """標準化したゲートで、再構成誤差を Adam で下げる。乱数種は固定。"""
-    x = np.asarray(gates, dtype=np.float32)
+_AE_EVERY = 20  # AE の学習に使う時刻の間引き
+
+
+def fit_ae(gates: np.ndarray, d: int, *, epochs: int, lr: float, seed: int) -> AE:
+    """標準化したゲートで、再構成誤差を Adam で下げる。seed は重みの初めの値。
+    隣の時刻はほとんど同じ値なので、間引いた時刻だけで学ぶ。"""
+    x = np.asarray(gates[::_AE_EVERY], dtype=np.float32)
     mean = x.mean(axis=0)
     std = x.std(axis=0) + 1e-8
     device = _fit_device()
     x_norm = jax.device_put((x - mean) / std, device)
 
-    params = jax.device_put(_ae_init(x.shape[1], d, jax.random.PRNGKey(0)), device)
+    params = jax.device_put(_ae_init(x.shape[1], d, jax.random.PRNGKey(seed)), device)
     optimizer = optax.adam(lr)
     opt_state = optimizer.init(params)
 

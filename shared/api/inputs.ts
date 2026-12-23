@@ -30,7 +30,6 @@ export type InputView = {
   values: number[];
   points: string[];
   comps: string[];
-  replaceTargets: string[];
   stimulus: Window;
   duration: number;
   dt: number;
@@ -42,7 +41,7 @@ export type InputView = {
 export type ColumnView = { model: string; runs: string[] };
 /** 電位の線 1 本。model は列のモデルの名前で、元のモデルは null。 */
 export type VoltageLine = Line & { model: string | null };
-/** 入力の頼み方。comp は比べる区画（省けば置き換えた区画のうち刺激する区画、無ければ最初に置き換える区画）、models は重ねるモデル（省けば回し終えた全部）、window は線の時間の範囲、waves が false なら線を返さない（指標だけを使うとき）。
+/** 入力の頼み方。comp は比べる区画（省けば soma）、models は重ねるモデル（省けば回し終えた全部）、window は線の時間の範囲、waves が false なら線を返さない（指標だけを使うとき）。
  * pair は 1 組（元のモデルと、回し終えたモデル model の列）の掃引の点 point での潜在空間、whole は元のモデルの掃引の点 point の区画 comps の全区画の図。 */
 export type InputsRequest = {
   experiment: string;
@@ -54,7 +53,7 @@ export type InputsRequest = {
   pair?: { model: string; point: number; zoom?: Window };
   whole?: { point: number; comps: string[] };
 };
-/** 1 組（学習した縮約）の潜在空間。replaced は列が実際に置き換えた区画（系列の置き換える区画のうち、モデルの群が当たるもの）で、比べる区画がこれに無ければ latents は空。latents と phases の元のモデルは列の圧縮器で潜在へ写したもの。置き換えたモデルが発散した点では元のモデルだけ。
+/** 1 組（学習した縮約）の潜在空間。replaced は列が実際に置き換えた区画（モデルの群が当たる区画のうち、入力の細胞にあるもの）で、比べる区画がこれに無ければ latents は空。latents と phases の元のモデルは列の圧縮器で潜在へ写したもの。置き換えたモデルが発散した点では元のモデルだけ。
  * 時系列（latents、slopes の lines と match、rebuilt）は範囲 zoom（既定は最初の発火の 5 ms 前から 50 ms）で返し、phases は全区間。phases は潜在ごとの (V, z) の相平面（キーは latents と同じ）。 */
 export type LearnedPair = {
   family: 'learned';

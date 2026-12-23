@@ -88,17 +88,16 @@ export function correctionOf(
   /** V の i 番目での、項のレートの因子の値（因子が無ければ 1）。 */
   const factorAt = (rates: (typeof terms)[number]['rates'], i: number): number =>
     rates.length === 0 ? 1 : rates.reduce((sum, r) => sum + rateAt(curves.get(r.gate), r.kind, i), 0);
-  const anchor = own.anchor === true;
   const z = latents[0].z;
   const values = z.map(zz =>
     V.map((v, i) => {
       let sum = 0;
       for (const { xi, rates, monomial } of terms) sum += xi * factorAt(rates, i) * monomial(zz, v);
       if (!Number.isFinite(sum)) return null;
-      return anchor ? (zz - v) * sum : sum;
+      return (zz - v) * sum;
     }),
   );
-  return { V, z, values, anchor };
+  return { V, z, values };
 }
 
 /** 格子の i 番目の V でのレート。定常値と時定数から α = x̄/τ、β = (1 − x̄)/τ で戻す。曲線の無いゲートは NaN。 */

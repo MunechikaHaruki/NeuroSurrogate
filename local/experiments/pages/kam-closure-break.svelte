@@ -7,19 +7,19 @@
 
   const BS = `soma の ${tex`b, s`}`;
   const RC = `Ca だけの 12 区画の ${tex`r, c`}`;
-  const CORRECTED_BS = 'kam-closure-cells-bs(anchor=true)';
-  const CORRECTED_RC = 'kam-closure-cells-rc(anchor=true)';
+  const CORRECTED_BS = 'corrected-bs';
+  const CORRECTED_RC = 'corrected-rc';
   const ROWS: Row[] = [
-    { model: 'kam-cells', label: '土台　KAM', cells: ['なし'] },
-    { model: 'kam-closure-cells(anchor=true)', label: '土台　KAM + 補正', cells: ['なし'] },
-    { model: 'kam-cells-bs', label: 'b, s　KAM', cells: [BS] },
+    { model: 'kam', label: '土台　KAM', cells: ['なし'] },
+    { model: 'corrected', label: '土台　KAM + 補正', cells: ['なし'] },
+    { model: 'kam-bs', label: 'b, s　KAM', cells: [BS] },
     { model: CORRECTED_BS, label: 'b, s　KAM + 補正', cells: [BS] },
-    { model: 'kam-cells-rc', label: 'r, c　KAM', cells: [RC] },
+    { model: 'kam-rc', label: 'r, c　KAM', cells: [RC] },
     { model: CORRECTED_RC, label: 'r, c　KAM + 補正', cells: [RC] },
   ];
-  const STEADY = 'traub19NaDRCa-steady(duration=2000,value=3.01+9.04+15.06)';
+  const STEADY = 'steady';
   const GROUPS: Group[] = [
-    { label: '19 区画', columns: [{ input: 'traub19NaDRCa-kistler(mean=15,sigma=20)', label: '揺らぐ' }] },
+    { label: '19 区画', columns: [{ input: 'kistler', label: '揺らぐ' }] },
     {
       label: '19 区画、一定の電流',
       note: '時刻のずれが積もり、低く出る',
@@ -27,14 +27,14 @@
         { input: STEADY, point: 0, label: '0.1 nA' },
         { input: STEADY, point: 1, label: '0.3 nA' },
         { input: STEADY, point: 2, label: '0.5 nA' },
-        { input: 'traub19NaDRCac14-steady(duration=2000,value=68.56)', label: '樹状突起' },
+        { input: 'dendrite', label: '樹状突起' },
       ],
     },
     {
       label: 'soma だけ',
       columns: [
-        { input: 'traub1-kistler(mean=0,sigma=20)', label: '揺らぐ' },
-        { input: 'traub1-quasi', label: '準周期' },
+        { input: 'soma-kistler', label: '揺らぐ' },
+        { input: 'soma-quasi', label: '準周期' },
       ],
     },
   ];

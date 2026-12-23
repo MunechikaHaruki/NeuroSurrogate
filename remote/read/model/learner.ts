@@ -67,8 +67,7 @@ function rhsOf(spec: PartSpec, own: RhsJson): RhsOwn {
     size: xi.length * features.length,
     equations: equationsOf({ targets, features, xi }),
   };
-  if (facts.kind === 'sindy') return { ...facts, ...sparse };
-  return { ...facts, losses: { before: facts.losses.galerkin, after: facts.losses.closure }, ...sparse };
+  return { ...facts, ...sparse };
 }
 
 /** 学習器の run の答え。train は学習した入力の、実験の中の名前。comps と window は学習データを描く区画と時間の範囲。 */

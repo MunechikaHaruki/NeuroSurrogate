@@ -7,10 +7,10 @@
   import { experiment } from './blocks/context.ts';
   import Page from './blocks/page.svelte';
 
-  const KAM = 'kam(grouping=h+n_a+c)';
-  const PCA = 'pca-sindy(net=traub19soma,teacher=train1k,grouping=h+n_a+c)';
-  const AE = 'ae-sindy(net=traub19soma,teacher=train1k,grouping=h+n_a+c)';
-  const STEADY = 'traub19NaDR-steady(duration=100,value=0+10)';
+  const KAM = 'kam';
+  const PCA = 'pca-sindy';
+  const AE = 'ae-sindy';
+  const STEADY = 'short';
   const ROWS: Row[] = [
     { model: KAM, label: 'KAM' },
     { model: PCA, label: 'PCA + SINDy' },

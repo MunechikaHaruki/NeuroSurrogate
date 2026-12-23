@@ -162,7 +162,7 @@ def test_a_kam_learner_needs_no_training_input(tmp_path: Path) -> None:
     model = {"kind": "model", "cell": config["cell"], "form": config["form"]}
     root = _put(tmp_path, "models/K", {**model, "parts": keys})
     assert sorted(p.name for p in root.iterdir()) == ["meta.json", "spec.json"]
-    # KAM で置き換えた run は waves/ だけを書く (1 組は元の波形と decoder で描く)
+    # KAM で置き換えた run は波形と窓の損失だけを書く (1 組は元の波形と decoder で描く)
     series = _unreplaceable()
     series["spec"]["current_params"]["duration"] = 30.0
     _put(tmp_path, "inputs/J/original", _sim(series, None))
@@ -175,6 +175,7 @@ def test_a_kam_learner_needs_no_training_input(tmp_path: Path) -> None:
         "meta.json",
         "spec.json",
         "waves",
+        "windows.json",
     ]
 
 
@@ -184,12 +185,12 @@ def test_costs_and_compressor_answer_from_the_runs(
     """API が起こす口: 演算の回数はモデルの run から、encode と decode は学習器の run の
     圧縮器そのものから答える。"""
     net = {"target": "traub19", "replace_targets": ["soma"]}
-    ask = {"runs": str(runs), "model": "M", "comps": [None, "soma"], "net": net}
+    ask = {"runs": str(runs), "model": "M", "comps": ["soma"], "net": net}
     costs.main(json.dumps(ask))
     found = json.loads(capsys.readouterr().out)
     model = load_model(runs, "M")
     assert found["original"] == model.config.cell_type.opcost.to_dict()
-    assert found["replaced"] == [surrogate_cost(model).to_dict()] * 2
+    assert found["replaced"] == [surrogate_cost(model).to_dict()]
     soma = NETS["traub19"].sub(["soma"]).nodes[0]
     lost = carried_count(None, soma) - carried_count(model, soma)
     assert found["states"]["original"] - found["states"]["replaced"] == lost

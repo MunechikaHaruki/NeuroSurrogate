@@ -22,10 +22,15 @@ import jax.numpy as jnp
 import numpy as np
 from jax.extend.core import Literal
 
+from ..physics.cells import CELLS
+from ..physics.columns import idle_states
+from .config import Config, Group
+
 _RUNTIME = Path(__file__).with_name("native.cpp")
 _CACHE = Path(tempfile.gettempdir()) / "neurosurrogate-native"
 _FLAGS = ["-O2", "-march=native", "-ffast-math", "-fno-finite-math-only", "-w"]
 _LINUX = ["-mprefer-vector-width=512", "-fopenmp"]
+DIVERGED = 1e9  # 発散した窓の損失に native.cpp が入れる値 (勾配は 0 になる)
 
 _SAME = {"convert_element_type", "broadcast_in_dim", "stop_gradient", "copy", "reshape", "squeeze", "copy_p"}  # noqa: E501  # fmt: skip
 _CALLS = {"exp": "vexp({0})", "tanh": "vtanh({0})", "expm1": "vexpm1({0})", "neg": "(-{0})", "abs": "vmax({0},-{0})", "not": "(~{0})", "square": "({0}*{0})", "max": "vmax({0},{1})", "min": "vmin({0},{1})"}  # noqa: E501  # fmt: skip
@@ -161,17 +166,19 @@ def _table(kind: str, name: str, values: np.ndarray) -> str:
 
 @functools.cache
 def _library(source: str) -> ctypes.CDLL:
-    """C++ をコンパイルして開く。同じ中身なら作り直さない。"""
+    """C++ をコンパイルして開く。中身とコンパイルの設定が同じなら作り直さない。"""
     _CACHE.mkdir(parents=True, exist_ok=True)
-    found = _CACHE / f"{hashlib.sha256(source.encode()).hexdigest()[:20]}.so"
+    linux = platform.system() == "Linux"
+    flags = [*_FLAGS, *(_LINUX if linux else [])]
+    key = hashlib.sha256("\n".join([*flags, source]).encode()).hexdigest()[:20]
+    found = _CACHE / f"{key}.so"
     if not found.exists():
-        linux = platform.system() == "Linux"
         with tempfile.TemporaryDirectory(dir=_CACHE) as work:
             code, built = Path(work) / "native.cpp", Path(work) / "native.so"
             code.write_text(source)
-            extra = [*_LINUX, "-lmvec", "-lm"] if linux else []
-            command = ["c++", *_FLAGS, "-shared", "-fPIC", "-o", str(built), str(code)]
-            subprocess.run([*command, *extra], check=True)
+            libraries = ["-lmvec", "-lm"] if linux else []
+            command = ["c++", *flags, "-shared", "-fPIC", "-o", str(built), str(code)]
+            subprocess.run([*command, *libraries], check=True)
             built.replace(found)
     return ctypes.CDLL(str(found))
 
@@ -221,7 +228,7 @@ class NativeNet:
             "AT": at,
             "COUNT": count,
             "TARGET": targets,
-            "EDGE": [e[:2] for e in edges],
+            "EDGE": np.array([e[:2] for e in edges], int).reshape(-1, 2),
         }.items():
             tables += _table("int", name, np.asarray(values))
         tables += _table("double", "CONSTANT", np.asarray(constants, float))
@@ -260,3 +267,83 @@ class NativeNet:
             _doubles(losses),
         )
         return losses, total
+
+
+# --- 学習のネットを置き換えたもの --------------------------------------------------
+
+# 群の学習中の右辺: (重み, 潜在, V) → (群のゲートの値, (状態, params) → 潜在の微分)。
+LearnedPart = Callable[[Any, list, Any], tuple[list, Callable[[dict, Any], list]]]
+
+
+def _carried(node: Any, cell: Any, group: Group | None) -> list[str]:
+    """区画が持ち越す状態の名前。効かないものは除き、置き換えた区画は群のゲートも除く。"""
+    states = [s for s in cell.states if group is None or s not in group.gates]
+    idle = idle_states(cell, node.resolved_params, states)
+    return [s for s in states if s not in idle]
+
+
+def replaced_net(
+    config: Config,
+    group: Group,
+    part: LearnedPart,
+    targets: list[int],
+    *,
+    weight_set: list[int],
+    n_weights: int,
+) -> tuple[NativeNet, list[list[str]]]:
+    """学習のネットの targets の群を part で置き換えた計算と、区画ごとの持ち越す状態。
+    区画の状態は [V, (置き換えた区画なら潜在), 持ち越す状態] の順に並ぶ。"""
+    assert config.data is not None
+    cell, net = CELLS[config.cell], config.data.net
+    param_cls = cell.param_cls
+    order = {name: i for i, name in enumerate(cell.states)}
+    n_params = len(param_cls._fields)  # type: ignore[attr-defined]
+
+    def rhs_of(carried: list[str], replaced: bool) -> Callable:
+        """(重み, 区画の定数と動かない状態の値, 流入電流, 状態の並び) → 微分。"""
+        d = group.d if replaced else 0
+
+        def rhs(w, constants, u, x):
+            p = param_cls(*constants[:n_params])
+            v, z = x[0], list(x[1 : 1 + d])
+            state = {n: constants[n_params + i] for n, i in order.items()}
+            state.update(zip(carried, x[1 + d :], strict=True))
+            dz = []
+            if replaced:
+                gates, slopes = part(w, z, v)
+                state.update(zip(group.gates, gates, strict=True))
+                dz = slopes(state, p)
+            rest = [cell.derivs[n](p, v, state) for n in carried]
+            return [cell.dv(p, u, v, state), *dz, *rest]
+
+        return rhs
+
+    kinds: list[Kind] = []
+    known: dict[tuple, int] = {}
+    kind, constants, carried_all = [], [], []
+    for i, node in enumerate(net.nodes):
+        replaced = i in targets
+        carried = _carried(node, cell, group if replaced else None)
+        key = (replaced, *carried)
+        if key not in known:
+            known[key] = len(kinds)
+            size = 1 + (group.d if replaced else 0) + len(carried)
+            kinds.append((rhs_of(carried, replaced), size))
+        kind.append(known[key])
+        assert node.resolved_params is not None
+        constants.append([*node.resolved_params, *node.init[1:]])
+        carried_all.append(carried)
+    native = NativeNet(
+        kinds,
+        kind=kind,
+        weight_set=weight_set,
+        constants=np.array(constants, dtype=float),
+        edges=[(net.index(e.src), net.index(e.dst), e.weight) for e in net.edges],
+        area=np.array([n.area for n in net.nodes]),
+        stim=net.index(config.data.stim),
+        targets=targets,
+        sets=max(weight_set) + 1,
+        n_weights=n_weights,
+        dt=config.data.dt,
+    )
+    return native, carried_all

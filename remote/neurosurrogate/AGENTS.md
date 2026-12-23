@@ -33,7 +33,7 @@ flowchart RL
     surrogate_network["network"]
     surrogate_network_fit["network_fit"]
     surrogate_sindy["sindy"]
-    surrogate_ude["ude"]
+    surrogate_windows["windows"]
   end
   bench["bench"]
   compressor["compressor"]
@@ -60,24 +60,24 @@ flowchart RL
   surrogate_closure --> physics_kam
   surrogate_closure --> surrogate_sindy
   surrogate_closure_fit --> surrogate_closure
-  surrogate_closure_fit --> surrogate_compress
-  surrogate_closure_fit --> surrogate_model
+  surrogate_closure_fit --> surrogate_native
+  surrogate_closure_fit --> surrogate_windows
   surrogate_compress --> physics_cells
   surrogate_config --> physics_simulate
   surrogate_describe --> surrogate_model
   surrogate_fit --> surrogate_closure_fit
+  surrogate_fit --> surrogate_compress
   surrogate_fit --> surrogate_network_fit
-  surrogate_fit --> surrogate_ude
   surrogate_model --> physics_columns
   surrogate_model --> surrogate_config
   surrogate_model --> surrogate_network
+  surrogate_native --> physics_columns
+  surrogate_native --> surrogate_config
   surrogate_network --> physics_kam
-  surrogate_network_fit --> physics_columns
-  surrogate_network_fit --> surrogate_config
   surrogate_network_fit --> surrogate_native
   surrogate_network_fit --> surrogate_network
   surrogate_sindy --> physics_cells
-  surrogate_ude --> surrogate_compress
+  surrogate_windows --> surrogate_model
 ```
 
 ## physics/cells.py
@@ -252,15 +252,24 @@ SINDy の右辺: 項ライブラリの疎な線形結合を疎回帰で同定す
 補正を足す右辺: dz/dt = 土台の項 + SINDy と同じ項ライブラリの補正。
 
 ```text
-土台 base は 2 つ。Galerkin の項 ("galerkin") は、潜在 z から decode したゲートを元の
-ゲートの式に入れ、PCA の向きへ射影し直したもの。KAM の dψ/dt ("kam") は圧縮器も KAM。
-どちらも学習しない。射影の向き projection は、PCA の向き ("pca") か、KAM と同じく各
-ゲートの膜電位への効き D_i = ∂(dV/dt)/∂x_i で重み付けたもの ("current"。潜在 1 本だけ)。
+土台は学習しない。PCA の向き components を持てば Galerkin の項で、潜在 z から
+decode したゲートを元のゲートの式に入れ、PCA の向きへ射影し直したもの。
+持たなければ KAM の dψ/dt (圧縮器も KAM)。
 
 補正 Ξ Θ(z, V) の Θ は SINDy と同じ項ライブラリで、Ξ は膜電位の軌道に合わせて決める
-(closure_fit.py)。補正を持たない (correction が None) ものは土台の項だけの右辺。
-anchor なら補正に (ψ − V) を掛け、ψ = V (落ち着いた状態) で補正が 0 になるようにする
-(KAM の土台だけ。落ち着き先は KAM と同じになり、補正は発火の途中の遅れだけを直す)。
+(closure_fit.py)。土台が KAM なら補正に (ψ − V) を掛け、ψ = V (落ち着いた状態) で補正が
+0 になるようにする (落ち着き先は KAM と同じになり、発火の途中の遅れだけを直す)。
+```
+
+## surrogate/windows.py
+
+置き換えたネットを、短い窓ごとに元のモデルの状態から走らせる。
+
+```text
+長く走らせると発火の時刻のずれが積もり、膜電位の差は式の良し悪しを表さなくなる。窓の頭を
+毎回元のモデルの状態に置き直し、窓の中の膜電位の差だけを見る。補正の学習
+(closure_fit.py) が合わせる量と、学習に使わない入力の上で測る損失
+(run.py の windows.json) は、どちらもこの窓で測る。
 ```
 
 ## surrogate/closure_fit.py
@@ -269,20 +278,10 @@ anchor なら補正に (ψ − V) を掛け、ψ = V (落ち着いた状態) で
 
 ```text
 各点の dz/dt に合わせる SINDy は Galerkin にほぼ落ちるので、合わせる相手を観測できる
-膜電位の軌道にする。学習の入力のネットの学習に使う区画を置き換え、窓の頭を元の
-モデルの状態に置いて走らせ、置き換えた区画の膜電位の二乗誤差を勾配法で下げる。
-係数 Ξ は 0 (= 土台の項そのもの) から始める。learn_compressor なら PCA の向きと中心も
-同じ損失で学ぶ。
-```
-
-## surrogate/ude.py
-
-UDE の右辺: 潜在の時間発展を MLP にし、encoder・decoder と同じロスで学習する。
-
-```text
-二段 (圧縮器を再構成誤差で固定 → SINDy) だと、圧縮できる座標と式が書ける座標が
-一致しない。窓の頭を encode して積分し decode した軌道を、元のゲート軌道に合わせる
-ロスで、座標と右辺を一緒に決める。
+膜電位の軌道にする。学習の入力のネットの学習に使う区画を置き換え、窓 (windows.py) の頭を
+元のモデルの状態に置いて走らせ、置き換えた区画の膜電位の二乗誤差を勾配法で下げる。
+係数 Ξ は 0 (= 土台の項そのもの) から始める。1 刻みずつの計算なので、損失と勾配は
+C++ (native.py) で求める。
 ```
 
 ## surrogate/fit.py
@@ -291,7 +290,7 @@ UDE の右辺: 潜在の時間発展を MLP にし、encoder・decoder と同じ
 
 ```text
 圧縮器を学習してから右辺を同定する。ほかの群には依らない。右辺の同定は種類ごとに
-sindy.py・ude.py・closure_fit.py・network_fit.py が持ち、ここは学習データから列を
+sindy.py・closure_fit.py・network_fit.py が持ち、ここは学習データから列を
 取り出して渡す。
 ```
 
@@ -371,13 +370,15 @@ encode なら群のゲート、decode なら潜在) を圧縮器に通し、出�
 
 ## costs.py
 
-1 刻みの費用: 区画 1 つの演算の回数と、細胞 1 つの持ち越す状態の数。run には書かず、API が頼まれるたびに呼ぶ。
+1 刻みの費用: 区画 1 つの演算の回数と、細胞 1 つの持ち越す状態の数。
 
 ```text
+run には書かず、API が頼まれるたびに呼ぶ。
+
 `python -m neurosurrogate.costs '{"runs": 置き場, "model": 鍵, "comps": [区画],
 "net": ネットか null}'` が、
 元の区画 (original) と、組んだモデルで置き換えた区画ごと (replaced。comps の順) の演算の
-回数を JSON で書く。区画の null は、どの群も区画を限らないモデルの区画 (どこでも同じ)。
+回数を JSON で書く。
 どの区画を 1 つの種類とみなすかと、減らした状態の数は API が持つ
 (../read/lib/kinds.ts)。
 net ({"target", "comps", "replace_targets"}) を渡せば、その細胞 1 つが刻みをまたいで
@@ -445,7 +446,9 @@ JSON の nan は null):
                projected/<comp>/ (original/ のゲートを潜在へ射影したもの)、その傾きの
                正解 (前進差分) slope/<comp>/、学習器の右辺が返す dz/dt の
                predicted/<comp>/ を持つ (どれも waves と同じ形で I_ext.f64 は無い)。
-               KAM のモデルは waves/ だけ。
+               置き換えたモデル (膜電位も同定する form=sindy を除く) は windows.json
+               (短い窓ごとに元のモデルの状態から走らせた膜電位の損失。
+               surrogate/windows.py) も持つ。
                run は生データだけを持ち、スパイクの特徴量 (spikes.py) と元のモデルとの
                比べは、API が頼まれるたびに波形から計算する
     bench      <細胞の数>/ に、bench.json (bench.py が自分で測った時間・状態の置き方・

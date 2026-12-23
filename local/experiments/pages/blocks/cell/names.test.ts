@@ -10,7 +10,6 @@ test('群の名前とまとめた変数の名前を、ページの言葉にす�
 });
 
 test('当てる区画は、多ければ数だけにする', () => {
-  expect(compsText(null)).toBe('');
   expect(compsText(['soma'])).toBe('soma');
   expect(compsText(['a', 'b', 'c', 'd', 'e'])).toBe('5 区画');
 });

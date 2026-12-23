@@ -2,7 +2,7 @@
 // 読むのはモデルの run と、モデルが組んだ学習器の run（runs/parts/<学習器>/）と、学習器が指す学習の入力の元のモデルの run（学習しない KAM は持たない）だけ。
 import { basename } from 'node:path';
 import type { ModelReply, ModelRequest, ModelView } from '../../shared/api/model.ts';
-import type { PlanModel, PlanSeries } from '../../shared/spec.ts';
+import { type PlanModel, type PlanSeries, replacedIn } from '../../shared/spec.ts';
 import { type Context, declared, experimentOf, modelOf } from './lib/context.ts';
 import { kindsOf } from './lib/kinds.ts';
 import { costsOf } from './lib/python.ts';
@@ -11,11 +11,11 @@ import { learnerOf } from './model/learner.ts';
 /** モデルの 1 刻みの演算の回数を、区画の種類ごとに区画 1 つで数えたものと、系列 series の細胞 1 つの状態の数（頼まなければ null）。run は models/<ハッシュ>。 */
 function costOf(ctx: Context, model: PlanModel, run: string, series: PlanSeries | null): ModelView['cost'] {
   const kinds = kindsOf(model);
-  const net = series && { target: series.spec.target, comps: series.spec.comps, replace_targets: series.replace_targets };
+  const net = series && { target: series.spec.target, comps: series.spec.comps, replace_targets: replacedIn(model.config, series.spec) };
   const { original, replaced, states } = costsOf(
     ctx.runs,
     basename(run),
-    kinds.map(k => k.comps?.[0] ?? null),
+    kinds.map(k => k.comps[0]),
     net,
   );
   return { original, kinds: kinds.map((kind, i) => ({ ...kind, ops: replaced[i] })), states };

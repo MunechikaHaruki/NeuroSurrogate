@@ -5,6 +5,7 @@
 (宣言は読まない)。
 """
 
+import copy
 import dataclasses
 import io
 import json
@@ -13,7 +14,6 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
@@ -27,8 +27,9 @@ from neurosurrogate.physics.nets import NETS
 from neurosurrogate.physics.simulate import SimSpec, gate_matrix, potential, simulate
 from neurosurrogate.spikes import FEATURES, spike_features
 from neurosurrogate.spikes import main as spikes_main
+from neurosurrogate.surrogate import sindy as sindy_module
 from neurosurrogate.surrogate.closure import Closure
-from neurosurrogate.surrogate.compress import AE, fit_ae
+from neurosurrogate.surrogate.closure_fit import closure_gradient
 from neurosurrogate.surrogate.config import Config
 from neurosurrogate.surrogate.describe import describe_group, latents_on
 from neurosurrogate.surrogate.fit import fit_group
@@ -44,7 +45,7 @@ from neurosurrogate.surrogate.model import (
 from neurosurrogate.surrogate.network import KamNetwork
 from neurosurrogate.surrogate.network_fit import native_net
 from neurosurrogate.surrogate.sindy import SINDy
-from neurosurrogate.surrogate.ude import UDE
+from neurosurrogate.surrogate.windows import cut_windows, window_loss
 
 TESTS = Path(os.environ.get("SINDY_RESOLVED", "SINDY_RESOLVED が無い")) / "tests.json"
 
@@ -297,7 +298,6 @@ def test_config_rejects_bad_groups() -> None:
     for groups, message in [
         ([{**group, "gates": ["X"]}], "無い状態"),
         ([{**group, "gates": ["N"]}, {**group, "gates": ["N", "H"]}], "重なって"),
-        ([{**group, "rhs": "ude"}], "compressor=ae"),
         ([{**group, "compressor": "kam"}], "kam か closure"),
         (
             [{**group, "gates": ["N"], "compressor": "kam", "rhs": "kam", "d": 1}],
@@ -308,16 +308,6 @@ def test_config_rejects_bad_groups() -> None:
             Config.from_dict({**base, "groups": groups})
     with pytest.raises(ValueError, match="全状態"):
         Config.from_dict({**base, "form": "sindy"})
-
-
-def test_ude_updates_the_autoencoder() -> None:
-    s = fit_declared("_test_traub_ude")
-    ae, rhs = s.parts[0]
-    assert isinstance(ae, AE) and isinstance(rhs, UDE)
-    gates = gate_matrix(training_data("_test_traub_ude"), 0)[:, :8]
-    before = fit_ae(gates, 3, epochs=20, lr=3e-2)
-    assert not np.allclose(ae.dec_params["W2"], before.dec_params["W2"])
-    assert len(ae.gate_inits) == 3
 
 
 # --- 置換の可否 -----------------------------------------------------------------
@@ -549,7 +539,14 @@ def test_resolved_series_resolve() -> None:
 
 
 @pytest.mark.parametrize(
-    "name", ["_test_traub_kam", "_test_traub_two_groups", "_test_traub_kam_network"]
+    "name",
+    [
+        "_test_traub_kam",
+        "_test_traub_two_groups",
+        "_test_traub_kam_network",
+        "_test_traub_closure",
+        "_test_traub_kam_closure",
+    ],
 )
 def test_the_column_kernel_matches_the_cell_kernel(name: str) -> None:
     """GPU 用の右辺 (名前 → 値) は、置換に使う区画の右辺と同じ値を返す。"""
@@ -572,10 +569,9 @@ def test_the_column_kernel_matches_the_cell_kernel(name: str) -> None:
     assert column.decoded and not set(column.decoded) & set(column.states)
 
 
-@pytest.mark.parametrize("name", ["_test_traub_closure", "_test_traub_ude"])
-def test_a_learner_without_a_column_form_is_refused_on_the_gpu(name: str) -> None:
+def test_a_learner_without_a_column_form_is_refused_on_the_gpu() -> None:
     """GPU のカーネル用の口を持たない学習器は、どれが載らないかを名前で言って断る。"""
-    s = fit_declared(name)
+    s = fit_declared("_test_hh_ae")
     comp = _soma().net.nodes[0]
     with pytest.raises(NotImplementedError, match="GPU のカーネルに載らない"):
         surrogate_column_cell(s, comp)
@@ -648,45 +644,16 @@ def test_closure_starts_from_galerkin_and_learns_finitely() -> None:
     assert np.all(np.isfinite(simulate(run)["vars"].to_numpy()))
 
 
-def test_galerkin_is_the_closure_without_its_correction() -> None:
-    """Galerkin だけの右辺は補正を持たず、係数 0 の補正を足した右辺と同じ値を返す。"""
-    s = fit_declared("_test_traub_galerkin")
-    compressor, rhs = s.parts[0]
-    assert isinstance(rhs, Closure) and rhs.correction is None
-    assert rhs.describe() == {"kind": "galerkin"}
-    closure = fit_declared("_test_traub_closure").parts[0][1]
-    node = s.config.train_node()
-    z, v = jnp.asarray([0.1]), jnp.asarray(-50.0)
-    full = dict(zip(CELLS["Traub"].states, node.init[1:], strict=True))
-    st = {**full, **dict(zip(rhs.gates, compressor.decode(z), strict=True))}
-    params = node.resolved_params
-    zero = closure.with_xi(np.zeros_like(closure.xi)).rhs()(z, v, st, params)
-    assert np.allclose(np.asarray(rhs.rhs()(z, v, st, params)), np.asarray(zero))
-    run = replace(s, _soma(value=5.0).run_input(), ["soma"])
-    assert np.all(np.isfinite(simulate(run)["vars"].to_numpy()))
-
-
-def test_galerkin_weighted_by_current_projects_like_kam() -> None:
-    """膜電位への効きで重み付けた射影は、Σ D_i ẋ_i / Σ D_i w_i (KAM の式(6) の向き)。"""
-    s = fit_declared("_test_traub_galerkin")
-    compressor, plain = s.parts[0]
-    rhs = dataclasses.replace(plain, projection="current")
-    assert rhs.describe() == {"kind": "galerkin", "projection": "current"}
-    node = s.config.train_node()
-    z, v = jnp.asarray([0.1]), jnp.asarray(-50.0)
-    full = dict(zip(CELLS["Traub"].states, node.init[1:], strict=True))
-    st = {**full, **dict(zip(rhs.gates, compressor.decode(z), strict=True))}
-    p = node.resolved_params
-    derivs, dv = CELLS["Traub"].derivs, CELLS["Traub"].dv
-    rates = np.array([float(derivs[g](p, v, st)) for g in rhs.gates])
-    d = np.array(
-        [
-            float(jax.grad(lambda x, g=g: dv(p, 0.0, v, {**st, g: x}))(st[g]))
-            for g in rhs.gates
-        ]
-    )
-    want = d @ rates / (d @ np.asarray(rhs.components)[0])
-    assert np.allclose(np.asarray(rhs.rhs()(z, v, st, p)), [want])
+def test_the_window_loss_is_zero_for_exact_parts_and_grows_with_the_error() -> None:
+    """恒等の圧縮と真の右辺なら、窓ごとに元のモデルの状態から走らせた膜電位は元と同じ。
+    KAM では 0 にならない。"""
+    spec = _soma(value=10.0)
+    run = spec.run_input()
+    original = simulate(run)
+    exact = _identity_surrogate("Traub", [["N", "H"], ["A", "C"]])
+    assert window_loss(exact, run, original, ["soma"], 10.0) < 1e-18
+    kam = window_loss(fit_declared("_test_traub_kam"), run, original, ["soma"], 10.0)
+    assert np.isfinite(kam) and kam > 1e-9
 
 
 def test_kam_closure_starts_from_kam() -> None:
@@ -694,10 +661,10 @@ def test_kam_closure_starts_from_kam() -> None:
     s = fit_declared("_test_traub_kam_closure")
     compressor, rhs = s.parts[0]
     assert isinstance(compressor, KamCompressor) and isinstance(rhs, Closure)
-    assert rhs.base == "kam" and rhs.components is None
+    assert rhs.describe()["base"] == "kam" and rhs.components is None
     assert all(np.isfinite(v) for v in rhs.losses.values())
     # 項は学習データの上の大きさで割ってそろえ、書き出す係数は元の項に掛かるもの
-    assert rhs.scale is not None and np.all(np.asarray(rhs.scale) > 0)
+    assert np.all(rhs.scale > 0)
     assert np.allclose(rhs.describe()["xi"], np.asarray(rhs.xi) / np.asarray(rhs.scale))
     node = s.config.train_node()
     z, v = jnp.asarray([-60.0]), jnp.asarray(-50.0)
@@ -736,23 +703,10 @@ def test_kam_matched_psi_keeps_the_ionic_current() -> None:
         )
 
 
-def test_closure_learning_the_pca_keeps_it_orthonormal() -> None:
-    """PCA の向きも学ぶ補正は、学んだ向きが単位の長さで、土台の射影も同じ向きを使う。"""
-    s = fit_declared("_test_traub_closure_learn")
-    compressor, rhs = s.parts[0]
-    w = np.asarray(compressor.components)
-    assert np.allclose(w @ w.T, np.eye(len(w)), atol=1e-5)
-    assert np.allclose(np.asarray(rhs.components), w)
-    assert all(np.isfinite(v) for v in rhs.losses.values())
-    run = replace(s, _soma(value=5.0).run_input(), ["soma"])
-    assert np.all(np.isfinite(simulate(run)["vars"].to_numpy()))
-
-
 def test_anchored_kam_closure_vanishes_where_psi_equals_v() -> None:
     """補正に (ψ − V) を掛けた KAM ＋ 補正は、ψ = V で係数によらず KAM と同じ dψ/dt。"""
-    s = fit_declared("_test_traub_kam_anchor")
+    s = fit_declared("_test_traub_kam_closure")
     compressor, rhs = s.parts[0]
-    assert rhs.anchor and rhs.describe()["anchor"] is True
     node = s.config.train_node()
     p = node.resolved_params
     full = dict(zip(CELLS["Traub"].states, node.init[1:], strict=True))
@@ -765,6 +719,71 @@ def test_anchored_kam_closure_vanishes_where_psi_equals_v() -> None:
             np.asarray(some(z, vj, st, p)), np.asarray(kam(z, vj, st, p))
         )
         assert same == (psi == v)
+
+
+@pytest.mark.parametrize("name", ["_test_traub_closure", "_test_traub_kam_closure"])
+def test_the_native_closure_loss_is_the_window_loss(name: str) -> None:
+    """C++ で下げる損失は、JAX で走らせた窓の損失と同じで、勾配はその差分。"""
+    s = fit_declared(name)
+    compressor, rhs = s.parts[0]
+    assert isinstance(rhs, Closure)
+    config, group, data = s.config, s.config.groups[0], training_data(name)
+    assert config.data is not None
+    run = config.data.run_input()
+    names = [run.net.nodes[i].name for i in sorted(config.train_nodes())]
+    windows = cut_windows(s, run, data, names, 5.0)
+    gradient = closure_gradient(config, group, compressor, rhs, windows)
+    every = np.arange(len(windows.currents))
+
+    def loss(xi: np.ndarray) -> float:
+        moved = Surrogate(config, [(compressor, rhs.with_xi(xi))])
+        return window_loss(moved, run, data, names, 5.0)
+
+    xi = np.asarray(rhs.xi) + 1e-3
+    found, grad = gradient(xi, every)
+    assert found == pytest.approx(loss(xi), rel=1e-6)
+    k = np.unravel_index(int(np.argmax(np.abs(grad))), grad.shape)
+    step = np.zeros_like(xi)
+    step[k] = 1e-5
+    slope = (loss(xi + step) - loss(xi - step)) / 2e-5
+    assert grad[k] == pytest.approx(slope, rel=1e-3)
+
+
+def test_a_diverged_closure_fit_raises() -> None:
+    """発散した係数を、学習できたものとして残さない。"""
+    config = copy.deepcopy(declared_config("_test_traub_closure"))
+    for group in config["groups"]:
+        group["rhs_params"].update(lr=1000.0, steps=5, window_ms=20.0)
+    parsed = Config.from_dict(config)
+    with pytest.raises(ValueError, match="発散"):
+        fit_group(parsed, parsed.groups[0], training_data("_test_traub_closure"))
+
+
+def test_thinning_a_long_training_keeps_the_sindy_equation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """長い学習データを間引いた回帰も、速さは元の刻みのものなので同じ式に着く。"""
+    t = np.arange(0.0, 20.0, 0.001)
+    x, v = np.exp(-0.5 * t), np.sin(t)
+
+    def fitted() -> np.ndarray:
+        return np.asarray(
+            sindy_module.fit_sindy(
+                ["x"],
+                ["v"],
+                [x[:, None]],
+                [v[:, None]],
+                t,
+                sindy_module.Roles(V=1, g=[0]),
+                library_specs=[{"type": "basis"}],
+                optimizer={"type": "stlsq", "threshold": 0.01, "alpha": 0.0},
+            ).xi
+        )
+
+    full = fitted()
+    monkeypatch.setattr(sindy_module, "_FIT_TIMES", 1000)
+    assert np.allclose(fitted(), full, atol=1e-4)
+    assert np.isclose(full, -0.5, atol=1e-4).sum() == 1
 
 
 def test_kam_network_starts_from_kam_and_the_native_loss_is_the_same_model() -> None:

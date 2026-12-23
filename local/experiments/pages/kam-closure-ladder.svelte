@@ -8,19 +8,18 @@
   const HN = tex`h, n`;
   const HNC = tex`h, n, c`;
   const HNAC = tex`h, n, a, c`;
-  const shared = (grouping: string) => `kam-closure(anchor=true,net=traub19NaDR,teacher=train9k,grouping=${grouping})`;
   /** 段ごとに KAM と KAM + 補正。欄は soma の組、樹状突起の組、補正の係数。 */
   const ROWS: Row[] = [
-    { model: 'kam(grouping=h+n)', label: '1　KAM', cells: [HN, HN, ''] },
-    { model: shared('h+n'), label: '1　KAM + 補正', cells: [HN, HN, '5 区画で共有'] },
-    { model: 'kam(grouping=h+n+c)', label: '2　KAM', cells: [HNC, HNC, ''] },
-    { model: shared('h+n+c'), label: '2　KAM + 補正', cells: [HNC, HNC, '5 区画で共有'] },
-    { model: 'kam-cells', label: '3　KAM', cells: [HNAC, HNC, ''] },
-    { model: 'kam-closure-cells(anchor=true)', label: '3　KAM + 補正', cells: [HNAC, HNC, '組ごと'] },
+    { model: 'kam-hn', label: '1　KAM', cells: [HN, HN, ''] },
+    { model: 'corrected-hn', label: '1　KAM + 補正', cells: [HN, HN, '5 区画で共有'] },
+    { model: 'kam-hnc', label: '2　KAM', cells: [HNC, HNC, ''] },
+    { model: 'corrected-hnc', label: '2　KAM + 補正', cells: [HNC, HNC, '5 区画で共有'] },
+    { model: 'kam', label: '3　KAM', cells: [HNAC, HNC, ''] },
+    { model: 'corrected', label: '3　KAM + 補正', cells: [HNAC, HNC, '組ごと'] },
   ];
-  const STEADY = 'traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)';
+  const STEADY = 'steady';
   const GROUPS: Group[] = [
-    { label: '19 区画', columns: [{ input: 'traub19NaDR-kistler(mean=15,sigma=20)', label: '揺らぐ' }] },
+    { label: '19 区画', columns: [{ input: 'kistler', label: '揺らぐ' }] },
     {
       label: '19 区画、一定の電流',
       note: '時刻のずれが積もり、低く出る',
@@ -28,21 +27,21 @@
         { input: STEADY, point: 0, label: '0.1 nA' },
         { input: STEADY, point: 1, label: '0.3 nA' },
         { input: STEADY, point: 2, label: '0.5 nA' },
-        { input: 'traub19NaDRc14-steady(duration=2000,value=68.56)', label: '樹状突起' },
+        { input: 'dendrite', label: '樹状突起' },
       ],
     },
     {
       label: 'soma だけ',
       columns: [
-        { input: 'traub1-kistler(mean=0,sigma=20)', label: '揺らぐ' },
-        { input: 'traub1-quasi', label: '準周期' },
+        { input: 'soma-kistler', label: '揺らぐ' },
+        { input: 'soma-quasi', label: '準周期' },
       ],
     },
   ];
   const SPEEDS = [
-    { model: shared('h+n'), group: 'h+n', label: '段 1：h, n' },
-    { model: shared('h+n+c'), group: 'h+n+c', label: '段 2：c を足す' },
-    { model: 'kam-closure-cells(anchor=true)', group: 'h+n+a+c', label: '段 3 の soma：a も足す' },
+    { model: 'corrected-hn', group: 'h+n', label: '段 1：h, n' },
+    { model: 'corrected-hnc', group: 'h+n+c', label: '段 2：c を足す' },
+    { model: 'corrected', group: 'h+n+a+c', label: '段 3 の soma：a も足す' },
   ];
 </script>
 

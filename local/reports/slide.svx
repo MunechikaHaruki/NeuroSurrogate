@@ -48,12 +48,12 @@ voice:
   import Traces from '../lib/draw/traces.svelte';
   import { SERIES } from '../lib/draw/palette.ts';
 
-  const SOMA_STEADY = 'traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)';
-  const DENDRITE_STEADY = 'traub19NaDRc14-steady(duration=2000,value=68.56)';
-  const KISTLER = 'traub19NaDR-kistler(mean=15,sigma=20)';
+  const SOMA_STEADY = 'steady';
+  const DENDRITE_STEADY = 'dendrite';
+  const KISTLER = 'kistler';
   const ORIGINAL = { model: null, label: '元のモデル', color: SERIES[0] };
-  const KAM = { model: 'kam-cells', label: 'KAM', color: SERIES[1] };
-  const CLOSURE = { model: 'kam-closure-cells(anchor=true)', label: 'KAM + 補正', color: SERIES[2] };
+  const KAM = { model: 'kam', label: 'KAM', color: SERIES[1] };
+  const CLOSURE = { model: 'corrected', label: 'KAM + 補正', color: SERIES[2] };
   const PATTERNS = [
     { input: SOMA_STEADY, point: 0, label: '細胞体へ 0.1 nA' },
     { input: SOMA_STEADY, point: 1, label: '細胞体へ 0.3 nA' },
@@ -417,7 +417,7 @@ $$
 <Cell replaced={NA_DR} injected="soma" />
 </div>
 
-<Results name="tests" />
+<Results />
 
 補正で KAM の余計な発火が消え、どちらの電流でも一致率 Γ が上がる。
 
@@ -425,7 +425,7 @@ $$
 
 - 学習にない 2 つの電流
 - 揺らぐ電流：Γ 0.20 → 0.78
-- 準周期：Γ 0.68 → 0.92
+- 準周期：Γ 0.30 → 0.59
 
 </aside>
 
@@ -435,7 +435,7 @@ $$
 学習に使っていない2つの電流を、細胞体に入れました。左はランダムに揺らぐ電流、右は同じ形を繰り返さない準周期的な電流です。
 上の段が電流、下の段が細胞体の膜電位で、黒が元のモデル、破線がKAMとKAMプラス補正です。
 揺らぐ電流では、KAMは元のモデルに無い発火を打ち、一致率ガンマは0.20ですが、補正を足すと0.78に上がります。
-準周期的な電流でも、0.68から0.92に上がりました。
+準周期的な電流でも、0.30から0.59に上がりました。
 実際に、学習させた補正が機能していることがわかります。
 
 </aside>
@@ -539,7 +539,7 @@ Traubらは、樹状突起に電流を入れると、短いバーストを繰り
 
 ### まとめ
 
-- KAM ＋ UDE の補正で Γ 0.20 → 0.78（揺らぐ電流）、0.68 → 0.92（準周期）
+- KAM ＋ UDE の補正で Γ 0.20 → 0.78（揺らぐ電流）、0.30 → 0.59（準周期）
 - 0.5 nA で KAM が崩す発火の様式を戻す
 
 <aside class="points">

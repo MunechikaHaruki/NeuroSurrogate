@@ -7,10 +7,10 @@
   import Compare, { type Group, type Row } from './blocks/compare.svelte';
   import Page from './blocks/page.svelte';
 
-  const KAM = 'kam-cells';
-  const CORRECTED = 'kam-closure-cells(anchor=true)';
-  const SOMA_STEADY = 'traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)';
-  const DENDRITE_STEADY = 'traub19NaDRc14-steady(duration=2000,value=68.56)';
+  const KAM = 'kam';
+  const CORRECTED = 'corrected';
+  const SOMA_STEADY = 'steady';
+  const DENDRITE_STEADY = 'dendrite';
   const CONDITIONS = [
     { input: SOMA_STEADY, point: 0, label: '細胞体へ 0.1 nA' },
     { input: SOMA_STEADY, point: 1, label: '細胞体へ 0.3 nA' },
@@ -30,8 +30,8 @@
     {
       label: '19 区画、変わる電流',
       columns: [
-        { input: 'traub19NaDR-kistler(mean=15,sigma=20)', label: '揺らぐ' },
-        { input: 'traub19NaDR-quasi-at(mean=15,amplitude=15)', label: '準周期' },
+        { input: 'kistler', label: '揺らぐ' },
+        { input: 'quasi', label: '準周期' },
       ],
     },
     {
@@ -46,8 +46,8 @@
     {
       label: 'soma だけ',
       columns: [
-        { input: 'traub1-kistler(mean=0,sigma=20)', label: '揺らぐ' },
-        { input: 'traub1-quasi', label: '準周期' },
+        { input: 'soma-kistler', label: '揺らぐ' },
+        { input: 'soma-quasi', label: '準周期' },
       ],
     },
   ];

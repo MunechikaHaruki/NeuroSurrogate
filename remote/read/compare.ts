@@ -1,6 +1,7 @@
 // Γ の表の答え。実験の全部の系列の、掃引の点 × 回し終えたモデルの Γ を 1 つの表に組む。
 // 選んでいる系列やモデルには依らない。線も 1 組も返さない（系列 1 つの中身は inputs の口）。
 import type { CompareReply, CompareRequest, CompareSeries } from '../../shared/api/compare.ts';
+import { RUN, type WindowsJson, jsonOrNull } from '../run/files.ts';
 import { type Context, experimentOf } from './lib/context.ts';
 import { reducedOf } from './lib/kinds.ts';
 import { compOf, comparedOf, seriesOf } from './lib/series.ts';
@@ -17,13 +18,16 @@ export function compare(ctx: Context, request: CompareRequest): CompareReply {
     const { input } = one;
     for (const c of input.comps) comps.add(c);
     const comp = request.comp && !input.comps.includes(request.comp) ? null : compOf(input, request.comp);
-    const crossings = comp === null ? {} : comparedOf(ctx, experiment, one, comp).metrics.crossings;
-    const cells: CompareSeries['cells'] = Object.fromEntries(
-      Object.entries(crossings).map(([model, rows]) => [
-        model,
-        rows.map(row => ({ gamma: row.gamma?.value ?? null, diverged: row.diverged })),
-      ]),
-    );
+    const cells: CompareSeries['cells'] = {};
+    if (comp !== null) {
+      const { columns, metrics } = comparedOf(ctx, experiment, one, comp);
+      for (const { model, runs } of columns)
+        cells[model] = metrics.crossings[model].map((row, k) => ({
+          gamma: row.gamma?.value ?? null,
+          diverged: row.diverged,
+          loss: jsonOrNull<WindowsJson>(ctx.files, runs[k], RUN.windows)?.loss ?? null,
+        }));
+    }
     series.push({
       input: name,
       comp,
@@ -39,6 +43,6 @@ export function compare(ctx: Context, request: CompareRequest): CompareReply {
   const done = new Set(status.pairs.filter(p => p.state === 'done').map(p => p.model));
   const models = plan.models
     .filter(m => done.has(m.name))
-    .map(m => ({ model: m.name, method: m.method, grouping: m.grouping, reduced: reducedOf(m) }));
+    .map(m => ({ model: m.name, reduced: reducedOf(m) }));
   return { comps: [...comps], models, series };
 }

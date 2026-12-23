@@ -1,26 +1,23 @@
 """学習: 群 1 つの学習器 (圧縮器, 右辺) を、学習データから作る。
 
 圧縮器を学習してから右辺を同定する。ほかの群には依らない。右辺の同定は種類ごとに
-sindy.py・ude.py・closure_fit.py・network_fit.py が持ち、ここは学習データから列を
+sindy.py・closure_fit.py・network_fit.py が持ち、ここは学習データから列を
 取り出して渡す。
 """
 
 from typing import Any
 
-import jax.numpy as jnp
 import numpy as np
 import xarray as xr
 
 from ..physics.kam import KamCompressor, KamRhs
 from ..physics.simulate import i_internal, latent_names, potential, times
-from .closure import Closure
 from .closure_fit import fit_closure
 from .compress import FITS
 from .config import Config, Group
 from .model import Part
 from .network_fit import fit_network
 from .sindy import Roles, SINDy, fit_sindy
-from .ude import UDE, fit_ude
 
 
 def fit_group(config: Config, group: Group, data: xr.Dataset | None) -> Part:
@@ -34,17 +31,9 @@ def fit_group(config: Config, group: Group, data: xr.Dataset | None) -> Part:
     params = group.rhs_params
     if group.rhs == "sindy":
         return compressor, _fit_sindy(config, group, compressor, data)
-    if group.rhs == "ude":
-        return compressor, _fit_ude(config, group, compressor, data)
-    if group.rhs == "galerkin":
-        components, projection = compressor.components, params["projection"]
-        gates = list(group.gates)
-        return compressor, Closure(
-            config.cell, gates, components, None, None, projection=projection
-        )
     if group.rhs == "closure":
         specs = _own_rates(group, params["library_specs"])
-        return fit_closure(
+        return compressor, fit_closure(
             config, group, compressor, data, **{**params, "library_specs": specs}
         )
     if group.rhs == "network":
@@ -90,20 +79,4 @@ def _fit_sindy(
     specs = _own_rates(group, params["library_specs"])
     return fit_sindy(
         x_names, u_names, x, u, times(data), roles, **{**params, "library_specs": specs}
-    )
-
-
-def _fit_ude(config: Config, group: Group, ae: Any, data: xr.Dataset) -> UDE:
-    """窓を切って積分するので、軌道は区画ごとに分けて渡す。ae も同じ損失で更新する。"""
-    assert config.data is not None
-    gates = config.train_gates(group, data)
-    volts = [potential(data, i) for i in config.train_nodes()]
-    return fit_ude(
-        ae,
-        jnp.asarray(np.stack(gates), dtype=jnp.float32),
-        jnp.asarray(np.stack(volts), dtype=jnp.float32),
-        np.concatenate(gates, axis=0),
-        dt=config.data.dt,
-        d=group.d,
-        **group.rhs_params,
     )

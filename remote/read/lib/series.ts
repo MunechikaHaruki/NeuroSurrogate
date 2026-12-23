@@ -44,7 +44,6 @@ export function seriesOf(ctx: Context, { plan, status }: Experiment, name: strin
     values: sweep?.values ?? [],
     points: sweep ? sweep.values.map(v => `${sweep.param} = ${v} ${unit}`) : ['単発'],
     comps: Object.keys(waves.names),
-    replaceTargets: series.replace_targets,
     stimulus: stimulusOf(series),
     duration: waves.duration,
     dt: waves.dt,
@@ -60,10 +59,8 @@ export function seriesOf(ctx: Context, { plan, status }: Experiment, name: strin
   return { input, originals: originals.map(o => o.id) };
 }
 
-/** 比べる区画。頼まれた名前が無ければ投げ、省けば置き換えた区画のうち刺激する区画（発火を測る所）、無ければ最初に置き換える区画。 */
-export function compOf(input: InputView, comp: string | undefined): string {
-  const stim = input.replaceTargets.includes(input.spec.stim) ? input.spec.stim : undefined;
-  const chosen = comp ?? stim ?? input.replaceTargets[0] ?? input.comps[0];
+/** 比べる区画。頼まれた名前が無ければ投げ、省けば soma（発火を測る所）。 */
+export function compOf(input: InputView, chosen = 'soma'): string {
   if (!input.comps.includes(chosen))
     throw new Error(`${input.name} に区画 ${chosen} が無い（${input.comps.join('、')}）`);
   return chosen;

@@ -18,8 +18,8 @@ description: "研究コードの repo の入口。要約と、全体の地図・
 flowchart LR
   subgraph local["手元 local/"]
     subgraph experiments["前処理 experiments/"]
-      config["人が書く宣言<br/>config/（基準のファイルと実験）"]
-      exp["宣言を解く・spec を組む<br/>schema/・resolve.ts"]
+      config["実験の宣言<br/>config/（モデル・入力・実験）"]
+      exp["宣言を解く・spec を組む<br/>plan.ts・resolve.ts"]
       resolved[("送る spec<br/>resolved/")]
     end
     client["送る<br/>experiments/remote.sh"]

@@ -77,7 +77,6 @@ export function experiments({ runs }: Context): Experiments {
       const { plan, status } = experiment;
       return {
         id: plan.id,
-        description: plan.description,
         progress: progressOf(experiment),
         rerun: rerunCost(status, index),
         runs: {
@@ -100,14 +99,12 @@ export function experiment({ runs }: Context, id: string): ExperimentView {
   const { plan, status } = own;
   return {
     id,
-    description: plan.description,
-    declared: plan.declared,
     inputs: Object.keys(plan.series),
     models: modelsOf(own).map((m, i) => ({
       name: m.model,
       train: m.train?.name ?? null,
       parts: m.parts.map(p => p.name),
-      groups: plan.models[i].config.groups.map(({ gates, comps }) => ({ gates, comps: comps ?? null })),
+      groups: plan.models[i].config.groups.map(({ gates, comps }) => ({ gates, comps })),
     })),
     parts: partsOf(own),
     pairs: plan.pairs.map(({ series, model }) => {

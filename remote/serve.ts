@@ -62,6 +62,7 @@ export function server(runs: string): (request: Request) => Promise<Response> {
 }
 
 if (import.meta.main) {
-  Bun.serve({ port: PORT, hostname: '0.0.0.0', fetch: server(RUNS) });
+  // 答えは 1 つずつ作り、初めて読むモデルは Python を起こすので、続けて頼まれると後ろの答えは既定の 10 秒を超える。
+  Bun.serve({ port: PORT, hostname: '0.0.0.0', idleTimeout: 120, fetch: server(RUNS) });
   console.log(`runs ${RUNS} を :${PORT} で返す`);
 }

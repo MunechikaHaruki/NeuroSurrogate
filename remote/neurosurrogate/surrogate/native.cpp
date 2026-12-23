@@ -1,12 +1,16 @@
 // 前進 Euler でネットを解き、窓の膜電位の損失の勾配を逆伝播で求める実行部。
 // native.py が、区画の右辺とその VJP を書き出したものと、区画のつながりの表を、下の KERNELS と TABLES の行に埋めて使う。
 // 8 本 (窓か電流) を 1 つのベクトルで並べて解き、組ごとにスレッドへ配る。
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
 #include <vector>
 #if defined(__AVX512F__) && defined(__GLIBC__)
 #include <immintrin.h>
+#endif
+#ifdef _OPENMP
+#include <omp.h>
 #endif
 #define LANES 8
 typedef double Vec __attribute__((vector_size(64)));
@@ -70,7 +74,7 @@ extern "C" void gradient(int n, int steps, const double* w, const double* starts
   const Net net(w);
   const int groups = (n + LANES - 1) / LANES;
   std::vector<double> parts((size_t)groups * SETS * WEIGHTS, 0.0);
-#pragma omp parallel
+#pragma omp parallel num_threads(std::min(groups, omp_get_max_threads()))
   {
     Vec* x = (Vec*)aligned_alloc(64, sizeof(Vec) * TOTAL * (long)(steps + 1));
 #pragma omp for schedule(dynamic, 1)

@@ -10,21 +10,21 @@ HH 型マルチコンパートメントニューロンの一部ノードを SIND
 
 ## 持つもの
 
-最上位は、手元の側 `local/`、計算する機械の側 `remote/`、両方が使う形 `shared/` の 3 つだけ。`local/` と `remote/` の直下は、人やエージェントが直に走らせる入口（手元は使う人ごとに 1 つ：エージェントの `local/cli.ts` と、人の画面 `local/viewer.svelte`。計算する機械は API `serve.ts` と、spec を回す `run-spec.ts`）と、入口が使う部品の役割ごとのディレクトリと、依存やイメージを決めるファイルだけ。手元は 前処理（`local/experiments/` の、人が書く宣言 `local/experiments/config/`、それを解くスキーマ `local/experiments/schema/`、解決済みの spec `local/experiments/resolved/`）→ 通信、計算する機械は 通信 → 段取りと計算 → 統計量 `remote/read/` の順に並ぶ。結果を読むのは使う側（`local/cli.ts` とビューア `local/viewer.svelte`）で、それぞれ API を直に叩き、宣言と API の実験の状態から自分で組み立てる。
+最上位は、手元の側 `local/`、計算する機械の側 `remote/`、両方が使う形 `shared/` の 3 つだけ。`local/` と `remote/` の直下は、人やエージェントが直に走らせる入口（手元は使う人ごとに 1 つ：エージェントの `local/cli.ts` と、人の画面 `local/viewer.svelte`。計算する機械は API `serve.ts` と、spec を回す `run-spec.ts`）と、入口が使う部品の役割ごとのディレクトリと、依存やイメージを決めるファイルだけ。手元は 前処理（`local/experiments/` の、宣言 `local/experiments/config/` と、それを解いた spec `local/experiments/resolved/`）→ 通信、計算する機械は 通信 → 段取りと計算 → 統計量 `remote/read/` の順に並ぶ。結果を読むのは使う側（`local/cli.ts` とビューア `local/viewer.svelte`）で、それぞれ API を直に叩き、宣言と API の実験の状態から自分で組み立てる。
 
 | 中身 | 場所 |
 | --- | --- |
-| 人が書いて確かめる宣言（resolved/ の spec と同じ形の骨組み：モデル `models.json`・学習器 `parts.json`・系列 `sim.json` と、値を全部持つ宣言 `experiments.yaml`：ネットの表・電流の関数・モデルの関数と、その呼び出しの名前で書く実験） | `local/experiments/config/` |
-| API に送る前処理の TS。宣言を解く部品（基準のファイルを読んで差分を当て、系列とモデルの形を持つ `base.ts`、宣言から解決済みの実験を組む `schema.ts`、並べる `experiments.ts`） | `local/experiments/schema/` |
+| 実験の宣言（TS。方式ごとのモデルの組み立てと既定値 `models.ts`、入力の組み立て `inputs.ts`、実験の並び `experiments.ts`） | `local/experiments/config/` |
+| 宣言に学習の系列を足し、名前と中身の約束を確かめて、宣言の写しにする | `local/experiments/plan.ts` |
 | 送る spec を宣言から組んで `local/experiments/resolved/` に書く、古くないか確かめる（入口の write・check・names） | `local/experiments/resolve.ts` |
 | 手元の側の通信。計算する機械へ ssh でコードを送り、イメージを用意して API を立て、段取りとテストを回す script（入口の up・run・runs・test・fetch） | `local/experiments/remote.sh` |
 | エージェントの入口。手元でできることを全部ここから起こす（引数なしで一覧）。振り分けるだけで処理を持たず、ほかのファイルは直に走らせない。計算する機械の名前と公開しないファイルの場所は、Git の外の `local/` の cli.json から読む | `local/cli.ts` |
 | 入口で、使う側の一つ。ビューア（Svelte のコンポーネント）。状態と左の目次は `local/viewer/`（`state.svelte.ts` と `nav.svelte`）、本文は `local/viewer.svelte` で、実験の画面 `local/experiments/experiments.svelte` と書き物 `local/reports/` を描く。置く画面が状態を一つ作り（中継の URL を渡す）、目次を左列に、本文を右に置く。本文を置いていないあいだは API に問い合わせない。実験の画面と書き物は互いを使わず、両方が使う部品は `local/lib/` に置く（置き方と向きは `local/viewer.test.ts`） | `local/viewer.svelte`、`local/viewer/` |
 | 実験の画面。宣言の実験 1 つにページ 1 つ `local/experiments/pages/<実験の id>.svelte`（全部の実験が持つことは `local/viewer.test.ts`）。ページは、答える問い、結果、比べた形の違いの式、条件を、その実験の言葉で書く（図の値は API から読み、本文に数値の結果を写さない）。モデルと電流は、宣言の名前でなく読む人の言葉で呼ぶ。`local/experiments/experiments.svelte` は開いている実験を渡して（`local/experiments/pages/blocks/context.ts`）ページを置くだけ。1 つのページだけが使う図と計算は、そのページの中に書く。2 つ以上のページが同じ意味で使うものだけを `local/experiments/pages/blocks/` に置き、並べる行と列と呼び名はページが渡す：枠 `page.svelte`、Γ の表 `compare.svelte`、時定数 `speeds.svelte`。表のマスを押すと開く中身は `local/experiments/pages/blocks/cell/` にまとめ、`compare.svelte` だけが開く（入口は `cell.svelte`。ずれの理由は `why-kam`（学習しない KAM）・`why-learned`、学習で決まったものは `fitted` とその組 1 つの `fitted-part`、名前をページの言葉にするのは `names.ts`）。部品は自分の口の型 `shared/api/<口>.ts` だけを使う。隣の宣言は読まず、API の答えだけを使う | `local/experiments/pages/`、`local/experiments/pages/blocks/`、`local/experiments/experiments.svelte` |
-| 書き物（読ませる文章と図）。スライド、修論、判断の記録、論文のまとめと、それらが置く図と計算。書き方と置き方は `local/reports/AGENTS.md` | `local/reports/` |
+| 書き物（読ませる文章と図）。スライド、修論、論文のまとめと、それらが置く図と計算。書き方と置き方は `local/reports/AGENTS.md` | `local/reports/` |
 | 実験の画面と書き物の両方が使う部品。画面に出ない仕組み（API への口 `api.ts`、修論を組む口 `thesis.ts`、スライドの原稿を書き戻す口 `script.ts`、URL の # の読み取り、選び方、report の約束）は `local/lib/app/`、描く部品（Plot、色、数式、カードと枠、スライドの枠、学習した式とゲート空間の図）は `local/lib/draw/` | `local/lib/` |
 | 固まる前の試作の作業場（Git の外） | `local/reports/scratch/` |
-| 手元の TS の npm の依存（宣言のスキーマと、ビューアの Svelte と図） | `local/package.json`、`local/bun.lock` |
+| 手元の TS の npm の依存（設定の検査と、ビューアの Svelte と図） | `local/package.json`、`local/bun.lock` |
 | 宣言から組んだ、送る spec.json そのものと、テスト専用の学習の設定 `tests.json` と、宣言の写し `plans.json`（生成物。手で書き換えない。計算する機械の側は `SINDY_RESOLVED` でその場所を受け取る） | `local/experiments/resolved/` |
 | 手元と計算する機械が受け渡す形（行きの spec と run の一覧と状態 `spec.ts`、spec の鍵 `hash.ts`、API の口の一覧 `api.ts` と、画面ごとの返事の形 `shared/api/`） | `shared/` |
 | 数値計算の Python（元のモデル `remote/neurosurrogate/physics/`、学習と置換 `remote/neurosurrogate/surrogate/`、計算の入口 `remote/neurosurrogate/run.py`、run の置き場の読み書き `remote/neurosurrogate/store.py`、GPU の実測 `remote/neurosurrogate/bench.py`、API が頼まれるたびに起こす eFEL の特徴量 `remote/neurosurrogate/spikes.py`・ゲートの曲線 `remote/neurosurrogate/curves.py`・演算の回数 `remote/neurosurrogate/costs.py`・AE の圧縮器 `remote/neurosurrogate/compressor.py`）とそのテスト | `remote/neurosurrogate/`、`remote/tests/` |
@@ -47,10 +47,10 @@ HH 型マルチコンパートメントニューロンの一部ノードを SIND
 
 手元（`local/`）と計算する機械（`remote/`）は、JSON だけを受け渡す。図は `README.md` にある。
 
-- `local/` と `remote/` は互いのコードを import せず、両方が使うのは `shared/` だけ（`local/experiments/schema/boundary.test.ts`）。
+- `local/` と `remote/` は互いのコードを import せず、両方が使うのは `shared/` だけ（`local/boundary.test.ts`）。
 - 人やエージェントが直に走らせる入口は `local/` と `remote/` の直下だけに置く。ただし書き物の図の値を JSON で持つときは、それを作り直す script（`import.meta.main` で書く）を図の隣に置き、エージェントが直に走らせる（例 `local/reports/materials/kam-on-traub/ifcurve.ts`）。マシン間の通信もここが受け持つ（手元は `local/experiments/remote.sh`、計算する機械は `remote/serve.ts`）。
 - 計算する機械へ送るのは `remote/`・`shared/` と、手元が組んだ `local/experiments/resolved/` の写しだけで、宣言と手元のコードは送らない（`local/experiments/remote.sh`）。計算する機械は宣言を知らず、送られてきた resolved/（場所は `SINDY_RESOLVED`）の spec を回し、run の量を返すだけ。
-- runs は生データ（波形と学習の書き出し、GPU の実測で使ったツールの出力をツールごとのファイルのまま）だけを持つ。波形から先の統計量（eFEL の特徴量から Γ と列ごとのまとめまで）も、モデルの演算の回数も、どの列を比べるかの組み立ても、設定の表も、計算する機械の API が頼まれるたびに計算して組み、すぐ描ける形で返す（`remote/read/`）。使う側は口の型（口の一覧 `shared/api.ts` と、画面ごとの形 `shared/api/<口>.ts`）だけを知り、run のパスや列の位置（`remote/run/files.ts`）も宣言（`local/experiments/`）も読まず、描き方（色、凡例、数式の書き方）と選んでいる状態だけを持つ。比べる物差し（Γ の許容幅 Δ）は API（`remote/read/lib/comparison.ts`）が、見せ方の線（時刻まで合うとみなす Γ の線）は API（`remote/read/experiments.ts`）が定数で持つ。`shared/` に置くのは両方が使う形だけで、宣言の形（`Series`・`ModelDecl`）は `local/experiments/schema/base.ts`、`Bench`・`Plan` は `local/experiments/schema/schema.ts` が持ち、その写しの形（`Plans`）だけを `shared/spec.ts` が持つ。
+- runs は生データ（波形と学習の書き出し、GPU の実測で使ったツールの出力をツールごとのファイルのまま）だけを持つ。波形から先の統計量（eFEL の特徴量から Γ と列ごとのまとめまで）も、モデルの演算の回数も、どの列を比べるかの組み立ても、設定の表も、計算する機械の API が頼まれるたびに計算して組み、すぐ描ける形で返す（`remote/read/`）。使う側は口の型（口の一覧 `shared/api.ts` と、画面ごとの形 `shared/api/<口>.ts`）だけを知り、run のパスや列の位置（`remote/run/files.ts`）も宣言（`local/experiments/`）も読まず、描き方（色、凡例、数式の書き方）と選んでいる状態だけを持つ。比べる物差し（Γ の許容幅 Δ）は API（`remote/read/lib/comparison.ts`）が、見せ方の線（時刻まで合うとみなす Γ の線）は API（`remote/read/experiments.ts`）が定数で持つ。`shared/` に置くのは両方が使う形だけで、宣言の形は `local/experiments/config/`、その写しの形（`Plans`）は `shared/spec.ts` が持つ。
 
 | 渡るもの | 書く側 | 読む側 |
 | --- | --- | --- |
@@ -77,7 +77,7 @@ hybrid で群に入らなかった状態。元のモデルの微分の式 (`remo
 
 ### run の置き場
 
-保存の単位は学習器 (`runs/parts/<ハッシュ>/`。群 1 つを潜在へまとめる圧縮器と右辺。学習しない KAM も学習器)、学習器の並びを組んだモデル (`runs/models/<ハッシュ>/`)、入力 (`runs/inputs/<入力のハッシュ>/`。入力は電流 1 本で、系列の掃引の点ごとに 1 つ)、GPU の実測 (`runs/bench/<ハッシュ>/`) の四つで、入力の下に元のモデル (`<入力のハッシュ>/original/`) と置き換えたモデル (`<入力のハッシュ>/<モデルのハッシュ>@<置換する区画を + でつないだもの>/`。例 `3ea34b09c3f4@soma`。どのモデルでどこを置き換えたかが名前で読める) を置く。学習データは置き場を持たず、モデルの学習用の電流を単発で回す学習の系列 (`local/experiments/schema/experiments.ts` の `withTraining` が実験の系列の先頭に足し、どのモデルもその上でも評価する) の元のモデル `<入力のハッシュ>/original/` がそれにあたる。学習器は学習の入力を鍵 (`shared/hash.ts` の `inputKey`) で (学習しない KAM は何も指さず、群のゲートと区画の型だけで決まる)、モデルは学習器を、評価と GPU の実測はモデルをハッシュで指す。学習器の run は役割の名前の置き場 (圧縮器 `runs/parts/<ハッシュ>/compressor/`、右辺 `runs/parts/<ハッシュ>/rhs/`) に分け、学習に使った区画は `runs/parts/<ハッシュ>/fit.json` に書く。種類 (PCA・AE・KAM・SINDy・UDE・補正) の違いは中身の `kind` とファイルの有無だけが持つ。KAM は細胞全体の膜電流から組む縮約 (Kepler 1992) で、学習はしないが、ほかと同じく群 1 つの学習器として置く。図は置き場 1 つを 1 枚のカードにする。群の学習器はほかの群に依らないので、同じ群を持つモデルどうし (`pca-sindy.h+n` と `pca-sindy.h+n_a+c` の h+n) は同じ学習器を共有する。1 run = spec.json 1 つで、置き場は spec から決まる (`remote/run/places.ts` の `dirOf`)。同じ spec は同じ置き場なので、ディレクトリがあれば回さない。図は Python で描かず、Python が置くのは図に要るデータだけ。run のファイルの形は `remote/neurosurrogate/AGENTS.md` の run.py と `remote/run/files.ts` にある。
+保存の単位は学習器 (`runs/parts/<ハッシュ>/`。群 1 つを潜在へまとめる圧縮器と右辺。学習しない KAM も学習器)、学習器の並びを組んだモデル (`runs/models/<ハッシュ>/`)、入力 (`runs/inputs/<入力のハッシュ>/`。入力は電流 1 本で、系列の掃引の点ごとに 1 つ)、GPU の実測 (`runs/bench/<ハッシュ>/`) の四つで、入力の下に元のモデル (`<入力のハッシュ>/original/`) と置き換えたモデル (`<入力のハッシュ>/<モデルのハッシュ>@<置換する区画を + でつないだもの>/`。例 `3ea34b09c3f4@soma`。どのモデルでどこを置き換えたかが名前で読める) を置く。学習データは置き場を持たず、モデルの学習の入力を単発で回す学習の系列 (`local/experiments/plan.ts` が実験の系列の先頭に足す。モデルはそこでは回さない) の元のモデル `<入力のハッシュ>/original/` がそれにあたる。学習器は学習の入力を鍵 (`shared/hash.ts` の `inputKey`) で (学習しない KAM は何も指さず、群のゲートと区画の型だけで決まる)、モデルは学習器を、評価と GPU の実測はモデルをハッシュで指す。学習器の run は役割の名前の置き場 (圧縮器 `runs/parts/<ハッシュ>/compressor/`、右辺 `runs/parts/<ハッシュ>/rhs/`) に分け、学習に使った区画は `runs/parts/<ハッシュ>/fit.json` に書く。種類 (PCA・AE・KAM・SINDy・補正・ネットワーク) の違いは中身の `kind` とファイルの有無だけが持つ。KAM は細胞全体の膜電流から組む縮約 (Kepler 1992) で、学習はしないが、ほかと同じく群 1 つの学習器として置く。図は置き場 1 つを 1 枚のカードにする。群の学習器はほかの群に依らないので、同じ群を同じ設定で学ぶモデルどうしは同じ学習器を共有する。1 run = spec.json 1 つで、置き場は spec から決まる (`remote/run/places.ts` の `dirOf`)。同じ spec は同じ置き場なので、ディレクトリがあれば回さない。図は Python で描かず、Python が置くのは図に要るデータだけ。run のファイルの形は `remote/neurosurrogate/AGENTS.md` の run.py と `remote/run/files.ts` にある。
 
 - spec はどれも `device` (`cpu` か `gpu`) を持つ。同じ条件でも計算の順序が変わって結果がずれるので、同一性に入れる。学習器は `gpu` (GPU を使うのは AE の学習だけ。テスト専用のモデルの学習器と KAM の学習器は `cpu`)、モデル・評価 (学習の入力の元のモデルも) は `cpu`、GPU の実測は `gpu`。決めるのは `local/experiments/resolve.ts` の `partSpec`・`modelSpec`・`simSpec`・`benchSpec`
 - spec は `part`・`model`・`sim`・`bench` の 4 種類 (形は `shared/spec.ts`)。KAM と学習した学習器を混ぜたモデルは組まない。宣言のモデル 1 つ (Python では `remote/neurosurrogate/surrogate/config.py` の `Config`) を、`local/experiments/resolve.ts` が群ごとの学習器・それを組んだモデルの spec と、学習の系列に分ける。置換範囲はモデルの側に入るので、置換範囲だけが違う系列は同じ入力のディレクトリに別のモデルとして並ぶ
@@ -119,7 +119,7 @@ hybrid で群に入らなかった状態。元のモデルの微分の式 (`remo
 - 依存の向きは `physics ← surrogate ← 直下`（`run.py`・`store.py`・`bench.py`・`spikes.py`・`curves.py`・`costs.py`・`compressor.py`）。表は `remote/tests/test_conventions.py` の `_ALLOWED`。落ちたらテストを緩めずコードを直す。
 - run の保存形式を知るのは、Python では `run.py`（どのファイルを書くか）と `store.py`（波形の形と、置き場から学習器・モデル・波形を読むこと）、TS では `remote/run/files.ts` だけ。Python は数値計算と eFEL と演算の回数だけを持ち、それより先の統計量は `remote/read/lib/comparison.ts`、段取りは TS が持つ。
 - 結果を読む図は実験の画面（`local/experiments/`）と書き物（`local/reports/`）だけに置く。ビューアは置く画面の部品に依存せず、引くのは `local/package.json` の依存と、口の型（`shared/api.ts` と `shared/api/<口>.ts`）と、元のモデルのレートの式（physics/ の JSON）だけ（`local/viewer.test.ts`）。API は計算する機械にあるので、置く画面は { op, body } を API へ渡す中継を一つ持つ（`local/lib/app/api.ts` の `relay`）。操作欄・ボタン・補足・凡例の見た目は `local/viewer.css` が持つ。置く画面が持つのは Tailwind と色の名前（`local/lib/draw/palette.ts` の `PALETTE` と同じ名前）と、文の列（`.prose-column`）の組版だけ。
-- ファイルは動く側で置く。手元だけが使うものは `local/`、計算する機械だけが使うものは `remote/`、両方が使う形だけを `shared/` に置き、最上位にはほかを置かない。`local/` と `remote/` の直下には、直に走らせる入口と、役割ごとのディレクトリと、依存やイメージを決めるファイル（`package.json`、`Dockerfile`、`pyproject.toml` など）だけを置き、コードは役割のディレクトリに番号なしの名前で平らに置く。テストは隣の `<名前>.test.ts`、参照値は `<名前>.reference.json`。人が書く宣言（JSON と YAML）は `local/experiments/config/` に置き、コードは置かない。
+- ファイルは動く側で置く。手元だけが使うものは `local/`、計算する機械だけが使うものは `remote/`、両方が使う形だけを `shared/` に置き、最上位にはほかを置かない。`local/` と `remote/` の直下には、直に走らせる入口と、役割ごとのディレクトリと、依存やイメージを決めるファイル（`package.json`、`Dockerfile`、`pyproject.toml` など）だけを置き、コードは役割のディレクトリに番号なしの名前で平らに置く。テストは隣の `<名前>.test.ts`、参照値は `<名前>.reference.json`。実験の宣言は `local/experiments/config/` に置く。
 - `_` 始まりの名前は「そのファイルの外から参照しない」印（`remote/tests/test_conventions.py` が見る）。
 - ファイルの持つものは各ファイルの先頭の docstring に書く。`remote/neurosurrogate/AGENTS.md` は生成物なので手で書き換えない（`remote/tests/test_design.py` が作り直し、古いと落ちる）。
 - 学習・評価と runs は ssh で入れる NVIDIA の GPU の機械（名前は Git の外の cli.json の host）に置く。機械の名前と接続先は repo に書かない。run の meta.json の `env` に、回した backend・device・版・host・コード・イメージを書く。
@@ -132,7 +132,7 @@ bun local/cli.ts             # 手元でできることの一覧（宣言を spe
 bun test local shared        # 手元（ビューアも）と受け渡す形の TS のテスト
 # 計算する機械の側（remote/。手元でもテストとテストの学習の評価は回る。gpu の学習 spec は GPU の機械でしか回らない）
 # 手元で回すときは、読む spec の場所を export SINDY_RESOLVED=local/experiments/resolved で渡す（イメージは /code/resolved）
-bun remote/run-spec.ts run <resolved/ の下のパス>...   # その spec を回す。指す学習の入力・学習器・モデルと元のモデルを先に回す
+bun remote/run-spec.ts run <実験の id か、resolved/ の下のパス>...   # その spec を並列に回す。指す学習の入力・学習器・モデルと元のモデルを先に回す
 bun remote/run-spec.ts list           # 完成した run の一覧
 uv run --project remote pytest -q remote/tests   # 規約、区画の式、サロゲート、neurosurrogate/run.py
 bun test remote                          # 段取り・API・指標の TS のテスト
