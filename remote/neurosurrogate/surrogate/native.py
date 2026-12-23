@@ -1,0 +1,262 @@
+"""置き換えたネットの膜電位の損失と勾配を、C++ に書き出して CPU で速く求める。
+
+区画の右辺は cells.py と kam.py の式そのもので、JAX のスカラーの式 (jaxpr) とその VJP を
+1 命令ずつ C++ (8 本並びのベクトル) に写す。刻みを進める所と逆にたどる所は native.cpp。
+JAX で窓を走らせると 1 刻みごとの呼び出しの手間が計算を上回るので、窓を長く、回数を多く
+学ぶために使う。式の正本は JAX の側だけで、合うことは test_surrogate.py が確かめる。
+"""
+
+import ctypes
+import functools
+import hashlib
+import platform
+import re
+import subprocess
+import tempfile
+from collections.abc import Callable, Sequence
+from pathlib import Path
+from typing import Any
+
+import jax
+import jax.numpy as jnp
+import numpy as np
+from jax.extend.core import Literal
+
+_RUNTIME = Path(__file__).with_name("native.cpp")
+_CACHE = Path(tempfile.gettempdir()) / "neurosurrogate-native"
+_FLAGS = ["-O2", "-march=native", "-ffast-math", "-fno-finite-math-only", "-w"]
+_LINUX = ["-mprefer-vector-width=512", "-fopenmp"]
+
+_SAME = {"convert_element_type", "broadcast_in_dim", "stop_gradient", "copy", "reshape", "squeeze", "copy_p"}  # noqa: E501  # fmt: skip
+_CALLS = {"exp": "vexp({0})", "tanh": "vtanh({0})", "expm1": "vexpm1({0})", "neg": "(-{0})", "abs": "vmax({0},-{0})", "not": "(~{0})", "square": "({0}*{0})", "max": "vmax({0},{1})", "min": "vmin({0},{1})"}  # noqa: E501  # fmt: skip
+_INFIX = {"add": "+", "add_any": "+", "sub": "-", "mul": "*", "div": "/", "lt": "<", "gt": ">", "le": "<=", "ge": ">=", "eq": "==", "ne": "!=", "and": "&", "or": "|"}  # noqa: E501  # fmt: skip
+_ZERO, _ONE = "all(0.0)", "all(1.0)"
+
+# 1 種類の区画: (右辺, 持ち越す状態の数)。右辺は (重み, 定数, 流入電流, 状態) → 微分。
+Kind = tuple[Callable[[Any, Any, Any, list], list], int]
+
+
+def _literal(value: Any) -> str:
+    x = np.asarray(value)
+    if x.dtype == bool:
+        return "(all(0.0)==all(0.0))" if x else "(all(0.0)!=all(0.0))"
+    return f"all({float(x)!r})"
+
+
+def _trivial(name: str, a: list[str]) -> str | None:
+    """0 と 1 の足し引きと掛け算を畳む。VJP の種の 0 が式を膨らませないように。"""
+    if name in ("add", "add_any"):
+        return a[1] if a[0] == _ZERO else a[0] if a[1] == _ZERO else None
+    if name == "mul":
+        if _ZERO in a:
+            return _ZERO
+        return a[1] if a[0] == _ONE else a[0] if a[1] == _ONE else None
+    return a[0] if name == "sub" and a[1] == _ZERO else None
+
+
+def _expression(name: str, a: list[str], params: dict) -> str:
+    if name in _CALLS:
+        return _CALLS[name].format(*a)
+    if name in _INFIX:
+        return f"({a[0]}{_INFIX[name]}{a[1]})"
+    if name == "select_n":
+        return f"sel({a[0]},{a[2]},{a[1]})"
+    if name == "integer_pow":
+        power = int(params["y"])
+        product = "*".join([a[0]] * abs(power)) or _ONE
+        return f"({product})" if power >= 0 else f"({_ONE}/({product}))"
+    raise NotImplementedError(f"C++ に写せない命令: {name}")
+
+
+def _body(fn: Callable, inputs: list[str], results: list[str]) -> str:
+    """スカラーの関数 fn を C++ の文にする。results は出力ごとの受け方 ("{}" に値)。"""
+    closed = jax.make_jaxpr(fn)(*[jnp.asarray(0.5)] * len(inputs))
+    lines: list[tuple[str, str]] = []
+    known: dict[str, str] = {}
+
+    def walk(jaxpr: Any, consts: Sequence, args: list[str]) -> list[str]:
+        env = {
+            **dict(zip(jaxpr.constvars, map(_literal, consts), strict=True)),
+            **dict(zip(jaxpr.invars, args, strict=True)),
+        }
+
+        def read(atom: Any) -> str:
+            return _literal(atom.val) if isinstance(atom, Literal) else env[atom]
+
+        for eqn in jaxpr.eqns:
+            name, a = eqn.primitive.name, [read(x) for x in eqn.invars]
+            inner = eqn.params.get("jaxpr") or eqn.params.get("call_jaxpr")
+            if inner is not None:
+                found = walk(getattr(inner, "jaxpr", inner), getattr(inner, "consts", []), a)  # noqa: E501  # fmt: skip
+                env.update(zip(eqn.outvars, found, strict=True))
+                continue
+            value = a[0] if name in _SAME else _trivial(name, a)
+            if value is None:
+                text = _expression(name, a, eqn.params)
+                if text not in known:
+                    known[text] = f"t{len(known)}"
+                    lines.append((known[text], text))
+                value = known[text]
+            env[eqn.outvars[0]] = value
+        return [read(x) for x in jaxpr.outvars]
+
+    outs = walk(closed.jaxpr, closed.consts, inputs)
+    # 使わない途中の値を捨てる
+    used = set(re.findall(r"\bt\d+\b", " ".join(outs)))
+    kept = []
+    for name, text in reversed(lines):
+        if name in used:
+            kept.append(f"  const auto {name}={text};")
+            used |= set(re.findall(r"\bt\d+\b", text))
+    ends = [f"  {r.format(o)};" for r, o in zip(results, outs, strict=True)]
+    return "\n".join([*reversed(kept), *ends])
+
+
+def _kernels(kinds: Sequence[Kind], n_weights: int, n_constants: int) -> str:
+    """種類ごとの右辺 forward と VJP backward。"""
+    w = [f"w[{i}]" for i in range(n_weights)]
+    c = [f"c[{i}]" for i in range(n_constants)]
+    ahead, behind = [], []
+    for k, (rhs, n) in enumerate(kinds):
+        x, y = [f"x[{i}]" for i in range(n)], [f"y[{i}]" for i in range(n)]
+        cut = [n_weights, n_weights + n_constants, n_weights + n_constants + 1]
+
+        def flat(*a, rhs=rhs, cut=cut):
+            return rhs(a[: cut[0]], a[cut[0] : cut[1]], a[cut[1]], list(a[cut[2] :]))
+
+        def pulled(*a, rhs=rhs, cut=cut, n=n):
+            weights, consts, u = a[: cut[0]], a[cut[0] : cut[1]], a[cut[1]]
+            state, seed = list(a[cut[2] : cut[2] + n]), list(a[cut[2] + n :])
+            _, pull = jax.vjp(lambda w, u, s: rhs(w, consts, u, s), weights, u, state)
+            on_weights, on_u, on_state = pull(seed)
+            return [*on_state, on_u, *on_weights]
+
+        ahead.append(
+            f"case {k}: {{\n{_body(flat, [*w, *c, 'u', *x], [f'd[{i}]={{}}' for i in range(n)])}\n  return; }}"  # noqa: E501
+        )
+        results = [f"d[{i}]={{}}" for i in range(n)] + ["into={}"]
+        results += [f"g[{i}]+={{}}" for i in range(n_weights)]
+        behind.append(
+            f"case {k}: {{\n{_body(pulled, [*w, *c, 'u', *x, *y], results)}\n  return; }}"  # noqa: E501
+        )
+    return (
+        "static inline void forward(int kind, const Vec* w, const Vec* c, Vec u, const Vec* x, Vec* d) {\nswitch (kind) {\n"  # noqa: E501
+        + "\n".join(ahead)
+        + "\n}}\nstatic inline void backward(int kind, const Vec* w, const Vec* c, Vec u, const Vec* x, const Vec* y, Vec* d, Vec& into, Vec* g) {\nswitch (kind) {\n"  # noqa: E501
+        + "\n".join(behind)
+        + "\n}}\n"
+    )
+
+
+def _table(kind: str, name: str, values: np.ndarray) -> str:
+    shape = "".join(f"[{n}]" for n in values.shape)
+
+    def braces(a: np.ndarray) -> str:
+        if a.ndim == 0:
+            return repr(a.item())
+        return "{" + ",".join(braces(x) for x in a) + "}"
+
+    return f"static const {kind} {name}{shape} = {braces(values)};\n"
+
+
+@functools.cache
+def _library(source: str) -> ctypes.CDLL:
+    """C++ をコンパイルして開く。同じ中身なら作り直さない。"""
+    _CACHE.mkdir(parents=True, exist_ok=True)
+    found = _CACHE / f"{hashlib.sha256(source.encode()).hexdigest()[:20]}.so"
+    if not found.exists():
+        linux = platform.system() == "Linux"
+        with tempfile.TemporaryDirectory(dir=_CACHE) as work:
+            code, built = Path(work) / "native.cpp", Path(work) / "native.so"
+            code.write_text(source)
+            extra = [*_LINUX, "-lmvec", "-lm"] if linux else []
+            command = ["c++", *_FLAGS, "-shared", "-fPIC", "-o", str(built), str(code)]
+            subprocess.run([*command, *extra], check=True)
+            built.replace(found)
+    return ctypes.CDLL(str(found))
+
+
+def _doubles(a: np.ndarray) -> Any:
+    return a.ctypes.data_as(ctypes.POINTER(ctypes.c_double))
+
+
+class NativeNet:
+    """区画の種類と、区画のつながりから組んだ、損失と勾配の計算。"""
+
+    def __init__(
+        self,
+        kinds: Sequence[Kind],
+        *,
+        kind: list[int],  # 区画 → 種類
+        weight_set: list[int],  # 区画 → 重みの組
+        constants: np.ndarray,  # 区画 × 定数
+        edges: list[tuple[int, int, float]],  # (区画, 区画, 軸方向のコンダクタンス)
+        area: np.ndarray,
+        stim: int,
+        targets: list[int],
+        sets: int,
+        n_weights: int,
+        dt: float,
+    ) -> None:
+        count = np.array([kinds[k][1] for k in kind])
+        at = np.concatenate([[0], np.cumsum(count)[:-1]])
+        self.at, self.count = at, count
+        self.shape = (sets, n_weights)
+        sizes = {
+            "COMPS": len(kind),
+            "EDGES": len(edges),
+            "TARGETS": len(targets),
+            "STIM": stim,
+            "SETS": sets,
+            "WEIGHTS": n_weights,
+            "CONSTANTS": constants.shape[1],
+            "TOTAL": int(count.sum()),
+            "STATES": int(count.max()),
+        }
+        tables = "".join(f"#define {k} {v}\n" for k, v in sizes.items())
+        tables += f"static const double DT = {dt!r};\n"
+        for name, values in {
+            "KIND": kind,
+            "SET": weight_set,
+            "AT": at,
+            "COUNT": count,
+            "TARGET": targets,
+            "EDGE": [e[:2] for e in edges],
+        }.items():
+            tables += _table("int", name, np.asarray(values))
+        tables += _table("double", "CONSTANT", np.asarray(constants, float))
+        tables += _table("double", "AXIAL", np.array([e[2] for e in edges], float))
+        tables += _table("double", "AREA", np.asarray(area, float))
+        kernels = _kernels(kinds, n_weights, constants.shape[1])
+        source = _RUNTIME.read_text()
+        source = source.replace("//TABLES//", tables, 1)
+        self._library = _library(source.replace("//KERNELS//", kernels, 1))
+
+    def gradient(
+        self,
+        weights: np.ndarray,
+        starts: np.ndarray,  # 窓 × 状態
+        currents: np.ndarray,  # 窓 × 時刻
+        targets: np.ndarray,  # 窓 × 時刻 × 置き換えた区画
+        *,
+        scale: float,
+        cap: float,
+        clip: float,
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """(窓ごとの損失, 重みでの勾配)。損失は二乗誤差の平均 × scale。"""
+        n, steps = currents.shape
+        losses, total = np.empty(n), np.zeros(self.shape)
+        arrays = [
+            np.ascontiguousarray(a, dtype=float)
+            for a in (weights, starts, currents, targets)
+        ]
+        numbers = [ctypes.c_double(x) for x in (scale, cap, clip)]
+        self._library.gradient(
+            n,
+            steps,
+            *map(_doubles, arrays),
+            *numbers,
+            _doubles(total),
+            _doubles(losses),
+        )
+        return losses, total

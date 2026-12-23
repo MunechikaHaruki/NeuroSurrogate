@@ -40,6 +40,8 @@ from neurosurrogate.surrogate.model import (
     surrogate_column_cell,
     surrogate_cost,
 )
+from neurosurrogate.surrogate.network import KamNetwork
+from neurosurrogate.surrogate.network_fit import native_net
 from neurosurrogate.surrogate.sindy import SINDy
 from neurosurrogate.surrogate.ude import UDE
 
@@ -545,7 +547,9 @@ def test_resolved_series_resolve() -> None:
         assert set(targets) <= set(spec.net.names)
 
 
-@pytest.mark.parametrize("name", ["_test_traub_kam", "_test_traub_two_groups"])
+@pytest.mark.parametrize(
+    "name", ["_test_traub_kam", "_test_traub_two_groups", "_test_traub_kam_network"]
+)
 def test_the_column_kernel_matches_the_cell_kernel(name: str) -> None:
     """GPU 用の右辺 (名前 → 値) は、置換に使う区画の右辺と同じ値を返す。"""
     s = fit_declared(name)
@@ -754,3 +758,68 @@ def test_anchored_kam_closure_vanishes_where_psi_equals_v() -> None:
             np.asarray(some(z, vj, st, p)), np.asarray(kam(z, vj, st, p))
         )
         assert same == (psi == v)
+
+
+def test_kam_network_starts_from_kam_and_the_native_loss_is_the_same_model() -> None:
+    """重みの出力の段が 0 の network は KAM そのもの。C++ に写した計算は、JAX の
+    ネットを同じ窓で走らせた損失と、その差分の勾配に一致する。"""
+    s = fit_declared("_test_traub_kam_network")
+    compressor, rhs = s.parts[0]
+    assert isinstance(rhs, KamNetwork) and isinstance(compressor, KamCompressor)
+    assert all(np.isfinite(v) for v in rhs.losses.values())
+    config, group = s.config, s.config.groups[0]
+    assert config.data is not None
+    p = config.train_node().resolved_params
+    zero = dataclasses.replace(rhs, weights=np.zeros_like(rhs.weights))
+    z, v = jnp.asarray([-55.0]), jnp.asarray(-30.0)
+    gates = compressor.decode(z)
+    assert np.allclose(zero.decode_at(compressor)(z, v, p), gates)
+    full = dict(zip(CELLS["Traub"].states, config.train_node().init[1:], strict=True))
+    st = {**full, **dict(zip(group.gates, gates, strict=True))}
+    kam = KamRhs("Traub", group.gates).rhs()(z, v, st, p)
+    assert np.allclose(np.asarray(zero.rhs()(z, v, st, p)), np.asarray(kam))
+
+    # どんな重みでも、ψ は V へ向かう
+    for seed in range(5):
+        drawn = np.random.default_rng(seed).normal(size=rhs.weights.shape) * 3
+        wild = dataclasses.replace(rhs, weights=drawn)
+        for psi, volt in ((-70.0, -20.0), (-20.0, -70.0), (-90.0, -50.0)):
+            z, v = jnp.asarray([psi]), jnp.asarray(volt)
+            opened = wild.decode_at(compressor)(z, v, p)
+            here = {**full, "M": 0.1, "B": 0.1, "XI": 50.0}
+            here.update(zip(group.gates, opened, strict=True))
+            assert float(wild.rhs()(z, v, here, p)[0]) * (volt - psi) >= 0
+
+    # 初期値からの窓 1 つを、JAX と C++ で走らせる
+    run, targets = config.data.run_input(), sorted(config.train_nodes())
+    names = [run.net.nodes[i].name for i in targets]
+    rng = np.random.default_rng(1)
+    some = dataclasses.replace(rhs, weights=rng.normal(size=rhs.weights.shape) * 0.1)
+    steps, current = 300, np.full(300, 20.0)
+
+    def loss(weights: np.ndarray) -> float:
+        part = (compressor, dataclasses.replace(some, weights=weights))
+        moved = replace(Surrogate(config, [part]), run, names)
+        moved = dataclasses.replace(moved, current=current)
+        ds = simulate(moved)
+        volts = np.stack([potential(ds, i) for i in targets], axis=1)
+        return float(np.mean((volts + 50.0) ** 2))
+
+    native, carried = native_net(config, group, compressor, some, targets)
+    start = []
+    for i, node in enumerate(run.net.nodes):
+        init = dict(zip(CELLS["Traub"].states, node.init[1:], strict=True))
+        start += [node.init[0], *(compressor.gate_inits if i in targets else [])]
+        start += [init[n] for n in carried[i]]
+    windows = (
+        np.array([start]),
+        current[None],
+        np.full((1, steps, len(targets)), -50.0),
+    )
+    losses, grad = native.gradient(some.weights, *windows, scale=1.0, cap=0, clip=0)
+    assert np.isclose(losses[0], loss(some.weights), rtol=1e-6)
+    k = np.unravel_index(int(np.argmax(np.abs(grad))), grad.shape)
+    step = np.zeros_like(some.weights)
+    step[k] = 1e-4
+    slope = (loss(some.weights + step) - loss(some.weights - step)) / 2e-4
+    assert np.isclose(grad[k], slope, rtol=1e-3)

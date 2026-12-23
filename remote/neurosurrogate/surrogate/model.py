@@ -19,6 +19,7 @@ from ..physics.columns import ColumnCell, idle_states
 from ..physics.nets import Compartment, Net
 from ..physics.simulate import RunInput
 from .config import Config
+from .network import KamNetwork
 
 # 群 1 つの学習器 (圧縮器, 右辺)
 Part = tuple[Any, Any]
@@ -49,7 +50,9 @@ class Surrogate:
 
 @dataclass(frozen=True)
 class Block:
-    """hybrid の右辺の中の群 1 つ。at は潜在の並びの中の、この群の範囲。"""
+    """hybrid の右辺の中の群 1 つ。at は潜在の並びの中の、この群の範囲。
+    decode は (潜在, V, params) → 群のゲート (V と params を読むのは、戻し方も
+    右辺が学ぶ KamNetwork だけ)。"""
 
     gates: list[str]
     at: slice
@@ -62,16 +65,24 @@ def blocks_of(s: Surrogate) -> list[Block]:
     blocks, start = [], 0
     for (compressor, rhs), group in zip(s.parts, s.config.groups, strict=True):
         at = slice(start, start + group.d)
-        blocks.append(Block(group.gates, at, compressor.decode, rhs.rhs()))
+        blocks.append(Block(group.gates, at, gates_of(compressor, rhs), rhs.rhs()))
         start += group.d
     return blocks
 
 
-def decoded(blocks: list[Block], z: Any) -> dict[str, Any]:
+def gates_of(compressor: Any, rhs: Any) -> Callable:
+    """(潜在, V, params) → 群のゲート。右辺が戻し方も持つならそれ、無ければ圧縮器の
+    decode。"""
+    if isinstance(rhs, KamNetwork):
+        return rhs.decode_at(compressor)
+    return lambda z, v, p: compressor.decode(z)
+
+
+def decoded(blocks: list[Block], z: Any, v: Any, p: Any) -> dict[str, Any]:
     """潜在 z から作り直した、群のゲートの名前 → 値。"""
     gates = {}
     for block in blocks:
-        values = block.decode(z[block.at])
+        values = block.decode(z[block.at], v, p)
         for j, gate in enumerate(block.gates):
             gates[gate] = values[j]
     return gates
@@ -110,7 +121,7 @@ def _hybrid_cell(s: Surrogate, name: str) -> CellType:
     physics, latents, blocks = config.physics, config.latents, blocks_of(s)
 
     def kernel(p, u, v, x):
-        state = decoded(blocks, x)
+        state = decoded(blocks, x, v, p)
         for i, n in enumerate(physics):
             state[n] = x[len(latents) + i]
         dx = [block.rhs(x[block.at], v, state, p) for block in blocks]
@@ -158,18 +169,14 @@ def surrogate_column_cell(s: Surrogate, comp: Compartment) -> ColumnCell:
         raise NotImplementedError("GPU のカーネルは hybrid の形だけ")
     physics = config.physics
     blocks = [
-        (
-            group,
-            _on_gpu(compressor, "decode_columns"),
-            _on_gpu(rhs, "rhs_columns")(),
-        )
+        (group, _gate_columns(compressor, rhs), _on_gpu(rhs, "rhs_columns")())
         for (compressor, rhs), group in zip(here.parts, config.groups, strict=True)
     ]
 
     def kernel(p, u, v, carried):
         state = {}
         for group, decode, _ in blocks:
-            values = decode([carried[n] for n in group.latents])
+            values = decode([carried[n] for n in group.latents], v, p)
             state.update(zip(group.gates, values, strict=True))
         for n in physics:
             state[n] = carried[n]
@@ -190,6 +197,14 @@ def surrogate_column_cell(s: Surrogate, comp: Compartment) -> ColumnCell:
         decoded=[gate for group in config.groups for gate in group.gates],
         idle=idle_states(cell, comp.resolved_params, physics),
     )
+
+
+def _gate_columns(compressor: Any, rhs: Any) -> Callable:
+    """gates_of の、値を配列にまとめない形。"""
+    decode = _on_gpu(compressor, "decode_columns")
+    if isinstance(rhs, KamNetwork):
+        return rhs.decode_columns_at(compressor)
+    return lambda z, v, p: decode(z)
 
 
 def _on_gpu(part: Any, method: str) -> Callable:

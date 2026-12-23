@@ -88,7 +88,7 @@ const PartsFile = z.strictObject({
     gates: FILLED,
     compressor: z.enum(['pca', 'ae', 'kam']),
     d: z.number().int().positive(),
-    rhs: z.enum(['sindy', 'ude', 'kam', 'closure', 'galerkin']),
+    rhs: z.enum(['sindy', 'ude', 'kam', 'closure', 'galerkin', 'network']),
     compressor_params: z.record(z.string(), z.unknown()),
     rhs_params: z.looseObject({
       library_specs: z.array(z.strictObject({ type: z.string(), gates: z.string().optional() })).optional(),
@@ -134,7 +134,7 @@ const LIBRARY = [
 ];
 
 /** 学習器を値にする。parts.json に差分 parts を、学習の入力の骨組みに学習の電流への差分 train を、models.json に差分 models を当てて形を確かめる。where は誤りの文に出す場所、label は学習器を指す語。
- * 圧縮器と右辺の組み合わせもここで確かめる：右辺 kam は圧縮器も kam、圧縮器 kam の右辺は kam か closure（KAM ＋ 補正）、UDE は AE と一緒に学習するので圧縮器は ae、Galerkin は PCA の向きへ射影するので圧縮器は pca、closure（土台 ＋ 補正）は pca か kam、sindy と closure でない右辺は項ライブラリを持たない。 */
+ * 圧縮器と右辺の組み合わせもここで確かめる：右辺 kam は圧縮器も kam、圧縮器 kam の右辺は kam か closure（KAM ＋ 補正）か network（KAM ＋ ネットワーク。圧縮器は kam だけ）、UDE は AE と一緒に学習するので圧縮器は ae、Galerkin は PCA の向きへ射影するので圧縮器は pca、closure（土台 ＋ 補正）は pca か kam、sindy と closure でない右辺は項ライブラリを持たない。 */
 export function partOf(parts: Patch, train: Patch[] = [], where = '', label = '基準', models: Patch = {}): Part {
   const at = `${where}学習器 ${label}`;
   const model = parsed(ModelsFile, `${at} のモデル${shown(models, [])}`, patched(MODELS, models));
@@ -153,8 +153,10 @@ export function partOf(parts: Patch, train: Patch[] = [], where = '', label = '�
   if (group.rhs === 'kam' && fit) throw new Error(`${at}：KAM は学習しないので学習データを持たない`);
   if (group.rhs !== 'kam' && !fit) throw new Error(`${at}：学習する学習器は学習データ（fit）を書く`);
   if (group.rhs === 'kam' && group.compressor !== 'kam') throw new Error(`${at}：rhs kam は compressor も kam にする`);
-  if (group.compressor === 'kam' && group.rhs !== 'kam' && group.rhs !== 'closure')
-    throw new Error(`${at}：compressor kam の rhs は kam か closure（KAM ＋ 補正）`);
+  if (group.compressor === 'kam' && !['kam', 'closure', 'network'].includes(group.rhs))
+    throw new Error(`${at}：compressor kam の rhs は kam か closure（KAM ＋ 補正）か network（KAM ＋ ネットワーク）`);
+  if (group.rhs === 'network' && group.compressor !== 'kam')
+    throw new Error(`${at}：右辺 network は KAM を直すので compressor は kam`);
   if (group.rhs === 'ude' && group.compressor !== 'ae')
     throw new Error(`${at}：UDE は AE を一緒に学習するので compressor は ae`);
   if (group.rhs === 'galerkin' && group.compressor !== 'pca')

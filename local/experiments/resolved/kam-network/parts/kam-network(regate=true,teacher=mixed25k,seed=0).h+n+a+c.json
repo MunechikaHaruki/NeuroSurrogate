@@ -1,0 +1,60 @@
+{
+  "format": 29,
+  "device": "gpu",
+  "kind": "part",
+  "cell": "Traub",
+  "form": "hybrid",
+  "group": {
+    "gates": [
+      "H",
+      "N",
+      "A",
+      "C"
+    ],
+    "compressor": "kam",
+    "d": 1,
+    "rhs": "network",
+    "compressor_params": {},
+    "rhs_params": {
+      "width": 8,
+      "regate": true,
+      "stages": [
+        [
+          20,
+          600,
+          128,
+          0.01
+        ],
+        [
+          50,
+          400,
+          128,
+          0.005
+        ],
+        [
+          100,
+          250,
+          64,
+          0.003
+        ],
+        [
+          200,
+          150,
+          48,
+          0.002
+        ]
+      ],
+      "cap": 0.5,
+      "clip": 5,
+      "seed": 0
+    }
+  },
+  "input": "2fa37d0d98d5",
+  "train_comps": [
+    "c05",
+    "c07",
+    "soma",
+    "c09",
+    "c11"
+  ]
+}

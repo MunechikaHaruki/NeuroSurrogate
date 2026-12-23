@@ -23,7 +23,7 @@ export type Group = {
   compressor: 'pca' | 'ae' | 'kam';
   /** 潜在次元。 */
   d: number;
-  rhs: 'sindy' | 'ude' | 'kam' | 'closure' | 'galerkin';
+  rhs: 'sindy' | 'ude' | 'kam' | 'closure' | 'galerkin' | 'network';
   /** 当てる区画の名前。区画のゲートの組ごとに群を変えるモデルだけが持ち、無ければ置き換える区画の全部。 */
   comps?: string[];
   compressor_params: Record<string, unknown>;

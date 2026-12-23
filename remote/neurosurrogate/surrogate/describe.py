@@ -14,7 +14,7 @@ import xarray as xr
 
 from ..physics.simulate import gate_matrix, i_internal, latent_dataset, potential
 from .config import Config, Group
-from .model import Part, Surrogate, blocks_of, decoded
+from .model import Part, Surrogate, blocks_of, decoded, gates_of
 
 _CURVE = 201  # decode の曲線の点の数
 _PLANE = 61  # 等高線の格子の、軸ごとの点の数
@@ -24,6 +24,8 @@ _FIELD_STEP = 1e-3  # 元のモデルの潜在の速さを中心差分で読む�
 # 格子の範囲を、学習データの幅に対して両側へ広げる割合。図は両側 5% しか広げないので、
 # 格子の端は図の外に出る
 _MARGIN = 0.1
+# 学習器の中身を読む時刻の数の上限の目安。これより長い学習データは間引いて読む
+_READ_TIMES = 1_000_000
 _CHUNK = 100_000  # 右辺を一度に評価する時刻の数 (メモリを抑える)
 
 Range = tuple[float, float]
@@ -56,6 +58,7 @@ def describe_group(
         curves = _decode_curves(compressor, group, [(low, high)], center)
     else:
         assert data is not None
+        data = data.isel(time=slice(None, None, 1 + data.sizes["time"] // _READ_TIMES))
         gates = config.train_gates(group, data)
         latents = np.concatenate([np.asarray(compressor.encode(x)) for x in gates])
         ranges = [_range(column) for column in latents.T]
@@ -149,11 +152,11 @@ def _rhs_field(config: Config, group: Group, part: Part, data: xr.Dataset) -> di
     volts = np.concatenate([potential(data, i) for i in nodes], axis=0)
     latents = np.asarray(compressor.encode(states[:, config.positions(group)]))
     mean_state = dict(zip(cell.states, states.mean(0), strict=True))
-    f = rhs.rhs()
+    f, gates = rhs.rhs(), gates_of(compressor, rhs)
 
     def learned_at(z, v):
         state = {name: jnp.asarray(value) for name, value in mean_state.items()}
-        state.update(zip(group.gates, compressor.decode(z), strict=True))
+        state.update(zip(group.gates, gates(z, v, params), strict=True))
         return f(z, v, state, params)
 
     def original_speed(x: np.ndarray, v: np.ndarray) -> np.ndarray:
@@ -230,7 +233,10 @@ def _predicted(
     names, blocks = s.config.cell_type.states, blocks_of(s)
 
     def one(zt, vt, xt):
-        state = {**{n: xt[i] for i, n in enumerate(names)}, **decoded(blocks, zt)}
+        state = {
+            **{n: xt[i] for i, n in enumerate(names)},
+            **decoded(blocks, zt, vt, params),
+        }
         return jnp.concatenate([b.rhs(zt[b.at], vt, state, params) for b in blocks])
 
     batch = jax.jit(jax.vmap(one))

@@ -2,7 +2,7 @@
 // 読むのは API（../read/）だけで、手元は run の形を知らない。
 import { existsSync, readFileSync } from 'node:fs';
 import { join, normalize } from 'node:path';
-import type { ClosureBase } from '../../shared/api/model.ts';
+import type { ClosureBase, NetworkRhs } from '../../shared/api/model.ts';
 
 /** run の中の置き場。compressor〜fit は学習器の run、waves 以下は入力の run の波形の置き場（中身は wavesOf が引く）。 */
 export const RUN = {
@@ -80,6 +80,7 @@ export type RhsJson =
   | ({ kind: 'closure'; losses: Record<'galerkin' | 'closure', number | null>; history: [number, number][] } & Coefficients &
       ClosureBase)
   | ({ kind: 'galerkin' } & ClosureBase)
+  | NetworkRhs
   | { kind: 'kam' };
 
 // ---- 読み方

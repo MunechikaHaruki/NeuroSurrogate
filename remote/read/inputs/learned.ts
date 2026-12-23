@@ -1,6 +1,7 @@
 // 1 組のうち、学習した縮約（圧縮器 PCA・AE と、KAM でない右辺）の分：潜在ごとの z と (V, z) の相平面、学習した右辺の傾きと正解の比べ、
 // 圧縮で元のゲートに戻せるか（z から decoder で作り直したゲートと誤差）。
 import type { LearnedPair, SlopeCompare } from '../../../shared/api/inputs.ts';
+import type { Spec } from '../../../shared/spec.ts';
 import { RUN, type Waves, wavesOf } from '../../run/files.ts';
 import { type Compressor, decoded, errorOf } from '../lib/compress.ts';
 import type { Context } from '../lib/context.ts';
@@ -55,7 +56,12 @@ function compressionOf(
   compressors: Compressor[],
   projected: Waves,
 ): Pick<LearnedPair, 'rebuilt' | 'errors'> {
-  const gates = compressors.flatMap(compressor => {
+  // 戻し方も学ぶ右辺（regate）は、ゲートが z だけでは決まらない（V も読む）ので、圧縮器の decode で戻したものは比べにならない
+  const plain = compressors.filter(({ part }) => {
+    const spec = ctx.files.json<Spec>(part, RUN.spec);
+    return !(spec.kind === 'part' && spec.group.rhs === 'network' && spec.group.rhs_params.regate);
+  });
+  const gates = plain.flatMap(compressor => {
     const { gates, axes } = compressor.decode;
     const latents = axes.map(axis => projected.column(id, axis.latent));
     const rebuilt = decoded(ctx, compressor, latents);

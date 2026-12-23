@@ -288,10 +288,40 @@ def train(duration: float = 9000, seed: int = 991927697):
     )
 
 
+# 種類を混ぜた学習電流の区間: (長さの割合, 1 つの値が続く ms, 値の候補 [μA/cm²])
+_MIXED = (
+    (0.40, 20.0, (-5.0, 1.3, 6.3, 20.0)),
+    (0.30, 200.0, (0.0, 4.0, 8.0, 12.0, 17.0, 22.0)),
+    (0.15, 4.0, (-25.0, -5.0, 10.0, 25.0, 45.0)),
+    (0.15, 20.0, (-5.0, 1.3, 6.3, 20.0, 30.0, 45.0)),
+)
+
+
+@_current_generator
+def _generate_mixed(seed: int = 0):
+    """続く長さと強さの違う矩形の列を順につないだ学習電流。train の 20 ms ごとの値に、
+    200 ms 続く値 (発火の様式が現れる長さ)、4 ms ごとの速い揺らぎ、強い値を足す。
+    値には標準偏差 1 μA/cm² の揺らぎを加える。"""
+
+    def apply(active: np.ndarray, dt: float) -> None:
+        rng = np.random.default_rng(seed)
+        start = 0
+        for share, hold, options in _MIXED:
+            end = min(len(active), start + round(len(active) * share))
+            width = round(hold / dt)
+            for at in range(start, end, width):
+                value = rng.choice(options) + rng.normal(0, 1)
+                active[at : min(at + width, end)] = value
+            start = end
+
+    return apply
+
+
 # 名前は spec に入り run の鍵になる。同じ spec が同じ波形になるよう、
 # 乱数は種を引数に持つ。
 CURRENTS: dict[str, Callable[..., Callable[[float], np.ndarray]]] = {
     "train": train,
+    "train&mixed": _generate_mixed,
     "step": _generate_step,
     "release": _generate_release,
     "switch": _generate_switch,

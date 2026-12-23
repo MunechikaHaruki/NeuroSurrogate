@@ -42,12 +42,22 @@ export type SparseRhs = {
 };
 /** 土台に補正を足す右辺の、土台の選び方。どの欄も既定なら無い。projection は射影を膜電位への効きで重み付けたもの（無ければ PCA の向き）、base は土台の項で kam なら KAM の右辺（無ければ Galerkin の項）、anchor は補正に (ψ − V) を掛けたもの。 */
 export type ClosureBase = { projection?: 'current'; base?: 'kam'; anchor?: true };
+/** KAM に小さなネットワークを足す右辺：層の幅、ゲートの戻し方も学ぶか（regate）、重みの数（区画の 2 組の和）、学習の前後の損失と、学習の途中の損失（段ごとに窓の長さが変わるので、段の境で値が飛ぶ）。 */
+export type NetworkRhs = {
+  kind: 'network';
+  width: number;
+  regate: boolean;
+  weights: number;
+  losses: Record<'before' | 'after', number | null>;
+  history: [number, number][];
+};
 /** 右辺に固有の中身（rhs/own.json）。closure（土台 + 補正）は SINDy と同じ形で補正の係数を持ち、losses に補正を学習する前（土台だけ）と後の全部の窓の損失、history に学習の途中の損失（学習の前に決めた同じ窓で何回かごとに測ったもの。[回数, 損失] の並びで、0 回目は学習の前）。galerkin は補正を持たない土台だけのもの。UDE は層の形と学習の損失。 */
 export type RhsOwn =
   | ({ kind: 'sindy' } & SparseRhs)
   | ({ kind: 'closure'; losses: Record<'before' | 'after', number | null>; history: [number, number][] } & SparseRhs & ClosureBase)
   | ({ kind: 'galerkin' } & ClosureBase)
   | { kind: 'ude'; layers: number[][]; losses: Record<string, number | null> }
+  | NetworkRhs
   | { kind: 'kam' };
 /** 学習器の右辺を関数として見るもの（rhs/field.json）。V は膜電位の格子 [mV]、latents は潜在ごとに、z の格子と、学習器の右辺 learned と元のモデルの潜在の速さ original の
  * (V, z) の格子（z の行 × V の列、有限でなければ null。元のモデルは群のゲートを decoder の曲線の上に置き、元のゲートの式で動かしたもの）。潜在が 2 本以上ならほかの潜在を学習データの平均に置いた断面。

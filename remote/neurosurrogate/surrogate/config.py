@@ -69,8 +69,10 @@ class Group:
             raise ValueError("ude は encoder・decoder を更新するので compressor=ae")
         if self.rhs == "kam" and not kam:
             raise ValueError("右辺 kam は圧縮器も kam にする")
-        if kam and self.rhs not in ("kam", "closure"):
-            raise ValueError("圧縮器 kam の右辺は kam か closure (KAM ＋ 補正)")
+        if kam and self.rhs not in ("kam", "closure", "network"):
+            raise ValueError("圧縮器 kam の右辺は kam か closure か network")
+        if self.rhs == "network" and not kam:
+            raise ValueError("network は KAM を直す右辺なので compressor=kam")
         if kam and (self.d != 1 or len(self.gates) < 2 or form != "hybrid"):
             raise ValueError("kam は 2 つ以上のゲートを d=1 の ψ にまとめる hybrid")
         if self.rhs not in ("closure", "galerkin"):

@@ -1,6 +1,7 @@
 <!-- KAM（Kepler, Abbott & Marder 1992。https://doi.org/10.1007/BF00197717）の学習器 1 本の中身。共通の層（../model.svelte）が学習器のカードの下に置く。
   KAM は学習しないので、学習データも学習した式も無い。置くのは縮約の式（remote/neurosurrogate/physics/kam.py のとおり）と、群の式(10)の左辺（静止状態で読む）。
   右辺が KAM + 補正（closure）なら、補正の係数と、補正を (V, ψ) の平面で読んだもの、補正の学習の損失の推移も置く。
+  KAM + ネットワーク（network）なら、式と学習の損失の推移を置く。
   群のゲートが発火の間に等価電位でそろうか（原典の図 2）は、入力によるので入力のページの 1 組（../inputs/kam.svelte）が描く。 -->
 <script lang="ts" module>
   import * as Plot from '@observablehq/plot';
@@ -57,6 +58,11 @@
   const own = $derived(r.compressor.kind === 'kam' ? r.compressor : null);
   /** KAM + 補正の補正（右辺が closure のときだけ）。 */
   const closure = $derived(r.rhs.kind === 'closure' ? r.rhs : null);
+  /** KAM + ネットワークのネットワーク（右辺が network のときだけ）。 */
+  const network = $derived(r.rhs.kind === 'network' ? r.rhs : null);
+  /** ネットワークの式。ψ の速さに倍率を掛け、ゲートを戻す電位と V の差にもゲートごとに倍率を掛ける。 */
+  const NETWORK_SPEED = String.raw`\dot\psi = (\text{KAM の右辺})\cdot e^{N_0(\psi, V)}`;
+  const NETWORK_GATES = String.raw`x_i = \bar x_i\bigl(V + (\psi - V)\,e^{N_i(\psi, V)}\bigr)`;
   /** 補正の式。KAM の右辺に (ψ − V) を掛けた項の和を足す。 */
   const CORRECTION = String.raw`\dot\psi = (\text{KAM の右辺}) + (\psi - V)\sum_k \xi_k\,\theta_k(\psi, V)`;
 </script>
@@ -97,4 +103,17 @@
       <div style:--plot-height="200" {@attach plot(size => lossChart(size, closure.history, closure.losses))}></div>
     </Card>
   {/if}
+{/if}
+
+{#if network}
+  <Card kicker="ネットワーク" title="KAM の速さと戻し方を直す" subtitle={`重み ${network.weights} 個（A 電流を持つ区画と持たない区画の 2 組）。窓ごとの膜電位の損失：KAM のまま ${summaryValue(network.losses.before)} → 学習後 ${summaryValue(network.losses.after)}`}>
+    <div class="overflow-x-auto">{@html math(NETWORK_SPEED, true)}</div>
+    {#if network.regate}<div class="overflow-x-auto">{@html math(NETWORK_GATES, true)}</div>{/if}
+    {#if network.history.length > 0}
+      <div style:--plot-height="200" {@attach plot(size => lossChart(size, network.history, network.losses))}></div>
+    {/if}
+    {#snippet info()}
+      <p>N は (ψ, V) を受ける tanh 2 段の小さなネットワーク（幅 {network.width}）。重みは、置き換えたネットを窓ごとに走らせた膜電位が元のモデルに重なるように、勾配法で決めた。初めは N = 0 で KAM と同じ。どの倍率も正なので、ψ は必ず V へ向かい、落ち着いた状態は KAM と同じ。損失の線は、窓を長くした所で値が飛ぶ。学習の前の損失は短い窓、学習後の損失は最後の長い窓で測ったもの。</p>
+    {/snippet}
+  </Card>
 {/if}

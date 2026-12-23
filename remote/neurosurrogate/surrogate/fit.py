@@ -1,7 +1,8 @@
 """学習: 群 1 つの学習器 (圧縮器, 右辺) を、学習データから作る。
 
 圧縮器を学習してから右辺を同定する。ほかの群には依らない。右辺の同定は種類ごとに
-sindy.py・ude.py・closure_fit.py が持ち、ここは学習データから列を取り出して渡す。
+sindy.py・ude.py・closure_fit.py・network_fit.py が持ち、ここは学習データから列を
+取り出して渡す。
 """
 
 from typing import Any
@@ -17,6 +18,7 @@ from .closure_fit import fit_closure
 from .compress import FITS
 from .config import Config, Group
 from .model import Part
+from .network_fit import fit_network
 from .sindy import Roles, SINDy, fit_sindy
 from .ude import UDE, fit_ude
 
@@ -45,6 +47,8 @@ def fit_group(config: Config, group: Group, data: xr.Dataset | None) -> Part:
         return fit_closure(
             config, group, compressor, data, **{**params, "library_specs": specs}
         )
+    if group.rhs == "network":
+        return compressor, fit_network(config, group, compressor, data, **params)
     raise ValueError(f"未知の右辺: {group.rhs!r}")
 
 

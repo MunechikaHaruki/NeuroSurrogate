@@ -29,6 +29,9 @@ flowchart RL
     surrogate_describe["describe"]
     surrogate_fit["fit"]
     surrogate_model["model"]
+    surrogate_native["native"]
+    surrogate_network["network"]
+    surrogate_network_fit["network_fit"]
     surrogate_sindy["sindy"]
     surrogate_ude["ude"]
   end
@@ -63,9 +66,16 @@ flowchart RL
   surrogate_config --> physics_simulate
   surrogate_describe --> surrogate_model
   surrogate_fit --> surrogate_closure_fit
+  surrogate_fit --> surrogate_network_fit
   surrogate_fit --> surrogate_ude
   surrogate_model --> physics_columns
   surrogate_model --> surrogate_config
+  surrogate_model --> surrogate_network
+  surrogate_network --> physics_kam
+  surrogate_network_fit --> physics_columns
+  surrogate_network_fit --> surrogate_config
+  surrogate_network_fit --> surrogate_native
+  surrogate_network_fit --> surrogate_network
   surrogate_sindy --> physics_cells
   surrogate_ude --> surrogate_compress
 ```
@@ -161,6 +171,36 @@ form="sindy" は膜電位も含めて丸ごと同定する。組めない組み�
 ここで作るときに弾く。
 ```
 
+## surrogate/native.py
+
+置き換えたネットの膜電位の損失と勾配を、C++ に書き出して CPU で速く求める。
+
+```text
+区画の右辺は cells.py と kam.py の式そのもので、JAX のスカラーの式 (jaxpr) とその VJP を
+1 命令ずつ C++ (8 本並びのベクトル) に写す。刻みを進める所と逆にたどる所は native.cpp。
+JAX で窓を走らせると 1 刻みごとの呼び出しの手間が計算を上回るので、窓を長く、回数を多く
+学ぶために使う。式の正本は JAX の側だけで、合うことは test_surrogate.py が確かめる。
+```
+
+## surrogate/network.py
+
+KAM に小さなネットワークを足す右辺: ψ の速さの倍率と、ゲートごとの戻し方を学ぶ。
+
+```text
+KAM の仮定は 2 つある。速さ (まとめたゲートの速さの重み付き平均で ψ が動く) と、戻し方
+(どのゲートも同じ ψ での定常値 x̄_g(ψ) に戻る)。ネットワーク N(ψ, V) がその両方を直す:
+
+    dψ/dt = KAM(ψ, V) · exp(N_0(ψ, V))
+    x_g   = x̄_g(V + (ψ − V) · exp(N_g(ψ, V)))  (regate が真のとき)
+
+ψ = V (落ち着いた状態) では KAM と一致する。ψ と V の差には正の倍率を掛けるだけなので、
+どのゲートも V の側へ緩み、ψ は必ず V へ向かう (差に足す形にすると向きが逆になりえて、
+ψ が離れ続けて発散する)。
+層は tanh 2 段 (幅 width)。重みは 2 組で、A 電流を持つ区画 (soma) と
+持たない区画で分ける。
+重みは膜電位の軌道に合わせて決める (network_fit.py)。
+```
+
 ## surrogate/model.py
 
 サロゲート: 学習器の並びを組んだモデルと、置換に使う区画の型と、ネットの区画の置換。
@@ -181,6 +221,21 @@ GPU のカーネルに載るものは、値を配列にまとめない decode_co
 describe_group は学習器 1 つの曲線と格子と、圧縮器と右辺に固有の中身。latents_on は
 元のモデルの軌道 1 本の上の、射影した潜在と、その傾きの正解と、学習器の右辺。
 どちらも値を作るだけで、置き場とファイルに書くのは run.py。
+```
+
+## surrogate/network_fit.py
+
+KAM + ネットワークの学習: 置き換えたネットを窓ごとに走らせ、膜電位を合わせる。
+
+```text
+損失は closure_fit.py と同じ、窓の頭を元のモデルの状態に置いて走らせた膜電位の二乗誤差。
+違うのは、窓を段 (stages) ごとに長くできることと、計算を C++ (native.py) で行うこと。
+速さの倍率 1、ずれ 0 (= KAM そのもの) から始める。
+
+- stages  [窓の長さ ms, 回数, 1 回の窓の本数, 学習率] の並び。
+          前の段の一番良い重みから続ける
+- cap     窓 1 本の損失の上限。発火が 1 発ずれた窓に全体が引きずられないようにする
+- clip    窓 1 本の勾配の長さの上限
 ```
 
 ## surrogate/sindy.py
@@ -236,7 +291,8 @@ UDE の右辺: 潜在の時間発展を MLP にし、encoder・decoder と同じ
 
 ```text
 圧縮器を学習してから右辺を同定する。ほかの群には依らない。右辺の同定は種類ごとに
-sindy.py・ude.py・closure_fit.py が持ち、ここは学習データから列を取り出して渡す。
+sindy.py・ude.py・closure_fit.py・network_fit.py が持ち、ここは学習データから列を
+取り出して渡す。
 ```
 
 ## curves.py

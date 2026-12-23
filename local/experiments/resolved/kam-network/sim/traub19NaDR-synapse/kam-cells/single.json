@@ -1,0 +1,32 @@
+{
+  "format": 16,
+  "device": "cpu",
+  "kind": "sim",
+  "input": {
+    "spec": {
+      "target": "traub19",
+      "current_type": "random&poisson_synapse",
+      "dt": 0.01,
+      "current_params": {
+        "duration": 2000,
+        "rate": 60,
+        "amplitude": 40,
+        "tau_rise": 0.5,
+        "tau_decay": 5,
+        "seed": 0,
+        "silence_duration": 10
+      },
+      "stim": "soma"
+    }
+  },
+  "model": {
+    "surrogate": "7acbc91e0fe7",
+    "replace_targets": [
+      "c05",
+      "c07",
+      "soma",
+      "c09",
+      "c11"
+    ]
+  }
+}

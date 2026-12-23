@@ -89,6 +89,17 @@ export const TEST_DECLARATIONS: Record<
     train: { input: { spec: { comps: ['soma'] } } },
     group: { compressor: 'kam', rhs: 'closure', rhs_params: { ...CLOSURE, anchor: true } },
   },
+  /** KAM の速さの倍率と戻し方をネットワークで学ぶ経路（KAM ＋ ネットワーク）。soma と、A 電流を持たない樹状突起を一緒に置き換える。 */
+  _test_traub_kam_network: {
+    grouping: 'h+n+a+c',
+    train_comps: ['c07', 'soma'],
+    train: { input: { spec: { comps: ['c06', 'c07', 'soma'] } } },
+    group: {
+      compressor: 'kam',
+      rhs: 'network',
+      rhs_params: { optimizer: null, width: 4, regate: true, stages: [[1, 3, 4, 0.01], [2, 2, 4, 0.01]], cap: 0.5, clip: 5, seed: 0 },
+    },
+  },
   /** 補正の係数と一緒に、PCA の向きと中心も膜電位の窓で学ぶ経路。 */
   _test_traub_closure_learn: {
     grouping: 'n+h',

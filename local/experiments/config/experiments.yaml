@@ -19,6 +19,11 @@ currents:
   steady(duration, value): { current_type: lin&steady, current_params: { duration: $duration, silence_duration: 10, value: $value }, dt: 0.01 }
   quasi: { current_type: periodic&quasi, current_params: { amplitude: 5, duration: 2000, mean: 5, period: 80, silence_duration: 10 }, dt: 0.01 }
   quasi-at(mean, amplitude): { current_type: periodic&quasi, current_params: { amplitude: $amplitude, duration: 2000, mean: $mean, period: 80, silence_duration: 10 }, dt: 0.01 }
+  kistler-seed(mean, sigma, seed): { current_type: random&kistler, current_params: { duration: 2000, mean: $mean, seed: $seed, sigma: $sigma, silence_duration: 10 }, dt: 0.01 }
+  synapse: { current_type: random&poisson_synapse, current_params: { duration: 2000, rate: 60, amplitude: 40, tau_rise: 0.5, tau_decay: 5, seed: 0, silence_duration: 10 }, dt: 0.01 }
+  chirp: { current_type: periodic&chirp, current_params: { duration: 2000, amplitude: 15, f_start: 1, f_stop: 60, baseline: 15, silence_duration: 10 }, dt: 0.01 }
+  pulse: { current_type: periodic&pulse, current_params: { duration: 2000, amplitude: 35, frequency: 12, baseline: 0, silence_duration: 10 }, dt: 0.01 }
+  mixed25k: { current_type: train&mixed, current_params: { duration: 25000, seed: 0, silence_duration: 80 }, dt: 0.01 }
   train(duration): { current_type: train, current_params: { duration: $duration }, dt: 0.01 }
   train9k: train(duration=9000)
   train1k: train(duration=1000)
@@ -52,6 +57,7 @@ models:
   kam-closure-cells-trial(lr, steps):
     - model: kam-closure-trial(net=traub19NaDRdend,grouping=h+n+c,lr=$lr,steps=$steps)
     - model: kam-closure-trial(net=traub19soma,grouping=h+n+a+c,lr=$lr,steps=$steps)
+  kam-network(regate, teacher, seed): { cell: Traub, form: hybrid, grouping: h+n+a+c, compressor: kam, d: 1, rhs: network, rhs_params: { width: 8, regate: $regate, stages: [[20, 600, 128, 0.01], [50, 400, 128, 0.005], [100, 250, 64, 0.003], [200, 150, 48, 0.002]], cap: 0.5, clip: 5, seed: $seed }, fit: { net: traub19NaDR, current: $teacher } }
   closure(compressor, anchor, learn, net): { cell: Traub, form: hybrid, grouping: h+n+c, compressor: $compressor, d: 1, rhs: closure, rhs_params: { projection: pca, anchor: $anchor, learn_compressor: $learn, lr: 0.0001, steps: 300, window_ms: 20, batch: 32, l1: 0, clip: 1 }, fit: { net: $net, current: train9k } }
 experiments:
   kam-closure-ladder:
@@ -84,6 +90,27 @@ experiments:
       - traub19NaDRCac14-steady(duration=2000,value=68.56)
       - traub1-kistler(mean=0,sigma=20)
       - traub1-quasi
+  kam-network:
+    description: "KAM の 2 つの仮定（まとめたゲートの速さの平均で ψ が動く、どのゲートも同じ ψ での定常値に戻る）を、(ψ, V) を受ける小さなネットワークで直す形を比べる。状態の数は KAM と同じで、ψ の速さに倍率を掛けるだけの形（regate=false）と、ゲートごとに、戻す電位と V の差にも正の倍率を掛ける形（regate=true。倍率が正なので ψ は必ず V へ向かう）、学習電流（スライドと同じ train9k と、続く長さと強さを混ぜた mixed25k）、重みの初めの乱数の種を変える。比べる相手は、KAM、今の補正、学習せずに ψ を h+n と a+c の 2 本に分けた KAM（状態は 5 つ増える）。テストは results と同じ 19 区画の条件に、飽和したあとの電流として、種を変えた Kistler の揺らぐ電流、シナプス電流、チャープ、矩形の列、樹状突起 c14 への揺らぐ電流を足したもの。物差しは soma の coincidence factor Γ と、一定の電流では発火の数と間隔の並び。"
+    models:
+      - kam-cells
+      - kam-closure-cells(anchor=true)
+      - kam(grouping=h+n_a+c)
+      - kam-network(regate=false,teacher=mixed25k,seed=0)
+      - kam-network(regate=true,teacher=train9k,seed=0)
+      - kam-network(regate=true,teacher=mixed25k,seed=0)
+      - kam-network(regate=true,teacher=mixed25k,seed=1)
+      - kam-network(regate=true,teacher=mixed25k,seed=2)
+    sim:
+      - traub19NaDR-kistler(mean=15,sigma=20)
+      - traub19NaDR-quasi-at(mean=15,amplitude=15)
+      - traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)
+      - traub19NaDRc14-steady(duration=2000,value=68.56)
+      - traub19NaDR-kistler-seed(mean=15,sigma=20,seed=1+2+3)
+      - traub19NaDR-synapse
+      - traub19NaDR-chirp
+      - traub19NaDR-pulse
+      - traub19NaDRc14-kistler(mean=60,sigma=60)
   closure-lr:
     description: "KAM + 補正（区画の組ごと。soma は h+n+a+c、Na と DR を持つ 4 区画は h+n+c）の学習率を変えて比べる、試行錯誤の実験。補正の項は学習データの上の大きさでそろえてあるので、学習率は項によらず補正の変わる量を決める。試行を短くするため、学習の回数は results より少なくする。テストは results と同じ原著の条件と 19 区画の Kistler に、壊れていないかの確認として単一区画の準周期を足したもの。物差しは soma の coincidence factor Γ と発火の様式（波形）と、学習の窓の損失。"
     models:

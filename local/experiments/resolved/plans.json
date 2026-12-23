@@ -1650,6 +1650,1195 @@
       "declared": "models: [kam-cells, kam-closure-cells(anchor=true), kam-cells-bs, kam-closure-cells-bs(anchor=true), kam-cells-rc, kam-closure-cells-rc(anchor=true)]\nsim:\n  - traub19NaDRCa-kistler(mean=15,sigma=20)\n  - traub19NaDRCa-steady(duration=2000,value=3.01+9.04+15.06)\n  - traub19NaDRCac14-steady(duration=2000,value=68.56)\n  - traub1-kistler(mean=0,sigma=20)\n  - traub1-quasi\n"
     },
     {
+      "id": "kam-network",
+      "description": "KAM の 2 つの仮定（まとめたゲートの速さの平均で ψ が動く、どのゲートも同じ ψ での定常値に戻る）を、(ψ, V) を受ける小さなネットワークで直す形を比べる。状態の数は KAM と同じで、ψ の速さに倍率を掛けるだけの形（regate=false）と、ゲートごとに、戻す電位と V の差にも正の倍率を掛ける形（regate=true。倍率が正なので ψ は必ず V へ向かう）、学習電流（スライドと同じ train9k と、続く長さと強さを混ぜた mixed25k）、重みの初めの乱数の種を変える。比べる相手は、KAM、今の補正、学習せずに ψ を h+n と a+c の 2 本に分けた KAM（状態は 5 つ増える）。テストは results と同じ 19 区画の条件に、飽和したあとの電流として、種を変えた Kistler の揺らぐ電流、シナプス電流、チャープ、矩形の列、樹状突起 c14 への揺らぐ電流を足したもの。物差しは soma の coincidence factor Γ と、一定の電流では発火の数と間隔の並び。",
+      "groupings": [
+        "c05・c07・c09・c11 h+n+c／soma h+n+a+c",
+        "h+n_a+c",
+        "h+n+a+c"
+      ],
+      "methods": [
+        "kam-cells",
+        "kam-closure-cells(anchor=true)",
+        "kam",
+        "kam-network(regate=false,teacher=mixed25k,seed=0)",
+        "kam-network(regate=true,teacher=train9k,seed=0)",
+        "kam-network(regate=true,teacher=mixed25k,seed=0)",
+        "kam-network(regate=true,teacher=mixed25k,seed=1)",
+        "kam-network(regate=true,teacher=mixed25k,seed=2)"
+      ],
+      "models": [
+        {
+          "name": "kam-cells",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": null,
+            "groups": [
+              {
+                "gates": [
+                  "H",
+                  "N",
+                  "C"
+                ],
+                "compressor": "kam",
+                "d": 1,
+                "rhs": "kam",
+                "compressor_params": {},
+                "rhs_params": {},
+                "comps": [
+                  "c05",
+                  "c07",
+                  "c09",
+                  "c11"
+                ]
+              },
+              {
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C"
+                ],
+                "compressor": "kam",
+                "d": 1,
+                "rhs": "kam",
+                "compressor_params": {},
+                "rhs_params": {},
+                "comps": [
+                  "soma"
+                ]
+              }
+            ],
+            "train_comps": null
+          },
+          "method": "kam-cells",
+          "grouping": "c05・c07・c09・c11 h+n+c／soma h+n+a+c",
+          "fit": null,
+          "nets": [
+            "traub19NaDRdend",
+            "traub19soma"
+          ]
+        },
+        {
+          "name": "kam-closure-cells(anchor=true)",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "current_type": "train",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 9000
+              },
+              "stim": "soma"
+            },
+            "groups": [
+              {
+                "gates": [
+                  "H",
+                  "N",
+                  "C"
+                ],
+                "compressor": "kam",
+                "d": 1,
+                "rhs": "closure",
+                "compressor_params": {},
+                "rhs_params": {
+                  "library_specs": [
+                    {
+                      "type": "traub_gate_forward"
+                    },
+                    {
+                      "type": "traub_gate_backward"
+                    },
+                    {
+                      "type": "traub_gate_forward_product"
+                    },
+                    {
+                      "type": "traub_gate_backward_product"
+                    },
+                    {
+                      "type": "basis"
+                    }
+                  ],
+                  "projection": "pca",
+                  "anchor": true,
+                  "learn_compressor": false,
+                  "lr": 0.001,
+                  "steps": 100,
+                  "window_ms": 20,
+                  "batch": 32,
+                  "l1": 0,
+                  "clip": 1
+                },
+                "comps": [
+                  "c05",
+                  "c07",
+                  "c09",
+                  "c11"
+                ]
+              },
+              {
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C"
+                ],
+                "compressor": "kam",
+                "d": 1,
+                "rhs": "closure",
+                "compressor_params": {},
+                "rhs_params": {
+                  "library_specs": [
+                    {
+                      "type": "traub_gate_forward"
+                    },
+                    {
+                      "type": "traub_gate_backward"
+                    },
+                    {
+                      "type": "traub_gate_forward_product"
+                    },
+                    {
+                      "type": "traub_gate_backward_product"
+                    },
+                    {
+                      "type": "basis"
+                    }
+                  ],
+                  "projection": "pca",
+                  "anchor": true,
+                  "learn_compressor": false,
+                  "lr": 0.001,
+                  "steps": 100,
+                  "window_ms": 20,
+                  "batch": 32,
+                  "l1": 0,
+                  "clip": 1
+                },
+                "comps": [
+                  "soma"
+                ]
+              }
+            ],
+            "train_comps": [
+              "c05",
+              "c07",
+              "c09",
+              "c11",
+              "soma"
+            ]
+          },
+          "method": "kam-closure-cells(anchor=true)",
+          "grouping": "c05・c07・c09・c11 h+n+c／soma h+n+a+c",
+          "fit": "traub19NaDRdend-train9k",
+          "nets": [
+            "traub19NaDRdend",
+            "traub19soma"
+          ]
+        },
+        {
+          "name": "kam(grouping=h+n_a+c)",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": null,
+            "groups": [
+              {
+                "gates": [
+                  "H",
+                  "N"
+                ],
+                "compressor": "kam",
+                "d": 1,
+                "rhs": "kam",
+                "compressor_params": {},
+                "rhs_params": {}
+              },
+              {
+                "gates": [
+                  "A",
+                  "C"
+                ],
+                "compressor": "kam",
+                "d": 1,
+                "rhs": "kam",
+                "compressor_params": {},
+                "rhs_params": {}
+              }
+            ],
+            "train_comps": null
+          },
+          "method": "kam",
+          "grouping": "h+n_a+c",
+          "fit": null,
+          "nets": []
+        },
+        {
+          "name": "kam-network(regate=false,teacher=mixed25k,seed=0)",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "current_type": "train&mixed",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 25000,
+                "seed": 0,
+                "silence_duration": 80
+              },
+              "stim": "soma"
+            },
+            "groups": [
+              {
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C"
+                ],
+                "compressor": "kam",
+                "d": 1,
+                "rhs": "network",
+                "compressor_params": {},
+                "rhs_params": {
+                  "width": 8,
+                  "regate": false,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0
+                }
+              }
+            ],
+            "train_comps": [
+              "c05",
+              "c07",
+              "soma",
+              "c09",
+              "c11"
+            ]
+          },
+          "method": "kam-network(regate=false,teacher=mixed25k,seed=0)",
+          "grouping": "h+n+a+c",
+          "fit": "traub19NaDR-mixed25k",
+          "nets": [
+            "traub19NaDR"
+          ]
+        },
+        {
+          "name": "kam-network(regate=true,teacher=train9k,seed=0)",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "current_type": "train",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 9000
+              },
+              "stim": "soma"
+            },
+            "groups": [
+              {
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C"
+                ],
+                "compressor": "kam",
+                "d": 1,
+                "rhs": "network",
+                "compressor_params": {},
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0
+                }
+              }
+            ],
+            "train_comps": [
+              "c05",
+              "c07",
+              "soma",
+              "c09",
+              "c11"
+            ]
+          },
+          "method": "kam-network(regate=true,teacher=train9k,seed=0)",
+          "grouping": "h+n+a+c",
+          "fit": "traub19NaDR-train9k",
+          "nets": [
+            "traub19NaDR"
+          ]
+        },
+        {
+          "name": "kam-network(regate=true,teacher=mixed25k,seed=0)",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "current_type": "train&mixed",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 25000,
+                "seed": 0,
+                "silence_duration": 80
+              },
+              "stim": "soma"
+            },
+            "groups": [
+              {
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C"
+                ],
+                "compressor": "kam",
+                "d": 1,
+                "rhs": "network",
+                "compressor_params": {},
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0
+                }
+              }
+            ],
+            "train_comps": [
+              "c05",
+              "c07",
+              "soma",
+              "c09",
+              "c11"
+            ]
+          },
+          "method": "kam-network(regate=true,teacher=mixed25k,seed=0)",
+          "grouping": "h+n+a+c",
+          "fit": "traub19NaDR-mixed25k",
+          "nets": [
+            "traub19NaDR"
+          ]
+        },
+        {
+          "name": "kam-network(regate=true,teacher=mixed25k,seed=1)",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "current_type": "train&mixed",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 25000,
+                "seed": 0,
+                "silence_duration": 80
+              },
+              "stim": "soma"
+            },
+            "groups": [
+              {
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C"
+                ],
+                "compressor": "kam",
+                "d": 1,
+                "rhs": "network",
+                "compressor_params": {},
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 1
+                }
+              }
+            ],
+            "train_comps": [
+              "c05",
+              "c07",
+              "soma",
+              "c09",
+              "c11"
+            ]
+          },
+          "method": "kam-network(regate=true,teacher=mixed25k,seed=1)",
+          "grouping": "h+n+a+c",
+          "fit": "traub19NaDR-mixed25k",
+          "nets": [
+            "traub19NaDR"
+          ]
+        },
+        {
+          "name": "kam-network(regate=true,teacher=mixed25k,seed=2)",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "current_type": "train&mixed",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 25000,
+                "seed": 0,
+                "silence_duration": 80
+              },
+              "stim": "soma"
+            },
+            "groups": [
+              {
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C"
+                ],
+                "compressor": "kam",
+                "d": 1,
+                "rhs": "network",
+                "compressor_params": {},
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 2
+                }
+              }
+            ],
+            "train_comps": [
+              "c05",
+              "c07",
+              "soma",
+              "c09",
+              "c11"
+            ]
+          },
+          "method": "kam-network(regate=true,teacher=mixed25k,seed=2)",
+          "grouping": "h+n+a+c",
+          "fit": "traub19NaDR-mixed25k",
+          "nets": [
+            "traub19NaDR"
+          ]
+        }
+      ],
+      "series": {
+        "fit.traub19NaDRdend-train9k": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "train",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 9000
+            },
+            "stim": "soma"
+          },
+          "sweep": null,
+          "replace_targets": [
+            "c05",
+            "c07",
+            "c09",
+            "c11",
+            "soma"
+          ]
+        },
+        "fit.traub19NaDR-mixed25k": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "train&mixed",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 25000,
+              "seed": 0,
+              "silence_duration": 80
+            },
+            "stim": "soma"
+          },
+          "sweep": null,
+          "replace_targets": [
+            "c05",
+            "c07",
+            "soma",
+            "c09",
+            "c11"
+          ]
+        },
+        "fit.traub19NaDR-train9k": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "train",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 9000
+            },
+            "stim": "soma"
+          },
+          "sweep": null,
+          "replace_targets": [
+            "c05",
+            "c07",
+            "soma",
+            "c09",
+            "c11"
+          ]
+        },
+        "traub19NaDR-kistler(mean=15,sigma=20)": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "random&kistler",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "mean": 15,
+              "seed": 0,
+              "sigma": 20,
+              "silence_duration": 10
+            },
+            "stim": "soma"
+          },
+          "sweep": null,
+          "replace_targets": [
+            "c05",
+            "c07",
+            "soma",
+            "c09",
+            "c11"
+          ]
+        },
+        "traub19NaDR-quasi-at(mean=15,amplitude=15)": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "periodic&quasi",
+            "dt": 0.01,
+            "current_params": {
+              "amplitude": 15,
+              "duration": 2000,
+              "mean": 15,
+              "period": 80,
+              "silence_duration": 10
+            },
+            "stim": "soma"
+          },
+          "sweep": null,
+          "replace_targets": [
+            "c05",
+            "c07",
+            "soma",
+            "c09",
+            "c11"
+          ]
+        },
+        "traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "lin&steady",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "silence_duration": 10
+            },
+            "stim": "soma"
+          },
+          "sweep": {
+            "param": "value",
+            "values": [
+              3.01,
+              9.04,
+              15.06
+            ]
+          },
+          "replace_targets": [
+            "c05",
+            "c07",
+            "soma",
+            "c09",
+            "c11"
+          ]
+        },
+        "traub19NaDRc14-steady(duration=2000,value=68.56)": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "lin&steady",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "silence_duration": 10,
+              "value": 68.56
+            },
+            "stim": "c14"
+          },
+          "sweep": null,
+          "replace_targets": [
+            "c05",
+            "c07",
+            "soma",
+            "c09",
+            "c11"
+          ]
+        },
+        "traub19NaDR-kistler-seed(mean=15,sigma=20,seed=1+2+3)": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "random&kistler",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "mean": 15,
+              "sigma": 20,
+              "silence_duration": 10
+            },
+            "stim": "soma"
+          },
+          "sweep": {
+            "param": "seed",
+            "values": [
+              1,
+              2,
+              3
+            ]
+          },
+          "replace_targets": [
+            "c05",
+            "c07",
+            "soma",
+            "c09",
+            "c11"
+          ]
+        },
+        "traub19NaDR-synapse": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "random&poisson_synapse",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "rate": 60,
+              "amplitude": 40,
+              "tau_rise": 0.5,
+              "tau_decay": 5,
+              "seed": 0,
+              "silence_duration": 10
+            },
+            "stim": "soma"
+          },
+          "sweep": null,
+          "replace_targets": [
+            "c05",
+            "c07",
+            "soma",
+            "c09",
+            "c11"
+          ]
+        },
+        "traub19NaDR-chirp": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "periodic&chirp",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "amplitude": 15,
+              "f_start": 1,
+              "f_stop": 60,
+              "baseline": 15,
+              "silence_duration": 10
+            },
+            "stim": "soma"
+          },
+          "sweep": null,
+          "replace_targets": [
+            "c05",
+            "c07",
+            "soma",
+            "c09",
+            "c11"
+          ]
+        },
+        "traub19NaDR-pulse": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "periodic&pulse",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "amplitude": 35,
+              "frequency": 12,
+              "baseline": 0,
+              "silence_duration": 10
+            },
+            "stim": "soma"
+          },
+          "sweep": null,
+          "replace_targets": [
+            "c05",
+            "c07",
+            "soma",
+            "c09",
+            "c11"
+          ]
+        },
+        "traub19NaDRc14-kistler(mean=60,sigma=60)": {
+          "spec": {
+            "target": "traub19",
+            "current_type": "random&kistler",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "mean": 60,
+              "seed": 0,
+              "sigma": 60,
+              "silence_duration": 10
+            },
+            "stim": "c14"
+          },
+          "sweep": null,
+          "replace_targets": [
+            "c05",
+            "c07",
+            "soma",
+            "c09",
+            "c11"
+          ]
+        }
+      },
+      "pairs": [
+        {
+          "model": "kam-cells",
+          "series": "traub19NaDR-kistler(mean=15,sigma=20)"
+        },
+        {
+          "model": "kam-cells",
+          "series": "traub19NaDR-quasi-at(mean=15,amplitude=15)"
+        },
+        {
+          "model": "kam-cells",
+          "series": "traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)"
+        },
+        {
+          "model": "kam-cells",
+          "series": "traub19NaDRc14-steady(duration=2000,value=68.56)"
+        },
+        {
+          "model": "kam-cells",
+          "series": "traub19NaDR-kistler-seed(mean=15,sigma=20,seed=1+2+3)"
+        },
+        {
+          "model": "kam-cells",
+          "series": "traub19NaDR-synapse"
+        },
+        {
+          "model": "kam-cells",
+          "series": "traub19NaDR-chirp"
+        },
+        {
+          "model": "kam-cells",
+          "series": "traub19NaDR-pulse"
+        },
+        {
+          "model": "kam-cells",
+          "series": "traub19NaDRc14-kistler(mean=60,sigma=60)"
+        },
+        {
+          "model": "kam-closure-cells(anchor=true)",
+          "series": "traub19NaDR-kistler(mean=15,sigma=20)"
+        },
+        {
+          "model": "kam-closure-cells(anchor=true)",
+          "series": "traub19NaDR-quasi-at(mean=15,amplitude=15)"
+        },
+        {
+          "model": "kam-closure-cells(anchor=true)",
+          "series": "traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)"
+        },
+        {
+          "model": "kam-closure-cells(anchor=true)",
+          "series": "traub19NaDRc14-steady(duration=2000,value=68.56)"
+        },
+        {
+          "model": "kam-closure-cells(anchor=true)",
+          "series": "traub19NaDR-kistler-seed(mean=15,sigma=20,seed=1+2+3)"
+        },
+        {
+          "model": "kam-closure-cells(anchor=true)",
+          "series": "traub19NaDR-synapse"
+        },
+        {
+          "model": "kam-closure-cells(anchor=true)",
+          "series": "traub19NaDR-chirp"
+        },
+        {
+          "model": "kam-closure-cells(anchor=true)",
+          "series": "traub19NaDR-pulse"
+        },
+        {
+          "model": "kam-closure-cells(anchor=true)",
+          "series": "traub19NaDRc14-kistler(mean=60,sigma=60)"
+        },
+        {
+          "model": "kam(grouping=h+n_a+c)",
+          "series": "traub19NaDR-kistler(mean=15,sigma=20)"
+        },
+        {
+          "model": "kam(grouping=h+n_a+c)",
+          "series": "traub19NaDR-quasi-at(mean=15,amplitude=15)"
+        },
+        {
+          "model": "kam(grouping=h+n_a+c)",
+          "series": "traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)"
+        },
+        {
+          "model": "kam(grouping=h+n_a+c)",
+          "series": "traub19NaDRc14-steady(duration=2000,value=68.56)"
+        },
+        {
+          "model": "kam(grouping=h+n_a+c)",
+          "series": "traub19NaDR-kistler-seed(mean=15,sigma=20,seed=1+2+3)"
+        },
+        {
+          "model": "kam(grouping=h+n_a+c)",
+          "series": "traub19NaDR-synapse"
+        },
+        {
+          "model": "kam(grouping=h+n_a+c)",
+          "series": "traub19NaDR-chirp"
+        },
+        {
+          "model": "kam(grouping=h+n_a+c)",
+          "series": "traub19NaDR-pulse"
+        },
+        {
+          "model": "kam(grouping=h+n_a+c)",
+          "series": "traub19NaDRc14-kistler(mean=60,sigma=60)"
+        },
+        {
+          "model": "kam-network(regate=false,teacher=mixed25k,seed=0)",
+          "series": "traub19NaDR-kistler(mean=15,sigma=20)"
+        },
+        {
+          "model": "kam-network(regate=false,teacher=mixed25k,seed=0)",
+          "series": "traub19NaDR-quasi-at(mean=15,amplitude=15)"
+        },
+        {
+          "model": "kam-network(regate=false,teacher=mixed25k,seed=0)",
+          "series": "traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)"
+        },
+        {
+          "model": "kam-network(regate=false,teacher=mixed25k,seed=0)",
+          "series": "traub19NaDRc14-steady(duration=2000,value=68.56)"
+        },
+        {
+          "model": "kam-network(regate=false,teacher=mixed25k,seed=0)",
+          "series": "traub19NaDR-kistler-seed(mean=15,sigma=20,seed=1+2+3)"
+        },
+        {
+          "model": "kam-network(regate=false,teacher=mixed25k,seed=0)",
+          "series": "traub19NaDR-synapse"
+        },
+        {
+          "model": "kam-network(regate=false,teacher=mixed25k,seed=0)",
+          "series": "traub19NaDR-chirp"
+        },
+        {
+          "model": "kam-network(regate=false,teacher=mixed25k,seed=0)",
+          "series": "traub19NaDR-pulse"
+        },
+        {
+          "model": "kam-network(regate=false,teacher=mixed25k,seed=0)",
+          "series": "traub19NaDRc14-kistler(mean=60,sigma=60)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=train9k,seed=0)",
+          "series": "traub19NaDR-kistler(mean=15,sigma=20)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=train9k,seed=0)",
+          "series": "traub19NaDR-quasi-at(mean=15,amplitude=15)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=train9k,seed=0)",
+          "series": "traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=train9k,seed=0)",
+          "series": "traub19NaDRc14-steady(duration=2000,value=68.56)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=train9k,seed=0)",
+          "series": "traub19NaDR-kistler-seed(mean=15,sigma=20,seed=1+2+3)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=train9k,seed=0)",
+          "series": "traub19NaDR-synapse"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=train9k,seed=0)",
+          "series": "traub19NaDR-chirp"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=train9k,seed=0)",
+          "series": "traub19NaDR-pulse"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=train9k,seed=0)",
+          "series": "traub19NaDRc14-kistler(mean=60,sigma=60)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=0)",
+          "series": "traub19NaDR-kistler(mean=15,sigma=20)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=0)",
+          "series": "traub19NaDR-quasi-at(mean=15,amplitude=15)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=0)",
+          "series": "traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=0)",
+          "series": "traub19NaDRc14-steady(duration=2000,value=68.56)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=0)",
+          "series": "traub19NaDR-kistler-seed(mean=15,sigma=20,seed=1+2+3)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=0)",
+          "series": "traub19NaDR-synapse"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=0)",
+          "series": "traub19NaDR-chirp"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=0)",
+          "series": "traub19NaDR-pulse"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=0)",
+          "series": "traub19NaDRc14-kistler(mean=60,sigma=60)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=1)",
+          "series": "traub19NaDR-kistler(mean=15,sigma=20)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=1)",
+          "series": "traub19NaDR-quasi-at(mean=15,amplitude=15)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=1)",
+          "series": "traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=1)",
+          "series": "traub19NaDRc14-steady(duration=2000,value=68.56)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=1)",
+          "series": "traub19NaDR-kistler-seed(mean=15,sigma=20,seed=1+2+3)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=1)",
+          "series": "traub19NaDR-synapse"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=1)",
+          "series": "traub19NaDR-chirp"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=1)",
+          "series": "traub19NaDR-pulse"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=1)",
+          "series": "traub19NaDRc14-kistler(mean=60,sigma=60)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=2)",
+          "series": "traub19NaDR-kistler(mean=15,sigma=20)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=2)",
+          "series": "traub19NaDR-quasi-at(mean=15,amplitude=15)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=2)",
+          "series": "traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=2)",
+          "series": "traub19NaDRc14-steady(duration=2000,value=68.56)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=2)",
+          "series": "traub19NaDR-kistler-seed(mean=15,sigma=20,seed=1+2+3)"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=2)",
+          "series": "traub19NaDR-synapse"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=2)",
+          "series": "traub19NaDR-chirp"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=2)",
+          "series": "traub19NaDR-pulse"
+        },
+        {
+          "model": "kam-network(regate=true,teacher=mixed25k,seed=2)",
+          "series": "traub19NaDRc14-kistler(mean=60,sigma=60)"
+        }
+      ],
+      "benches": [],
+      "declared": "models:\n  - kam-cells\n  - kam-closure-cells(anchor=true)\n  - kam(grouping=h+n_a+c)\n  - kam-network(regate=false,teacher=mixed25k,seed=0)\n  - kam-network(regate=true,teacher=train9k,seed=0)\n  - kam-network(regate=true,teacher=mixed25k,seed=0)\n  - kam-network(regate=true,teacher=mixed25k,seed=1)\n  - kam-network(regate=true,teacher=mixed25k,seed=2)\nsim:\n  - traub19NaDR-kistler(mean=15,sigma=20)\n  - traub19NaDR-quasi-at(mean=15,amplitude=15)\n  - traub19NaDR-steady(duration=2000,value=3.01+9.04+15.06)\n  - traub19NaDRc14-steady(duration=2000,value=68.56)\n  - traub19NaDR-kistler-seed(mean=15,sigma=20,seed=1+2+3)\n  - traub19NaDR-synapse\n  - traub19NaDR-chirp\n  - traub19NaDR-pulse\n  - traub19NaDRc14-kistler(mean=60,sigma=60)\n"
+    },
+    {
       "id": "closure-lr",
       "description": "KAM + 補正（区画の組ごと。soma は h+n+a+c、Na と DR を持つ 4 区画は h+n+c）の学習率を変えて比べる、試行錯誤の実験。補正の項は学習データの上の大きさでそろえてあるので、学習率は項によらず補正の変わる量を決める。試行を短くするため、学習の回数は results より少なくする。テストは results と同じ原著の条件と 19 区画の Kistler に、壊れていないかの確認として単一区画の準周期を足したもの。物差しは soma の coincidence factor Γ と発火の様式（波形）と、学習の窓の損失。",
       "groupings": [
