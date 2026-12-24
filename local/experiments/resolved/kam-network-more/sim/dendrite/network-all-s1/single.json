@@ -1,0 +1,40 @@
+{
+  "format": 17,
+  "device": "cpu",
+  "kind": "sim",
+  "input": {
+    "spec": {
+      "target": "traub19",
+      "stim": "c14",
+      "current_type": "lin&steady",
+      "dt": 0.01,
+      "current_params": {
+        "duration": 2000,
+        "silence_duration": 10,
+        "value": 68.56
+      }
+    }
+  },
+  "model": {
+    "surrogate": "cc12a0c92693",
+    "replace_targets": [
+      "c05",
+      "c07",
+      "soma",
+      "c09",
+      "c11",
+      "c01",
+      "c02",
+      "c03",
+      "c04",
+      "c06",
+      "c10",
+      "c12",
+      "c13",
+      "c14",
+      "c15",
+      "c16",
+      "c17"
+    ]
+  }
+}

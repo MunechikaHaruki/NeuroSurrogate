@@ -12,8 +12,9 @@ const SPIKING = ['c05', 'c07', 'soma', 'c09', 'c11'];
 /** Ca だけを持つ 12 区画。 */
 const CALCIUM = ['c01', 'c02', 'c03', 'c04', 'c06', 'c10', 'c12', 'c13', 'c14', 'c15', 'c16', 'c17'];
 
-/** まとめる 1 組：ゲート gates（小文字を並べた文字列）を、区画 comps のそれぞれで d 本（省けば 1 本）にまとめる。学習する方式は、当てる区画の軌道で学ぶ。 */
-export type Layer = { gates: string; comps: string[]; d?: number };
+/** まとめる 1 組：ゲート gates（小文字を並べた文字列）を、区画 comps のそれぞれで d 本（省けば 1 本）にまとめる。学習する方式は、当てる区画の軌道で学ぶ。
+ * follow は gates のうち、ψ を動かさず NN が戻すだけのゲート（network だけが使う）。 */
+export type Layer = { gates: string; comps: string[]; d?: number; follow?: string };
 
 /** 標準のまとめ方。A を持つ soma は h・n・a・c、樹状突起の 4 区画は h・n・c。 */
 export const STANDARD: Layer[] = [
@@ -22,6 +23,10 @@ export const STANDARD: Layer[] = [
 ];
 /** 5 区画で同じゲートをまとめ、係数も共有する。gates を空白で区切れば、組ごとに 1 本。 */
 export const shared = (gates: string, d = 1): Layer[] => gates.split(' ').map(g => ({ gates: g, comps: SPIKING, d }));
+/** 5 区画の h・n・a・c に、NN が戻すだけのゲート follow を足す。 */
+export const followed = (follow: string): Layer[] => [{ gates: `hnac${follow}`, comps: SPIKING, follow }];
+/** Ca だけの 12 区画で、c が動かす 1 本から、c と s を戻す。 */
+export const CALCIUM_CS: Layer[] = [{ gates: 'cs', comps: CALCIUM, follow: 's' }];
 /** 標準に、速さが桁で違う b・s（soma）を足す。 */
 export const WITH_BS: Layer[] = [...STANDARD, { gates: 'bs', comps: ['soma'] }];
 /** 標準に、速さが桁で違う r・c（Ca だけの区画）を足す。 */
@@ -87,11 +92,24 @@ const STAGES = [
   [200, 150, 48, 0.002],
 ];
 
-/** KAM の速さの倍率を、(ψ, V) を受ける小さなネットワークで学ぶ。regate ならゲートごとの戻す電位も。lrScale は段の学習率に掛ける倍率。 */
+/** 前段の段：元のモデルの膜電位の上で ψ だけを走らせ、戻したゲートを元のゲートに合わせる。並びは STAGES と同じ。 */
+const TEACH = [
+  [12, 250, 512, 0.015],
+  [40, 250, 512, 0.006],
+];
+
+/** KAM の速さの倍率を、(ψ, V) を受ける小さなネットワークで学ぶ。regate ならゲートごとの戻す電位も。lrScale は段の学習率に掛ける倍率。teach なら前段 TEACH から始める。 */
 export const network = (
   layers: Layer[],
-  { regate = true, seed = 0, lrScale = 1, data = TRAIN }: Taught & { regate?: boolean; seed?: number; lrScale?: number } = {},
+  { regate = true, seed = 0, lrScale = 1, teach = false, data = TRAIN }: Taught & { regate?: boolean; seed?: number; lrScale?: number; teach?: boolean } = {},
 ) => {
   const stages = STAGES.map(([window, steps, batch, lr]) => [window, steps, batch, lr! * lrScale]);
-  return modelOf(layers, { compressor: 'kam', compressor_params: {}, rhs: 'network', rhs_params: { width: 8, regate, stages, cap: 0.5, clip: 5, seed } }, data);
+  const learner = { compressor: 'kam' as const, compressor_params: {}, rhs: 'network' as const, rhs_params: { width: 8, regate, stages, cap: 0.5, clip: 5, seed, ...(teach ? { teach: TEACH } : {}) } };
+  const model = modelOf(layers, learner, data);
+  // 従うゲートは組ごとに違うので、組の設定に足す（無い組には欄を書かない）
+  const groups = model.groups.map((group, i) => {
+    const follow = layers[i]!.follow;
+    return follow ? { ...group, rhs_params: { ...group.rhs_params, follow: [...follow.toUpperCase()] } } : group;
+  });
+  return { ...model, groups };
 };

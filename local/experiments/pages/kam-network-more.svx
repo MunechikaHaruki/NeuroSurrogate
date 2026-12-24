@@ -1,0 +1,54 @@
+---
+description: "KAM + NN でまとめるゲートを増やしても、バーストは壊れず、元の発火に近いままか"
+---
+
+<script>
+  import Bursts from './kam-network-more/bursts.svelte';
+  import Firing from './kam-network-more/firing.svelte';
+  import Gamma from './kam-network-more/gamma.svelte';
+  import Memory from './kam-network-more/memory.svelte';
+</script>
+
+<Gamma />
+
+## バースト
+
+<Bursts />
+
+<div class="caption">
+
+塊の数 × 1 つの塊の発火の数。塊は、20 ms 未満の間隔で続く 2 発以上の発火。塊の時刻がずれるだけで Γ は落ちるので、バーストの形はこの表で比べる。
+
+</div>
+
+<Firing />
+
+<div class="caption">
+
+元のモデルがバーストする電流での soma の膜電位（初めの 1.5 s）。
+
+</div>
+
+## GPU のメモリ
+
+<Memory />
+
+## モデルの形
+
+| ゲート | 復元 | $\psi$ の速さ |
+| --- | --- | --- |
+| $\psi$ を動かす $h, n, a, c$ | $\bar x_g\bigl(V + r_g\,(\psi - V)\bigr)$ | $r_0\,F_{\rm KAM}$ に入る |
+| 従うだけの $m, s$ | $\bar x_g\bigl(V + \textcolor{#cc3333}{r_g}\,(\psi - V)\bigr)$ | $\textcolor{#cc3333}{\text{入らない}}$ |
+
+- $F_{\rm KAM}$ は、まとめたゲートの速さを、膜電位への効きで重み付けた平均。$m, s$ は効きの符号が $h, n, a, c$ と逆で、混ぜると分母が 0 を通りうる。だから $\psi$ の速さには入れず、戻すだけにする。
+- Ca だけの区画は、Na と、遅延整流 K と A 型 K の電流を持たない樹状突起。Ca で開く K 電流のゲート $c$ が $\psi$ を動かし、$s$ が従う。動かすゲートが 1 つなので、$F_{\rm KAM}$ の代わりに $k_c(V)\,(V-\psi)$ を使う（$k_c = \alpha_c+\beta_c$）。
+- 倍率 $r$ は $(\psi, V)$ を受ける幅 8 の tanh 2 段のネットワークが出す。重みはゲートの組と区画の種類ごとに別。
+- 「種 1」「種 2」は、学習の乱数だけを変えたもの。
+
+## 前段の学習
+
+膜電位の軌道だけに合わせて学ぶと、速いゲートの遅れが読み取れず、発火の消えた解で止まることがある。「前段」は、元のモデルの膜電位の上で $\psi$ だけを走らせ、戻したゲートとその電流を元のモデルに合わせてから、いつもの学習に入る。
+
+## 条件
+
+学習電流は、続く長さと強さを混ぜた 25 s で、細胞体へ入れる。「樹状突起で学習」だけは、同じ形の電流を 2 倍の強さで樹状突起へ入れて学ぶ。

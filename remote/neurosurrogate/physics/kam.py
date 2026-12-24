@@ -228,7 +228,8 @@ class KamCompressor:
 
 
 class KamRhs:
-    """dψ/dt = Σ_i D_i ẋ_i / Σ_j D_j x̄_j'(ψ)。ẋ_i は作り直したゲートでの元の式。"""
+    """dψ/dt = Σ_i D_i ẋ_i / Σ_j D_j x̄_j'(ψ)。ẋ_i は作り直したゲートでの元の式。
+    ゲートが 1 つなら dψ/dt = k(V)(V − ψ)。"""
 
     def __init__(self, cell: str, gates: list[str]) -> None:
         self.cell = cell
@@ -243,6 +244,11 @@ class KamRhs:
         return lambda z, v, s, p: [self._dpsi(z[0], v, s, p, _columnwise)]
 
     def _dpsi(self, psi: Any, v: Any, s: dict, p: Any, derivative: Derivative) -> Any:
+        if len(self.gates) == 1:
+            # ẋ/x̄'(ψ) は x̄ が平らな所で 0/0 になる。傾きを ψ と V の間の平均で
+            # 置いた k(V)(V − ψ) で動かす (k = α + β)
+            opening, closing = gate_ends(self.cell, self.gates[0], p, v)
+            return (opening - closing) * (v - psi)
         flow = 0.0
         weight = 0.0
         for gate in self.gates:

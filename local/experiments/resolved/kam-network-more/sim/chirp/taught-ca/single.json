@@ -1,0 +1,43 @@
+{
+  "format": 17,
+  "device": "cpu",
+  "kind": "sim",
+  "input": {
+    "spec": {
+      "target": "traub19",
+      "stim": "soma",
+      "current_type": "periodic&chirp",
+      "dt": 0.01,
+      "current_params": {
+        "duration": 2000,
+        "silence_duration": 10,
+        "amplitude": 15,
+        "baseline": 15,
+        "f_start": 1,
+        "f_stop": 60
+      }
+    }
+  },
+  "model": {
+    "surrogate": "766e2a8dc44b",
+    "replace_targets": [
+      "c05",
+      "c07",
+      "soma",
+      "c09",
+      "c11",
+      "c01",
+      "c02",
+      "c03",
+      "c04",
+      "c06",
+      "c10",
+      "c12",
+      "c13",
+      "c14",
+      "c15",
+      "c16",
+      "c17"
+    ]
+  }
+}

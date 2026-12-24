@@ -37,9 +37,11 @@ export const into = (stim: 'soma' | 'c14', { sweep, ...rest }: Current): PlanSer
 export const alone = ({ sweep, ...rest }: Current): PlanSeries => ({ spec: { target: 'traub19', comps: ['soma'], stim: 'soma', ...rest }, sweep });
 
 /** 学習の入力。19 区画の soma に、強さと変わり方をいろいろに変えた電流を duration ms 入れる。 */
-const teacher = (current_type: string, current_params: SimSpec['current_params']): SimSpec => ({ target: 'traub19', stim: 'soma', current_type, dt: 0.01, current_params });
+const teacher = (current_type: string, current_params: SimSpec['current_params'], stim: 'soma' | 'c14' = 'soma'): SimSpec => ({ target: 'traub19', stim, current_type, dt: 0.01, current_params });
 export const trainFor = (duration: number) => teacher('train', { duration });
 /** 標準の学習の入力。 */
 export const TRAIN = trainFor(9000);
 /** 続く長さと強さを混ぜた 25 s。 */
 export const MIXED = teacher('train&mixed', { duration: 25000, seed: 0, silence_duration: 80 });
+/** 同じ形の電流を、2 倍の強さで樹状突起 c14 に入れる。 */
+export const MIXED_DENDRITE = teacher('train&mixed', { duration: 25000, seed: 0, silence_duration: 80, scale: 2 }, 'c14');

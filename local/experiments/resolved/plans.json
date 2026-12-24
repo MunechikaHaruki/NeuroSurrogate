@@ -5514,6 +5514,3553 @@
       "benches": []
     },
     {
+      "id": "kam-network-more",
+      "models": [
+        {
+          "name": "network",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "stim": "soma",
+              "current_type": "train&mixed",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 25000,
+                "seed": 0,
+                "silence_duration": 80
+              }
+            },
+            "groups": [
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0
+                },
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C"
+                ],
+                "d": 1,
+                "comps": [
+                  "c05",
+                  "c07",
+                  "soma",
+                  "c09",
+                  "c11"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "kam-ms",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": null,
+            "groups": [
+              {
+                "compressor": "kam",
+                "rhs": "kam",
+                "compressor_params": {},
+                "rhs_params": {},
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C",
+                  "M",
+                  "S"
+                ],
+                "d": 1,
+                "comps": [
+                  "c05",
+                  "c07",
+                  "soma",
+                  "c09",
+                  "c11"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "network-m",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "stim": "soma",
+              "current_type": "train&mixed",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 25000,
+                "seed": 0,
+                "silence_duration": 80
+              }
+            },
+            "groups": [
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0,
+                  "follow": [
+                    "M"
+                  ]
+                },
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C",
+                  "M"
+                ],
+                "d": 1,
+                "comps": [
+                  "c05",
+                  "c07",
+                  "soma",
+                  "c09",
+                  "c11"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "network-s",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "stim": "soma",
+              "current_type": "train&mixed",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 25000,
+                "seed": 0,
+                "silence_duration": 80
+              }
+            },
+            "groups": [
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0,
+                  "follow": [
+                    "S"
+                  ]
+                },
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C",
+                  "S"
+                ],
+                "d": 1,
+                "comps": [
+                  "c05",
+                  "c07",
+                  "soma",
+                  "c09",
+                  "c11"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "network-ms",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "stim": "soma",
+              "current_type": "train&mixed",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 25000,
+                "seed": 0,
+                "silence_duration": 80
+              }
+            },
+            "groups": [
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0,
+                  "follow": [
+                    "M",
+                    "S"
+                  ]
+                },
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C",
+                  "M",
+                  "S"
+                ],
+                "d": 1,
+                "comps": [
+                  "c05",
+                  "c07",
+                  "soma",
+                  "c09",
+                  "c11"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "network-ca",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "stim": "soma",
+              "current_type": "train&mixed",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 25000,
+                "seed": 0,
+                "silence_duration": 80
+              }
+            },
+            "groups": [
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0
+                },
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C"
+                ],
+                "d": 1,
+                "comps": [
+                  "c05",
+                  "c07",
+                  "soma",
+                  "c09",
+                  "c11"
+                ]
+              },
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0,
+                  "follow": [
+                    "S"
+                  ]
+                },
+                "gates": [
+                  "C",
+                  "S"
+                ],
+                "d": 1,
+                "comps": [
+                  "c01",
+                  "c02",
+                  "c03",
+                  "c04",
+                  "c06",
+                  "c10",
+                  "c12",
+                  "c13",
+                  "c14",
+                  "c15",
+                  "c16",
+                  "c17"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "network-m-ca",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "stim": "soma",
+              "current_type": "train&mixed",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 25000,
+                "seed": 0,
+                "silence_duration": 80
+              }
+            },
+            "groups": [
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0,
+                  "follow": [
+                    "M"
+                  ]
+                },
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C",
+                  "M"
+                ],
+                "d": 1,
+                "comps": [
+                  "c05",
+                  "c07",
+                  "soma",
+                  "c09",
+                  "c11"
+                ]
+              },
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0,
+                  "follow": [
+                    "S"
+                  ]
+                },
+                "gates": [
+                  "C",
+                  "S"
+                ],
+                "d": 1,
+                "comps": [
+                  "c01",
+                  "c02",
+                  "c03",
+                  "c04",
+                  "c06",
+                  "c10",
+                  "c12",
+                  "c13",
+                  "c14",
+                  "c15",
+                  "c16",
+                  "c17"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "taught",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "stim": "soma",
+              "current_type": "train&mixed",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 25000,
+                "seed": 0,
+                "silence_duration": 80
+              }
+            },
+            "groups": [
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0,
+                  "teach": [
+                    [
+                      12,
+                      250,
+                      512,
+                      0.015
+                    ],
+                    [
+                      40,
+                      250,
+                      512,
+                      0.006
+                    ]
+                  ]
+                },
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C"
+                ],
+                "d": 1,
+                "comps": [
+                  "c05",
+                  "c07",
+                  "soma",
+                  "c09",
+                  "c11"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "taught-s",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "stim": "soma",
+              "current_type": "train&mixed",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 25000,
+                "seed": 0,
+                "silence_duration": 80
+              }
+            },
+            "groups": [
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0,
+                  "teach": [
+                    [
+                      12,
+                      250,
+                      512,
+                      0.015
+                    ],
+                    [
+                      40,
+                      250,
+                      512,
+                      0.006
+                    ]
+                  ],
+                  "follow": [
+                    "S"
+                  ]
+                },
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C",
+                  "S"
+                ],
+                "d": 1,
+                "comps": [
+                  "c05",
+                  "c07",
+                  "soma",
+                  "c09",
+                  "c11"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "taught-ms",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "stim": "soma",
+              "current_type": "train&mixed",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 25000,
+                "seed": 0,
+                "silence_duration": 80
+              }
+            },
+            "groups": [
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0,
+                  "teach": [
+                    [
+                      12,
+                      250,
+                      512,
+                      0.015
+                    ],
+                    [
+                      40,
+                      250,
+                      512,
+                      0.006
+                    ]
+                  ],
+                  "follow": [
+                    "M",
+                    "S"
+                  ]
+                },
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C",
+                  "M",
+                  "S"
+                ],
+                "d": 1,
+                "comps": [
+                  "c05",
+                  "c07",
+                  "soma",
+                  "c09",
+                  "c11"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "taught-ca",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "stim": "soma",
+              "current_type": "train&mixed",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 25000,
+                "seed": 0,
+                "silence_duration": 80
+              }
+            },
+            "groups": [
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0,
+                  "teach": [
+                    [
+                      12,
+                      250,
+                      512,
+                      0.015
+                    ],
+                    [
+                      40,
+                      250,
+                      512,
+                      0.006
+                    ]
+                  ]
+                },
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C"
+                ],
+                "d": 1,
+                "comps": [
+                  "c05",
+                  "c07",
+                  "soma",
+                  "c09",
+                  "c11"
+                ]
+              },
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0,
+                  "teach": [
+                    [
+                      12,
+                      250,
+                      512,
+                      0.015
+                    ],
+                    [
+                      40,
+                      250,
+                      512,
+                      0.006
+                    ]
+                  ],
+                  "follow": [
+                    "S"
+                  ]
+                },
+                "gates": [
+                  "C",
+                  "S"
+                ],
+                "d": 1,
+                "comps": [
+                  "c01",
+                  "c02",
+                  "c03",
+                  "c04",
+                  "c06",
+                  "c10",
+                  "c12",
+                  "c13",
+                  "c14",
+                  "c15",
+                  "c16",
+                  "c17"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "taught-all",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "stim": "soma",
+              "current_type": "train&mixed",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 25000,
+                "seed": 0,
+                "silence_duration": 80
+              }
+            },
+            "groups": [
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0,
+                  "teach": [
+                    [
+                      12,
+                      250,
+                      512,
+                      0.015
+                    ],
+                    [
+                      40,
+                      250,
+                      512,
+                      0.006
+                    ]
+                  ],
+                  "follow": [
+                    "M",
+                    "S"
+                  ]
+                },
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C",
+                  "M",
+                  "S"
+                ],
+                "d": 1,
+                "comps": [
+                  "c05",
+                  "c07",
+                  "soma",
+                  "c09",
+                  "c11"
+                ]
+              },
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0,
+                  "teach": [
+                    [
+                      12,
+                      250,
+                      512,
+                      0.015
+                    ],
+                    [
+                      40,
+                      250,
+                      512,
+                      0.006
+                    ]
+                  ],
+                  "follow": [
+                    "S"
+                  ]
+                },
+                "gates": [
+                  "C",
+                  "S"
+                ],
+                "d": 1,
+                "comps": [
+                  "c01",
+                  "c02",
+                  "c03",
+                  "c04",
+                  "c06",
+                  "c10",
+                  "c12",
+                  "c13",
+                  "c14",
+                  "c15",
+                  "c16",
+                  "c17"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "taught-m-ca",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "stim": "soma",
+              "current_type": "train&mixed",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 25000,
+                "seed": 0,
+                "silence_duration": 80
+              }
+            },
+            "groups": [
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0,
+                  "teach": [
+                    [
+                      12,
+                      250,
+                      512,
+                      0.015
+                    ],
+                    [
+                      40,
+                      250,
+                      512,
+                      0.006
+                    ]
+                  ],
+                  "follow": [
+                    "M"
+                  ]
+                },
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C",
+                  "M"
+                ],
+                "d": 1,
+                "comps": [
+                  "c05",
+                  "c07",
+                  "soma",
+                  "c09",
+                  "c11"
+                ]
+              },
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0,
+                  "teach": [
+                    [
+                      12,
+                      250,
+                      512,
+                      0.015
+                    ],
+                    [
+                      40,
+                      250,
+                      512,
+                      0.006
+                    ]
+                  ],
+                  "follow": [
+                    "S"
+                  ]
+                },
+                "gates": [
+                  "C",
+                  "S"
+                ],
+                "d": 1,
+                "comps": [
+                  "c01",
+                  "c02",
+                  "c03",
+                  "c04",
+                  "c06",
+                  "c10",
+                  "c12",
+                  "c13",
+                  "c14",
+                  "c15",
+                  "c16",
+                  "c17"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "taught-m-ca-s1",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "stim": "soma",
+              "current_type": "train&mixed",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 25000,
+                "seed": 0,
+                "silence_duration": 80
+              }
+            },
+            "groups": [
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 1,
+                  "teach": [
+                    [
+                      12,
+                      250,
+                      512,
+                      0.015
+                    ],
+                    [
+                      40,
+                      250,
+                      512,
+                      0.006
+                    ]
+                  ],
+                  "follow": [
+                    "M"
+                  ]
+                },
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C",
+                  "M"
+                ],
+                "d": 1,
+                "comps": [
+                  "c05",
+                  "c07",
+                  "soma",
+                  "c09",
+                  "c11"
+                ]
+              },
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 1,
+                  "teach": [
+                    [
+                      12,
+                      250,
+                      512,
+                      0.015
+                    ],
+                    [
+                      40,
+                      250,
+                      512,
+                      0.006
+                    ]
+                  ],
+                  "follow": [
+                    "S"
+                  ]
+                },
+                "gates": [
+                  "C",
+                  "S"
+                ],
+                "d": 1,
+                "comps": [
+                  "c01",
+                  "c02",
+                  "c03",
+                  "c04",
+                  "c06",
+                  "c10",
+                  "c12",
+                  "c13",
+                  "c14",
+                  "c15",
+                  "c16",
+                  "c17"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "taught-m-ca-s2",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "stim": "soma",
+              "current_type": "train&mixed",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 25000,
+                "seed": 0,
+                "silence_duration": 80
+              }
+            },
+            "groups": [
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 2,
+                  "teach": [
+                    [
+                      12,
+                      250,
+                      512,
+                      0.015
+                    ],
+                    [
+                      40,
+                      250,
+                      512,
+                      0.006
+                    ]
+                  ],
+                  "follow": [
+                    "M"
+                  ]
+                },
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C",
+                  "M"
+                ],
+                "d": 1,
+                "comps": [
+                  "c05",
+                  "c07",
+                  "soma",
+                  "c09",
+                  "c11"
+                ]
+              },
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 2,
+                  "teach": [
+                    [
+                      12,
+                      250,
+                      512,
+                      0.015
+                    ],
+                    [
+                      40,
+                      250,
+                      512,
+                      0.006
+                    ]
+                  ],
+                  "follow": [
+                    "S"
+                  ]
+                },
+                "gates": [
+                  "C",
+                  "S"
+                ],
+                "d": 1,
+                "comps": [
+                  "c01",
+                  "c02",
+                  "c03",
+                  "c04",
+                  "c06",
+                  "c10",
+                  "c12",
+                  "c13",
+                  "c14",
+                  "c15",
+                  "c16",
+                  "c17"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "dendrite-m-ca",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "stim": "c14",
+              "current_type": "train&mixed",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 25000,
+                "seed": 0,
+                "silence_duration": 80,
+                "scale": 2
+              }
+            },
+            "groups": [
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0,
+                  "teach": [
+                    [
+                      12,
+                      250,
+                      512,
+                      0.015
+                    ],
+                    [
+                      40,
+                      250,
+                      512,
+                      0.006
+                    ]
+                  ],
+                  "follow": [
+                    "M"
+                  ]
+                },
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C",
+                  "M"
+                ],
+                "d": 1,
+                "comps": [
+                  "c05",
+                  "c07",
+                  "soma",
+                  "c09",
+                  "c11"
+                ]
+              },
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0,
+                  "teach": [
+                    [
+                      12,
+                      250,
+                      512,
+                      0.015
+                    ],
+                    [
+                      40,
+                      250,
+                      512,
+                      0.006
+                    ]
+                  ],
+                  "follow": [
+                    "S"
+                  ]
+                },
+                "gates": [
+                  "C",
+                  "S"
+                ],
+                "d": 1,
+                "comps": [
+                  "c01",
+                  "c02",
+                  "c03",
+                  "c04",
+                  "c06",
+                  "c10",
+                  "c12",
+                  "c13",
+                  "c14",
+                  "c15",
+                  "c16",
+                  "c17"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "network-all",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "stim": "soma",
+              "current_type": "train&mixed",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 25000,
+                "seed": 0,
+                "silence_duration": 80
+              }
+            },
+            "groups": [
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0,
+                  "follow": [
+                    "M",
+                    "S"
+                  ]
+                },
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C",
+                  "M",
+                  "S"
+                ],
+                "d": 1,
+                "comps": [
+                  "c05",
+                  "c07",
+                  "soma",
+                  "c09",
+                  "c11"
+                ]
+              },
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 0,
+                  "follow": [
+                    "S"
+                  ]
+                },
+                "gates": [
+                  "C",
+                  "S"
+                ],
+                "d": 1,
+                "comps": [
+                  "c01",
+                  "c02",
+                  "c03",
+                  "c04",
+                  "c06",
+                  "c10",
+                  "c12",
+                  "c13",
+                  "c14",
+                  "c15",
+                  "c16",
+                  "c17"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "network-all-s1",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "stim": "soma",
+              "current_type": "train&mixed",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 25000,
+                "seed": 0,
+                "silence_duration": 80
+              }
+            },
+            "groups": [
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 1,
+                  "follow": [
+                    "M",
+                    "S"
+                  ]
+                },
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C",
+                  "M",
+                  "S"
+                ],
+                "d": 1,
+                "comps": [
+                  "c05",
+                  "c07",
+                  "soma",
+                  "c09",
+                  "c11"
+                ]
+              },
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 1,
+                  "follow": [
+                    "S"
+                  ]
+                },
+                "gates": [
+                  "C",
+                  "S"
+                ],
+                "d": 1,
+                "comps": [
+                  "c01",
+                  "c02",
+                  "c03",
+                  "c04",
+                  "c06",
+                  "c10",
+                  "c12",
+                  "c13",
+                  "c14",
+                  "c15",
+                  "c16",
+                  "c17"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "network-all-s2",
+          "config": {
+            "cell": "Traub",
+            "form": "hybrid",
+            "data": {
+              "target": "traub19",
+              "stim": "soma",
+              "current_type": "train&mixed",
+              "dt": 0.01,
+              "current_params": {
+                "duration": 25000,
+                "seed": 0,
+                "silence_duration": 80
+              }
+            },
+            "groups": [
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 2,
+                  "follow": [
+                    "M",
+                    "S"
+                  ]
+                },
+                "gates": [
+                  "H",
+                  "N",
+                  "A",
+                  "C",
+                  "M",
+                  "S"
+                ],
+                "d": 1,
+                "comps": [
+                  "c05",
+                  "c07",
+                  "soma",
+                  "c09",
+                  "c11"
+                ]
+              },
+              {
+                "compressor": "kam",
+                "compressor_params": {},
+                "rhs": "network",
+                "rhs_params": {
+                  "width": 8,
+                  "regate": true,
+                  "stages": [
+                    [
+                      20,
+                      600,
+                      128,
+                      0.01
+                    ],
+                    [
+                      50,
+                      400,
+                      128,
+                      0.005
+                    ],
+                    [
+                      100,
+                      250,
+                      64,
+                      0.003
+                    ],
+                    [
+                      200,
+                      150,
+                      48,
+                      0.002
+                    ]
+                  ],
+                  "cap": 0.5,
+                  "clip": 5,
+                  "seed": 2,
+                  "follow": [
+                    "S"
+                  ]
+                },
+                "gates": [
+                  "C",
+                  "S"
+                ],
+                "d": 1,
+                "comps": [
+                  "c01",
+                  "c02",
+                  "c03",
+                  "c04",
+                  "c06",
+                  "c10",
+                  "c12",
+                  "c13",
+                  "c14",
+                  "c15",
+                  "c16",
+                  "c17"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "series": {
+        "train-mixed-25000": {
+          "spec": {
+            "target": "traub19",
+            "stim": "soma",
+            "current_type": "train&mixed",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 25000,
+              "seed": 0,
+              "silence_duration": 80
+            }
+          },
+          "sweep": null
+        },
+        "train-mixed-25000-c14": {
+          "spec": {
+            "target": "traub19",
+            "stim": "c14",
+            "current_type": "train&mixed",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 25000,
+              "seed": 0,
+              "silence_duration": 80,
+              "scale": 2
+            }
+          },
+          "sweep": null
+        },
+        "kistler": {
+          "spec": {
+            "target": "traub19",
+            "stim": "soma",
+            "current_type": "random&kistler",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "silence_duration": 10,
+              "mean": 15,
+              "sigma": 20,
+              "seed": 0
+            }
+          },
+          "sweep": null
+        },
+        "quasi": {
+          "spec": {
+            "target": "traub19",
+            "stim": "soma",
+            "current_type": "periodic&quasi",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "silence_duration": 10,
+              "mean": 15,
+              "amplitude": 15,
+              "period": 80
+            }
+          },
+          "sweep": null
+        },
+        "steady": {
+          "spec": {
+            "target": "traub19",
+            "stim": "soma",
+            "current_type": "lin&steady",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "silence_duration": 10
+            }
+          },
+          "sweep": {
+            "param": "value",
+            "values": [
+              3.01,
+              9.04,
+              15.06
+            ]
+          }
+        },
+        "dendrite": {
+          "spec": {
+            "target": "traub19",
+            "stim": "c14",
+            "current_type": "lin&steady",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "silence_duration": 10,
+              "value": 68.56
+            }
+          },
+          "sweep": null
+        },
+        "kistler-seeds": {
+          "spec": {
+            "target": "traub19",
+            "stim": "soma",
+            "current_type": "random&kistler",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "silence_duration": 10,
+              "mean": 15,
+              "sigma": 20
+            }
+          },
+          "sweep": {
+            "param": "seed",
+            "values": [
+              1,
+              2,
+              3
+            ]
+          }
+        },
+        "synapse": {
+          "spec": {
+            "target": "traub19",
+            "stim": "soma",
+            "current_type": "random&poisson_synapse",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "silence_duration": 10,
+              "rate": 60,
+              "amplitude": 40,
+              "tau_rise": 0.5,
+              "tau_decay": 5,
+              "seed": 0
+            }
+          },
+          "sweep": null
+        },
+        "chirp": {
+          "spec": {
+            "target": "traub19",
+            "stim": "soma",
+            "current_type": "periodic&chirp",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "silence_duration": 10,
+              "amplitude": 15,
+              "baseline": 15,
+              "f_start": 1,
+              "f_stop": 60
+            }
+          },
+          "sweep": null
+        },
+        "pulse": {
+          "spec": {
+            "target": "traub19",
+            "stim": "soma",
+            "current_type": "periodic&pulse",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "silence_duration": 10,
+              "amplitude": 35,
+              "baseline": 0,
+              "frequency": 12
+            }
+          },
+          "sweep": null
+        },
+        "dendrite-kistler": {
+          "spec": {
+            "target": "traub19",
+            "stim": "c14",
+            "current_type": "random&kistler",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 2000,
+              "silence_duration": 10,
+              "mean": 60,
+              "sigma": 60,
+              "seed": 0
+            }
+          },
+          "sweep": null
+        },
+        "burst-soma": {
+          "spec": {
+            "target": "traub19",
+            "stim": "soma",
+            "current_type": "lin&steady",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 3000,
+              "silence_duration": 10
+            }
+          },
+          "sweep": {
+            "param": "value",
+            "values": [
+              10,
+              11,
+              12
+            ]
+          }
+        },
+        "burst-dendrite": {
+          "spec": {
+            "target": "traub19",
+            "stim": "c14",
+            "current_type": "lin&steady",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 3000,
+              "silence_duration": 10,
+              "value": 90
+            }
+          },
+          "sweep": null
+        },
+        "burst-pulse": {
+          "spec": {
+            "target": "traub19",
+            "stim": "c14",
+            "current_type": "periodic&pulse",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 3000,
+              "silence_duration": 10,
+              "amplitude": 100,
+              "baseline": 0,
+              "frequency": 2
+            }
+          },
+          "sweep": null
+        },
+        "short": {
+          "spec": {
+            "target": "traub19",
+            "stim": "soma",
+            "current_type": "lin&steady",
+            "dt": 0.01,
+            "current_params": {
+              "duration": 100,
+              "silence_duration": 10,
+              "value": 10
+            }
+          },
+          "sweep": null
+        }
+      },
+      "pairs": [
+        {
+          "model": "network",
+          "series": "kistler"
+        },
+        {
+          "model": "network",
+          "series": "quasi"
+        },
+        {
+          "model": "network",
+          "series": "steady"
+        },
+        {
+          "model": "network",
+          "series": "dendrite"
+        },
+        {
+          "model": "network",
+          "series": "kistler-seeds"
+        },
+        {
+          "model": "network",
+          "series": "synapse"
+        },
+        {
+          "model": "network",
+          "series": "chirp"
+        },
+        {
+          "model": "network",
+          "series": "pulse"
+        },
+        {
+          "model": "network",
+          "series": "dendrite-kistler"
+        },
+        {
+          "model": "network",
+          "series": "burst-soma"
+        },
+        {
+          "model": "network",
+          "series": "burst-dendrite"
+        },
+        {
+          "model": "network",
+          "series": "burst-pulse"
+        },
+        {
+          "model": "network",
+          "series": "short"
+        },
+        {
+          "model": "kam-ms",
+          "series": "kistler"
+        },
+        {
+          "model": "kam-ms",
+          "series": "quasi"
+        },
+        {
+          "model": "kam-ms",
+          "series": "steady"
+        },
+        {
+          "model": "kam-ms",
+          "series": "dendrite"
+        },
+        {
+          "model": "kam-ms",
+          "series": "kistler-seeds"
+        },
+        {
+          "model": "kam-ms",
+          "series": "synapse"
+        },
+        {
+          "model": "kam-ms",
+          "series": "chirp"
+        },
+        {
+          "model": "kam-ms",
+          "series": "pulse"
+        },
+        {
+          "model": "kam-ms",
+          "series": "dendrite-kistler"
+        },
+        {
+          "model": "kam-ms",
+          "series": "burst-soma"
+        },
+        {
+          "model": "kam-ms",
+          "series": "burst-dendrite"
+        },
+        {
+          "model": "kam-ms",
+          "series": "burst-pulse"
+        },
+        {
+          "model": "kam-ms",
+          "series": "short"
+        },
+        {
+          "model": "network-m",
+          "series": "kistler"
+        },
+        {
+          "model": "network-m",
+          "series": "quasi"
+        },
+        {
+          "model": "network-m",
+          "series": "steady"
+        },
+        {
+          "model": "network-m",
+          "series": "dendrite"
+        },
+        {
+          "model": "network-m",
+          "series": "kistler-seeds"
+        },
+        {
+          "model": "network-m",
+          "series": "synapse"
+        },
+        {
+          "model": "network-m",
+          "series": "chirp"
+        },
+        {
+          "model": "network-m",
+          "series": "pulse"
+        },
+        {
+          "model": "network-m",
+          "series": "dendrite-kistler"
+        },
+        {
+          "model": "network-m",
+          "series": "burst-soma"
+        },
+        {
+          "model": "network-m",
+          "series": "burst-dendrite"
+        },
+        {
+          "model": "network-m",
+          "series": "burst-pulse"
+        },
+        {
+          "model": "network-m",
+          "series": "short"
+        },
+        {
+          "model": "network-s",
+          "series": "kistler"
+        },
+        {
+          "model": "network-s",
+          "series": "quasi"
+        },
+        {
+          "model": "network-s",
+          "series": "steady"
+        },
+        {
+          "model": "network-s",
+          "series": "dendrite"
+        },
+        {
+          "model": "network-s",
+          "series": "kistler-seeds"
+        },
+        {
+          "model": "network-s",
+          "series": "synapse"
+        },
+        {
+          "model": "network-s",
+          "series": "chirp"
+        },
+        {
+          "model": "network-s",
+          "series": "pulse"
+        },
+        {
+          "model": "network-s",
+          "series": "dendrite-kistler"
+        },
+        {
+          "model": "network-s",
+          "series": "burst-soma"
+        },
+        {
+          "model": "network-s",
+          "series": "burst-dendrite"
+        },
+        {
+          "model": "network-s",
+          "series": "burst-pulse"
+        },
+        {
+          "model": "network-s",
+          "series": "short"
+        },
+        {
+          "model": "network-ms",
+          "series": "kistler"
+        },
+        {
+          "model": "network-ms",
+          "series": "quasi"
+        },
+        {
+          "model": "network-ms",
+          "series": "steady"
+        },
+        {
+          "model": "network-ms",
+          "series": "dendrite"
+        },
+        {
+          "model": "network-ms",
+          "series": "kistler-seeds"
+        },
+        {
+          "model": "network-ms",
+          "series": "synapse"
+        },
+        {
+          "model": "network-ms",
+          "series": "chirp"
+        },
+        {
+          "model": "network-ms",
+          "series": "pulse"
+        },
+        {
+          "model": "network-ms",
+          "series": "dendrite-kistler"
+        },
+        {
+          "model": "network-ms",
+          "series": "burst-soma"
+        },
+        {
+          "model": "network-ms",
+          "series": "burst-dendrite"
+        },
+        {
+          "model": "network-ms",
+          "series": "burst-pulse"
+        },
+        {
+          "model": "network-ms",
+          "series": "short"
+        },
+        {
+          "model": "network-ca",
+          "series": "kistler"
+        },
+        {
+          "model": "network-ca",
+          "series": "quasi"
+        },
+        {
+          "model": "network-ca",
+          "series": "steady"
+        },
+        {
+          "model": "network-ca",
+          "series": "dendrite"
+        },
+        {
+          "model": "network-ca",
+          "series": "kistler-seeds"
+        },
+        {
+          "model": "network-ca",
+          "series": "synapse"
+        },
+        {
+          "model": "network-ca",
+          "series": "chirp"
+        },
+        {
+          "model": "network-ca",
+          "series": "pulse"
+        },
+        {
+          "model": "network-ca",
+          "series": "dendrite-kistler"
+        },
+        {
+          "model": "network-ca",
+          "series": "burst-soma"
+        },
+        {
+          "model": "network-ca",
+          "series": "burst-dendrite"
+        },
+        {
+          "model": "network-ca",
+          "series": "burst-pulse"
+        },
+        {
+          "model": "network-ca",
+          "series": "short"
+        },
+        {
+          "model": "network-m-ca",
+          "series": "kistler"
+        },
+        {
+          "model": "network-m-ca",
+          "series": "quasi"
+        },
+        {
+          "model": "network-m-ca",
+          "series": "steady"
+        },
+        {
+          "model": "network-m-ca",
+          "series": "dendrite"
+        },
+        {
+          "model": "network-m-ca",
+          "series": "kistler-seeds"
+        },
+        {
+          "model": "network-m-ca",
+          "series": "synapse"
+        },
+        {
+          "model": "network-m-ca",
+          "series": "chirp"
+        },
+        {
+          "model": "network-m-ca",
+          "series": "pulse"
+        },
+        {
+          "model": "network-m-ca",
+          "series": "dendrite-kistler"
+        },
+        {
+          "model": "network-m-ca",
+          "series": "burst-soma"
+        },
+        {
+          "model": "network-m-ca",
+          "series": "burst-dendrite"
+        },
+        {
+          "model": "network-m-ca",
+          "series": "burst-pulse"
+        },
+        {
+          "model": "network-m-ca",
+          "series": "short"
+        },
+        {
+          "model": "taught",
+          "series": "kistler"
+        },
+        {
+          "model": "taught",
+          "series": "quasi"
+        },
+        {
+          "model": "taught",
+          "series": "steady"
+        },
+        {
+          "model": "taught",
+          "series": "dendrite"
+        },
+        {
+          "model": "taught",
+          "series": "kistler-seeds"
+        },
+        {
+          "model": "taught",
+          "series": "synapse"
+        },
+        {
+          "model": "taught",
+          "series": "chirp"
+        },
+        {
+          "model": "taught",
+          "series": "pulse"
+        },
+        {
+          "model": "taught",
+          "series": "dendrite-kistler"
+        },
+        {
+          "model": "taught",
+          "series": "burst-soma"
+        },
+        {
+          "model": "taught",
+          "series": "burst-dendrite"
+        },
+        {
+          "model": "taught",
+          "series": "burst-pulse"
+        },
+        {
+          "model": "taught",
+          "series": "short"
+        },
+        {
+          "model": "taught-s",
+          "series": "kistler"
+        },
+        {
+          "model": "taught-s",
+          "series": "quasi"
+        },
+        {
+          "model": "taught-s",
+          "series": "steady"
+        },
+        {
+          "model": "taught-s",
+          "series": "dendrite"
+        },
+        {
+          "model": "taught-s",
+          "series": "kistler-seeds"
+        },
+        {
+          "model": "taught-s",
+          "series": "synapse"
+        },
+        {
+          "model": "taught-s",
+          "series": "chirp"
+        },
+        {
+          "model": "taught-s",
+          "series": "pulse"
+        },
+        {
+          "model": "taught-s",
+          "series": "dendrite-kistler"
+        },
+        {
+          "model": "taught-s",
+          "series": "burst-soma"
+        },
+        {
+          "model": "taught-s",
+          "series": "burst-dendrite"
+        },
+        {
+          "model": "taught-s",
+          "series": "burst-pulse"
+        },
+        {
+          "model": "taught-s",
+          "series": "short"
+        },
+        {
+          "model": "taught-ms",
+          "series": "kistler"
+        },
+        {
+          "model": "taught-ms",
+          "series": "quasi"
+        },
+        {
+          "model": "taught-ms",
+          "series": "steady"
+        },
+        {
+          "model": "taught-ms",
+          "series": "dendrite"
+        },
+        {
+          "model": "taught-ms",
+          "series": "kistler-seeds"
+        },
+        {
+          "model": "taught-ms",
+          "series": "synapse"
+        },
+        {
+          "model": "taught-ms",
+          "series": "chirp"
+        },
+        {
+          "model": "taught-ms",
+          "series": "pulse"
+        },
+        {
+          "model": "taught-ms",
+          "series": "dendrite-kistler"
+        },
+        {
+          "model": "taught-ms",
+          "series": "burst-soma"
+        },
+        {
+          "model": "taught-ms",
+          "series": "burst-dendrite"
+        },
+        {
+          "model": "taught-ms",
+          "series": "burst-pulse"
+        },
+        {
+          "model": "taught-ms",
+          "series": "short"
+        },
+        {
+          "model": "taught-ca",
+          "series": "kistler"
+        },
+        {
+          "model": "taught-ca",
+          "series": "quasi"
+        },
+        {
+          "model": "taught-ca",
+          "series": "steady"
+        },
+        {
+          "model": "taught-ca",
+          "series": "dendrite"
+        },
+        {
+          "model": "taught-ca",
+          "series": "kistler-seeds"
+        },
+        {
+          "model": "taught-ca",
+          "series": "synapse"
+        },
+        {
+          "model": "taught-ca",
+          "series": "chirp"
+        },
+        {
+          "model": "taught-ca",
+          "series": "pulse"
+        },
+        {
+          "model": "taught-ca",
+          "series": "dendrite-kistler"
+        },
+        {
+          "model": "taught-ca",
+          "series": "burst-soma"
+        },
+        {
+          "model": "taught-ca",
+          "series": "burst-dendrite"
+        },
+        {
+          "model": "taught-ca",
+          "series": "burst-pulse"
+        },
+        {
+          "model": "taught-ca",
+          "series": "short"
+        },
+        {
+          "model": "taught-all",
+          "series": "kistler"
+        },
+        {
+          "model": "taught-all",
+          "series": "quasi"
+        },
+        {
+          "model": "taught-all",
+          "series": "steady"
+        },
+        {
+          "model": "taught-all",
+          "series": "dendrite"
+        },
+        {
+          "model": "taught-all",
+          "series": "kistler-seeds"
+        },
+        {
+          "model": "taught-all",
+          "series": "synapse"
+        },
+        {
+          "model": "taught-all",
+          "series": "chirp"
+        },
+        {
+          "model": "taught-all",
+          "series": "pulse"
+        },
+        {
+          "model": "taught-all",
+          "series": "dendrite-kistler"
+        },
+        {
+          "model": "taught-all",
+          "series": "burst-soma"
+        },
+        {
+          "model": "taught-all",
+          "series": "burst-dendrite"
+        },
+        {
+          "model": "taught-all",
+          "series": "burst-pulse"
+        },
+        {
+          "model": "taught-all",
+          "series": "short"
+        },
+        {
+          "model": "taught-m-ca",
+          "series": "kistler"
+        },
+        {
+          "model": "taught-m-ca",
+          "series": "quasi"
+        },
+        {
+          "model": "taught-m-ca",
+          "series": "steady"
+        },
+        {
+          "model": "taught-m-ca",
+          "series": "dendrite"
+        },
+        {
+          "model": "taught-m-ca",
+          "series": "kistler-seeds"
+        },
+        {
+          "model": "taught-m-ca",
+          "series": "synapse"
+        },
+        {
+          "model": "taught-m-ca",
+          "series": "chirp"
+        },
+        {
+          "model": "taught-m-ca",
+          "series": "pulse"
+        },
+        {
+          "model": "taught-m-ca",
+          "series": "dendrite-kistler"
+        },
+        {
+          "model": "taught-m-ca",
+          "series": "burst-soma"
+        },
+        {
+          "model": "taught-m-ca",
+          "series": "burst-dendrite"
+        },
+        {
+          "model": "taught-m-ca",
+          "series": "burst-pulse"
+        },
+        {
+          "model": "taught-m-ca",
+          "series": "short"
+        },
+        {
+          "model": "taught-m-ca-s1",
+          "series": "kistler"
+        },
+        {
+          "model": "taught-m-ca-s1",
+          "series": "quasi"
+        },
+        {
+          "model": "taught-m-ca-s1",
+          "series": "steady"
+        },
+        {
+          "model": "taught-m-ca-s1",
+          "series": "dendrite"
+        },
+        {
+          "model": "taught-m-ca-s1",
+          "series": "kistler-seeds"
+        },
+        {
+          "model": "taught-m-ca-s1",
+          "series": "synapse"
+        },
+        {
+          "model": "taught-m-ca-s1",
+          "series": "chirp"
+        },
+        {
+          "model": "taught-m-ca-s1",
+          "series": "pulse"
+        },
+        {
+          "model": "taught-m-ca-s1",
+          "series": "dendrite-kistler"
+        },
+        {
+          "model": "taught-m-ca-s1",
+          "series": "burst-soma"
+        },
+        {
+          "model": "taught-m-ca-s1",
+          "series": "burst-dendrite"
+        },
+        {
+          "model": "taught-m-ca-s1",
+          "series": "burst-pulse"
+        },
+        {
+          "model": "taught-m-ca-s1",
+          "series": "short"
+        },
+        {
+          "model": "taught-m-ca-s2",
+          "series": "kistler"
+        },
+        {
+          "model": "taught-m-ca-s2",
+          "series": "quasi"
+        },
+        {
+          "model": "taught-m-ca-s2",
+          "series": "steady"
+        },
+        {
+          "model": "taught-m-ca-s2",
+          "series": "dendrite"
+        },
+        {
+          "model": "taught-m-ca-s2",
+          "series": "kistler-seeds"
+        },
+        {
+          "model": "taught-m-ca-s2",
+          "series": "synapse"
+        },
+        {
+          "model": "taught-m-ca-s2",
+          "series": "chirp"
+        },
+        {
+          "model": "taught-m-ca-s2",
+          "series": "pulse"
+        },
+        {
+          "model": "taught-m-ca-s2",
+          "series": "dendrite-kistler"
+        },
+        {
+          "model": "taught-m-ca-s2",
+          "series": "burst-soma"
+        },
+        {
+          "model": "taught-m-ca-s2",
+          "series": "burst-dendrite"
+        },
+        {
+          "model": "taught-m-ca-s2",
+          "series": "burst-pulse"
+        },
+        {
+          "model": "taught-m-ca-s2",
+          "series": "short"
+        },
+        {
+          "model": "dendrite-m-ca",
+          "series": "kistler"
+        },
+        {
+          "model": "dendrite-m-ca",
+          "series": "quasi"
+        },
+        {
+          "model": "dendrite-m-ca",
+          "series": "steady"
+        },
+        {
+          "model": "dendrite-m-ca",
+          "series": "dendrite"
+        },
+        {
+          "model": "dendrite-m-ca",
+          "series": "kistler-seeds"
+        },
+        {
+          "model": "dendrite-m-ca",
+          "series": "synapse"
+        },
+        {
+          "model": "dendrite-m-ca",
+          "series": "chirp"
+        },
+        {
+          "model": "dendrite-m-ca",
+          "series": "pulse"
+        },
+        {
+          "model": "dendrite-m-ca",
+          "series": "dendrite-kistler"
+        },
+        {
+          "model": "dendrite-m-ca",
+          "series": "burst-soma"
+        },
+        {
+          "model": "dendrite-m-ca",
+          "series": "burst-dendrite"
+        },
+        {
+          "model": "dendrite-m-ca",
+          "series": "burst-pulse"
+        },
+        {
+          "model": "dendrite-m-ca",
+          "series": "short"
+        },
+        {
+          "model": "network-all",
+          "series": "kistler"
+        },
+        {
+          "model": "network-all",
+          "series": "quasi"
+        },
+        {
+          "model": "network-all",
+          "series": "steady"
+        },
+        {
+          "model": "network-all",
+          "series": "dendrite"
+        },
+        {
+          "model": "network-all",
+          "series": "kistler-seeds"
+        },
+        {
+          "model": "network-all",
+          "series": "synapse"
+        },
+        {
+          "model": "network-all",
+          "series": "chirp"
+        },
+        {
+          "model": "network-all",
+          "series": "pulse"
+        },
+        {
+          "model": "network-all",
+          "series": "dendrite-kistler"
+        },
+        {
+          "model": "network-all",
+          "series": "burst-soma"
+        },
+        {
+          "model": "network-all",
+          "series": "burst-dendrite"
+        },
+        {
+          "model": "network-all",
+          "series": "burst-pulse"
+        },
+        {
+          "model": "network-all",
+          "series": "short"
+        },
+        {
+          "model": "network-all-s1",
+          "series": "kistler"
+        },
+        {
+          "model": "network-all-s1",
+          "series": "quasi"
+        },
+        {
+          "model": "network-all-s1",
+          "series": "steady"
+        },
+        {
+          "model": "network-all-s1",
+          "series": "dendrite"
+        },
+        {
+          "model": "network-all-s1",
+          "series": "kistler-seeds"
+        },
+        {
+          "model": "network-all-s1",
+          "series": "synapse"
+        },
+        {
+          "model": "network-all-s1",
+          "series": "chirp"
+        },
+        {
+          "model": "network-all-s1",
+          "series": "pulse"
+        },
+        {
+          "model": "network-all-s1",
+          "series": "dendrite-kistler"
+        },
+        {
+          "model": "network-all-s1",
+          "series": "burst-soma"
+        },
+        {
+          "model": "network-all-s1",
+          "series": "burst-dendrite"
+        },
+        {
+          "model": "network-all-s1",
+          "series": "burst-pulse"
+        },
+        {
+          "model": "network-all-s1",
+          "series": "short"
+        },
+        {
+          "model": "network-all-s2",
+          "series": "kistler"
+        },
+        {
+          "model": "network-all-s2",
+          "series": "quasi"
+        },
+        {
+          "model": "network-all-s2",
+          "series": "steady"
+        },
+        {
+          "model": "network-all-s2",
+          "series": "dendrite"
+        },
+        {
+          "model": "network-all-s2",
+          "series": "kistler-seeds"
+        },
+        {
+          "model": "network-all-s2",
+          "series": "synapse"
+        },
+        {
+          "model": "network-all-s2",
+          "series": "chirp"
+        },
+        {
+          "model": "network-all-s2",
+          "series": "pulse"
+        },
+        {
+          "model": "network-all-s2",
+          "series": "dendrite-kistler"
+        },
+        {
+          "model": "network-all-s2",
+          "series": "burst-soma"
+        },
+        {
+          "model": "network-all-s2",
+          "series": "burst-dendrite"
+        },
+        {
+          "model": "network-all-s2",
+          "series": "burst-pulse"
+        },
+        {
+          "model": "network-all-s2",
+          "series": "short"
+        }
+      ],
+      "benches": [
+        {
+          "name": "original",
+          "model": null,
+          "series": "short",
+          "cells": [
+            128,
+            1024,
+            1048576
+          ],
+          "ncu": true
+        },
+        {
+          "name": "network",
+          "model": "network",
+          "series": "short",
+          "cells": [
+            128,
+            1024,
+            1048576
+          ],
+          "ncu": true
+        },
+        {
+          "name": "taught-m-ca",
+          "model": "taught-m-ca",
+          "series": "short",
+          "cells": [
+            128,
+            1024,
+            1048576
+          ],
+          "ncu": true
+        }
+      ]
+    },
+    {
       "id": "gpu-memory",
       "models": [
         {

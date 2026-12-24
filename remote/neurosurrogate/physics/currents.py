@@ -298,10 +298,10 @@ _MIXED = (
 
 
 @_current_generator
-def _generate_mixed(seed: int = 0):
+def _generate_mixed(seed: int = 0, scale: float = 1.0):
     """続く長さと強さの違う矩形の列を順につないだ学習電流。train の 20 ms ごとの値に、
     200 ms 続く値 (発火の様式が現れる長さ)、4 ms ごとの速い揺らぎ、強い値を足す。
-    値には標準偏差 1 μA/cm² の揺らぎを加える。"""
+    値には標準偏差 1 μA/cm² の揺らぎを加え、最後に scale を掛ける。"""
 
     def apply(active: np.ndarray, dt: float) -> None:
         rng = np.random.default_rng(seed)
@@ -311,7 +311,7 @@ def _generate_mixed(seed: int = 0):
             width = round(hold / dt)
             for at in range(start, end, width):
                 value = rng.choice(options) + rng.normal(0, 1)
-                active[at : min(at + width, end)] = value
+                active[at : min(at + width, end)] = scale * value
             start = end
 
     return apply

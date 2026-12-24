@@ -32,6 +32,7 @@ flowchart RL
     surrogate_native["native"]
     surrogate_network["network"]
     surrogate_network_fit["network_fit"]
+    surrogate_network_teach["network_teach"]
     surrogate_sindy["sindy"]
     surrogate_windows["windows"]
   end
@@ -75,7 +76,10 @@ flowchart RL
   surrogate_native --> surrogate_config
   surrogate_network --> physics_kam
   surrogate_network_fit --> surrogate_native
-  surrogate_network_fit --> surrogate_network
+  surrogate_network_fit --> surrogate_network_teach
+  surrogate_network_teach --> physics_columns
+  surrogate_network_teach --> surrogate_config
+  surrogate_network_teach --> surrogate_network
   surrogate_sindy --> physics_cells
   surrogate_windows --> surrogate_model
 ```
@@ -196,6 +200,9 @@ KAM の仮定は 2 つある。速さ (まとめたゲートの速さの重み�
 ψ = V (落ち着いた状態) では KAM と一致する。ψ と V の差には正の倍率を掛けるだけなので、
 どのゲートも V の側へ緩み、ψ は必ず V へ向かう (差に足す形にすると向きが逆になりえて、
 ψ が離れ続けて発散する)。
+従うゲート (follow) は、ψ から x_g を戻すだけで、ψ の速さ KAM(ψ, V) には入れない。
+膜電位への効きの向きが逆のゲート (m・s) を KAM の重み付き平均に混ぜると、
+分母が 0 を通るため。
 層は tanh 2 段 (幅 width)。重みは 2 組で、A 電流を持つ区画 (soma) と
 持たない区画で分ける。
 重みは膜電位の軌道に合わせて決める (network_fit.py)。
@@ -223,6 +230,21 @@ describe_group は学習器 1 つの曲線と格子と、圧縮器と右辺に�
 どちらも値を作るだけで、置き場とファイルに書くのは run.py。
 ```
 
+## surrogate/network_teach.py
+
+KAM + ネットワークの前段の学習: 戻したゲートを、元のモデルのゲートに直に合わせる。
+
+```text
+膜電位の軌道だけに合わせる学習 (network_fit.py) は、膜電位の誤差からゲートの遅れを
+読み取れず、従うゲートを足すと発火の消える所で止まる。ここでは元のモデルの膜電位と
+ほかの状態の上で ψ だけを走らせ (区画ごとに 1 本の微分方程式)、その ψ から戻した
+ゲートと、それが流す電流を、元のモデルに合わせる。ネットを解かないので軽い。
+
+損失 = ゲートの誤差²/分散 の平均 + 電流の誤差²/分散。区画の電流に入らないゲートは
+数えない。窓の頭の _WARM の割合も数えない。窓 1 本の損失は _CAP で頭打ちにする。
+stages は [窓の長さ ms, 回数, 1 回の窓の本数, 学習率] の並び。
+```
+
 ## surrogate/network_fit.py
 
 KAM + ネットワークの学習: 置き換えたネットを窓ごとに走らせ、膜電位を合わせる。
@@ -230,8 +252,11 @@ KAM + ネットワークの学習: 置き換えたネットを窓ごとに走ら
 ```text
 損失は closure_fit.py と同じ、窓の頭を元のモデルの状態に置いて走らせた膜電位の二乗誤差。
 違うのは、窓を段 (stages) ごとに長くできることと、計算を C++ (native.py) で行うこと。
-速さの倍率 1、ずれ 0 (= KAM そのもの) から始める。
+速さの倍率 1、ずれ 0 (= KAM そのもの) から始める。従うゲート (follow) だけは、
+V にほぼ追いつく所 (_NEAR) から始める。
 
+- teach   前段 (network_teach.py) の段の並び。省けば前段は無い。
+          losses の before は、前段があればその後の値
 - stages  [窓の長さ ms, 回数, 1 回の窓の本数, 学習率] の並び。
           前の段の一番良い重みから続ける
 - cap     窓 1 本の損失の上限。発火が 1 発ずれた窓に全体が引きずられないようにする

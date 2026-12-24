@@ -1,8 +1,8 @@
 // 実験の並び。ビューアの experiments はこの順。1 つの実験は、モデルと入力の全部の組を回す。何を見る実験かは、実験のページ（../pages/<id>.svx）が問いとして書く。
 // モデルと入力の名前は、実験の中で一意で、ページが引く。
 import type { PlanBench, PlanSeries, SurrogateConfig } from '../../../shared/spec.ts';
-import { MIXED, alone, chirp, into, kistler, pulse, quasi, steady, synapse, trainFor } from './inputs.ts';
-import { STANDARD, WITH_BS, WITH_RC, aeSindy, corrected, galerkinCorrected, kam, network, pcaSindy, shared } from './models.ts';
+import { MIXED, MIXED_DENDRITE, alone, chirp, into, kistler, pulse, quasi, steady, synapse, trainFor } from './inputs.ts';
+import { CALCIUM_CS, STANDARD, WITH_BS, WITH_RC, aeSindy, corrected, followed, galerkinCorrected, kam, network, pcaSindy, shared } from './models.ts';
 
 export type Experiment = {
   id: string;
@@ -120,6 +120,44 @@ export const EXPERIMENTS: Experiment[] = [
       pulse: into('soma', pulse()),
       'dendrite-kistler': into('c14', kistler(60, 60)),
     },
+  },
+  {
+    id: 'kam-network-more',
+    models: {
+      network: network(FOUR, { data: MIXED }),
+      'kam-ms': kam(shared('hnacms')),
+      'network-m': network(followed('m'), { data: MIXED }),
+      'network-s': network(followed('s'), { data: MIXED }),
+      'network-ms': network(followed('ms'), { data: MIXED }),
+      'network-ca': network([...FOUR, ...CALCIUM_CS], { data: MIXED }),
+      'network-m-ca': network([...followed('m'), ...CALCIUM_CS], { data: MIXED }),
+      taught: network(FOUR, { data: MIXED, teach: true }),
+      'taught-s': network(followed('s'), { data: MIXED, teach: true }),
+      'taught-ms': network(followed('ms'), { data: MIXED, teach: true }),
+      'taught-ca': network([...FOUR, ...CALCIUM_CS], { data: MIXED, teach: true }),
+      'taught-all': network([...followed('ms'), ...CALCIUM_CS], { data: MIXED, teach: true }),
+      ...seeds('taught-m-ca', seed => network([...followed('m'), ...CALCIUM_CS], { data: MIXED, teach: true, seed })),
+      'dendrite-m-ca': network([...followed('m'), ...CALCIUM_CS], { data: MIXED_DENDRITE, teach: true }),
+      ...seeds('network-all', seed => network([...followed('ms'), ...CALCIUM_CS], { data: MIXED, seed })),
+    },
+    inputs: {
+      kistler: KISTLER,
+      quasi: QUASI,
+      steady: SOMA_STEADY,
+      dendrite: DENDRITE_STEADY,
+      'kistler-seeds': into('soma', kistler(15, 20, [1, 2, 3])),
+      synapse: into('soma', synapse()),
+      chirp: into('soma', chirp()),
+      pulse: into('soma', pulse()),
+      'dendrite-kistler': into('c14', kistler(60, 60)),
+      // 元のモデルがバーストする電流
+      'burst-soma': into('soma', steady([10, 11, 12], 3000)),
+      'burst-dendrite': into('c14', steady([90], 3000)),
+      'burst-pulse': into('c14', { ...pulse(), current_params: { ...pulse().current_params, duration: 3000, amplitude: 100, frequency: 2 } }),
+      // GPU の実測に使うだけの短い電流
+      short: into('soma', steady([10], 100)),
+    },
+    bench: { input: 'short', models: ['network', 'taught-m-ca'], cells: [128, 1024, 1048576], ncu: true },
   },
   {
     id: 'gpu-memory',

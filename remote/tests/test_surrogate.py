@@ -14,6 +14,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
+import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
@@ -22,6 +23,7 @@ from sympy.core.function import AppliedUndef
 
 from neurosurrogate.physics.cells import CELLS, OpCost
 from neurosurrogate.physics.columns import column_cell
+from neurosurrogate.physics.currents import CURRENTS
 from neurosurrogate.physics.kam import KamCompressor, KamRhs
 from neurosurrogate.physics.nets import NETS
 from neurosurrogate.physics.simulate import SimSpec, gate_matrix, potential, simulate
@@ -43,7 +45,8 @@ from neurosurrogate.surrogate.model import (
     surrogate_cost,
 )
 from neurosurrogate.surrogate.network import KamNetwork
-from neurosurrogate.surrogate.network_fit import native_net
+from neurosurrogate.surrogate.network_fit import _initial, native_net
+from neurosurrogate.surrogate.network_teach import teach_network
 from neurosurrogate.surrogate.sindy import SINDy
 from neurosurrogate.surrogate.windows import cut_windows, window_loss
 
@@ -784,6 +787,127 @@ def test_thinning_a_long_training_keeps_the_sindy_equation(
     monkeypatch.setattr(sindy_module, "_FIT_TIMES", 1000)
     assert np.allclose(fitted(), full, atol=1e-4)
     assert np.isclose(full, -0.5, atol=1e-4).sum() == 1
+
+
+@pytest.mark.parametrize("name", ["follow", "calcium"])
+def test_a_following_gate_does_not_move_psi_but_is_not_carried(name: str) -> None:
+    """従うゲートは状態から消えるが、ψ の速さには入らない。C++ と JAX は同じ計算。"""
+    s = fit_declared(f"_test_traub_kam_network_{name}")
+    compressor, rhs = s.parts[0]
+    assert rhs.follow and set(rhs.lead) | set(rhs.follow) == set(rhs.gates)
+    assert all(np.isfinite(v) for v in rhs.losses.values())
+    config, group = s.config, s.config.groups[0]
+    assert config.data is not None
+    run, targets = config.data.run_input(), sorted(config.train_nodes())
+    assert not set(group.gates) & set(surrogate_cell(s).states)
+    native, carried = native_net(config, group, compressor, rhs, targets)
+    moved = replace(s, run, [run.net.nodes[i].name for i in targets])
+    current = np.full(300, 20.0)
+    ds = simulate(dataclasses.replace(moved, current=current))
+    volts = np.stack([potential(ds, i) for i in targets], axis=1)
+    start = []
+    for i, node in enumerate(run.net.nodes):
+        init = dict(zip(CELLS["Traub"].states, node.init[1:], strict=True))
+        start += [node.init[0], *(compressor.gate_inits if i in targets else [])]
+        start += [init[n] for n in carried[i]]
+    losses, grad = native.gradient(
+        rhs.weights,
+        np.array([start]),
+        current[None],
+        np.full((1, 300, len(targets)), -50.0),
+        scale=1.0,
+        cap=0,
+        clip=0,
+    )
+    assert np.isclose(losses[0], np.mean((volts + 50.0) ** 2), rtol=1e-6)
+    assert np.isfinite(grad).all() and np.abs(grad).max() > 0
+
+
+def test_the_scaled_teacher_current_is_the_same_shape() -> None:
+    plain, double = (
+        CURRENTS["train&mixed"](duration=200, seed=0, silence_duration=20, scale=k)(0.1)
+        for k in (1, 2)
+    )
+    assert np.allclose(double, 2 * plain) and np.abs(plain).max() > 0
+
+
+def test_only_the_lead_gates_move_psi_and_one_gate_pulls_it_to_v() -> None:
+    """ψ の速さは従うゲートを抜いた KAM。1 つのゲートなら k(V)(V − ψ)。"""
+    s = fit_declared("_test_traub_kam_network_follow")
+    compressor, rhs = s.parts[0]
+    assert isinstance(rhs, KamNetwork) and isinstance(compressor, KamCompressor)
+    assert rhs.follow == ("M", "S")
+    p = s.config.train_node().resolved_params
+    psi, v = -50.0, -20.0
+    zero = dataclasses.replace(rhs, weights=np.zeros_like(rhs.weights))
+    rest = s.config.train_node().init[1:]
+    state = dict(zip(CELLS["Traub"].states, rest, strict=True))
+    state |= dict(zip(rhs.gates, compressor.decode(jnp.asarray([psi])), strict=True))
+    speed = float(zero.rhs_columns()([psi], v, state, p)[0])
+
+    def kam(gates: list[str]) -> float:
+        return float(KamRhs("Traub", gates).rhs_columns()([psi], v, state, p)[0])
+
+    assert speed == pytest.approx(kam(["H", "N", "A", "C"]))
+    assert speed != pytest.approx(kam(["H", "N", "A", "C", "M", "S"]), rel=0.01)
+    rates = [
+        float(CELLS["Traub"].derivs["C"](p, v, {**state, "C": c})) for c in (0.0, 1.0)
+    ]
+    expected = (rates[0] - rates[1]) * (v - psi)
+    assert expected > 0
+    assert kam(["C"]) == pytest.approx(expected)
+
+
+def test_the_gpu_branch_of_the_network_equals_the_array_branch() -> None:
+    """params が数 (GPU のカーネル) でも配列 (CPU) でも、区画に合う重みを使う。"""
+    s = fit_declared("_test_traub_kam_network")
+    _, rhs = s.parts[0]
+    assert isinstance(rhs, KamNetwork)
+    rng = np.random.default_rng(0)
+    wild = dataclasses.replace(rhs, weights=rng.normal(size=rhs.weights.shape))
+    p: Any = s.config.train_node().resolved_params
+    found = []
+    for g in (5.0, 0.0):
+        number = wild._outputs(-50.0, -20.0, p._replace(g_K_A=g))
+        array = wild._outputs(-50.0, -20.0, p._replace(g_K_A=jnp.asarray(g)))
+        assert np.allclose(number, array, rtol=1e-12)
+        found.append(np.asarray(array))
+    assert not np.allclose(found[0], found[1])
+
+
+def test_the_first_stage_brings_the_gates_closer() -> None:
+    """前段だけで、戻したゲートの誤差が下がる。"""
+    name = "_test_traub_kam_network_calcium"
+    s = fit_declared(name)
+    config, data = s.config, training_data(name)
+    assert config.data is not None
+    dt = config.data.dt
+    compressor, rhs = s.parts[0]
+    assert isinstance(rhs, KamNetwork) and isinstance(compressor, KamCompressor)
+    start = dataclasses.replace(rhs, weights=_initial(rhs.width, rhs.heads, 0))
+
+    def taught(steps: int) -> KamNetwork:
+        stages = [[10, steps, 8, 0.02]]
+        return teach_network(config, start, compressor, data, stages=stages, seed=0)
+
+    def error(network: KamNetwork) -> float:
+        """元の膜電位の上で ψ を走らせて戻したゲート s の、元との二乗誤差。"""
+        i, node = next(iter(config.train_nodes().items()))
+        p = node.resolved_params
+        volts, gates = potential(data, i), gate_matrix(data, i)
+        lead = KamCompressor("Traub", network.lead, compressor.params)
+        states = CELLS["Traub"].states
+
+        def step(z, row):
+            v, x = row
+            back = network.decode_columns_at(compressor)([z], v, p)[1]
+            slope = network.rhs_columns()([z], v, dict(zip(states, x, strict=True)), p)
+            return z + dt * slope[0], (back - x[states.index("S")]) ** 2
+
+        z0 = lead.matched(gates[:1], volts[:1], p)[0]
+        return float(jnp.mean(jax.lax.scan(step, z0, (volts, gates))[1]))
+
+    assert error(taught(60)) < 0.5 * error(start)
 
 
 def test_kam_network_starts_from_kam_and_the_native_loss_is_the_same_model() -> None:

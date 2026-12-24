@@ -7,7 +7,7 @@ import type { Experiment } from './config/experiments.ts';
 export const ORIGINAL = 'original';
 
 /** 学習の系列の名前：電流の種類と長さ（train-9000）。 */
-const trainName = (data: SimSpec): string => `${data.current_type.replaceAll('&', '-')}-${data.current_params.duration}`;
+const trainName = ({ current_type, current_params, stim = 'soma' }: SimSpec): string => `${current_type.replaceAll('&', '-')}-${current_params.duration}${stim === 'soma' ? '' : `-${stim}`}`;
 
 /** 中身が同じものが二つあれば投げる。 */
 function distinct(what: string, items: [string, unknown][]): void {

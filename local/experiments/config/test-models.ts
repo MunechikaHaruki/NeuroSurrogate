@@ -54,6 +54,19 @@ const traub = (groups: Learner[], comps?: string[]): TestModel => ({
   train_comps: ['soma'],
 });
 
+/** 小さな NN の、短い学習。 */
+const TINY = {
+  width: 4,
+  regate: true,
+  stages: [
+    [1, 3, 4, 0.01],
+    [2, 2, 4, 0.01],
+  ],
+  cap: 0.5,
+  clip: 5,
+  seed: 0,
+};
+
 export const TEST_MODELS: Record<string, TestModel> = {
   _test_hh_sindy: hh(sindy('mhn', 3, HH_LIBRARY), 'sindy'),
   _test_hh_hybrid: hh(sindy('mhn', 3, HH_LIBRARY)),
@@ -75,21 +88,15 @@ export const TEST_MODELS: Record<string, TestModel> = {
         {
           ...kam('hnac'),
           rhs: 'network',
-          rhs_params: {
-            width: 4,
-            regate: true,
-            stages: [
-              [1, 3, 4, 0.01],
-              [2, 2, 4, 0.01],
-            ],
-            cap: 0.5,
-            clip: 5,
-            seed: 0,
-          },
+          rhs_params: TINY,
         },
       ],
       ['c06', 'c07', 'soma'],
     ),
     train_comps: ['c07', 'soma'],
   },
+  /** m・s は NN が戻すだけ。 */
+  _test_traub_kam_network_follow: { ...traub([{ ...kam('hnacms'), rhs: 'network', rhs_params: { ...TINY, follow: ['M', 'S'] } }], ['c06', 'c07', 'soma']), train_comps: ['c07', 'soma'] },
+  /** Ca だけの区画。ψ を動かすのは c だけ。 */
+  _test_traub_kam_network_calcium: { ...traub([{ ...kam('cs'), rhs: 'network', rhs_params: { ...TINY, follow: ['S'], teach: [[2, 2, 4, 0.01]] } }], ['c06', 'c07', 'soma']), train_comps: ['c06'] },
 };

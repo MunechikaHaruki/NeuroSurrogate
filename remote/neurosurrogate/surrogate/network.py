@@ -9,6 +9,9 @@ KAM の仮定は 2 つある。速さ (まとめたゲートの速さの重み�
 ψ = V (落ち着いた状態) では KAM と一致する。ψ と V の差には正の倍率を掛けるだけなので、
 どのゲートも V の側へ緩み、ψ は必ず V へ向かう (差に足す形にすると向きが逆になりえて、
 ψ が離れ続けて発散する)。
+従うゲート (follow) は、ψ から x_g を戻すだけで、ψ の速さ KAM(ψ, V) には入れない。
+膜電位への効きの向きが逆のゲート (m・s) を KAM の重み付き平均に混ぜると、
+分母が 0 を通るため。
 層は tanh 2 段 (幅 width)。重みは 2 組で、A 電流を持つ区画 (soma) と
 持たない区画で分ける。
 重みは膜電位の軌道に合わせて決める (network_fit.py)。
@@ -86,12 +89,22 @@ class KamNetwork:
     weights: Any
     losses: dict = field(default_factory=dict)
     history: list = field(default_factory=list)  # [学習の回数, 決まった窓の損失]
+    follow: tuple[str, ...] = ()  # gates のうち、ψ を動かさず戻すだけのもの
+
+    @property
+    def lead(self) -> list[str]:
+        """ψ を動かすゲート。"""
+        return [g for g in self.gates if g not in self.follow]
 
     @property
     def heads(self) -> int:
         return head_count(self.gates, self.regate)
 
     def _outputs(self, psi: Any, v: Any, p: Any) -> list:
+        if isinstance(p.g_K_A, float):
+            # GPU のカーネルは配列の定数を持てないので、数で埋める
+            row = np.asarray(self.weights[0 if p.g_K_A > 0 else 1])
+            return outputs(row.tolist(), self.width, self.heads, psi, v)
         weights = jnp.where(
             jnp.asarray(p.g_K_A) > 0,
             jnp.asarray(self.weights[0]),
@@ -116,7 +129,7 @@ class KamNetwork:
 
     def rhs_columns(self) -> Callable:
         """(ψ, V, 状態の名前 → 値, params) → [dψ/dt]。状態は作り直したゲートも含む。"""
-        kam = KamRhs(self.cell, self.gates).rhs_columns()
+        kam = KamRhs(self.cell, self.lead).rhs_columns()
         return lambda z, v, s, p: [
             kam(z, v, s, p)[0] * positive_factor(self._outputs(z[0], v, p)[0])
         ]
@@ -144,7 +157,7 @@ class KamNetwork:
         shifts = OpCost(pm=2, mul=1) * (self.heads - 1)
         return total(
             [
-                KamRhs(self.cell, self.gates).opcost(),
+                KamRhs(self.cell, self.lead).opcost(),
                 OpCost(pm=products, mul=products + 1, exp=1),
                 tanh,
                 shifts,

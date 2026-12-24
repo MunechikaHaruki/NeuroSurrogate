@@ -2,8 +2,11 @@
 
 損失は closure_fit.py と同じ、窓の頭を元のモデルの状態に置いて走らせた膜電位の二乗誤差。
 違うのは、窓を段 (stages) ごとに長くできることと、計算を C++ (native.py) で行うこと。
-速さの倍率 1、ずれ 0 (= KAM そのもの) から始める。
+速さの倍率 1、ずれ 0 (= KAM そのもの) から始める。従うゲート (follow) だけは、
+V にほぼ追いつく所 (_NEAR) から始める。
 
+- teach   前段 (network_teach.py) の段の並び。省けば前段は無い。
+          losses の before は、前段があればその後の値
 - stages  [窓の長さ ms, 回数, 1 回の窓の本数, 学習率] の並び。
           前の段の一番良い重みから続ける
 - cap     窓 1 本の損失の上限。発火が 1 発ずれた窓に全体が引きずられないようにする
@@ -29,12 +32,14 @@ from .network import (
     regated,
     weight_count,
 )
+from .network_teach import teach_network
 
 _logger = logging.getLogger(__name__)
 
 _STRIDE_MS = 5.0  # 窓の頭を取る間隔
 _PROBE_WINDOWS = 256  # 途中の損失を測る、決まった窓の本数
 _PROBE_EVERY = 50  # それを測る間隔 (学習の回数)
+_NEAR = -2.0  # 従うゲートの N_g の初めの値 (V からの離れが ψ の e^-2 倍)
 _FLOOR = 0.05  # 学習率を余弦で下げた先の、初めの値に対する割合
 
 
@@ -50,16 +55,31 @@ def fit_network(
     cap: float,
     clip: float,
     seed: int,
+    follow: list[str] | None = None,
+    teach: list[list[float]] | None = None,
 ) -> KamNetwork:
     """重みを学習した右辺。"""
     assert config.data is not None
     heads = head_count(group.gates, regate)
+    follows = tuple(follow or ())
+    if follows and not (regate and set(follows) < set(group.gates)):
+        raise ValueError("従うゲートは群の一部で、戻し方も学ぶ (regate) ときだけ")
+    initial = _initial(width, heads, seed)
+    for g in follows:
+        # 出力の段の、ゲート g の切片
+        row = 1 + group.gates.index(g)
+        initial[:, weight_count(width, row + 1) - 1] = _NEAR
     network = KamNetwork(
-        config.cell, group.gates, width, regate, _initial(width, heads, seed)
+        config.cell, group.gates, width, regate, initial, follow=follows
     )
+    if teach:
+        network = teach_network(
+            config, network, compressor, data, stages=teach, seed=seed
+        )
     net, targets = config.data.net, sorted(config.train_nodes())
     native, carried = native_net(config, group, compressor, network, targets)
-    starts = _starts(group, compressor, data, net.nodes, targets, carried, config)
+    lead = KamCompressor(config.cell, network.lead, compressor.params)
+    starts = _starts(group, lead, data, net.nodes, targets, carried, config)
     volts = np.stack([potential(data, i) for i in targets], axis=1)
     current = config.data.current()
     rng = np.random.default_rng(seed)
@@ -134,7 +154,7 @@ def native_net(
     """学習のネットの targets を置き換えた C++ の計算と、区画ごとの持ち越す状態。
     重みは、A を持つ区画と持たない区画の 2 組。"""
     assert config.data is not None
-    kam = KamRhs(config.cell, group.gates).rhs_columns()
+    kam = KamRhs(config.cell, network.lead).rhs_columns()
 
     def part(w: Any, z: list, v: Any) -> tuple[list, Any]:
         raw = outputs(w, network.width, network.heads, z[0], v)
