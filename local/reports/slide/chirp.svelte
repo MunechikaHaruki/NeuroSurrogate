@@ -1,6 +1,6 @@
 <!--
   研究報告のスライド（../slide.svx）の、周波数を上げていく電流（チャープ）への応答の図。上から注入電流、元のモデル、KAM、KAM + NN の膜電位を、同じ時間軸で並べる。
-  薄い帯は、元のモデルの発火の間隔が一番長い区間（チャープの途中で発火が止まる所）。値は API（実験 claims）から読む。
+  薄い帯は、そのモデルの発火の間隔が一番長い区間（チャープの途中で発火が止まる所）で、右に区間の時刻と一致率 Γ を書く。値は API（実験 claims）から読む。
 -->
 <script lang="ts">
   import * as Plot from '@observablehq/plot';
@@ -10,14 +10,14 @@
   import { PALETTE, SERIES } from 'svx-kit/palette';
 
   type Point = { x: number; y: number };
-  type Panel = { label: string; points: Point[]; color: string; domain: [number, number]; ticks: number[]; height: number };
+  type Panel = { label: string; points: Point[]; color: string; domain: [number, number]; ticks: number[]; height: number; pause?: [number, number]; gamma?: number };
   const ROWS = [
     { model: null, label: '元のモデル', color: SERIES[0]! },
     { model: 'kam', label: 'KAM', color: SERIES[1]! },
     { model: 'network', label: 'KAM + NN', color: SERIES[2]! },
   ];
   /** 図を描く幅 [px]。置いた幅まで SVG ごと引き伸ばす。 */
-  const WIDTH = 640;
+  const WIDTH = 400;
 
   let reply = $state.raw<InputsReply | string>();
   $effect(() => {
@@ -38,23 +38,27 @@
   function panelsOf(r: InputsReply): Panel[] {
     const { current, voltages } = r.points[0]!;
     return [
-      { label: '電流 (μA/cm²)', points: current, color: PALETTE.neutral, domain: [0, 30], ticks: [0, 30], height: 42 },
-      ...ROWS.map(row => ({ label: row.label, points: voltages.find(v => v.model === row.model)?.points ?? [], color: row.color, domain: [-85, 55] as [number, number], ticks: [-60, 0], height: 54 })),
+      { label: '電流（μA/cm²）', points: current, color: PALETTE.neutral, domain: [0, 30], ticks: [0, 30], height: 36 },
+      ...ROWS.map(row => {
+        const points = voltages.find(v => v.model === row.model)?.points ?? [];
+        const gamma = row.model === null ? undefined : (r.crossings[row.model]?.[0]?.gamma?.value ?? NaN);
+        return { label: row.label, points, color: row.color, domain: [-85, 55] as [number, number], ticks: [-60, 0], height: 46, pause: pause(points), gamma };
+      }),
     ];
   }
 
-  function chart({ width }: Size, panel: Panel, band: [number, number], last: boolean): Element {
+  function chart({ width }: Size, panel: Panel, last: boolean): Element {
     return Plot.plot({
       width,
-      height: panel.height + (last ? 34 : 0),
-      marginLeft: 122,
-      marginRight: 26,
+      height: panel.height + (last ? 36 : 0),
+      marginLeft: 36,
+      marginRight: 16,
       marginTop: 5,
-      marginBottom: last ? 38 : 4,
+      marginBottom: last ? 40 : 4,
       style: { background: 'transparent', fontFamily: 'inherit', fontSize: '14px' },
-      x: { domain: [0, 2000], axis: last ? 'bottom' : null, ticks: 5, label: '時刻 (ms)', labelAnchor: 'center', labelArrow: 'none' },
+      x: { domain: [0, 2000], axis: last ? 'bottom' : null, ticks: [0, 500, 1000, 1500], label: '時刻 (ms)', labelAnchor: 'center', labelArrow: 'none' },
       y: { domain: panel.domain, ticks: panel.ticks, tickSize: 3, label: null },
-      marks: [Plot.rectX([band], { x1: d => d[0], x2: d => d[1], fill: PALETTE.green, fillOpacity: 0.15 }), Plot.line(panel.points, { x: 'x', y: 'y', stroke: panel.color, strokeWidth: 1.2 }), Plot.text([panel.label], { frameAnchor: 'left', dx: -120, fill: panel.color, textAnchor: 'start' })],
+      marks: [Plot.rectX(panel.pause ? [panel.pause] : [], { x1: d => d[0], x2: d => d[1], fill: PALETTE.green, fillOpacity: 0.15 }), Plot.line(panel.points, { x: 'x', y: 'y', stroke: panel.color, strokeWidth: 1.2 })],
     });
   }
 </script>
@@ -63,12 +67,39 @@
   <p>（図を読めない：{reply}）</p>
 {:else if reply}
   {@const panels = panelsOf(reply)}
-  {@const band = pause(panels[1]!.points)}
-  <div>
+  <div class="grid">
     {#each panels as panel, i (panel.label)}
-      <div {@attach fitted(size => chart(size, panel, band, i === panels.length - 1), WIDTH, 60)}></div>
+      <span class="name" style:color={panel.color}>{panel.label}</span>
+      <div {@attach fitted(size => chart(size, panel, i === panels.length - 1), WIDTH, 60)}></div>
+      {#if panel.pause}
+        <span style:color={panel.color}>{panel.pause[0].toFixed(0)}〜{panel.pause[1].toFixed(0)} ms</span>
+        <span style:color={panel.color}>{panel.gamma === undefined ? '—' : panel.gamma.toFixed(2)}</span>
+      {:else}
+        <span class="head">止まる区間</span><span class="head">Γ</span>
+      {/if}
     {/each}
   </div>
 {:else}
   <p>（図を読んでいる）</p>
 {/if}
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: 15cqw minmax(0, 1fr) 17cqw 6cqw;
+    align-items: start;
+    font-size: 2.1cqw;
+    text-align: center;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .grid > span {
+    padding-top: 1.6cqw;
+  }
+  .name {
+    text-align: left;
+  }
+  .head {
+    font-weight: 700;
+  }
+</style>

@@ -6,7 +6,7 @@
 
 #let width = 110mm
 #let row = 10mm
-#let window = 4mm
+#let window = 5.5mm
 #let blue = rgb("#3333b3")
 #let red = rgb("#d62728")
 #let green = rgb("#2e8b3a")
@@ -15,6 +15,9 @@
 #let original = (0.08, 0.27, 0.46, 0.66, 0.88)
 #let model = (0.09, 0.26, 0.36, 0.47, 0.67, 0.95)
 #let matched(t) = original.any(o => calc.abs(o - t) * width < window / 2)
+
+// 窓。縁を描いて、端がどこかを見えるようにする
+#let band(height) = box(width: window, height: height, fill: green.lighten(60%), stroke: (x: 1pt + green))
 
 #let spike(x, color) = place(dx: x * width - 1.25pt, dy: 1.5mm, box(width: 2.5pt, height: row - 3mm, fill: color))
 
@@ -26,15 +29,15 @@
   [元のモデル],
   box(width: width, height: row, {
     for o in original {
-      place(dx: o * width - window / 2, box(width: window, height: row, fill: green.lighten(75%)))
+      place(dx: o * width - window / 2, band(row))
       spike(o, black)
     }
   }),
   [サロゲートモデル],
   box(width: width, height: row, {
-    for o in original { place(dx: o * width - window / 2, box(width: window, height: row, fill: green.lighten(75%))) }
+    for o in original { place(dx: o * width - window / 2, band(row)) }
     for m in model { spike(m, if matched(m) { blue } else { red }) }
   }),
   [],
-  text(size: 13pt)[#box(width: 4mm, height: 3mm, fill: green.lighten(75%)) ±2 ms の窓　#text(fill: blue)[| 一致]　#text(fill: red)[| 外れ]],
+  text(size: 13pt)[#band(3mm) 元の発火の前後 2 ms の窓　#text(fill: blue)[| 一致]　#text(fill: red)[| 外れ]],
 )
