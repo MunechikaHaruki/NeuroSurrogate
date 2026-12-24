@@ -31,7 +31,7 @@ spec の種類は 4 つ (`kind`)。学習の入力の元のモデル → 学習�
 
 どれも `device` (cpu か gpu) を持つ。計算の順序が変わって結果がずれるので同一性に
 入れ、JAX の backend が合わなければ回さない (backend は呼ぶ側が JAX_PLATFORMS で選ぶ)。
-gpu でも GPU を使うのは AE の学習だけで、シミュレーションは CPU で回す。
+gpu でも GPU を使うのはネットワークの前段だけで、シミュレーションは CPU で回す。
 
 書くもの (図が読む形。`.f64` は little-endian の float64 を並べただけ、
 JSON の nan は null):
@@ -42,8 +42,7 @@ JSON の nan は null):
                backend、device、jax と python の版、host、コードとイメージの版)
     part       learner.joblib (圧縮器と右辺)、compressor/decode.json (潜在 →
                ゲートの曲線を潜在の軸ごとに。区画の型の状態の並びも)、
-               compressor/plane.json (AE だけ。群のゲート 2 本ずつの平面の上で
-               encoder が返す潜在の格子)、rhs/field.json (学習器の右辺と、元のモデルの
+               rhs/field.json (学習器の右辺と、元のモデルの
                潜在の速さの (V, z) の格子)、compressor/own.json と
                rhs/own.json (圧縮器と右辺に固有の中身。kind で形が変わる。PCA は
                向きと平均も、KAM は Kepler 1992 の式(10)の左辺)、
@@ -260,7 +259,7 @@ def _claim(partial: Path, name: str) -> None:
 def _check_device(spec: dict) -> None:
     """spec の device (cpu か gpu) と、この JAX の backend が合うか。
     選ぶのは呼ぶ側 (JAX_PLATFORMS)。gpu の学習でも、1 細胞を順に進めるシミュレーションは
-    CPU が速いので既定を CPU にし、GPU は AE の学習だけが使う。"""
+    CPU が速いので既定を CPU にし、GPU はネットワークの前段だけが使う。"""
     if jax.default_backend() != spec["device"]:
         raise ValueError(
             f"spec は {spec['device']} で回す run だが、"

@@ -94,6 +94,9 @@
   /** Γ の色。−1〜1 に固定し、青が 1、白が 0（偶然と同じ）、赤が負。 */
   const color = Plot.scale({ color: { type: 'diverging', scheme: 'RdBu', domain: [-1, 1], pivot: 0, clamp: true } });
 
+  /** # が指すマス（系列と、| でつないだモデル）が、この表のものか。1 ページに表が 2 つ以上あってもよい。 */
+  const owns = (input: string, models: string) => rows.some(r => r.model === models.split('|')[0]) && columns.some(c => c.input === input);
+
   /** 開いているマスと、一緒に重ねるモデル。 */
   let selected = $state.raw<{ input: string; point: number; model: string } | null>(null);
   let overlay = $state.raw<string[]>([]);
@@ -101,6 +104,10 @@
     const [name, input, models, point] = readHash().split('/');
     if (name !== id || !input || !models) return;
     untrack(() => {
+      if (!owns(input, models)) {
+        selected = null;
+        return;
+      }
       const [model = '', ...others] = models.split('|');
       selected = { input, model, point: Number(point ?? 0) || 0 };
       overlay = others;
@@ -108,7 +115,12 @@
   });
   $effect(() => {
     const parts = selected ? [id, selected.input, [selected.model, ...overlay].join('|'), selected.point] : [id];
-    untrack(() => replaceHash(parts.join('/')));
+    untrack(() => {
+      // 同じページのほかの表が選んでいるあいだは、消さない
+      const [name, input, models] = readHash().split('/');
+      if (!selected && name === id && input && models && !owns(input, models)) return;
+      replaceHash(parts.join('/'));
+    });
   });
   const isSelected = (input: string, point: number, model: string) => selected?.input === input && selected.point === point && selected.model === model;
   function press(input: string, point: number, model: string): void {

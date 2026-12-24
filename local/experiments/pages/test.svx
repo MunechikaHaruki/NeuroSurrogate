@@ -1,5 +1,6 @@
 ---
 description: "形式やコードを変えたあと、学習から画面まで通るか"
+stage: hidden
 ---
 
 <script>

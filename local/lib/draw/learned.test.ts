@@ -8,7 +8,6 @@ import {
   flatRows,
   gateDomain,
   gridEdges,
-  levelsOn,
   gateTex,
   pcaTex,
   spaceOn,
@@ -122,7 +121,6 @@ describe('ゲートの空間', () => {
         },
       ],
       data: [{ label: 'soma', points: [[0.5, 0.6, 0.7]] }],
-      levels: [],
     };
     expect(spaceOn(space, 2, 0)).toEqual({
       data: [{ label: 'soma', points: [{ x: 0.7, y: 0.5 }] }],
@@ -136,37 +134,6 @@ describe('ゲートの空間', () => {
         },
       ],
     });
-  });
-
-  test('等高線の格子は 1 列に並べ、null は NaN に、縦横が逆なら転置する。組が無ければ null', () => {
-    const level = {
-      x: 0,
-      y: 1,
-      xs: [0, 1],
-      ys: [10, 20, 30],
-      latents: [
-        {
-          latent: 'z1',
-          values: [
-            [1, 2],
-            [3, null],
-            [5, 6],
-          ],
-        },
-      ],
-    };
-    const space = { axes: [], data: [], levels: [level] };
-    expect(levelsOn(space, 0, 1)).toEqual({
-      xs: [0, 1],
-      ys: [10, 20, 30],
-      latents: [{ latent: 'z1', values: [1, 2, 3, NaN, 5, 6] }],
-    });
-    expect(levelsOn(space, 1, 0)).toEqual({
-      xs: [10, 20, 30],
-      ys: [0, 1],
-      latents: [{ latent: 'z1', values: [1, 3, 5, 2, NaN, 6] }],
-    });
-    expect(levelsOn(space, 0, 2)).toBeNull();
   });
 
   test('格子の点が描く範囲の中心に来るよう、端を間隔の半分ずつ外へ出す', () => {
@@ -290,7 +257,6 @@ test('the 3D gate space puts all three gates on one shared scale and ticks the a
         },
       ],
       data: [{ label: 'soma', points: [[0.1, 0.5, 0.9]] }],
-      levels: [],
     },
     2,
   );

@@ -18,7 +18,7 @@
       {#each layer.items as item, k (item.name)}
         {@const on = viewer.active && item.name === viewer.opened}
         {#if item.group && item.group !== layer.items[k - 1]?.group}
-          <li class="mt-1.5 px-2 font-mono text-xs text-subtle">{item.group}/</li>
+          <li class="mt-1.5 px-2 font-mono text-xs text-subtle">{item.group}</li>
         {/if}
         <li class={item.group ? 'ml-3 border-l border-line pl-1' : ''}>
           <a href={`#${item.name}`} title={item.description || undefined} class={['block rounded-md px-2 py-1 font-mono text-[13px] leading-6', on ? 'bg-green/10 font-semibold text-green' : 'text-ink hover:bg-line/40']}

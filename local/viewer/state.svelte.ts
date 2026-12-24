@@ -46,6 +46,19 @@ const svxReports = Object.entries(SVX_REPORTS).map(([path, load]) => ({
   load,
 }));
 
+/** 実験の段階：本人のもの、エージェントの試行錯誤、動作確認。ページの frontmatter の stage が持ち、目次はこの順にまとめる。hidden は、開いているときのほかは目次に出さない。 */
+const STAGES = { main: '本番', sandbox: '砂場', hidden: '動作確認' };
+type Stage = keyof typeof STAGES;
+/** 実験のページ ../experiments/pages/<実験の id>.svx の原文から、id ごとの段階。 */
+const stageOf = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<string>('../experiments/pages/*.svx', { eager: true, query: '?raw', import: 'default' }),
+  ).map(([path, source]) => [
+    path.split('/').at(-1)!.replace(/\.svx$/, ''),
+    (parse(source.split(/^---$/m)[1] ?? '') as { stage: Stage }).stage,
+  ]),
+);
+
 /** 状態を見に行く間隔（ms）。 */
 export const POLL = 5000;
 
@@ -92,26 +105,30 @@ export class Viewer {
   svxReport = $derived(svxReports.find(r => r.name === this.opened));
   sveltePage = $derived(sveltePages.find(r => r.name === this.opened));
 
-  /** 左の目次の二つ。宣言の実験をそのまま見る experiments と、svx の report と Svelte のページを、直下を先に、まとまりごとに名前の順に並べた reports。 */
+  /** 左の目次の二つ。宣言の実験を段階ごとにまとめた experiments と、svx の report と Svelte のページを、直下を先に、まとまりごとに名前の順に並べた reports。 */
   layers = $derived<{ title: string; note: string; items: Item[] }[]>([
     {
       title: 'experiments',
       note: '宣言の実験をそのまま見る',
-      items: (this.nav?.experiments ?? []).map(e => ({
-        name: e.id,
-        group: '',
-        progress: Object.entries(e.rerun.places)
-          .map(([place, count]) => ({ place, ...count }))
-          .filter(p => p.total > 0),
-        time: timeText(e.rerun),
-      })),
+      items: (Object.keys(STAGES) as Stage[]).flatMap(stage =>
+        (this.nav?.experiments ?? [])
+          .filter(e => stageOf[e.id] === stage && (stage !== 'hidden' || e.id === this.opened))
+          .map(e => ({
+            name: e.id,
+            group: STAGES[stage],
+            progress: Object.entries(e.rerun.places)
+              .map(([place, count]) => ({ place, ...count }))
+              .filter(p => p.total > 0),
+            time: timeText(e.rerun),
+          })),
+      ),
     },
     {
       title: 'reports',
       note: '結果と考えをまとめる',
       items: [...sveltePages.map(p => ({ ...p, slides: false })), ...svxReports]
-        .map(({ name, group, description, slides }) => ({ name, group, description, slides }))
-        .sort((a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name)),
+        .sort((a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name))
+        .map(({ name, group, description, slides }) => ({ name, group: group && `${group}/`, description, slides })),
     },
   ]);
 

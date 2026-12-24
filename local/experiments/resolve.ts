@@ -24,7 +24,7 @@ export function simSpec(input: Input, model: SurrogateConfig | null): Extract<Sp
   return { format: FORMATS.sim, device: 'cpu', kind: 'sim', input, model: model && replacedBy(model, input) };
 }
 
-/** 学習器 1 つの spec。KAM は学習しないので、学習の入力も区画も持たない。学習は GPU（AE が速い）。 */
+/** 学習器 1 つの spec。KAM は学習しないので、学習の入力も区画も持たない。学習する学習器の device は gpu（GPU を使うのはネットワークの前段だけ。device は同一性に入るので、方式で分けない）。 */
 export function partSpec({ cell, form, data }: SurrogateConfig, { comps, ...group }: Group): Spec {
   const base = { format: FORMATS.part, kind: 'part' as const, cell, form, group };
   if (data === null) return { ...base, device: 'cpu' };

@@ -1,11 +1,28 @@
 ---
 description: "ゲートの速さが桁で違って KAM が崩れる組でも、補正は元の発火へ戻せるか"
+stage: sandbox
 ---
 
 <script>
   import Gamma from './kam-closure-break/gamma.svelte';
   import Speeds from './kam-closure-break/speeds.svelte';
 </script>
+
+## 試したこと
+
+- 速さが桁で違うゲートの組（soma の $b, s$、Ca だけの区画の $r, c$）を土台に足し、KAM の前提が崩れても補正で戻せるかを見る。
+
+## 分かったこと
+
+- $b, s$ は戻せない。補正を足しても、揺らぐ電流での発火の時刻は合わない。
+- $r, c$ は少し戻るが、土台の KAM + 補正には届かない。
+
+## 疑わしい所
+
+- 揺らぐ電流は 1 本、学習の種も 1 つ。
+- 試したのは補正だけで、NN では試していない。
+
+## 発火の時刻の一致
 
 <Gamma />
 

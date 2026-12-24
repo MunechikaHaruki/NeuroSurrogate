@@ -4,8 +4,8 @@
 `python -m neurosurrogate.compressor '{"part": 学習器の run の置き場, "op": "encode" か
 "decode", "columns": 列の数}'` が、標準入力の列 (little-endian float64。列ごとに連続。
 encode なら群のゲート、decode なら潜在) を圧縮器に通し、出てきた列を JSON の並びで書く。
-起こすのは API (../read/lib/python.ts) で、run に式も全範囲の曲線も無い AE だけに使う
-(PCA と KAM は API が run のファイルから計算する。../read/lib/compress.ts)。
+起こすのは API (../read/lib/python.ts) で、KAM の encode だけに使う
+(PCA と、KAM の decode は API が run のファイルから計算する。../read/lib/compress.ts)。
 """
 
 import json

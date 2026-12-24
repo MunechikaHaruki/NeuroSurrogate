@@ -17,7 +17,6 @@ from .config import Config, Group
 from .model import Part, Surrogate, blocks_of, decoded, gates_of
 
 _CURVE = 201  # decode の曲線の点の数
-_PLANE = 61  # 等高線の格子の、軸ごとの点の数
 _FIELD_V = 121  # 右辺の格子の、膜電位の点の数
 _FIELD_Z = 81  # 右辺の格子の、潜在の点の数
 _FIELD_STEP = 1e-3  # 元のモデルの潜在の速さを中心差分で読む刻み [ms]
@@ -44,9 +43,7 @@ def describe_group(
     compressor/decode.json は潜在 → ゲートの曲線 (潜在の軸ごと) と区画の型の状態の
     並びで、範囲は学習データの上の潜在、学習しない KAM は ψ の範囲。
     学習した学習器だけが、fit.json (学習に使った区画の名前) と、
-    hybrid なら rhs/field.json (_rhs_field) を持つ。compressor/plane.json
-    (_gate_planes) は AE だけ: PCA の等高線は軸に垂直な直線になり、
-    KAM は学習データの軌道を持たない。
+    hybrid なら rhs/field.json (_rhs_field) を持つ。
     """
     compressor, rhs = part
     files: dict[str, dict] = {
@@ -66,10 +63,6 @@ def describe_group(
         curves = _decode_curves(compressor, group, ranges, latents.mean(0))
         names = [node.name for _, node in sorted(config.train_nodes().items())]
         files["fit.json"] = {"comps": names}
-        if group.compressor == "ae":
-            files["compressor/plane.json"] = {
-                "planes": _gate_planes(compressor, group, np.concatenate(gates))
-            }
         if config.form == "hybrid":
             files["rhs/field.json"] = _rhs_field(config, group, part, data)
     order = config.cell_type.states
@@ -104,37 +97,6 @@ def _decode_curves(
         gates = np.asarray(compressor.decode(jnp.asarray(z)))
         axes.append({"latent": name, "z": grid.tolist(), "gates": gates.T.tolist()})
     return axes
-
-
-def _gate_planes(compressor: Any, group: Group, gates: np.ndarray) -> list[dict]:
-    """群のゲート 2 本ずつの平面の上で encoder が返す潜在の格子 (等高線に使う)。
-
-    ほかのゲートは学習データ gates (点 × ゲート) の平均に置く。
-    図は縦横を同じ範囲で描くので、格子も全部のゲートを合わせた共通の範囲で作る。
-    values は潜在ごとの、ys の行 × xs の列。
-    """
-    axis = np.linspace(*_padded(*_range(gates)), _PLANE)
-    grid_x, grid_y = np.meshgrid(axis, axis)
-    planes = []
-    for i in range(len(group.gates)):
-        for j in range(i + 1, len(group.gates)):
-            x = np.tile(gates.mean(0), (grid_x.size, 1))
-            x[:, i], x[:, j] = grid_x.ravel(), grid_y.ravel()
-            z = np.asarray(compressor.encode(x)).reshape(_PLANE, _PLANE, group.d)
-            values = [
-                {"latent": name, "values": z[:, :, k].tolist()}
-                for k, name in enumerate(group.latents)
-            ]
-            planes.append(
-                {
-                    "x": group.gates[i],
-                    "y": group.gates[j],
-                    "xs": axis.tolist(),
-                    "ys": axis.tolist(),
-                    "latents": values,
-                }
-            )
-    return planes
 
 
 def _rhs_field(config: Config, group: Group, part: Part, data: xr.Dataset) -> dict:

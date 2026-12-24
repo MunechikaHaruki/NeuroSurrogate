@@ -70,7 +70,6 @@ const TINY = {
 export const TEST_MODELS: Record<string, TestModel> = {
   _test_hh_sindy: hh(sindy('mhn', 3, HH_LIBRARY), 'sindy'),
   _test_hh_hybrid: hh(sindy('mhn', 3, HH_LIBRARY)),
-  _test_hh_ae: hh({ ...sindy('mhn', 2, HH_LIBRARY), compressor: 'ae', compressor_params: { epochs: 20, lr: 0.03, seed: 0 } }),
   _test_traub_hybrid: traub([sindy('mncahbsr', 5)]),
   /** s・r は元の式のまま、項には s・r のレートも入れる。 */
   _test_traub_hybrid_sr_physics: traub([sindy('mncahb', 5, LIBRARY.map(l => (l.type === 'basis' ? l : { ...l, gates: 'msncahrb' })))]),

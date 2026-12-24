@@ -4,12 +4,10 @@
 
   const KAM = 'kam';
   const PCA = 'pca-sindy';
-  const AE = 'ae-sindy';
   const STEADY = 'short';
   const ROWS: Row[] = [
     { model: KAM, label: 'KAM' },
     { model: PCA, label: 'PCA + SINDy' },
-    { model: AE, label: 'AE + SINDy' },
   ];
   const GROUPS: Group[] = [
     {

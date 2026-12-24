@@ -10,10 +10,9 @@ export const RUN = {
   spec: 'spec.json',
   /** 名前・日時・かかった秒・電流の単位・回した環境。どの run も持つ。 */
   meta: 'meta.json',
-  /** 圧縮器に固有の中身（CompressorJson）と、潜在 → ゲートの曲線（DecodeJson）と、ゲートの平面の上の encoder の格子（PlaneJson。AE だけ）。 */
+  /** 圧縮器に固有の中身（CompressorJson）と、潜在 → ゲートの曲線（DecodeJson）。 */
   compressor: 'compressor/own.json',
   decode: 'compressor/decode.json',
-  plane: 'compressor/plane.json',
   /** 右辺に固有の中身（RhsJson）と、(V, z) の格子（FieldJson。hybrid で学習したものだけ）。 */
   rhs: 'rhs/own.json',
   field: 'rhs/field.json',
@@ -51,16 +50,6 @@ export type DecodeJson = {
   order: string[];
   axes: { latent: string; z: number[]; gates: number[][] }[];
 };
-/** 群のゲート 2 本 x・y ずつの、格子 xs × ys の上で encoder が返す潜在の値（潜在ごとに ys の行 × xs の列）。ほかのゲートは学習データの平均に置いたもの。 */
-export type PlaneJson = {
-  planes: {
-    x: string;
-    y: string;
-    xs: number[];
-    ys: number[];
-    latents: { latent: string; values: (number | null)[][] }[];
-  }[];
-};
 /** 右辺の格子。V は膜電位の格子、latents は潜在ごとの z の格子と、学習器の右辺 learned と元のモデルの潜在の速さ original（z の行 × V の列。有限でなければ null）。 */
 export type FieldJson = {
   V: number[];
@@ -69,7 +58,6 @@ export type FieldJson = {
 /** 圧縮器に固有の中身。KAM は Kepler 1992 の式(10)の左辺（区画の型の静止状態で読む）。 */
 export type CompressorJson =
   | { kind: 'pca'; explained_variance_ratio: number[]; n_components: number; components: number[][]; mean: number[] }
-  | { kind: 'ae'; hidden: number }
   | { kind: 'kam'; criterion: number };
 /** 学習に使った区画の名前（区画の番号の順）。 */
 export type FitJson = { comps: string[] };

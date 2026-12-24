@@ -32,6 +32,7 @@ from neurosurrogate.spikes import main as spikes_main
 from neurosurrogate.surrogate import sindy as sindy_module
 from neurosurrogate.surrogate.closure import Closure
 from neurosurrogate.surrogate.closure_fit import closure_gradient
+from neurosurrogate.surrogate.compress import PCA
 from neurosurrogate.surrogate.config import Config
 from neurosurrogate.surrogate.describe import describe_group, latents_on
 from neurosurrogate.surrogate.fit import fit_group
@@ -221,7 +222,6 @@ def test_exact_parts_give_the_slope_of_the_original() -> None:
     [
         "_test_hh_sindy",
         "_test_hh_hybrid",
-        "_test_hh_ae",
         "_test_traub_hybrid",
         "_test_traub_hybrid_sr_physics",
         "_test_traub_hybrid_hn",
@@ -363,7 +363,6 @@ def test_a_learner_describes_itself_and_lines_up() -> None:
     decode = files["compressor/decode.json"]
     assert [axis["latent"] for axis in decode["axes"]] == group.latents
     assert np.shape(decode["axes"][0]["gates"]) == (len(group.gates), 201)
-    assert "compressor/plane.json" not in files  # PCA の等高線は軸に垂直な直線
     assert "rhs/field.json" not in files  # 膜電位も同定する形は右辺が電流を読む
     assert files["fit.json"] == {"comps": ["soma"]}
 
@@ -385,22 +384,6 @@ def test_a_hybrid_learner_reads_its_rhs_and_the_original_on_one_grid() -> None:
             assert grid.shape == shape and np.all(np.isfinite(grid))
             falls = (grid[:-1] > 0) & (grid[1:] <= 0)
             assert falls.any(axis=0).any()
-
-
-def test_an_ae_grid_covers_every_gate_on_one_common_range() -> None:
-    """AE の等高線の格子は、群のゲート 2 本ずつの平面ごとに、縦横が同じ範囲で、群の
-    全ゲートの学習データの値を両端の外まで覆う (図を縦横同じ縮尺で描くため)。"""
-    s = fit_declared("_test_hh_ae")
-    [group] = s.config.groups
-    data = training_data("_test_hh_ae")
-    files = describe_group(s.config, group, s.parts[0], data)
-    planes = files["compressor/plane.json"]["planes"]
-    assert len(planes) == 3  # M・H・N の 2 本ずつ
-    values = np.concatenate(s.config.train_gates(group, data))
-    for plane in planes:
-        assert plane["xs"] == plane["ys"]
-        assert plane["xs"][0] < values.min() and plane["xs"][-1] > values.max()
-        assert len(plane["latents"]) == group.d
 
 
 def test_groups_that_name_their_compartments_replace_only_those() -> None:
@@ -572,9 +555,12 @@ def test_the_column_kernel_matches_the_cell_kernel(name: str) -> None:
     assert column.decoded and not set(column.decoded) & set(column.states)
 
 
-def test_a_learner_without_a_column_form_is_refused_on_the_gpu() -> None:
+def test_a_learner_without_a_column_form_is_refused_on_the_gpu(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """GPU のカーネル用の口を持たない学習器は、どれが載らないかを名前で言って断る。"""
-    s = fit_declared("_test_hh_ae")
+    s = fit_declared("_test_hh_hybrid")
+    monkeypatch.delattr(PCA, "decode_columns")
     comp = _soma().net.nodes[0]
     with pytest.raises(NotImplementedError, match="GPU のカーネルに載らない"):
         surrogate_column_cell(s, comp)

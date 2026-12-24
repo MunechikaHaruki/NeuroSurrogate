@@ -29,10 +29,9 @@ export type SindyEquation = {
   target: string;
   groups: { rate: string; terms: { monomial: string; xi: number }[] }[];
 };
-/** 圧縮器に固有の中身（compressor/own.json）。PCA は寄与率（捨てた成分も）と保持した数と、保持した成分の寄与率の和 explained と、主成分の向き components（保持した成分 × 群のゲート）と平均 mean（群のゲートごと）、AE は隠れ層の幅、KAM は Kepler 1992 の式(10)の左辺（区画の型の静止状態で読む）。 */
+/** 圧縮器に固有の中身（compressor/own.json）。PCA は寄与率（捨てた成分も）と保持した数と、保持した成分の寄与率の和 explained と、主成分の向き components（保持した成分 × 群のゲート）と平均 mean（群のゲートごと）、KAM は Kepler 1992 の式(10)の左辺（区画の型の静止状態で読む）。 */
 export type CompressorOwn =
   | { kind: 'pca'; ratios: number[]; kept: number; explained: number; components: number[][]; mean: number[] }
-  | { kind: 'ae'; hidden: number }
   | { kind: 'kam'; criterion: number };
 /** 疎な係数の右辺（SINDy と補正）に共通の中身。項ライブラリ、ほかの設定、0 でない係数の数と全係数の数、対象ごとの式。 */
 export type SparseRhs = {
@@ -74,19 +73,10 @@ export type CorrectionField = { V: number[]; z: number[]; values: (number | null
 export type GateField = { gate: string; steady: Line[]; tau: Line[] };
 /** 群のゲートの空間（座標は gates の順）。圧縮器がゲートの動きをどの軸へ潰すかを見る。
  * axes は潜在の軸ごとの圧縮の軸：decode の曲線（ほかの軸は学習データの平均）をゲートの空間の点の並びにしたもの（z はその点の潜在の値、z の増える順）。
- * data は学習データの軌道を描いた区画ごとに、時間の範囲で間引いた点。
- * levels は encoder の等高線の格子で、群のゲート 2 本（位置 x < y、gates の順）ずつ、格子 xs × ys の上の潜在ごとの値（ys の行 × xs の列、有限でなければ null）。
- * encoder が非線形な AE だけが持ち、PCA は空（等高線は軸に垂直な直線になる）。 */
+ * data は学習データの軌道を描いた区画ごとに、時間の範囲で間引いた点。 */
 export type GateSpace = {
   axes: { latent: string; points: number[][]; z: number[] }[];
   data: { label: string; points: number[][] }[];
-  levels: {
-    x: number;
-    y: number;
-    xs: number[];
-    ys: number[];
-    latents: { latent: string; values: (number | null)[][] }[];
-  }[];
 };
 /** 学習器 1 本。欄は学習器の run の置き場に 1 つずつ対応する：組み立て（spec.json）の label・setup・latents・gates、ゲートの空間（compressor/decode.json と学習データ）、
  * 圧縮器に固有の中身（compressor/own.json）、右辺に固有の中身（rhs/own.json）、右辺の格子（rhs/field.json）。学習データの上の作り直しと z は、学習の系列 train の入力のページが見せる。

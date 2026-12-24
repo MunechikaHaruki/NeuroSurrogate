@@ -1,11 +1,28 @@
 ---
 description: "1 本にまとめるゲートを増やしても、KAM + 補正は元の発火を保つか"
+stage: sandbox
 ---
 
 <script>
   import Gamma from './kam-closure-ladder/gamma.svelte';
   import Speeds from './kam-closure-ladder/speeds.svelte';
 </script>
+
+## 試したこと
+
+- 1 本にまとめるゲートを $h, n$、$h, n, c$、$h, n, a, c$ と段々に増やし、KAM と KAM + 補正がどこまで持つかを見る。
+
+## 分かったこと
+
+- KAM だけでは、$c$ を足したところで、揺らぐ電流での発火の時刻が合わなくなる。
+- 19 区画の揺らぐ電流では、補正がその落ち込みを大きく戻す。
+
+## 疑わしい所
+
+- soma だけの細胞では、補正を足すとかえって悪くなる段がある。
+- 19 区画の揺らぐ電流は 1 本だけで、学習の種も 1 つ。
+
+## 発火の時刻の一致
 
 <Gamma />
 

@@ -21,7 +21,7 @@ class Group:
     """1 つの群: 圧縮する状態と、圧縮器と右辺。params は各 fit 関数の引数へ展開する。"""
 
     gates: list[str]
-    # "pca" | "ae" | "kam" (KAM 縮約。rhs は "kam" か "closure" か "network")
+    # "pca" | "kam" (KAM 縮約。rhs は "kam" か "closure" か "network")
     compressor: str
     d: int  # 潜在次元
     # "sindy" | "kam" | "closure" (土台に補正を足したもの。土台は圧縮器で決まり、pca

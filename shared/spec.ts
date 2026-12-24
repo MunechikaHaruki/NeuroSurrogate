@@ -20,7 +20,7 @@ export type LibrarySpec = { type: string; gates?: string };
 export type Learner = {
   gates: string[];
   /** kam は学習しない KAM 縮約（rhs も kam、d は 1）。 */
-  compressor: 'pca' | 'ae' | 'kam';
+  compressor: 'pca' | 'kam';
   /** 潜在次元。 */
   d: number;
   rhs: 'sindy' | 'kam' | 'closure' | 'network';

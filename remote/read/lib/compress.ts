@@ -33,16 +33,14 @@ export function pcaRebuilt(latents: Float64Array[], { components, mean }: Pca): 
   });
 }
 
-/** 学習器の run（parts/<学習器>）の圧縮器で、群のゲートの列（群の順）を潜在の列にする。run に式の無い AE は、学習器そのものを Python で起こす。 */
+/** 学習器の run（parts/<学習器>）の圧縮器で、群のゲートの列（群の順）を潜在の列にする。KAM の ψ は細胞の膜電流から決まり、run に式が無いので、学習器そのものを Python で起こす。 */
 export function encoded(ctx: Context, { part, own }: Omit<Compressor, 'decode'>, gates: Float64Array[]): Float64Array[] {
   return own.kind === 'pca' ? pcaLatents(gates, own) : compressorOf(join(ctx.runs, part), 'encode', gates);
 }
 
-/** 学習器の run の圧縮器で、潜在の列を群のゲートの列に戻す。PCA は式で、KAM は decode の曲線（ψ の取りうる範囲を全部覆う）の補間で計算する。
- * AE の曲線は学習データの上の潜在の範囲と、1 本の軸の上しか持たないので、学習器そのものを Python で起こす。 */
-export function decoded(ctx: Context, { part, own, decode }: Compressor, latents: Float64Array[]): Float64Array[] {
+/** 学習器の run の圧縮器で、潜在の列を群のゲートの列に戻す。PCA は式で、KAM は decode の曲線（ψ の取りうる範囲を全部覆う）の補間で計算する。 */
+export function decoded(ctx: Context, { own, decode }: Compressor, latents: Float64Array[]): Float64Array[] {
   if (own.kind === 'pca') return pcaRebuilt(latents, own);
-  if (own.kind === 'ae') return compressorOf(join(ctx.runs, part), 'decode', latents);
   const [axis] = decode.axes;
   return axis.gates.map(values => latents[0].map(psi => decodeAt(axis.z, values, psi)));
 }

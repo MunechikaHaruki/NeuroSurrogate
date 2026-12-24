@@ -566,7 +566,6 @@ test('the model screen reads its learner by declared name, with the training tra
   expect(gate.steady[0].points.every(p => p.y > 0 && p.y < 1)).toBe(true);
   expect(reply.space?.axes).toEqual([{ latent: 'h.z1', points: [[0], [1]], z: [-1, 1] }]);
   expect(reply.space?.data.map(d => d.label)).toEqual(['soma']);
-  expect(reply.space?.levels).toEqual([]);
   expect(reply.space?.data[0].points.length).toBeGreaterThan(0);
   expect(reply.space?.data[0].points.every(p => p.length === 1)).toBe(true);
   expect(reply.compressor).toEqual({

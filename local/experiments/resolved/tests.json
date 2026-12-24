@@ -105,63 +105,6 @@
       "soma"
     ]
   },
-  "_test_hh_ae": {
-    "cell": "HodgkinHuxley",
-    "form": "hybrid",
-    "data": {
-      "target": "hh",
-      "current_type": "train",
-      "dt": 0.01,
-      "current_params": {
-        "duration": 180
-      }
-    },
-    "groups": [
-      {
-        "gates": [
-          "M",
-          "H",
-          "N"
-        ],
-        "compressor": "ae",
-        "d": 2,
-        "rhs": "sindy",
-        "compressor_params": {
-          "epochs": 20,
-          "lr": 0.03,
-          "seed": 0
-        },
-        "rhs_params": {
-          "library_specs": [
-            {
-              "type": "hh_gate_forward"
-            },
-            {
-              "type": "hh_gate_backward"
-            },
-            {
-              "type": "hh_gate_forward_product"
-            },
-            {
-              "type": "hh_gate_backward_product"
-            },
-            {
-              "type": "basis"
-            }
-          ],
-          "optimizer": {
-            "type": "stlsq",
-            "threshold": 0.01,
-            "normalize_columns": false,
-            "alpha": 2
-          }
-        }
-      }
-    ],
-    "train_comps": [
-      "soma"
-    ]
-  },
   "_test_traub_hybrid": {
     "cell": "Traub",
     "form": "hybrid",

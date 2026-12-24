@@ -157,10 +157,10 @@ V は前の刻みの値を VRAM から読む (前進 Euler。CPU の simulate �
 
 ## surrogate/compress.py
 
-群のゲート ↔ 潜在の圧縮器 (PCA と AutoEncoder)。
+群のゲート ↔ 潜在の圧縮器 (PCA)。
 
 ```text
-どちらも encode・decode・中身・decode の演算コストを持つ。fit の末尾で、学習
+encode・decode・中身・decode の演算コストを持つ。fit の末尾で、学習
 データの先頭の潜在 (置き換えた区画の初期値 gate_inits) を埋める。
 ```
 
@@ -389,8 +389,8 @@ XLA の先取りを切って VRAM を細胞の数ごとに測るためと、Nsig
 `python -m neurosurrogate.compressor '{"part": 学習器の run の置き場, "op": "encode" か
 "decode", "columns": 列の数}'` が、標準入力の列 (little-endian float64。列ごとに連続。
 encode なら群のゲート、decode なら潜在) を圧縮器に通し、出てきた列を JSON の並びで書く。
-起こすのは API (../read/lib/python.ts) で、run に式も全範囲の曲線も無い AE だけに使う
-(PCA と KAM は API が run のファイルから計算する。../read/lib/compress.ts)。
+起こすのは API (../read/lib/python.ts) で、KAM の encode だけに使う
+(PCA と、KAM の decode は API が run のファイルから計算する。../read/lib/compress.ts)。
 ```
 
 ## costs.py
@@ -447,7 +447,7 @@ spec の種類は 4 つ (`kind`)。学習の入力の元のモデル → 学習�
 
 どれも `device` (cpu か gpu) を持つ。計算の順序が変わって結果がずれるので同一性に
 入れ、JAX の backend が合わなければ回さない (backend は呼ぶ側が JAX_PLATFORMS で選ぶ)。
-gpu でも GPU を使うのは AE の学習だけで、シミュレーションは CPU で回す。
+gpu でも GPU を使うのはネットワークの前段だけで、シミュレーションは CPU で回す。
 
 書くもの (図が読む形。`.f64` は little-endian の float64 を並べただけ、
 JSON の nan は null):
@@ -458,8 +458,7 @@ JSON の nan は null):
                backend、device、jax と python の版、host、コードとイメージの版)
     part       learner.joblib (圧縮器と右辺)、compressor/decode.json (潜在 →
                ゲートの曲線を潜在の軸ごとに。区画の型の状態の並びも)、
-               compressor/plane.json (AE だけ。群のゲート 2 本ずつの平面の上で
-               encoder が返す潜在の格子)、rhs/field.json (学習器の右辺と、元のモデルの
+               rhs/field.json (学習器の右辺と、元のモデルの
                潜在の速さの (V, z) の格子)、compressor/own.json と
                rhs/own.json (圧縮器と右辺に固有の中身。kind で形が変わる。PCA は
                向きと平均も、KAM は Kepler 1992 の式(10)の左辺)、

@@ -145,11 +145,14 @@ test('experiments/pages/ holds, per experiment of the declaration, its text <id>
   expect(names.sort()).toEqual(PLANS.experiments.flatMap(e => [e.id, `${e.id}.svx`]).sort());
 });
 
-test('each experiment page asks its question in the description of its frontmatter and imports every component it places', () => {
+test('each experiment page asks its question and gives its stage in its frontmatter and imports every component it places', () => {
   for (const { id } of PLANS.experiments) {
     const [, front, body] = readFileSync(join(import.meta.dir, `experiments/pages/${id}.svx`), 'utf8').split(/^---$/m);
     expect(front, `experiments/pages/${id}.svx の frontmatter に description が無い`).toMatch(
       /^description: "[^"]+"$/m,
+    );
+    expect(front, `experiments/pages/${id}.svx の frontmatter に stage（目次の段階）が無い`).toMatch(
+      /^stage: (main|sandbox|hidden)$/m,
     );
     const imported = [...body!.matchAll(/import (\w+) from/g)].map(m => m[1]!);
     const placed = [...body!.matchAll(/^<([A-Z]\w*)/gm)].map(m => m[1]!);

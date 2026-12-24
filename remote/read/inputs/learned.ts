@@ -1,4 +1,4 @@
-// 1 組のうち、学習した縮約（圧縮器 PCA・AE と、KAM でない右辺）の分：潜在ごとの z と (V, z) の相平面、学習した右辺の傾きと正解の比べ、
+// 1 組のうち、学習した縮約（圧縮器 PCA と、KAM でない右辺）の分：潜在ごとの z と (V, z) の相平面、学習した右辺の傾きと正解の比べ、
 // 圧縮で元のゲートに戻せるか（z から decoder で作り直したゲートと誤差）。
 import type { LearnedPair, SlopeCompare } from '../../../shared/api/inputs.ts';
 import type { Spec } from '../../../shared/spec.ts';

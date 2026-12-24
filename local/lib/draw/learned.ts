@@ -130,35 +130,6 @@ export function spaceOn(
   return { data, axes };
 }
 
-/** 横軸 ix・縦軸 iy のゲートの平面の、encoder の等高線の格子。Plot の格子の並び（ys の行ごとに xs の列を続けた 1 列、有限でない値は NaN）にし、
- * 格子が縦横逆に持たれていれば転置する。その組の格子が無ければ（PCA）null。 */
-export function levelsOn(
-  space: GateSpace,
-  ix: number,
-  iy: number,
-): { xs: number[]; ys: number[]; latents: { latent: string; values: number[] }[] } | null {
-  for (const level of space.levels) {
-    const straight = level.x === ix && level.y === iy;
-    const swapped = level.x === iy && level.y === ix;
-    if (!straight && !swapped) continue;
-    const xs = straight ? level.xs : level.ys;
-    const ys = straight ? level.ys : level.xs;
-    const latents = [];
-    for (const entry of level.latents) {
-      const values: number[] = [];
-      for (let row = 0; row < ys.length; row++) {
-        for (let col = 0; col < xs.length; col++) {
-          const value = straight ? entry.values[row][col] : entry.values[col][row];
-          values.push(value ?? NaN);
-        }
-      }
-      latents.push({ latent: entry.latent, values });
-    }
-    return { xs, ys, latents };
-  }
-  return null;
-}
-
 /** 格子（行の並び）を、Plot の格子の並び（行ごとに続けた 1 列。有限でない値は NaN）にする。 */
 export function flatRows(grid: (number | null)[][]): number[] {
   const flat: number[] = [];

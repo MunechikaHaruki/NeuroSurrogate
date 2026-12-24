@@ -2,7 +2,7 @@
   ビューアの本文。左の目次（./viewer/nav.svelte）で選んだものを描く。状態（./viewer/state.svelte.ts の Viewer）は置く画面が一つ作り、目次とここに渡して、左列と本文に置くだけにする。
   並べるのは 2 つ。実験の画面： ./experiments/experiments.svelte（宣言 config/experiments.ts の実験 1 つのページ。文章は ./experiments/pages/<実験の id>.svx、図と表は同じ名前のディレクトリ、2 つ以上のページが使う部品は ./experiments/pages/blocks/）、
   書き物：./reports/（人が文章を書く svx の report <名前>.svx と、Svelte のページ <名前>.svelte（修論 thesis など）。置く図と計算と原稿は同じ名前のディレクトリ <名前>/。
-  どちらも一段のディレクトリ <まとまり>/ に束ねてよく、目次はまとまりごとに字下げして並べる）。
+  どちらも一段のディレクトリ <まとまり>/ に束ねてよい）。目次は、実験をページの frontmatter の stage（段階）ごとに、書き物をまとまりごとに字下げして並べる。
   画面に出ない仕組み（API への口、URL の # の読み取り、選び方、report の約束）は ./lib/app/、描く部品（グラフの土台、決まった形の図、数式、枠）は ./lib/draw/（色、カード、スライドの枠は svx-kit）、書き物が共有する静的な模式図は ./reports/diagrams/、固まる前の試作の作業場（Git の外。目次に出さず、置く画面が並べる）は ./reports/scratch/。実験の画面と書き物は互いを使わず、両方が ./lib/ を使う。
   URL の # で開くものを選ぶ：無ければ最初の実験、当たらなければ無いと出す、#<実験の id> で実験、#<report の名前> で report。置き方は ./viewer.test.ts が確かめる。
 -->

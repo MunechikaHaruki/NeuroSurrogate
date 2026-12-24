@@ -1,9 +1,10 @@
-<!-- 発火の時刻の一致率 Γ の表。 -->
+<!-- 発火の時刻の一致率 Γ の表。横に切れないよう、変わる電流と一定の電流で 2 つに分ける。 -->
 <script lang="ts">
-  import Compare, { type Group } from '../blocks/compare.svelte';
+  import Compare, { type Group, type Row } from '../blocks/compare.svelte';
   import { ROWS } from './rows.ts';
 
-  const GROUPS: Group[] = [
+  const NAMES: Row[] = ROWS.map(({ model, label }) => ({ model, label }));
+  const VARIED: Group[] = [
     {
       label: 'スライドの電流',
       columns: [
@@ -11,6 +12,8 @@
         { input: 'quasi', label: '準周期' },
       ],
     },
+  ];
+  const STEADY: Group[] = [
     {
       label: '一定の電流',
       note: '時刻のずれが積もり、低く出る',
@@ -24,4 +27,5 @@
   ];
 </script>
 
-<Compare fields={['まとめるゲート', 'まとめ方', 'まとめた変数の式']} rows={ROWS} groups={GROUPS} states />
+<Compare fields={['まとめるゲート', 'まとめ方', 'まとめた変数の式']} rows={ROWS} groups={VARIED} states />
+<Compare rows={NAMES} groups={STEADY} />

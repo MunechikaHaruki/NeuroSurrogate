@@ -7,7 +7,7 @@
   import { lineChart } from '../../../../lib/draw/charts.ts';
   import { axis, plot, PLOT_BASE, type Size } from '../../../../lib/draw/plot.ts';
   import { PALETTE, SERIES } from 'svx-kit/palette';
-  import { gateColor, gateDomain, gridEdges, levelsOn, spaceOn, arcTicks, flatRows, symmetricLimit } from '../../../../lib/draw/learned.ts';
+  import { gateColor, gateDomain, gridEdges, spaceOn, arcTicks, flatRows, symmetricLimit } from '../../../../lib/draw/learned.ts';
   import { gateTauChart } from '../speeds.svelte';
   import Card from 'svx-kit/Card.svelte';
   import Coefficients from '../../../../lib/draw/coefficients.svelte';
@@ -71,9 +71,8 @@
   /**
    * ゲートの空間を 2 本のゲートの平面に写した図（卒論の図 4.2 の形）。縦横は同じ範囲・同じ縮尺。青い細線は学習データの軌道、
    * 赤い太線は圧縮の軸（decoder の曲線）で、矢印は z が増える向き、点の数字はその位置の z。
-   * levels があれば（AE）、目盛りと同じ z の encoder の等高線を細線で重ね、どの状態が軸のどの目盛りへ寄せられるかを見せる。
    */
-  function gateSpaceChart({ width }: Size, view: ReturnType<typeof spaceOn>, levels: ReturnType<typeof levelsOn>, symbolOf: (latent: string) => string, xLabel: string, yLabel: string): Element {
+  function gateSpaceChart({ width }: Size, view: ReturnType<typeof spaceOn>, symbolOf: (latent: string) => string, xLabel: string, yLabel: string): Element {
     const xs = view.data.flatMap(d => d.points.map(p => p.x));
     const ys = view.data.flatMap(d => d.points.map(p => p.y));
     // どちらの軸もゲート（0〜1 の無次元）なので、縦横を同じ範囲・同じ縮尺にする
@@ -87,15 +86,6 @@
       const from = a.points[Math.floor(a.points.length * 0.9)];
       return end && from ? [{ latent: a.latent, from, end }] : [];
     });
-    const contours = [];
-    if (levels) {
-      const [x1, x2] = gridEdges(levels.xs);
-      const [y1, y2] = gridEdges(levels.ys);
-      for (const entry of levels.latents) {
-        const thresholds = tickOf(view.axes.find(a => a.latent === entry.latent)?.points ?? []).map(t => t.z);
-        contours.push(Plot.contour(entry.values, { x1, x2, y1, y2, width: levels.xs.length, height: levels.ys.length, thresholds, stroke: PALETTE.rust, strokeOpacity: 0.45, strokeWidth: 1, strokeDasharray: '4 3', fill: 'none', clip: true }));
-      }
-    }
     const side = Math.min(Math.max(280, width), 480);
     const left = 50;
     const top = 20;
@@ -109,7 +99,7 @@
       ariaLabel: `${xLabel}と${yLabel}のゲート空間`,
       x: { domain: xDomain, ...axis(xLabel) },
       y: { domain: yDomain, label: yLabel, labelArrow: 'none' },
-      marks: [...contours, ...view.data.map(d => Plot.line(d.points, { x: 'x', y: 'y', stroke: PALETTE.blue, strokeWidth: 1, strokeOpacity: 0.7, clip: true })), Plot.line(axisPoints, { x: 'x', y: 'y', z: 'latent', stroke: PALETTE.rust, strokeWidth: 3, clip: true }), Plot.arrow(heads, { x1: h => h.from.x, y1: h => h.from.y, x2: h => h.end.x, y2: h => h.end.y, stroke: PALETTE.rust, strokeWidth: 3, headLength: 12, clip: true }), Plot.text(heads, { x: h => h.end.x, y: h => h.end.y, text: h => symbolOf(h.latent), fill: PALETTE.rust, stroke: PALETTE.paper, strokeWidth: 3, paintOrder: 'stroke', dx: -10, dy: -12, textAnchor: 'end', fontSize: 12, fontWeight: 600 }), Plot.dot(ticks, { x: 'x', y: 'y', r: 3, fill: PALETTE.rust, clip: true }), Plot.text(ticks, { x: 'x', y: 'y', text: t => tickLabel(t.z), fill: PALETTE.rust, stroke: PALETTE.paper, strokeWidth: 3, paintOrder: 'stroke', dx: 6, dy: 10, textAnchor: 'start', fontSize: 11, clip: true })],
+      marks: [...view.data.map(d => Plot.line(d.points, { x: 'x', y: 'y', stroke: PALETTE.blue, strokeWidth: 1, strokeOpacity: 0.7, clip: true })), Plot.line(axisPoints, { x: 'x', y: 'y', z: 'latent', stroke: PALETTE.rust, strokeWidth: 3, clip: true }), Plot.arrow(heads, { x1: h => h.from.x, y1: h => h.from.y, x2: h => h.end.x, y2: h => h.end.y, stroke: PALETTE.rust, strokeWidth: 3, headLength: 12, clip: true }), Plot.text(heads, { x: h => h.end.x, y: h => h.end.y, text: h => symbolOf(h.latent), fill: PALETTE.rust, stroke: PALETTE.paper, strokeWidth: 3, paintOrder: 'stroke', dx: -10, dy: -12, textAnchor: 'end', fontSize: 12, fontWeight: 600 }), Plot.dot(ticks, { x: 'x', y: 'y', r: 3, fill: PALETTE.rust, clip: true }), Plot.text(ticks, { x: 'x', y: 'y', text: t => tickLabel(t.z), fill: PALETTE.rust, stroke: PALETTE.paper, strokeWidth: 3, paintOrder: 'stroke', dx: 6, dy: 10, textAnchor: 'start', fontSize: 11, clip: true })],
     });
   }
 
@@ -282,17 +272,16 @@
           <figcaption>ゲート空間（3 本） <small>{t ? '青：学習データの軌道、' : ''}赤：z の軸と目盛り。ドラッグで回し、ホイールで拡大</small></figcaption>
           <Space3d {space} labels={gates.map(g => g.toLowerCase())} />
         {:else if gates.length > 1}
-          <figcaption>ゲート空間 <small>{t ? '青：学習データの軌道、' : ''}赤：z の軸（矢印は z が増える向き）{space.levels.length > 0 ? '、赤の破線：同じ目盛りへ寄せられる状態' : ''}</small></figcaption>
-          <div {@attach plot(size => gateSpaceChart(size, spaceOn(space, axisX, iy), levelsOn(space, axisX, iy), symbolOf, gates[axisX].toLowerCase(), gates[iy].toLowerCase()))}></div>
+          <figcaption>ゲート空間 <small>{t ? '青：学習データの軌道、' : ''}赤：z の軸（矢印は z が増える向き）</small></figcaption>
+          <div {@attach plot(size => gateSpaceChart(size, spaceOn(space, axisX, iy), symbolOf, gates[axisX].toLowerCase(), gates[iy].toLowerCase()))}></div>
         {:else}
           <p class="note">まとめるゲートが 1 本なので、ゲート空間の図は無い。</p>
         {/if}
       </figure>
     </div>
     {#snippet info()}
-      <p>ゲート {gatesText(gates)} を座標にした空間で、赤い軸は z の値ごとに戻すゲートの組をつないだもの。発火のたびに状態が青い軌道を回り、まとめると、その状態が赤い軸の上の目盛り z に置き換わり、軸から離れた分を捨てる。{gates.length === 3 ? 'ゲートが 3 本なので、3 本とも座標にした立体で描く（AE の等高線は面になるので描かない）。' : gates.length > 3 ? 'ゲートが 4 本以上あるので、横軸と縦軸の 2 本を選んで写している。' : ''}どの軸も同じ縮尺。</p>
+      <p>ゲート {gatesText(gates)} を座標にした空間で、赤い軸は z の値ごとに戻すゲートの組をつないだもの。発火のたびに状態が青い軌道を回り、まとめると、その状態が赤い軸の上の目盛り z に置き換わり、軸から離れた分を捨てる。{gates.length === 3 ? 'ゲートが 3 本なので、3 本とも座標にした立体で描く。' : gates.length > 3 ? 'ゲートが 4 本以上あるので、横軸と縦軸の 2 本を選んで写している。' : ''}どの軸も同じ縮尺。</p>
       {#if compressor.kind === 'pca'}<p>PCA の軸はまっすぐで、軌道が最も広がる向き（主成分）を向く。同じ z へ寄せられる状態は、軸に垂直な直線の上に並ぶ。</p>{/if}
-      {#if compressor.kind === 'ae'}<p>AE の軸は曲がれる。赤の破線の上の状態はどれも、破線が軸と交わる目盛りの z へ寄せられる。破線が軸に垂直でない所では、軌道から軸へまっすぐ下ろした点とは違う目盛りに読まれる。</p>{/if}
       <p>z の目盛りや向きはまとめ方ごとに任意なので、手法の間で z の値どうしを比べない。</p>
     {/snippet}
   </Card>

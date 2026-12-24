@@ -1,4 +1,4 @@
-// 学習器 1 本（runs/parts/<学習器>/）の答え。欄は学習器の run の置き場に 1 つずつ対応する：組み立て（spec.json）、ゲートの空間（compressor/decode.json の曲線と、AE は compressor/plane.json の encoder の格子）、
+// 学習器 1 本（runs/parts/<学習器>/）の答え。欄は学習器の run の置き場に 1 つずつ対応する：組み立て（spec.json）、ゲートの空間（compressor/decode.json の曲線）、
 // 圧縮器と右辺に固有の中身（compressor/own.json・rhs/own.json）、右辺の格子（rhs/field.json。./field.ts）、学習データ（学習の入力の元のモデルの run と、学習に使った区画 fit.json。./training.ts）。
 // 学習データの上の圧縮（作り直したゲートと z）もここが返す。置き換えたモデルを回した z との比べは、学習の系列の入力の答え（../inputs.ts）が返す。
 import type { CompressorOwn, GateSpace, Learner, LearnerIo, ModelRequest, RhsOwn } from '../../../shared/api/model.ts';
@@ -7,7 +7,6 @@ import {
   type CompressorJson,
   type DecodeJson,
   type FieldJson,
-  type PlaneJson,
   RUN,
   type RhsJson,
   jsonOrNull,
@@ -41,11 +40,6 @@ function ioOf({ form, group }: PartSpec, latents: string[]): LearnerIo {
 /** 圧縮の軸：decode の曲線を、潜在の軸ごとのゲートの空間の点の並びにする。z の増える順。 */
 function axesOf(decode: DecodeJson): GateSpace['axes'] {
   return decode.axes.map(({ latent, z, gates }) => ({ latent, points: z.map((_, j) => gates.map(g => g[j])), z }));
-}
-
-/** encoder の等高線の格子。ゲートの名前を群のゲートの中の位置にする。無ければ（PCA と KAM）空。 */
-export function levelsOf(plane: PlaneJson | null, gates: string[]): GateSpace['levels'] {
-  return (plane?.planes ?? []).map(p => ({ ...p, x: gates.indexOf(p.x), y: gates.indexOf(p.y) }));
 }
 
 /** 圧縮器に固有の中身。PCA は保持した成分の寄与率の和も添える。 */
@@ -97,7 +91,6 @@ export function learnerOf(
     space: {
       axes: axesOf(decode),
       data: space,
-      levels: levelsOf(jsonOrNull<PlaneJson>(ctx.files, run, RUN.plane), gates),
     },
     compressor: factsOf(own),
     rhs: rhsOf(spec, rhs),
