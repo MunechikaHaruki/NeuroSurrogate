@@ -6,7 +6,7 @@ import { TRAIN } from './inputs.ts';
 // ---- まとめ方
 
 /** Na と DR を持つ樹状突起の区画。 */
-const DENDRITES = ['c05', 'c07', 'c09', 'c11'];
+export const DENDRITES = ['c05', 'c07', 'c09', 'c11'];
 /** Na と DR を持つ 5 区画。 */
 const SPIKING = ['c05', 'c07', 'soma', 'c09', 'c11'];
 /** Ca だけを持つ 12 区画。 */

@@ -2,7 +2,7 @@
 // モデルと入力の名前は、実験の中で一意で、ページが引く。
 import type { PlanBench, PlanSeries, SurrogateConfig } from '../../../shared/spec.ts';
 import { MIXED, MIXED_DENDRITE, alone, chirp, into, kistler, pulse, quasi, steady, synapse, trainFor } from './inputs.ts';
-import { CALCIUM_CS, STANDARD, WITH_BS, WITH_RC, corrected, followed, galerkinCorrected, kam, network, pcaSindy, shared } from './models.ts';
+import { CALCIUM_CS, DENDRITES, STANDARD, WITH_BS, WITH_RC, corrected, followed, galerkinCorrected, kam, network, pcaSindy, shared } from './models.ts';
 
 export type Experiment = {
   id: string;
@@ -148,6 +148,20 @@ export const EXPERIMENTS: Experiment[] = [
       'corrected-rc': corrected(WITH_RC),
     },
     inputs: BASIC,
+  },
+  {
+    id: 'kam-network-why',
+    models: {
+      // KAM がどのゲートを足すと崩れるか
+      'kam-hn': kam(shared('hn')),
+      'kam-hna': kam([{ gates: 'hn', comps: DENDRITES }, { gates: 'hna', comps: ['soma'] }]),
+      'kam-hnc': kam(shared('hnc')),
+      kam: kam(STANDARD),
+      // NN が直す所：ψ の速さだけと、戻し方も
+      ...seeds('network-speed', seed => network(FOUR, { regate: false, seed })),
+      ...seeds('network', seed => network(FOUR, { seed })),
+    },
+    inputs: { kistler: KISTLER, steady: SOMA_STEADY, dendrite: DENDRITE_STEADY, ...VARIED },
   },
   {
     // エージェントが自由に条件を変えて、run と画面を確かめる。学習が短いので、結果は根拠にしない
