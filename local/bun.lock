@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "sindy-neuro-surrogate-evaluation",
+      "name": "neuro-surrogate",
       "dependencies": {
         "@observablehq/plot": "0.6.17",
         "@retorquere/bibtex-parser": "9.0.29",

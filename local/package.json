@@ -1,5 +1,5 @@
 {
-  "name": "sindy-neuro-surrogate",
+  "name": "neuro-surrogate",
   "private": true,
   "description": "手元の TS が使う依存（設定の検査と、ビューアの Svelte と図）",
   "dependencies": {
