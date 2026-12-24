@@ -7,7 +7,7 @@
   import { later, SETTLE } from '../../../../lib/app/selection.svelte.ts';
   import Card from 'svx-kit/Card.svelte';
   import { lineChart } from '../../../../lib/draw/charts.ts';
-  import { plot } from 'svx-kit/plot';
+  import { plot } from '../../../../lib/draw/plot.ts';
   import { experiment } from '../context.ts';
   import GroupGates from './groups.svelte';
   import Zoom from './zoom.svelte';

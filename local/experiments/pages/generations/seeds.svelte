@@ -5,7 +5,7 @@
   import { ask } from '../../../lib/app/api.ts';
   import { later } from '../../../lib/app/selection.svelte.ts';
   import { SERIES } from 'svx-kit/palette';
-  import { axis, plot, PLOT_BASE, type Size } from 'svx-kit/plot';
+  import { axis, plot, PLOT_BASE, type Size } from '../../../lib/draw/plot.ts';
   import { experiment } from '../blocks/context.ts';
   import { ROWS } from './rows.ts';
 

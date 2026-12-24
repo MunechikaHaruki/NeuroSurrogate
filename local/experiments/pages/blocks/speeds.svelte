@@ -5,7 +5,7 @@
   import { lineChart } from '../../../lib/draw/charts.ts';
   import { PALETTE, SERIES } from 'svx-kit/palette';
   import { gateColor } from '../../../lib/draw/learned.ts';
-  import { plot, type Size } from 'svx-kit/plot';
+  import { plot, type Size } from '../../../lib/draw/plot.ts';
 
   /** 群のゲートの時定数の比べ（対数軸）。ゲートごとの色の実線が元のゲートの τ(V)、黒の破線がまとめた 1 本が戻る時定数（1 本なので、戻したどのゲートもこの速さ）。 */
   export function gateTauChart(size: Size, gates: GateField[], order: string[], vDomain: [number, number]): Element {

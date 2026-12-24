@@ -4,7 +4,7 @@
   import * as Plot from '@observablehq/plot';
   import type { SindyEquation } from '../../../shared/api/model.ts';
   import { coefficientColor, coefficientTables } from './learned.ts';
-  import { math } from 'svx-kit/tex';
+  import { math } from './tex.ts';
   import { summaryValue } from './text.ts';
 
   /** equations は式、gates は群のゲート（並びの順。大文字でも小文字でもよい）。 */

@@ -3,7 +3,7 @@
   import type { Attachment } from 'svelte/attachments';
   import { lineChart } from '../../../lib/draw/charts.ts';
   import { PALETTE } from 'svx-kit/palette';
-  import type { Guide, Size } from 'svx-kit/plot';
+  import type { Guide, Size } from '../../../lib/draw/plot.ts';
   import { THETA, gainCurves, kernelCurves, spikeFigure, type Trace } from './model.ts';
 
   /** 描く図の名前と、図の下に添えるキャプション（文字だけ。数式の記号は Unicode で書く）。 */

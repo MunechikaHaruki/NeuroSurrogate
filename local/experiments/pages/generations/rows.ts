@@ -1,5 +1,5 @@
 // 5 つの世代の並び。Γ の表と、学習の種の図が同じものを使う。
-import { tex } from 'svx-kit/tex';
+import { tex } from '../../../lib/draw/tex.ts';
 import type { Row } from '../blocks/compare.svelte';
 
 /** 世代。欄は、まとめるゲート、まとめ方、まとめた変数の式。 */

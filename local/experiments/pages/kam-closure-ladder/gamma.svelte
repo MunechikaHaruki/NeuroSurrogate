@@ -1,6 +1,6 @@
 <!-- 発火の時刻の一致率 Γ の表。 -->
 <script lang="ts">
-  import { tex } from 'svx-kit/tex';
+  import { tex } from '../../../lib/draw/tex.ts';
   import Compare, { type Group, type Row } from '../blocks/compare.svelte';
 
   const HN = tex`h, n`;

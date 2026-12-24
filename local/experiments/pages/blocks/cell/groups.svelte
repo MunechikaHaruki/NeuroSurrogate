@@ -4,7 +4,7 @@
   import type { Line, Window } from '../../../../../shared/api/common.ts';
   import type { ExperimentView } from '../../../../../shared/api/experiments.ts';
   import { lineChart } from '../../../../lib/draw/charts.ts';
-  import { plot } from 'svx-kit/plot';
+  import { plot } from '../../../../lib/draw/plot.ts';
   import { compsText, gatesText } from './names.ts';
 
   let {

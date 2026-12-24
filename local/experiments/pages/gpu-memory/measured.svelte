@@ -6,7 +6,7 @@
   import { ask } from '../../../lib/app/api.ts';
   import Card from 'svx-kit/Card.svelte';
   import { SERIES } from 'svx-kit/palette';
-  import { axis, plot, PLOT_BASE, type Size } from 'svx-kit/plot';
+  import { axis, plot, PLOT_BASE, type Size } from '../../../lib/draw/plot.ts';
   import { experiment as current } from '../blocks/context.ts';
 
   const LABELS: Record<string, string> = {

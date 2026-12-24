@@ -15,7 +15,7 @@
   import { experiment } from '../context.ts';
   import { isSteadySweep, rateCurves } from '../../../../lib/draw/rate.ts';
   import { SERIES } from 'svx-kit/palette';
-  import { plot } from 'svx-kit/plot';
+  import { plot } from '../../../../lib/draw/plot.ts';
   import { later, SETTLE } from '../../../../lib/app/selection.svelte.ts';
   import { ask } from '../../../../lib/app/api.ts';
   import { lineChart, responseChart, seriesLegend, spikeRowChart, stimulusChart, valueExtent, type SpikeMark } from '../../../../lib/draw/charts.ts';

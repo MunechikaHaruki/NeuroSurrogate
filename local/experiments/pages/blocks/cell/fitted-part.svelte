@@ -5,7 +5,7 @@
   import * as Plot from '@observablehq/plot';
   import type { CorrectionField, GateField, Learner, RhsField } from '../../../../../shared/api/model.ts';
   import { lineChart } from '../../../../lib/draw/charts.ts';
-  import { axis, plot, PLOT_BASE, type Size } from 'svx-kit/plot';
+  import { axis, plot, PLOT_BASE, type Size } from '../../../../lib/draw/plot.ts';
   import { PALETTE, SERIES } from 'svx-kit/palette';
   import { gateColor, gateDomain, gridEdges, levelsOn, spaceOn, arcTicks, flatRows, symmetricLimit } from '../../../../lib/draw/learned.ts';
   import { gateTauChart } from '../speeds.svelte';

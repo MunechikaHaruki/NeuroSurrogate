@@ -7,7 +7,7 @@
   import { lineChart, pathChart, type Trace } from '../../../../lib/draw/charts.ts';
   import { SERIES } from 'svx-kit/palette';
   import { gateColor } from '../../../../lib/draw/learned.ts';
-  import { plot, type Size } from 'svx-kit/plot';
+  import { plot, type Size } from '../../../../lib/draw/plot.ts';
   import Card from 'svx-kit/Card.svelte';
   import { summaryValue } from '../../../../lib/draw/text.ts';
   import { gatesText, variableOf } from './names.ts';

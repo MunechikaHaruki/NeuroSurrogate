@@ -6,7 +6,7 @@
   import * as Plot from '@observablehq/plot';
   import type { InputsReply } from '../../../shared/api/inputs.ts';
   import { ask } from '../app/api.ts';
-  import { fitted, plot, type Size } from 'svx-kit/plot';
+  import { fitted, plot, type Size } from './plot.ts';
   import { PALETTE } from 'svx-kit/palette';
 
   type Condition = { input: string; point: number; label: string };

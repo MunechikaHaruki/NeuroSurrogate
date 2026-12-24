@@ -1,10 +1,10 @@
-// 決まった形の図。余白、色、凡例をここで決め、図の側はデータと範囲とラベルだけを渡す。描くのは svx-kit/plot の plot。
+// 決まった形の図。余白、色、凡例をここで決め、図の側はデータと範囲とラベルだけを渡す。描くのは ./plot.ts の plot。
 //
 //   <div {@attach plot(size => lineChart(size, { traces, xDomain: [0, 1], xLabel: '時刻 t (s)', yLabel: 'v' }))}></div>
 //
-// 形が決まっていない図は Plot.plot を直接書き、地の書式は svx-kit/plot の PLOT_BASE、補助線は guideMarks を使う。
+// 形が決まっていない図は Plot.plot を直接書き、地の書式は ./plot.ts の PLOT_BASE、補助線は guideMarks を使う。
 import * as Plot from '@observablehq/plot';
-import { axis, guideMarks, PLOT_BASE, PLOT_STYLE, type Guide, type Size } from 'svx-kit/plot';
+import { axis, guideMarks, PLOT_BASE, PLOT_STYLE, type Guide, type Size } from './plot.ts';
 import { PALETTE, SERIES } from 'svx-kit/palette';
 
 type Point = { x: number; y: number };
