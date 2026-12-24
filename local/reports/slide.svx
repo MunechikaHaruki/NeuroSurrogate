@@ -36,6 +36,7 @@ voice:
     Ca: カルシウム
     Biophysical: バイオフィジカル
     KAM: カム
+    NN: エヌエヌ
     VRAM: ブイラム
     CA3: シーエースリー
     ODE: オーディーイー
@@ -44,16 +45,17 @@ voice:
 <script>
   import Figures from './slide/figures.svelte';
   import Diagram from './diagrams/diagram.svelte';
-  import Results from './slide/results.svelte';
+  import Architecture from './materials/kam-nn/architecture.svelte';
+  import Chirp from './slide/chirp.svelte';
+  import Gamma from './slide/gamma.svelte';
   import Traces from '../lib/draw/traces.svelte';
   import { SERIES } from 'svx-kit/palette';
 
   const SOMA_STEADY = 'steady';
   const DENDRITE_STEADY = 'dendrite';
-  const KISTLER = 'kistler';
   const ORIGINAL = { model: null, label: '元のモデル', color: SERIES[0] };
   const KAM = { model: 'kam', label: 'KAM', color: SERIES[1] };
-  const CLOSURE = { model: 'corrected', label: 'KAM + 補正', color: SERIES[2] };
+  const NETWORK = { model: 'network', label: 'KAM + NN', color: SERIES[2] };
   const PATTERNS = [
     { input: SOMA_STEADY, point: 0, label: '細胞体へ 0.1 nA' },
     { input: SOMA_STEADY, point: 1, label: '細胞体へ 0.3 nA' },
@@ -261,7 +263,7 @@ $$
 
 ここから手法です。
 状態を減らすために、似た動きをするゲート変数をプサイという1つの代表する変数にまとめます。まとめ方には、KAMという既存の縮約を使います。
-ただし、KAMはTraubモデルでは発火が崩れます。そこで、KAMに補正を足し、それを学習で決めるのが、この研究の提案です。
+ただし、KAMはTraubモデルでは発火が崩れます。そこで、KAMの式に小さなニューラルネットワークを足し、それをデータから学習するのが、この研究の提案です。
 まず、どのゲート変数をまとめるかを見ます。
 左の図は、19個のコンパートメントのどこに、どのゲート変数があるかを示しています。例えば、hやnは、細胞体とその近くの、青で塗った5つのコンパートメントにあります。
 実際にどうまとめるかは、右に示しています。細胞体では、波括弧でくくった青の4つのゲート変数が、プサイという1つの変数に置き換わります。近くの4つのコンパートメントでも、青の3つが1つになります。
@@ -326,48 +328,118 @@ $$
 
 ---
 
-## 提案：UDE で補正を学習する
+## KAM のどこを直すか：前回と今回
 
-<div style="font-size: 0.78em; margin-top: -1.5cqw;">
+<div style="font-size: 0.74em;">
 
-$$
-\begin{gathered}
-\frac{d\textcolor{#3333b3}{\psi}}{dt} = \underbrace{\sum_{g} w_g\, \frac{k_g(V)}{\bar x_g'(\textcolor{#3333b3}{\psi})}\bigl[\bar x_g(V) - \bar x_g(\textcolor{#3333b3}{\psi})\bigr]}_{\text{KAM（p6 の式のまま）}}
-+ \underbrace{(\textcolor{#3333b3}{\psi} - V)\sum_k \textcolor{#cc3333}{\xi_k}\,\theta_k(\textcolor{#3333b3}{\psi}, V)}_{\text{補正（係数 }\textcolor{#cc3333}{\xi_k}\text{ を学習）}} \\[0.4em]
-\small
-\underbrace{\theta_k \in \{\alpha_g(V),\ \beta_g(V),\ \alpha_g(V)\,\textcolor{#3333b3}{\psi},\ \beta_g(V)\,\textcolor{#3333b3}{\psi} \ (g = h, n, a, c),\ V,\ \textcolor{#3333b3}{\psi},\ 1\}}_{\text{補正の項：KAM と同じゲートの速さから作る（細胞体 19 項、樹状突起 15 項）}} \\[1em]
-L(\textcolor{#cc3333}{\xi}) = \frac{1}{\operatorname{Var}(V)}\ \underset{\text{窓},\ t,\ i}{\operatorname{mean}} \bigl(\hat V_i(t;\textcolor{#cc3333}{\xi}) - V_i(t)\bigr)^2,
-\qquad \textcolor{#cc3333}{\xi} \leftarrow \textcolor{#cc3333}{\xi} - \eta\,\frac{\partial L}{\partial \textcolor{#cc3333}{\xi}}\ \ (\text{Adam})
-\end{gathered}
-$$
+|  | KAM | 前回（12/21）<br>KAM + 補正 | 今回<br>KAM + NN |
+| --- | --- | --- | --- |
+| $\psi$ の速さ $\dot\psi$ | $F_{\rm KAM}$ | $F_{\rm KAM} + \textcolor{#cc3333}{(\psi - V)\sum_k \xi_k\,\theta_k(\psi, V)}$ | $\textcolor{#cc3333}{r_0}\,F_{\rm KAM}$ |
+| ゲートへの戻し方 $x_g$ | $\bar x_g(\psi)$ | $\bar x_g(\psi)$（KAM のまま） | $\bar x_g\bigl(V + \textcolor{#cc3333}{r_g}\,(\psi - V)\bigr)$ |
+| 学習するもの | なし | 係数 $\textcolor{#cc3333}{\xi_k}$ | 倍率 $\textcolor{#cc3333}{r_0, r_g}$ を出す NN の重み |
 
 </div>
 
-<div style="font-size: 2.1cqw; display: flex; flex-direction: column; gap: 0.6cqw;">
+<div style="font-size: 2.1cqw; margin-top: 1cqw;">
 
-- $\textcolor{#3333b3}{\psi}$ の速さに、レート関数の線形和として補正項を加える（補正なしで KAM と同じ）
-- $V_i$：元のモデルの記録（細胞体に 9 s の学習電流）を 20 ms の窓に切る
-- $\hat V_i$：窓の始めの記録の状態から走らせる。1 回に 32 本の窓を並列に
-- 勾配は誤差逆伝播、$\textcolor{#cc3333}{\xi}$ は 0（＝ KAM）から（UDE：Universal Differential Equations）
+赤が KAM に足した部分。$g = h, n, a, c$。$F_{\rm KAM}$：前のページの $\psi$ の速さの式。$\theta_k$：ゲートの $\alpha_g(V), \beta_g(V)$ と、それに $\psi$ を掛けたものなど
 
 </div>
+
+- 前回：$\psi$ の速さだけを直した。どのゲートも同じ $\psi$ から戻す所は KAM のまま
+- 今回：$\psi$ の速さと、ゲートごとの戻し方の両方を直す
 
 <aside class="points">
 
-- KAM ＋ 学習する補正（UDE）
-- 項はゲートの速さから作る
-- 走らせた膜電位を元に重ねて学ぶ
+- 前回は ψ の速さだけ
+- 今回はゲートの戻し方も直す
+- どちらも KAM の式に足す形
 
 </aside>
 
 <aside>
 
-そこで、KAMで崩れる分を、データから学習した補正で直します。
-1行目がプサイの動きの式です。左側は前のページのKAMの式そのままで、右側に赤い補正を足します。
-補正は、2行目に並べた材料の線形和でその係数部分クサイのみを学習させます。
-補正にはプサイマイナスVを掛けてあるので、入力の無い静止状態では補正は0になり、KAMと同じ状態に落ち着きます。
-係数は、3行目の損失が小さくなるように決めます。損失は、置き換えたモデルの膜電位が、元のモデルの膜電位からどれだけずれたかです。
-学習では、元のモデルの膜電位の記録を手本にします。置き換えたモデルを短い区間ずつ走らせ、手本とのずれが小さくなるように、誤差逆伝播で係数を少しずつ動かします。係数は0、つまりKAMそのものから始めます。
+では、KAMのどこを直すのか。前回、12月21日に報告したモデルと、今回のモデルを並べます。
+KAMの近似は2つあります。1つは、プサイが、まとめたゲートの速さの平均で動くこと。表の1行目です。もう1つは、どのゲートも、同じ1つのプサイから戻すこと。表の2行目です。
+真ん中の列が、前回のKAMプラス補正です。直したのは、1行目のプサイの速さだけでした。赤い補正の項を足し、その係数をデータから決めました。2行目の、ゲートへの戻し方は、KAMのままです。
+そのため、4つのゲートがばらばらに動く場面では、1つのプサイから戻す限り、ずれが残ります。
+右の列が、今回のKAMプラスNNです。プサイの速さに倍率を掛けるのに加えて、ゲートを戻すときの電位も、ゲートごとにずらします。
+
+</aside>
+
+---
+
+## 提案：KAM + NN
+
+<Architecture />
+
+<div style="font-size: 2.1cqw">
+
+図　1 刻みの計算。赤が KAM に足した部分（$F_{\rm KAM}$ は p6 の $\psi$ の速さ）
+
+</div>
+
+<p style="text-align: center;">$\textcolor{#cc3333}{(r_0, r_h, r_n, r_a, r_c)} = e^{\mathrm{NN}(\psi,\,V)}$　　全部 1 なら KAM</p>
+
+<aside class="points">
+
+- 覚える状態は V と ψ のまま
+- NN が出すのは倍率だけ
+- 速さと戻し方の両方を直す
+
+</aside>
+
+<aside>
+
+この倍率を出すために、KAMの式に、小さなニューラルネットワークを足します。
+図は、1刻みの計算を、元のモデルと並べたものです。上の元のモデルでは、4つのゲートが覚える状態です。下では、覚えるのは膜電位とプサイだけで、ゲートはその場で計算します。ですから、ニューラルネットワークを足しても、状態の数はKAMと同じです。
+赤いニューラルネットワークは、プサイと膜電位を受けて、倍率を5つ出します。1つは、右下のプサイの速さに掛けます。残りの4つは、真ん中の、定常値を読む電位を、ゲートごとにずらすのに使います。
+倍率が全部1なら、KAMそのものになります。
+
+</aside>
+
+---
+
+## NN の学習
+
+<div style="font-size: 0.8em; margin-top: -1cqw;">
+
+$$
+\begin{gathered}
+\mathrm{NN}(\textcolor{#3333b3}{\psi}, V) = \textcolor{#cc3333}{\mathbf W_3} \tanh\bigl(\textcolor{#cc3333}{\mathbf W_2} \tanh(\textcolor{#cc3333}{\mathbf W_1} \mathbf u + \textcolor{#cc3333}{\mathbf b_1}) + \textcolor{#cc3333}{\mathbf b_2}\bigr) + \textcolor{#cc3333}{\mathbf b_3}, \qquad
+\mathbf u = \tfrac{1}{30}\begin{bmatrix} \textcolor{#3333b3}{\psi} + 40 \\ V + 40 \end{bmatrix} \\[0.9em]
+L(\textcolor{#cc3333}{\mathbf W, \mathbf b}) = \frac{1}{\operatorname{Var}(V)}\ \underset{\text{窓},\ t,\ i}{\operatorname{mean}} \bigl(\hat V_i(t;\textcolor{#cc3333}{\mathbf W, \mathbf b}) - V_i(t)\bigr)^2
+\end{gathered}
+$$
+
+</div>
+
+<div style="font-size: 2.1cqw; display: flex; flex-direction: column; gap: 0.8cqw; margin-top: 1cqw;">
+
+- 層の幅は 2 → 8 → 8 → 5。重みは細胞体用と樹状突起用の 2 組で、全部で 282 個
+- $V_i$：元のモデルの記録（細胞体に 9 s の学習電流）。短い窓に切る
+- $\hat V_i$：窓の始めの記録の状態から、置き換えたモデルを走らせた膜電位
+- 倍率が全部 1（＝ KAM）から始め、勾配は誤差逆伝播、更新は Adam
+- 窓は 20 → 50 → 100 → 200 ms と延ばす
+- 分かっている微分方程式の中に NN を置いて学ぶ形（UDE：Universal Differential Equations）
+
+</div>
+
+<aside class="points">
+
+- 小さい NN、重み 282 個
+- 走らせた膜電位を元に重ねる
+- KAM から始め、窓を延ばす
+
+</aside>
+
+<aside>
+
+ニューラルネットワークの中身と、学習のしかたです。
+1行目がニューラルネットワークの式です。8個の層を2段通すだけの小さなもので、赤い重みを学習で決めます。重みは、細胞体用と樹状突起用の2組で、合わせて282個です。
+2行目が、小さくする損失です。置き換えたモデルの膜電位が、元のモデルの膜電位からどれだけずれたかを表します。
+学習では、元のモデルの膜電位の記録を手本にします。記録を短い区間に切り、区間の始めの状態から置き換えたモデルを走らせ、手本とのずれが小さくなるように重みを動かします。
+倍率が全部1、つまりKAMそのものから始めます。区間は、20ミリ秒から200ミリ秒まで、だんだん長くします。
 このように、分かっている式を残し、足りない部分だけを学習する方法を、Universal Differential Equations、UDEと呼びます。
 
 </aside>
@@ -411,32 +483,77 @@ $$
 
 ---
 
-## テスト電流を与えた場合
+## 周波数を上げていく電流（チャープ）
 
 <div style="position: absolute; top: 3cqw; right: 5cqw; width: 24cqw;">
 <Cell replaced={NA_DR} injected="soma" />
 </div>
 
-<Results />
+<Chirp />
 
-補正で KAM の余計な発火が消え、どちらの電流でも一致率 Γ が上がる。
+<div style="font-size: 2.1cqw">
+
+図　1 → 60 Hz の正弦波への細胞体の膜電位（mV）。帯は元の発火が止まる区間
+
+</div>
+
+NN は、発火が止まって再開する所まで元に近い。KAM は止まる所がずれる。
 
 <aside class="points">
 
-- 学習にない 2 つの電流
-- 揺らぐ電流：Γ 0.20 → 0.78
-- 準周期：Γ 0.30 → 0.59
+- 学習にない電流、1 → 60 Hz
+- 元は途中で発火が止まり、再開する
+- NN はほぼ同じ所、KAM はずれる
 
 </aside>
 
 <aside>
 
 ここから結果です。
-学習に使っていない2つの電流を、細胞体に入れました。左はランダムに揺らぐ電流、右は同じ形を繰り返さない準周期的な電流です。
-上の段が電流、下の段が細胞体の膜電位で、黒が元のモデル、破線がKAMとKAMプラス補正です。
-揺らぐ電流では、KAMは元のモデルに無い発火を打ち、一致率ガンマは0.20ですが、補正を足すと0.78に上がります。
-準周期的な電流でも、0.30から0.59に上がりました。
-実際に、学習させた補正が機能していることがわかります。
+学習に使っていない電流として、周波数をだんだん上げていく正弦波、チャープを細胞体に入れました。
+一番上が電流で、1ヘルツから60ヘルツまで上がります。その下が膜電位で、黒が元のモデル、オレンジがKAM、青がKAMプラスNNです。
+元のモデルは、周波数が上がっていくと、緑の帯の区間で発火が止まり、そのあと再び発火します。
+KAMは、この区間でも発火を続け、もっと後で止まります。また、始めの低い周波数では、元のモデルに無い発火を打ちます。
+一方、KAMプラスNNは、発火が止まる所も、再開する所も、元のモデルに近くなりました。
+
+</aside>
+
+---
+
+## 一致率 Γ の比較
+
+<div style="font-size: 2.1cqw">
+
+表　学習に使っていない、時間で変わる 9 つの電流での一致率 Γ
+
+</div>
+
+<Gamma />
+
+<div style="font-size: 2.1cqw; margin-top: 1cqw;">
+
+KAM + 補正：$\psi$ の速さだけを直す（p7）。KAM + NN：ゲートへの戻し方も直す
+
+</div>
+
+どの電流でも KAM < KAM + 補正 < KAM + NN の順に上がる。
+
+<aside class="points">
+
+- 平均 Γ：0.39 → 0.74 → 0.88
+- 9 つとも NN が一番高い
+- 前回のモデルは 0.74
+
+</aside>
+
+<aside>
+
+次に、ほかの電流も合わせて、一致率ガンマで比べます。
+学習に使っていない電流を9つ入れました。表の上に並べたのが、その波形です。左の4つはランダム電流で、2ミリ秒ごとに正規分布から値を引き、間を直線でつないだものです。4本は乱数だけが違います。右端の樹状突起は、同じランダム電流を、細胞体でなく樹状突起に入れたものです。
+行は上から、KAM、KAMプラス補正、KAMプラスNNです。
+真ん中のKAMプラス補正が、前回報告した、プサイの速さだけを直したモデルです。学習に使った電流は、今回のモデルと同じです。
+どの電流でも、KAM、KAMプラス補正、KAMプラスNNの順に高くなります。
+9つの平均では、KAMが0.39、前回が0.74、今回が0.88です。
 
 </aside>
 
@@ -450,7 +567,7 @@ $$
 
 <div style="font-size: 0.8em;">
 
-<Traces experiment="claims" conditions={PATTERNS.slice(0, 3)} rows={[ORIGINAL, KAM, CLOSURE]} height={24} fit={560} label="9em" />
+<Traces experiment="claims" conditions={PATTERNS.slice(0, 3)} rows={[ORIGINAL, KAM, NETWORK]} height={24} fit={560} label="9em" />
 
 </div>
 
@@ -460,13 +577,13 @@ $$
 
 </div>
 
-KAM が 0.5 nA で崩す単発の繰り返しを補正が戻す。0.3 nA は時刻がずれる。
+KAM が 0.5 nA で崩す単発の繰り返しを NN が戻す。バースト内の発火は少し減る。
 
 <aside class="points">
 
-- 0.1 nA：3 本ともバースト
-- 0.5 nA：補正で単発の繰り返しに戻る
-- 0.3 nA：2 つ目のバーストがずれる
+- 0.1、0.3 nA：3 つともバースト
+- 0.5 nA：NN で単発の繰り返しに戻る
+- バーストの中の発火は少し減る
 
 </aside>
 
@@ -475,10 +592,10 @@ KAM が 0.5 nA で崩す単発の繰り返しを補正が戻す。0.3 nA は時�
 次に、Traubモデルとしての発火の様式です。
 Traubらは、細胞体への電流を強めると、バーストの繰り返しから単発の繰り返しへ様式が変わることを、原著で示しました。
 バーストとは、短い間に続けて打つ発火のまとまりです。
-同じ条件で、元のモデル、KAM、KAMプラス補正を並べています。
-0.1ナノアンペアでは、3つともバーストを繰り返し、様式が一致します。
-0.5ナノアンペアでは、前に見たとおりKAMはバーストの繰り返しに崩れますが、補正を足すと、元のモデルと同じ単発の繰り返しに戻ります。
-一方、0.3ナノアンペアでは、補正は2つ目のバーストの時刻がずれます。ここはKAMのほうが元に近いです。
+同じ条件で、元のモデル、KAM、KAMプラスNNを並べています。
+0.1と0.3ナノアンペアでは、3つともバーストを繰り返し、様式が一致します。
+0.5ナノアンペアでは、前に見たとおりKAMはバーストの繰り返しに崩れますが、NNを足すと、元のモデルと同じ単発の繰り返しに戻ります。
+一方、バーストの中の発火の数は、KAMプラスNNのほうが元より少し減ります。例えば0.1ナノアンペアでは、元の6発が4発になります。
 
 </aside>
 
@@ -490,7 +607,7 @@ Traubらは、細胞体への電流を強めると、バーストの繰り返し
 <Cell replaced={NA_DR} injected="c14" />
 </div>
 
-<Traces experiment="claims" conditions={[PATTERNS[3]]} rows={[ORIGINAL, KAM, CLOSURE]} height={55} fit={560} />
+<Traces experiment="claims" conditions={[PATTERNS[3]]} rows={[ORIGINAL, KAM, NETWORK]} height={55} fit={560} />
 
 <div style="font-size: 2.1cqw">
 
@@ -498,11 +615,11 @@ Traubらは、細胞体への電流を強めると、バーストの繰り返し
 
 </div>
 
-補正では周期がやや短いが、短いバーストの形は保持
+KAM はバーストの発火が増える。NN は 2 発ずつの形を保ち、周期がやや短い。
 
 <aside class="points">
 
-- 短いバーストの繰り返しは保つ
+- NN は 2 発ずつのバーストを保つ
 - 周期がやや短い
 - 樹状突起への注入は学習に無い
 
@@ -511,8 +628,8 @@ Traubらは、細胞体への電流を強めると、バーストの繰り返し
 <aside>
 
 Traubらは、樹状突起に電流を入れると、短いバーストを繰り返すことも、原著で示しています。
-各モデルで樹状突起に電流注入した結果、補正では周期が少し短くなりま
-したが、2発ずつのバーストを繰り返すという定性的な性質は保持しました。
+KAMは、バーストの発火が2発から3発に増えます。
+KAMプラスNNは、元のモデルと同じ、2発ずつのバーストを繰り返します。ただし、周期は少し短くなります。
 
 </aside>
 
@@ -529,31 +646,27 @@ Traubらは、樹状突起に電流を入れると、短いバーストを繰り
 | | 状態の数 | GPU の実測（1 細胞） |
 | --- | --- | --- |
 | 元のモデル | 121 | 972 B |
-| KAM、KAM + 補正 | 110（−9 %） | 892 B（−8 %） |
-
-<div style="font-size: 2.1cqw">
-
-補正は係数を足すだけで、状態は増えない。実測は細胞体の $a$ を除き $h, n, c$ だけをまとめた形
-
-</div>
+| KAM、KAM + NN | 110（−9 %） | 884 B、885 B（−9 %） |
 
 ### まとめ
 
-- KAM ＋ UDE の補正で Γ 0.20 → 0.78（揺らぐ電流）、0.30 → 0.59（準周期）
+- KAM + NN で一致率 Γ が 0.39 → 0.88（9 つの電流の平均）
 - 0.5 nA で KAM が崩す発火の様式を戻す
+- 課題：約 4 倍に増える演算（計算時間は未測定）と、細胞体だけの細胞での発散
 
 <aside class="points">
 
 - 状態 121 → 110（−9 %）
-- Γ 0.20 → 0.78
-- 0.5 nA の様式を戻す
+- 平均 Γ 0.39 → 0.88
+- 課題は計算時間と、細胞体だけでの発散
 
 </aside>
 
 <aside>
 
-最後に、メモリです。状態の数は9パーセント減り、GPUの実測でも8パーセント減りました。補正を足しても状態は増えません。
-まとめです。KAMで崩れたTraubモデルの発火を、UDEの補正で戻し、一致率ガンマは0.20から0.78に上がりました。
+最後に、メモリです。状態の数は9パーセント減り、GPUの実測でも9パーセント減りました。ニューラルネットワークの重みは、全部の細胞で1組を共有するので、約100万細胞では、1細胞あたりのメモリはKAMとほぼ同じです。
+まとめです。KAMで崩れたTraubモデルの発火を、小さなニューラルネットワークで戻し、一致率ガンマは、9つの電流の平均で0.39から0.88に上がりました。
+課題は2つあります。1つは、演算の回数が元のモデルの約4倍に増えることで、計算時間はまだ測っていません。もう1つは、学習に使っていない、細胞体だけを切り出した細胞では、ランダム電流で発散することです。原因はこれから調べます。
 以上です。
 
 </aside>
