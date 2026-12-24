@@ -217,7 +217,7 @@ def _generate_poisson_synapse(
 
 @_current_generator
 def _generate_kistler(sigma: float = 3.0, mean: float = 0.0, seed: int = 0):
-    """Kistler 1997 (doi:10.1162/neco.1997.9.5.1015) 3.1 の揺らぐ電流。2 ms ごとに
+    """Kistler 1997 (doi:10.1162/neco.1997.9.5.1015) 3.1 のランダム電流。2 ms ごとに
     平均 mean・標準偏差 sigma のガウス乱数を引き、間を線形補間する。
     mean/sigma [μA/cm²]"""
 
