@@ -47,21 +47,14 @@ voice:
   import Diagram from './diagrams/diagram.svelte';
   import Architecture from './materials/kam-nn/architecture.svelte';
   import Chirp from './slide/chirp.svelte';
+  import Patterns from './slide/patterns.svelte';
   import Gamma from './slide/gamma.svelte';
   import Traces from '../lib/draw/traces.svelte';
   import { SERIES } from 'svx-kit/palette';
 
-  const SOMA_STEADY = 'steady';
-  const DENDRITE_STEADY = 'dendrite';
   const ORIGINAL = { model: null, label: '元のモデル', color: SERIES[0] };
   const KAM = { model: 'kam', label: 'KAM', color: SERIES[1] };
-  const NETWORK = { model: 'network', label: 'KAM + NN', color: SERIES[2] };
-  const PATTERNS = [
-    { input: SOMA_STEADY, point: 0, label: '細胞体へ 0.1 nA' },
-    { input: SOMA_STEADY, point: 1, label: '細胞体へ 0.3 nA' },
-    { input: SOMA_STEADY, point: 2, label: '細胞体へ 0.5 nA' },
-    { input: DENDRITE_STEADY, point: 0, label: '樹状突起へ 1.5 nA' },
-  ];
+  const STEADY = [{ input: 'steady', point: 2, label: '細胞体へ 0.5 nA' }];
   import Structure from './papers/traub-model/figures.svelte';
   import Cell from './slide/cell.svelte';
   const NA_DR = ['c05', 'c07', 'soma', 'c09', 'c11'];
@@ -294,7 +287,7 @@ $$
 </div>
 
 
-<Traces experiment="claims" conditions={[PATTERNS[2]]} rows={[ORIGINAL, KAM]} height={30} fit={560} />
+<Traces experiment="claims" conditions={STEADY} rows={[ORIGINAL, KAM]} height={30} fit={560} />
 
 <div style="font-size: 2.1cqw">
 
@@ -559,77 +552,33 @@ KAM + 補正：$\psi$ の速さだけを直す（p7）。KAM + NN：ゲートへ
 
 ---
 
-## 細胞体へ一定の電流（Traub et al. 1991）
+## 発火の様式も保たれるか（一定の電流、Traub et al. 1991）
 
-<div style="position: absolute; top: 3cqw; right: 5cqw; width: 24cqw;">
-<Cell replaced={NA_DR} injected="soma" />
-</div>
-
-<div style="font-size: 0.8em;">
-
-<Traces experiment="claims" conditions={PATTERNS.slice(0, 3)} rows={[ORIGINAL, KAM, NETWORK]} height={24} fit={560} label="9em" />
-
-</div>
+<Patterns />
 
 <div style="font-size: 2.1cqw">
 
-図　細胞体へ一定の電流を 2 s 入れ続けたときの細胞体の膜電位
+図　一定の電流を 2 s 入れ続けたときの細胞体の膜電位（mV）。右は 0.4 s だけを拡大
 
 </div>
 
-KAM が 0.5 nA で崩す単発の繰り返しを NN が戻す。バースト内の発火は少し減る。
+NN は、単発の繰り返しも、2 発ずつのバーストも、元と同じ様式に戻す。
 
 <aside class="points">
 
-- 0.1、0.3 nA：3 つともバースト
-- 0.5 nA：NN で単発の繰り返しに戻る
-- バーストの中の発火は少し減る
+- 0.5 nA：単発の繰り返しに戻る
+- 樹状突起：2 発ずつのバースト（KAM は 3 発）
+- 弱い所：0.1 nA の発火が 6 発から 4 発
 
 </aside>
 
 <aside>
 
-次に、Traubモデルとしての発火の様式です。
-Traubらは、細胞体への電流を強めると、バーストの繰り返しから単発の繰り返しへ様式が変わることを、原著で示しました。
-バーストとは、短い間に続けて打つ発火のまとまりです。
-同じ条件で、元のモデル、KAM、KAMプラスNNを並べています。
-0.1と0.3ナノアンペアでは、3つともバーストを繰り返し、様式が一致します。
-0.5ナノアンペアでは、前に見たとおりKAMはバーストの繰り返しに崩れますが、NNを足すと、元のモデルと同じ単発の繰り返しに戻ります。
-一方、バーストの中の発火の数は、KAMプラスNNのほうが元より少し減ります。例えば0.1ナノアンペアでは、元の6発が4発になります。
-
-</aside>
-
----
-
-## 樹状突起へ一定の電流（Traub et al. 1991）
-
-<div style="position: absolute; top: 3cqw; right: 5cqw; width: 24cqw;">
-<Cell replaced={NA_DR} injected="c14" />
-</div>
-
-<Traces experiment="claims" conditions={[PATTERNS[3]]} rows={[ORIGINAL, KAM, NETWORK]} height={55} fit={560} />
-
-<div style="font-size: 2.1cqw">
-
-図　細胞体から離れた樹状突起へ 1.5 nA を 2 s 入れ続けたときの細胞体の膜電位
-
-</div>
-
-KAM はバーストの発火が増える。NN は 2 発ずつの形を保ち、周期がやや短い。
-
-<aside class="points">
-
-- NN は 2 発ずつのバーストを保つ
-- 周期がやや短い
-- 樹状突起への注入は学習に無い
-
-</aside>
-
-<aside>
-
-Traubらは、樹状突起に電流を入れると、短いバーストを繰り返すことも、原著で示しています。
-KAMは、バーストの発火が2発から3発に増えます。
-KAMプラスNNは、元のモデルと同じ、2発ずつのバーストを繰り返します。ただし、周期は少し短くなります。
+ここまでは、発火の時刻が合うかを見ました。次に、発火の様式、つまり、どんな形で発火を繰り返すかが保たれるかを見ます。
+Traubらは、一定の電流を入れる場所と強さで、発火の様式が変わることを、原著で示しました。その条件を2つ選びました。
+左は、細胞体に0.5ナノアンペアを入れた場合です。元のモデルは、始めのバーストのあと、単発の発火を繰り返します。KAMはバーストと沈黙の繰り返しに崩れますが、KAMプラスNNは、単発の繰り返しに戻ります。
+右は、離れた樹状突起に1.5ナノアンペアを入れた場合で、時間を拡大しています。元のモデルは、2発ずつのバーストを繰り返します。KAMは3発に増えますが、KAMプラスNNは、2発のままです。ただし、バーストの周期は、元より少し短くなります。
+図には載せていませんが、細胞体への電流が0.1ナノアンペアと弱いときは、様式は同じでも、発火の数が、元の6発から4発に減ります。
 
 </aside>
 
