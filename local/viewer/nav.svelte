@@ -10,7 +10,7 @@
 </script>
 
 {#if viewer.error}<p class="text-xs leading-7 text-subtle" aria-live="polite">停止：{viewer.error}</p>{/if}
-{#if viewer.nav && viewer.active}<p class="text-xs leading-7 text-subtle">計算中 {viewer.nav.running} 件、run {viewer.nav.runs} 本。{POLL / 1000} 秒ごとに読み直す。</p>{/if}
+{#if viewer.nav?.running}<p class="text-xs leading-7 text-subtle" aria-live="polite">計算中 {viewer.nav.running} 件。{POLL / 1000} 秒ごとに読み直す。</p>{/if}
 {#each viewer.layers as layer (layer.title)}
   <section>
     <h3>{layer.title} <small class="font-normal text-neutral">{layer.note}</small></h3>
@@ -23,7 +23,7 @@
         <li class={item.group ? 'ml-3 border-l border-line pl-1' : ''}>
           <a href={`#${item.name}`} title={item.description || undefined} class={['block rounded-md px-2 py-1 font-mono text-[13px] leading-6', on ? 'bg-green/10 font-semibold text-green' : 'text-ink hover:bg-line/40']}
             ><span class="flex items-baseline justify-between gap-2"
-              ><span class="min-w-0 truncate">{item.name}</span>{#if item.time}<small class="shrink-0 font-sans text-[11px] font-normal text-subtle">{item.time}</small>{/if}</span
+              ><span class="min-w-0 truncate">{item.name}</span>{#if item.time ?? item.slides}<small class="shrink-0 font-sans text-[11px] font-normal text-subtle">{item.time ?? 'スライド'}</small>{/if}</span
             >
             {#if item.progress}
               <!-- 置き場ごとの進み。幅は run の数によらず等しく、途中のものは計算が回っているあいだ流れる -->

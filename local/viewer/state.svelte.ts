@@ -49,13 +49,14 @@ const svxReports = Object.entries(SVX_REPORTS).map(([path, load]) => ({
 /** 状態を見に行く間隔（ms）。 */
 export const POLL = 5000;
 
-/** 目次の一行。実験なら、置き場ごとの進み progress（使わない置き場は省く）と、回し直しにかかる時間の目安 time を添える。 */
+/** 目次の一行。実験なら、置き場ごとの進み progress（使わない置き場は省く）と、回し直しにかかる時間の目安 time を、書き物なら slides（スライドか）を添える。 */
 type Item = {
   name: string;
   group: string;
   description?: string;
   progress?: { place: string; done: number; total: number }[];
   time?: string;
+  slides?: boolean;
 };
 
 /** 回し直しの目安。回した run の計算にかかった時間の和。 */
@@ -85,7 +86,7 @@ export class Viewer {
   /** 本文を見せているか。置く画面がほかのものを開いているあいだは偽。 */
   active = $state(false);
 
-  /** 開いているもの。URL の # の頭（実験の id か report の名前）で、どれにも当たらなければ最初の実験。 */
+  /** 開いているもの。URL の # の頭（実験の id か report の名前）。 */
   opened = $derived(this.openedOf(this.nav, hash().split('/')[0]!));
   experiment = $derived(this.nav?.experiments.find(e => e.id === this.opened));
   svxReport = $derived(svxReports.find(r => r.name === this.opened));
@@ -108,8 +109,8 @@ export class Viewer {
     {
       title: 'reports',
       note: '結果と考えをまとめる',
-      items: [...sveltePages, ...svxReports]
-        .map(({ name, group, description }) => ({ name, group, description }))
+      items: [...sveltePages.map(p => ({ ...p, slides: false })), ...svxReports]
+        .map(({ name, group, description, slides }) => ({ name, group, description, slides }))
         .sort((a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name)),
     },
   ]);
@@ -121,10 +122,9 @@ export class Viewer {
     setCover(cover);
   }
 
+  /** # が空なら最初の実験。知らない名前はそのまま返し、本文が無いと言う（黙って別のものを開かない）。 */
   private openedOf(current: Experiments | null, head: string): string {
-    const known =
-      current?.experiments.some(e => e.id === head) || [...sveltePages, ...svxReports].some(r => r.name === head);
-    return known ? head : (current?.experiments[0]?.id ?? head);
+    return head || (current?.experiments[0]?.id ?? '');
   }
 
   /** 目次と、active なら開いている実験を読み直す。run が増えていれば図の答えを忘れる。 */

@@ -139,14 +139,18 @@ test('each Markdown report says what it shows in the description of its frontmat
 });
 
 test('experiments/pages/ holds, per experiment of the declaration, its text <id>.svx and its figures <id>/, and the blocks they share', () => {
-  const names = readdirSync(join(import.meta.dir, 'experiments/pages')).filter(n => n !== '.DS_Store' && n !== 'blocks');
+  const names = readdirSync(join(import.meta.dir, 'experiments/pages')).filter(
+    n => n !== '.DS_Store' && n !== 'blocks',
+  );
   expect(names.sort()).toEqual(PLANS.experiments.flatMap(e => [e.id, `${e.id}.svx`]).sort());
 });
 
 test('each experiment page asks its question in the description of its frontmatter and imports every component it places', () => {
   for (const { id } of PLANS.experiments) {
     const [, front, body] = readFileSync(join(import.meta.dir, `experiments/pages/${id}.svx`), 'utf8').split(/^---$/m);
-    expect(front, `experiments/pages/${id}.svx の frontmatter に description が無い`).toMatch(/^description: "[^"]+"$/m);
+    expect(front, `experiments/pages/${id}.svx の frontmatter に description が無い`).toMatch(
+      /^description: "[^"]+"$/m,
+    );
     const imported = [...body!.matchAll(/import (\w+) from/g)].map(m => m[1]!);
     const placed = [...body!.matchAll(/^<([A-Z]\w*)/gm)].map(m => m[1]!);
     expect(placed.sort(), `experiments/pages/${id}.svx が置く部品と import が違う`).toEqual(imported.sort());

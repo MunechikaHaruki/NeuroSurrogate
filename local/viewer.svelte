@@ -4,7 +4,7 @@
   書き物：./reports/（人が文章を書く svx の report <名前>.svx と、Svelte のページ <名前>.svelte（修論 thesis など）。置く図と計算と原稿は同じ名前のディレクトリ <名前>/。
   どちらも一段のディレクトリ <まとまり>/ に束ねてよく、目次はまとまりごとに字下げして並べる）。
   画面に出ない仕組み（API への口、URL の # の読み取り、選び方、report の約束）は ./lib/app/、描く部品（決まった形の図、枠）は ./lib/draw/（色、カード、Plot の土台、数式、スライドの枠は svx-kit）、書き物が共有する静的な模式図は ./reports/diagrams/、固まる前の試作の作業場（Git の外。目次に出さず、置く画面が並べる）は ./reports/scratch/。実験の画面と書き物は互いを使わず、両方が ./lib/ を使う。
-  URL の # で開くものを選ぶ：無いか当たらなければ最初の実験、#<実験の id> で実験、#<report の名前> で report。置き方は ./viewer.test.ts が確かめる。
+  URL の # で開くものを選ぶ：無ければ最初の実験、当たらなければ無いと出す、#<実験の id> で実験、#<report の名前> で report。置き方は ./viewer.test.ts が確かめる。
 -->
 <script lang="ts">
   import './viewer.css';
@@ -58,12 +58,14 @@
       {/key}
     </article>
   {:else if !nav}
-    <p class="note">目次を読んでいる。</p>
+    <p class="note">{viewer.error ? `停止：${viewer.error}` : '目次を読んでいる。'}</p>
   {:else if experiment}
     {#if view?.id === experiment.id}
       {#key experiment.id}<Experiment {view} {version} measures={nav.measures} />{/key}
     {:else}
       <p class="note">実験を読んでいる。</p>
     {/if}
+  {:else}
+    <p class="note">「{viewer.opened}」という実験も書き物も無い。</p>
   {/if}
 </div>
