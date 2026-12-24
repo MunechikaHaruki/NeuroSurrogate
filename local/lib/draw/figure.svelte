@@ -8,7 +8,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import Card from 'svx-kit/Card.svelte';
-  import { texText } from './tex.ts';
+  import { texText } from 'svx-kit/tex';
 
   let { kicker = '図', title = '', caption, children }: { kicker?: string; title?: string; caption?: string; children: Snippet } = $props();
 </script>

@@ -2,13 +2,13 @@
 // 目次と実験は API が組んで返し、ここは宣言も run の形も読まない。active のあいだだけ、目次と開いているものを 5 秒ごとに読み直し、
 // run が増えたときだけ図の答えを忘れて読み直させる（version）。active でなければ、目次を一度読むだけで問い合わせない。
 import type { Component } from 'svelte';
+import { filesAt, type Files } from 'svx-kit/slides/files';
 import { parse } from 'yaml';
 import type { ExperimentView, Experiments, Rerun } from '../../shared/api/experiments.ts';
 import { call, connect, forget } from '../lib/app/api.ts';
 import { setCover, type Cover } from '../lib/app/cover.ts';
 import { hash } from '../lib/app/hash.svelte.ts';
 import type { Page, SvxMeta } from '../lib/app/report.ts';
-import { connectScript } from '../lib/app/script.ts';
 import { connectThesis } from '../lib/app/thesis.ts';
 
 /** Svelte のページ ../reports/<名前>.svelte と ../reports/<まとまり>/<名前>.svelte。module の page が道案内の一文を出す。 */
@@ -80,6 +80,8 @@ export class Viewer {
   /** 完成した run の数。増えたら図の答えを忘れて読み直させる。 */
   version = $state(0);
   error = $state('');
+  /** スライドの原稿の置き場。置く画面が口を渡さなければ無く、原稿は読むだけになる。 */
+  scripts: Files | undefined;
   /** 本文を見せているか。置く画面がほかのものを開いているあいだは偽。 */
   active = $state(false);
 
@@ -115,7 +117,7 @@ export class Viewer {
   constructor({ endpoint, thesis = '', script = '', cover }: Links) {
     connect(endpoint);
     connectThesis(thesis);
-    connectScript(script);
+    this.scripts = script ? filesAt(script) : undefined;
     setCover(cover);
   }
 

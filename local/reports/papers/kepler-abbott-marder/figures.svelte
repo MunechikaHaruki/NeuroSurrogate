@@ -8,7 +8,7 @@
   import type { Snippet } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
   import { PALETTE, SERIES } from 'svx-kit/palette';
-  import { texText } from '../../../lib/draw/tex.ts';
+  import { texText } from 'svx-kit/tex';
   import * as model from './model.ts';
 
   /** 描く図の名前、スライドに置くか、図の下のキャプション、操作欄の下に置く中身。 */

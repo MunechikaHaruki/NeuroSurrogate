@@ -1,4 +1,4 @@
-// ビューアを置いた画面が持つ口への頼み方。手元のファイルを読み書きする用（修論を組む ./thesis.ts、スライドの原稿 ./script.ts）に使う。
+// ビューアを置いた画面が持つ口への頼み方。手元のファイルを読み書きする用（修論を組む ./thesis.ts）に使う。
 
 /** 頼み方を JSON で POST する fetch の設定。keepalive は、ページを閉じても送り切る。 */
 export const posted = (body: unknown, keepalive = false): RequestInit => ({

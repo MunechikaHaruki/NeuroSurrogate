@@ -3,7 +3,7 @@
 <script lang="ts">
   import { plot } from 'svx-kit/plot';
   import { lineChart } from '../../../lib/draw/charts.ts';
-  import { eq } from '../../../lib/draw/tex.ts';
+  import { eq } from 'svx-kit/tex';
   import { kamCurrent, kistlerCurrent, respond, type Current } from './inputs.ts';
 
   /** 入れる電流の種類。 */

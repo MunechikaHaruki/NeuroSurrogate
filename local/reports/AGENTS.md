@@ -29,12 +29,12 @@ description: "書き物の規則。スライド、修論、論文のまとめ、
 
 ## スライド
 
-- frontmatter に `slides: true` を持つ svx（研究報告の `slide.svx`）は、本文の `---` で区切ったスライドとして `../lib/draw/deck.svelte` が見せる（← → でめくり、F で全画面、印刷で 1 枚 1 ページの PDF）。
+- frontmatter に `slides: true` を持つ svx（研究報告の `slide.svx`）は、本文の `---` で区切ったスライドとして svx-kit の Deck が見せる（← → でめくり、F で全画面。PDF は入口 `../cli.ts` の slides）。
 - 話す原稿はスライドごとに `<aside>` に書き（名前と所属、数式は書かない）、V で VOICEVOX が読み上げながらめくる。
 - 話すときの要点は、原稿とは別の `<aside class="points">` に箇条書きで書く（1 枚に 3 つまで、語句だけ。`slide/script.test.ts` が確かめる。スライドにも原稿の欄にも出さず、読み上げない）。
 - 発表している間は、今のスライドの要点とその下に原稿を、API の口 talk を通して iPad の発表者の画面に出し、iPad からめくれる。
-- 声、話す速さ、文の間とめくるときの休みと、字幕と読みが違う語は frontmatter の `voice`（`../lib/app/voice.ts`）。
-- 原稿と `voice` はスライドの画面でも直せ、置いた画面の口を通して `slide/script.ts` が svx に書き戻す。正本は svx の 1 つだけ。
+- 声、話す速さ、文の間とめくるときの休みと、字幕と読みが違う語は frontmatter の `voice`（形は svx-kit の Voice）。
+- 原稿と `voice` はスライドの画面でも直せ、置いた画面の口を通して svx に書き戻す（どのファイルかは `slide/script.ts` が決め、書くのは svx-kit）。正本は svx の 1 つだけ。
 
 ## 模式図
 

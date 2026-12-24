@@ -7,7 +7,7 @@
 <script lang="ts">
   import * as Plot from '@observablehq/plot';
   import { PALETTE } from 'svx-kit/palette';
-  import { math, texText } from '../../../lib/draw/tex.ts';
+  import { math, texText } from 'svx-kit/tex';
   import { CHI_TAU, DENSITY, Q_TAU, SOMA, crossings, simulate, tauRange, type Gate } from './model.ts';
 
   /** merged を渡すと structure で、ゲートをまとめる区画（0 始まり）とまとめるゲートを MERGED の色で示す（研究報告のスライドが使う）。 */

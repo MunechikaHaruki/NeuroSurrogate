@@ -8,7 +8,7 @@
   import { responseChart, stimulusChart } from '../../lib/draw/charts.ts';
   import { SERIES } from 'svx-kit/palette';
   import { fitted, type Size } from 'svx-kit/plot';
-  import { math } from '../../lib/draw/tex.ts';
+  import { math } from 'svx-kit/tex';
 
   /** モデルの名前 → スライドでの呼び名。 */
   const LABELS: Record<string, string> = { kam: 'KAM', corrected: 'KAM + 補正' };

@@ -10,10 +10,8 @@
     "katex": "0.18.7",
     "marked": "18.1.1",
     "odex": "3.0.0-rc.4",
-    "pdf-lib": "1.17.1",
-    "playwright-core": "1.65.2",
     "svelte": "5.57.0",
-    "svx-kit": "github:MunechikaHaruki/svx-kit#5541dc5432033c2f4371549967a4a48d77a88514",
+    "svx-kit": "github:MunechikaHaruki/svx-kit#7434fa8df99c7fd3f55fe0ee9be7018500ddf1f9",
     "three": "0.186.1",
     "yaml": "2.9.1",
     "zod": "4.6.7"

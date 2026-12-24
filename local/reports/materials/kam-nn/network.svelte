@@ -1,7 +1,7 @@
 <!-- スライド kam-nn（../kam-nn.svx）の NN のグラフ。2 → 8 → 8 → 5 のノードと結合を全部描く。バイアスは線にせず、各層の下の式で示す。 -->
 <script lang="ts">
   import { PALETTE } from 'svx-kit/palette';
-  import { texText } from '../../../lib/draw/tex.ts';
+  import { texText } from 'svx-kit/tex';
 
   const RED = '#cc3333';
   const TOP = 34;
