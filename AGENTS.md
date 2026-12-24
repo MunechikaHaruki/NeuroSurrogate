@@ -5,7 +5,7 @@ description: "研究コードの repo の規則と設計。用語、run と設�
 # SINDyNeuroSurrogate
 
 HH 型マルチコンパートメントニューロンの一部ノードを SINDy で抽出したサロゲート方程式に置換し、
-演算コスト削減と波形再現性を評価する研究コード。全体の地図と実験の流れの図は `README.md`、
+演算コスト削減と波形再現性を評価する研究コード。
 `remote/neurosurrogate/` のファイルごとの持つものと依存の図は `remote/neurosurrogate/AGENTS.md` にある。設計に手を入れる前にこのファイルを読む。
 
 ## 持つもの
@@ -45,7 +45,7 @@ HH 型マルチコンパートメントニューロンの一部ノードを SIND
 
 ## 流れ
 
-手元（`local/`）と計算する機械（`remote/`）は、JSON だけを受け渡す。図は `README.md` にある。
+手元（`local/`）と計算する機械（`remote/`）は、JSON だけを受け渡す。
 
 - `local/` と `remote/` は互いのコードを import せず、両方が使うのは `shared/` だけ（`local/boundary.test.ts`）。
 - 人やエージェントが直に走らせる入口は `local/` と `remote/` の直下だけに置く。ただし書き物の図の値を JSON で持つときは、それを作り直す script（`import.meta.main` で書く）を図の隣に置き、エージェントが直に走らせる（例 `local/reports/materials/kam-on-traub/ifcurve.ts`）。マシン間の通信もここが受け持つ（手元は `local/experiments/remote.sh`、計算する機械は `remote/serve.ts`）。
