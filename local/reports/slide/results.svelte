@@ -6,8 +6,8 @@
   import type { InputsReply } from '../../../shared/api/inputs.ts';
   import { ask } from '../../lib/app/api.ts';
   import { responseChart, stimulusChart } from '../../lib/draw/charts.ts';
-  import { SERIES } from '../../lib/draw/palette.ts';
-  import { fitted, type Size } from '../../lib/draw/plot.ts';
+  import { SERIES } from 'svx-kit/palette';
+  import { fitted, type Size } from 'svx-kit/plot';
   import { math } from '../../lib/draw/tex.ts';
 
   /** モデルの名前 → スライドでの呼び名。 */
@@ -58,8 +58,7 @@
           <div style="position: absolute; top: 0.3cqw; right: 0.3cqw; padding: 0.2cqw 0.6cqw; border: 1px solid #bbb; background: white; font-size: 0.7em; text-align: left; line-height: 1.3;">
             {#each labels as label, i (label)}
               <div style="display: flex; align-items: center; gap: 0.5cqw; white-space: nowrap;">
-                <svg width="28" height="10" viewBox="0 0 28 10"><line x1="0" y1="5" x2="28" y2="5" stroke={SERIES[i % SERIES.length]} stroke-width="3" stroke-dasharray={i > 0 ? '6 4' : undefined} /></svg
-                >{LABELS[label] ?? label}{#if i > 0}（Γ = {r.crossings[label]?.[0]?.gamma?.value.toFixed(2) ?? '—'}）{/if}
+                <svg width="28" height="10" viewBox="0 0 28 10"><line x1="0" y1="5" x2="28" y2="5" stroke={SERIES[i % SERIES.length]} stroke-width="3" stroke-dasharray={i > 0 ? '6 4' : undefined} /></svg>{LABELS[label] ?? label}{#if i > 0}（Γ = {r.crossings[label]?.[0]?.gamma?.value.toFixed(2) ?? '—'}）{/if}
               </div>
             {/each}
           </div>

@@ -3,7 +3,7 @@
   並べるのは 2 つ。実験の画面： ./experiments/experiments.svelte（宣言 config/experiments.ts の実験 1 つのページ。文章は ./experiments/pages/<実験の id>.svx、図と表は同じ名前のディレクトリ、2 つ以上のページが使う部品は ./experiments/pages/blocks/）、
   書き物：./reports/（人が文章を書く svx の report <名前>.svx と、Svelte のページ <名前>.svelte（修論 thesis など）。置く図と計算と原稿は同じ名前のディレクトリ <名前>/。
   どちらも一段のディレクトリ <まとまり>/ に束ねてよく、目次はまとまりごとに字下げして並べる）。
-  画面に出ない仕組み（API への口、URL の # の読み取り、選び方、report の約束）は ./lib/app/、描く部品（Plot、色、数式、カードと枠）は ./lib/draw/、書き物が共有する静的な模式図は ./reports/diagrams/、固まる前の試作の作業場（Git の外。目次に出さず、置く画面が並べる）は ./reports/scratch/。実験の画面と書き物は互いを使わず、両方が ./lib/ を使う。
+  画面に出ない仕組み（API への口、URL の # の読み取り、選び方、report の約束）は ./lib/app/、描く部品（決まった形の図、数式、枠）は ./lib/draw/（色とカードと Plot の土台は svx-kit）、書き物が共有する静的な模式図は ./reports/diagrams/、固まる前の試作の作業場（Git の外。目次に出さず、置く画面が並べる）は ./reports/scratch/。実験の画面と書き物は互いを使わず、両方が ./lib/ を使う。
   URL の # で開くものを選ぶ：無いか当たらなければ最初の実験、#<実験の id> で実験、#<report の名前> で report。置き方は ./viewer.test.ts が確かめる。
 -->
 <script lang="ts">
@@ -32,37 +32,37 @@
 </script>
 
 <div class="viewer">
-{#if sveltePage}
-  {@const SveltePage = sveltePage.page}
-  <header>
-    <h2 class="!mt-0 font-mono">
-      {#if sveltePage.group}<span class="font-normal text-subtle">{sveltePage.group}/</span>{/if}{sveltePage.name}
-    </h2>
-    <p>{sveltePage.description}</p>
-  </header>
-  {#key sveltePage.name}<SveltePage />{/key}
-{:else if svxReport?.slides}
-  {#key svxReport.name}
-    {#await svxReport.load()}<p class="note">読み込んでいる。</p>{:then { default: SvxPage }}<Deck name={svxReport.name} voice={svxReport.voice}><SvxPage /></Deck>{/await}
-  {/key}
-{:else if svxReport}
-  <header>
-    <h2 class="!mt-0 font-mono">
-      {#if svxReport.group}<span class="font-normal text-subtle">{svxReport.group}/</span>{/if}{svxReport.name}
-    </h2>
-  </header>
-  <article class="prose-column w-full min-w-0">
+  {#if sveltePage}
+    {@const SveltePage = sveltePage.page}
+    <header>
+      <h2 class="!mt-0 font-mono">
+        {#if sveltePage.group}<span class="font-normal text-subtle">{sveltePage.group}/</span>{/if}{sveltePage.name}
+      </h2>
+      <p>{sveltePage.description}</p>
+    </header>
+    {#key sveltePage.name}<SveltePage />{/key}
+  {:else if svxReport?.slides}
     {#key svxReport.name}
-      {#await svxReport.load()}<p class="note">読み込んでいる。</p>{:then { default: SvxPage }}<SvxPage />{/await}
+      {#await svxReport.load()}<p class="note">読み込んでいる。</p>{:then { default: SvxPage }}<Deck name={svxReport.name} voice={svxReport.voice}><SvxPage /></Deck>{/await}
     {/key}
-  </article>
-{:else if !nav}
-  <p class="note">目次を読んでいる。</p>
-{:else if experiment}
-  {#if view?.id === experiment.id}
-    {#key experiment.id}<Experiment {view} {version} measures={nav.measures} />{/key}
-  {:else}
-    <p class="note">実験を読んでいる。</p>
+  {:else if svxReport}
+    <header>
+      <h2 class="!mt-0 font-mono">
+        {#if svxReport.group}<span class="font-normal text-subtle">{svxReport.group}/</span>{/if}{svxReport.name}
+      </h2>
+    </header>
+    <article class="prose-column w-full min-w-0">
+      {#key svxReport.name}
+        {#await svxReport.load()}<p class="note">読み込んでいる。</p>{:then { default: SvxPage }}<SvxPage />{/await}
+      {/key}
+    </article>
+  {:else if !nav}
+    <p class="note">目次を読んでいる。</p>
+  {:else if experiment}
+    {#if view?.id === experiment.id}
+      {#key experiment.id}<Experiment {view} {version} measures={nav.measures} />{/key}
+    {:else}
+      <p class="note">実験を読んでいる。</p>
+    {/if}
   {/if}
-{/if}
 </div>

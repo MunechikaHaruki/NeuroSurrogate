@@ -46,7 +46,7 @@ voice:
   import Diagram from './diagrams/diagram.svelte';
   import Results from './slide/results.svelte';
   import Traces from '../lib/draw/traces.svelte';
-  import { SERIES } from '../lib/draw/palette.ts';
+  import { SERIES } from 'svx-kit/palette';
 
   const SOMA_STEADY = 'steady';
   const DENDRITE_STEADY = 'dendrite';

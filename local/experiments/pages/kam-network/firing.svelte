@@ -1,7 +1,7 @@
 <!-- 一定の電流での膜電位（描くのは lib/draw/traces.svelte）。Γ は周期がわずかにずれるだけで 0 に落ちるので、発火の様式を波形で見る。 -->
 <script lang="ts">
   import Traces from '../../../lib/draw/traces.svelte';
-  import { SERIES } from '../../../lib/draw/palette.ts';
+  import { SERIES } from 'svx-kit/palette';
 
   const BEST = 'network-mixed';
   const STEADY = 'steady';

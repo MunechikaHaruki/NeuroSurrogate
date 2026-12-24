@@ -2,7 +2,13 @@
 // 学習データの上の時間の範囲の選び方（WIDTHS・windowOf）はモデルのページも使う。
 import * as Plot from '@observablehq/plot';
 import type { GateSpace, SindyEquation } from '../../../shared/api/model.ts';
-import { PALETTE } from './palette.ts';
+import { PALETTE } from 'svx-kit/palette';
+
+/** ゲートの線の色。細胞の全ゲートの並び order での位置で決め、学習データのページと同じゲートを同じ色にする。区画の名前を添えた線（H（soma））も同じゲートの色。 */
+export function gateColor(label: string, order: string[], palette: readonly string[]): string | undefined {
+  const index = order.indexOf(label.replace(/（.*）$/, ''));
+  return index < 0 ? undefined : palette[index % palette.length];
+}
 
 /** 項の表示。1 本の式の項はどれも同じ区画の型のものなので、下付きの区画の型の名前を落とす（sympy の α_{n traub} → α_{n}）。 */
 export function featureTex(latex: string): string {
@@ -222,7 +228,13 @@ export function arcTicks(
 
 /** 当てる対象 1 本の係数の表。縦がレートの因子のゲート gates、横がレートの種類 × 単項 columns（どちらも LaTeX）、values[ゲート][列] が係数（疎回帰で落とした項は 0）。
  * レートを含まない項（V・1・z）は rest に項ごとに持つ。 */
-export type CoefficientTable = { target: string; gates: string[]; columns: string[]; values: number[][]; rest: { term: string; xi: number }[] };
+export type CoefficientTable = {
+  target: string;
+  gates: string[];
+  columns: string[];
+  values: number[][];
+  rest: { term: string; xi: number }[];
+};
 
 /** レートの因子の LaTeX（\\alpha_{n traub}{\\left(V \\right)}）を、種類（\\alpha{\\left(V \\right)}）とゲート（n）に分ける。形が違えば null。 */
 export function splitRate(rate: string): { kind: string; gate: string } | null {
@@ -231,7 +243,10 @@ export function splitRate(rate: string): { kind: string; gate: string } | null {
 }
 
 /** 学習した式を、対象ごとに ゲート × (レートの種類 × 単項) の係数の表にする。ゲートは order（小文字の名前）の順、列はレートの種類の順に、単項 1 を先に置く。limit は色の幅（係数の絶対値の最大）。 */
-export function coefficientTables(equations: SindyEquation[], order: string[]): { tables: CoefficientTable[]; limit: number } {
+export function coefficientTables(
+  equations: SindyEquation[],
+  order: string[],
+): { tables: CoefficientTable[]; limit: number } {
   const tables: CoefficientTable[] = [];
   let limit = 0;
   for (const equation of equations) {
@@ -242,7 +257,9 @@ export function coefficientTables(equations: SindyEquation[], order: string[]): 
       for (const term of group.terms) {
         limit = Math.max(limit, Math.abs(term.xi));
         if (split === null) {
-          const name = [group.rate === '' ? '' : featureTex(group.rate), term.monomial === '1' ? '' : term.monomial].filter(Boolean).join(String.raw`\,`);
+          const name = [group.rate === '' ? '' : featureTex(group.rate), term.monomial === '1' ? '' : term.monomial]
+            .filter(Boolean)
+            .join(String.raw`\,`);
           rest.push({ term: name === '' ? '1' : name, xi: term.xi });
           continue;
         }
@@ -273,7 +290,10 @@ export type Point3 = { x: number; y: number; z: number };
  * ゲートが 3 本のときの、ゲート空間の 3D の図の中身。3 本とも同じ範囲・同じ縮尺（gateDomain）で [-1, 1] の立方体に写す。
  * trails は学習データの軌道、axes は圧縮の軸（decoder の曲線）と、軸を立方体の中の長さで count 等分した目盛り（そこでの潜在の値 value）。
  */
-export function space3d(space: GateSpace, count: number): {
+export function space3d(
+  space: GateSpace,
+  count: number,
+): {
   domain: [number, number];
   trails: { label: string; points: Point3[] }[];
   axes: { latent: string; points: Point3[]; ticks: (Point3 & { value: number })[] }[];
@@ -284,7 +304,11 @@ export function space3d(space: GateSpace, count: number): {
   const domain = gateDomain(values);
   const span = domain[1] - domain[0];
   function place(p: number[]): Point3 {
-    return { x: ((p[0] - domain[0]) / span) * 2 - 1, y: ((p[1] - domain[0]) / span) * 2 - 1, z: ((p[2] - domain[0]) / span) * 2 - 1 };
+    return {
+      x: ((p[0] - domain[0]) / span) * 2 - 1,
+      y: ((p[1] - domain[0]) / span) * 2 - 1,
+      z: ((p[2] - domain[0]) / span) * 2 - 1,
+    };
   }
   const trails = [];
   for (const trail of space.data) {
@@ -306,7 +330,11 @@ function ticks3(points: Point3[], values: number[], count: number): (Point3 & { 
   if (points.length < 2) return [];
   const lengths = [0];
   for (let i = 1; i < points.length; i++) {
-    const step = Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y, points[i].z - points[i - 1].z);
+    const step = Math.hypot(
+      points[i].x - points[i - 1].x,
+      points[i].y - points[i - 1].y,
+      points[i].z - points[i - 1].z,
+    );
     lengths.push(lengths[i - 1] + step);
   }
   const total = lengths[lengths.length - 1];
@@ -320,7 +348,12 @@ function ticks3(points: Point3[], values: number[], count: number): (Point3 & { 
     const s = piece > 0 ? Math.min(1, Math.max(0, (target - lengths[i - 1]) / piece)) : 0;
     const a = points[i - 1];
     const b = points[i];
-    ticks.push({ x: a.x + s * (b.x - a.x), y: a.y + s * (b.y - a.y), z: a.z + s * (b.z - a.z), value: values[i - 1] + s * (values[i] - values[i - 1]) });
+    ticks.push({
+      x: a.x + s * (b.x - a.x),
+      y: a.y + s * (b.y - a.y),
+      z: a.z + s * (b.z - a.z),
+      value: values[i - 1] + s * (values[i] - values[i - 1]),
+    });
   }
   return ticks;
 }

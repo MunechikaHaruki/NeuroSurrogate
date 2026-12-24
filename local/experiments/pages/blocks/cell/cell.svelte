@@ -14,12 +14,12 @@
   import Fitted from './fitted.svelte';
   import { experiment } from '../context.ts';
   import { isSteadySweep, rateCurves } from '../../../../lib/draw/rate.ts';
-  import { SERIES } from '../../../../lib/draw/palette.ts';
-  import { plot } from '../../../../lib/draw/plot.ts';
+  import { SERIES } from 'svx-kit/palette';
+  import { plot } from 'svx-kit/plot';
   import { later, SETTLE } from '../../../../lib/app/selection.svelte.ts';
   import { ask } from '../../../../lib/app/api.ts';
   import { lineChart, responseChart, seriesLegend, spikeRowChart, stimulusChart, valueExtent, type SpikeMark } from '../../../../lib/draw/charts.ts';
-  import Card from '../../../../lib/draw/Card.svelte';
+  import Card from 'svx-kit/Card.svelte';
   import { summaryValue } from '../../../../lib/draw/text.ts';
 
   let {
@@ -158,7 +158,9 @@
       <Zoom zoom={domain} duration={r.input.duration} onZoom={w => (range = w)} whole />
       <button type="button" disabled={firstMiss === undefined} onclick={() => (range = range ? undefined : why)}>{range ? '全体に戻す' : '最初にずれた所を拡大'}</button>
       <label class="control"
-        ><span>区画</span><select bind:value={comp}>{#each r.input.comps as c (c)}<option value={c}>{c}</option>{/each}</select></label
+        ><span>区画</span><select bind:value={comp}
+          >{#each r.input.comps as c (c)}<option value={c}>{c}</option>{/each}</select
+        ></label
       >
       {#if others.length > 0}
         <fieldset class="control basis-full">
@@ -218,7 +220,21 @@
       <details>
         <summary class="cursor-pointer text-xs text-subtle">電流の強さと発火率（i-f カーブ）</summary>
         <div {@attach plot(() => seriesLegend(curves.map(c => c.label)))}></div>
-        <div {@attach plot(size => lineChart(size, { traces: curves.flatMap((c, i) => [{ ...c, color: SERIES[i % SERIES.length], dashed: i > 0 }, { ...c, color: SERIES[i % SERIES.length], dots: true }]), xDomain: [r.input.values[0], r.input.values[r.input.values.length - 1]], yDomain: [0, top], xLabel: r.input.unit ? `注入電流 (${r.input.unit})` : '注入電流', yLabel: '発火率 (Hz)', legend: false }))}></div>
+        <div
+          {@attach plot(size =>
+            lineChart(size, {
+              traces: curves.flatMap((c, i) => [
+                { ...c, color: SERIES[i % SERIES.length], dashed: i > 0 },
+                { ...c, color: SERIES[i % SERIES.length], dots: true },
+              ]),
+              xDomain: [r.input.values[0], r.input.values[r.input.values.length - 1]],
+              yDomain: [0, top],
+              xLabel: r.input.unit ? `注入電流 (${r.input.unit})` : '注入電流',
+              yLabel: '発火率 (Hz)',
+              legend: false,
+            }),
+          )}
+        ></div>
         <p class="note">刺激の窓（{r.input.stimulus[0]}–{r.input.stimulus[1]} ms）の平均の発火率。発火の時刻がずれても、頻度が合えば線は重なる。発散した点は落とす。</p>
       </details>
     {/if}
@@ -249,7 +265,9 @@
   {#if entry?.train}
     <details bind:open={learned}>
       <summary class="cursor-pointer text-sm">学習で決まったもの</summary>
-      {#if learned}<div class="mt-3 flex flex-col gap-4">{#key model}<Fitted {model} />{/key}</div>{/if}
+      {#if learned}<div class="mt-3 flex flex-col gap-4">
+          {#key model}<Fitted {model} />{/key}
+        </div>{/if}
     </details>
   {/if}
   <details bind:open={wide}>

@@ -4,8 +4,8 @@
   import type { CompareReply } from '../../../../shared/api/compare.ts';
   import { ask } from '../../../lib/app/api.ts';
   import { later } from '../../../lib/app/selection.svelte.ts';
-  import { SERIES } from '../../../lib/draw/palette.ts';
-  import { axis, plot, PLOT_BASE, type Size } from '../../../lib/draw/plot.ts';
+  import { SERIES } from 'svx-kit/palette';
+  import { axis, plot, PLOT_BASE, type Size } from 'svx-kit/plot';
   import { experiment } from '../blocks/context.ts';
   import { ROWS } from './rows.ts';
 
@@ -45,10 +45,7 @@
       fx: { domain: INPUTS.map(c => c.label), label: null, padding: 0.08 },
       x: { ...axis('Γ'), domain: [Math.min(0, ...points.map(p => p.gamma)), 1], grid: true },
       y: { domain: ROWS.map(row => row.label), label: null },
-      marks: [
-        Plot.dot(points, { filter: p => !p.diverged, fx: 'input', x: 'gamma', y: 'model', r: 5, fill: SERIES[1], fillOpacity: 0.6 }),
-        Plot.dot(points, { filter: p => p.diverged, fx: 'input', x: 'gamma', y: 'model', r: 5, symbol: 'times', stroke: SERIES[1] }),
-      ],
+      marks: [Plot.dot(points, { filter: p => !p.diverged, fx: 'input', x: 'gamma', y: 'model', r: 5, fill: SERIES[1], fillOpacity: 0.6 }), Plot.dot(points, { filter: p => p.diverged, fx: 'input', x: 'gamma', y: 'model', r: 5, symbol: 'times', stroke: SERIES[1] })],
     });
   }
 </script>

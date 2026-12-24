@@ -16,7 +16,7 @@
   import { call } from '../app/api.ts';
   import { Scripts } from '../app/scripts.svelte.ts';
   import { narrator, sentences, type Sentence, type Voice } from '../app/voice.ts';
-  import { PALETTE } from './palette.ts';
+  import { PALETTE } from 'svx-kit/palette';
   import ScriptRow from './script.svelte';
   import VoicePanel from './voice.svelte';
 

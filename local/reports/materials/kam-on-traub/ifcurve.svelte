@@ -1,9 +1,9 @@
 <!-- スライド kam-on-traub（../kam-on-traub.svx）の i-f カーブの図。Traub の単一区画に一定の電流を入れ続けた発火の頻度を、元のモデルと KAM の群分けごとに重ねる。
   計算はせず、隣の ifcurve.json（作り方は ifcurve.ts）を描くだけ。 -->
 <script lang="ts">
-  import { plot } from '../../../lib/draw/plot.ts';
+  import { plot } from 'svx-kit/plot';
   import { lineChart } from '../../../lib/draw/charts.ts';
-  import { PALETTE, SERIES } from '../../../lib/draw/palette.ts';
+  import { PALETTE, SERIES } from 'svx-kit/palette';
   import type { IfCurves } from './ifcurve.ts';
   import values from './ifcurve.json';
 

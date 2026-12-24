@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { cellColor, cellText, matrixTable } from './matrix.ts';
-import { PALETTE } from './palette.ts';
+import { PALETTE } from 'svx-kit/palette';
 
 describe('matrixTable', () => {
   test('colors a cell by its sign and log size, and leaves 0 blank', () => {

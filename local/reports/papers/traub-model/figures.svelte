@@ -6,16 +6,12 @@
 -->
 <script lang="ts">
   import * as Plot from '@observablehq/plot';
-  import { PALETTE } from '../../../lib/draw/palette.ts';
+  import { PALETTE } from 'svx-kit/palette';
   import { math, texText } from '../../../lib/draw/tex.ts';
   import { CHI_TAU, DENSITY, Q_TAU, SOMA, crossings, simulate, tauRange, type Gate } from './model.ts';
 
   /** merged を渡すと structure で、ゲートをまとめる区画（0 始まり）とまとめるゲートを MERGED の色で示す（研究報告のスライドが使う）。 */
-  let {
-    name,
-    caption,
-    merged,
-  }: { name: 'currents' | 'structure' | 'burst' | 'modes'; caption: string; merged?: { compartments: number[]; gates: string[] } } = $props();
+  let { name, caption, merged }: { name: 'currents' | 'structure' | 'burst' | 'modes'; caption: string; merged?: { compartments: number[]; gates: string[] } } = $props();
   /** まとめる区画とゲートの色（研究報告のスライドの青）。 */
   const MERGED = '#3333b3';
 
@@ -323,7 +319,7 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    border-left: 0.08cqw solid #dce1d8;
+    border-left: 0.08cqw solid var(--svx-line);
   }
   .bar {
     position: absolute;

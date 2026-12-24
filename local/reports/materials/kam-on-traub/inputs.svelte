@@ -1,7 +1,7 @@
 <!-- スライド kam-on-traub（../kam-on-traub.svx）の、入力の電流の図。Kistler 1997 §3.1 の揺らぐ電流か、KAM を試した準周期の電流をパラメータを変えて作り、
   Traub の単一区画に入れた膜電位をその場で描く。左に電流と膜電位、右に作り方の式と操作欄を置く。計算は隣の inputs.ts。 -->
 <script lang="ts">
-  import { plot } from '../../../lib/draw/plot.ts';
+  import { plot } from 'svx-kit/plot';
   import { lineChart } from '../../../lib/draw/charts.ts';
   import { eq } from '../../../lib/draw/tex.ts';
   import { kamCurrent, kistlerCurrent, respond, type Current } from './inputs.ts';

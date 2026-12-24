@@ -3,7 +3,7 @@
   import { Canvas, T } from '@threlte/core';
   import { HTML, OrbitControls } from '@threlte/extras';
   import * as THREE from 'three';
-  import { PALETTE } from '../../../lib/draw/palette.ts';
+  import { PALETTE } from 'svx-kit/palette';
   import { clamp, equivalentCylinders, pyramidalCell, type Part } from './shape.ts';
 
   /** 描く図の名前と、スライドに置くか。 */
@@ -114,29 +114,29 @@
 
 {#snippet pyramidalCellFigure()}
   {#if !slide}
-  <label class="control">
-    <span>強調する部分</span>
-    <select bind:value={focus}>
-      {#each options as option (option.value)}
-        <option value={option.value}>{option.label}</option>
-      {/each}
-    </select>
-  </label>
+    <label class="control">
+      <span>強調する部分</span>
+      <select bind:value={focus}>
+        {#each options as option (option.value)}
+          <option value={option.value}>{option.label}</option>
+        {/each}
+      </select>
+    </label>
   {/if}
   <label class="control">
     <span>等価円柱への置き換え<output>{`${Math.round(morph * 100)}%`}</output></span>
     <input type="range" bind:value={morph} min={0} max={1} step={0.01} aria-valuetext={`${Math.round(morph * 100)}%`} />
   </label>
   {#if !slide}
-  <label class="control">
-    <span>基底側の区画数<output>{basalCount}</output></span>
-    <input type="range" bind:value={basalCount} min={1} max={16} step={1} />
-  </label>
-  <label class="control">
-    <span>尖端側の区画数<output>{apicalCount}</output></span>
-    <input type="range" bind:value={apicalCount} min={1} max={20} step={1} />
-  </label>
-  <button type="button" onclick={() => (playing = !playing)}>{playing ? '信号を止める' : '信号を流す'}</button>
+    <label class="control">
+      <span>基底側の区画数<output>{basalCount}</output></span>
+      <input type="range" bind:value={basalCount} min={1} max={16} step={1} />
+    </label>
+    <label class="control">
+      <span>尖端側の区画数<output>{apicalCount}</output></span>
+      <input type="range" bind:value={apicalCount} min={1} max={20} step={1} />
+    </label>
+    <button type="button" onclick={() => (playing = !playing)}>{playing ? '信号を止める' : '信号を流す'}</button>
   {/if}
   <div class={['w-full overflow-hidden rounded-md border border-line bg-white', slide ? 'stage' : 'h-[32rem]']}>
     <Canvas>
@@ -178,7 +178,7 @@
   </div>
   {#if slide && caption}<p class="caption">{caption}</p>{/if}
   {#if !slide}
-  <p class="calculation">区画の列：1–{basalCount} 基底側、{basalCount + 1} 細胞体、{basalCount + 2}–{basalCount + 1 + apicalCount} 尖端側（全 {basalCount + 1 + apicalCount} 区画）</p>
+    <p class="calculation">区画の列：1–{basalCount} 基底側、{basalCount + 1} 細胞体、{basalCount + 2}–{basalCount + 1 + apicalCount} 尖端側（全 {basalCount + 1 + apicalCount} 区画）</p>
     <p class="reading" aria-live="polite">{reading}</p>
     <p class="note">ドラッグで回し、ホイールで拡大できる。形は Dayan & Abbott 図1.1A の配置を真似た模式で、実測の形態ではない。</p>
   {/if}
@@ -187,7 +187,6 @@
 <div class={{ 'on-slide': slide }}>
   {#if name === 'pyramidalCell'}{@render pyramidalCellFigure()}{/if}
 </div>
-
 
 <style>
   .on-slide {

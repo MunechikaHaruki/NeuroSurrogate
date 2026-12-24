@@ -4,8 +4,8 @@
   import type { CompareReply } from '../../../../shared/api/compare.ts';
   import { ask } from '../../../lib/app/api.ts';
   import { later } from '../../../lib/app/selection.svelte.ts';
-  import { PALETTE, SERIES } from '../../../lib/draw/palette.ts';
-  import { axis, plot, PLOT_BASE, type Size } from '../../../lib/draw/plot.ts';
+  import { PALETTE, SERIES } from 'svx-kit/palette';
+  import { axis, plot, PLOT_BASE, type Size } from 'svx-kit/plot';
   import { experiment } from '../blocks/context.ts';
   import { INPUT, METHODS } from './methods.ts';
 
@@ -42,12 +42,7 @@
       height,
       x: { type: 'point', domain: losses.map(l => l.value), label: knob, labelArrow: 'none' },
       y: { ...axis('窓の損失'), domain: [0, 1.1 * Math.max(1e-9, ...each.map(p => p.loss))], grid: true },
-      marks: [
-        Plot.dot(each, { x: 'value', y: 'loss', r: 3, fill: SERIES[1], fillOpacity: 0.35 }),
-        Plot.line(means, { x: 'value', y: 'loss', stroke: SERIES[1] }),
-        Plot.dot(means, { x: 'value', y: 'loss', r: 4, fill: SERIES[1] }),
-        Plot.dot(best, { x: 'value', y: 'loss', r: 9, stroke: PALETTE.ink, strokeWidth: 1.5 }),
-      ],
+      marks: [Plot.dot(each, { x: 'value', y: 'loss', r: 3, fill: SERIES[1], fillOpacity: 0.35 }), Plot.line(means, { x: 'value', y: 'loss', stroke: SERIES[1] }), Plot.dot(means, { x: 'value', y: 'loss', r: 4, fill: SERIES[1] }), Plot.dot(best, { x: 'value', y: 'loss', r: 9, stroke: PALETTE.ink, strokeWidth: 1.5 })],
     });
   }
 </script>

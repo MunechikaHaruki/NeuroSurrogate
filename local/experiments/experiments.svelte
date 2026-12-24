@@ -47,18 +47,17 @@
 {/if}
 
 <style>
-  /* 色は ../lib/draw/palette.ts と同じ値 */
   article {
     display: flex;
     flex-direction: column;
     gap: 1rem;
     min-width: 0;
-    color: #273530;
+    color: var(--svx-ink);
     font-size: 0.9375rem;
     line-height: 1.75;
   }
   header p {
-    color: #68736d;
+    color: var(--svx-subtle);
     font-size: 0.75rem;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
@@ -70,7 +69,7 @@
   }
   article > :global(h2) {
     margin: 1.25rem 0 0;
-    border-top: 1px solid #dce1d8;
+    border-top: 1px solid var(--svx-line);
     padding-top: 1rem;
     font-weight: 700;
     font-size: 1rem;
@@ -98,7 +97,7 @@
   /* 図のすぐ下の説明。svx では <div class="caption"> の中に段落で書く */
   article > :global(.caption) {
     max-width: 52rem;
-    color: #68736d;
+    color: var(--svx-subtle);
     font-size: 0.8125rem;
   }
   article > :global(table) {
@@ -108,13 +107,13 @@
     font-size: 0.875rem;
   }
   article > :global(table :is(td, th)) {
-    border-bottom: 1px solid #dce1d8;
+    border-bottom: 1px solid var(--svx-line);
     padding: 0.375rem 1.25rem 0.375rem 0;
     text-align: left;
     vertical-align: top;
   }
   article > :global(table th) {
-    color: #68736d;
+    color: var(--svx-subtle);
     font-weight: 500;
     font-size: 0.8125rem;
   }

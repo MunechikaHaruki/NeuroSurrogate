@@ -1,7 +1,7 @@
 <!-- バーストする電流での膜電位（描くのは lib/draw/traces.svelte）。 -->
 <script lang="ts">
   import Traces from '../../../lib/draw/traces.svelte';
-  import { SERIES } from '../../../lib/draw/palette.ts';
+  import { SERIES } from 'svx-kit/palette';
 
   const CONDITIONS = [
     { input: 'pulse', point: 0, label: '細胞体へ矩形' },

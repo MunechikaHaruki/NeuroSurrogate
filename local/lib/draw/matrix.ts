@@ -5,7 +5,7 @@
 // rows と columns は見出しの HTML（KaTeX の出力など）、values[i][j] が i 行 j 列。0 のセルは「·」と書く。
 // セルの地の色が値の符号と大きさを表す（負 rust、正 green、0 は無地）。色の濃さは log(1 + |値|) を最大の値で割った割合で、
 // 桁の違う係数が並んでも小さい値の符号が読める。表の見た目（幅に収まらない分は横に送り、数字の幅を揃えて右に寄せ、見出しの行は左寄せ）もここが書く。
-import { PALETTE } from './palette.ts';
+import { PALETTE } from 'svx-kit/palette';
 
 /** セルの地の色。白から符号の色へ、log(1 + |値|) が最大の値 largest に対して占める割合だけ寄せる。 */
 export function cellColor(value: number, largest: number): string {

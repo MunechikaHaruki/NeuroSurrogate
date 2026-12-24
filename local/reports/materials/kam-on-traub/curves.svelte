@@ -1,9 +1,9 @@
 <!-- 膜電位で動く 8 つのゲートの、定常値 x̄(V)（kind = steady）か時定数 τ(V) = 1/k（kind = tau、対数軸）の曲線（計算は traub.ts）。
   KAM の条件 ①（定常値を電圧に読み替える）と ③（速さがそろう）を見せる。 -->
 <script lang="ts">
-  import { plot } from '../../../lib/draw/plot.ts';
+  import { plot } from 'svx-kit/plot';
   import { lineChart } from '../../../lib/draw/charts.ts';
-  import { SERIES } from '../../../lib/draw/palette.ts';
+  import { SERIES } from 'svx-kit/palette';
   import { gateNames, rates, speed, steady } from './traub.ts';
 
   let { kind }: { kind: 'steady' | 'tau' } = $props();

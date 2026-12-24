@@ -5,14 +5,14 @@
   import * as Plot from '@observablehq/plot';
   import type { CorrectionField, GateField, Learner, RhsField } from '../../../../../shared/api/model.ts';
   import { lineChart } from '../../../../lib/draw/charts.ts';
-  import { axis, plot, PLOT_BASE, type Size } from '../../../../lib/draw/plot.ts';
-  import { gateColor, PALETTE, SERIES } from '../../../../lib/draw/palette.ts';
+  import { axis, plot, PLOT_BASE, type Size } from 'svx-kit/plot';
+  import { PALETTE, SERIES } from 'svx-kit/palette';
+  import { gateColor, gateDomain, gridEdges, levelsOn, spaceOn, arcTicks, flatRows, symmetricLimit } from '../../../../lib/draw/learned.ts';
   import { gateTauChart } from '../speeds.svelte';
-  import Card from '../../../../lib/draw/Card.svelte';
+  import Card from 'svx-kit/Card.svelte';
   import Coefficients from '../../../../lib/draw/coefficients.svelte';
   import { gatesText, variableOf } from './names.ts';
   import Space3d from '../../../../lib/draw/space3d.svelte';
-  import { gateDomain, gridEdges, levelsOn, spaceOn, arcTicks, flatRows, symmetricLimit } from '../../../../lib/draw/learned.ts';
 
   /** 補正の学習の損失の推移。横は学習の回数（0 は学習の前）、縦は膜電位の損失。実線は学習の前に決めた同じ窓で何回かごとに測った損失、
    * 測った点に丸を打つ。破線は全部の窓での学習の前と後の損失。 */
@@ -26,7 +26,15 @@
       traces: [
         { label: '決まった窓', points: history.map(([x, y]) => ({ x, y })), color: SERIES[0] },
         { label: '決まった窓', points: history.map(([x, y]) => ({ x, y })), color: SERIES[0], dots: true },
-        ...ends.map((e, k) => ({ label: `${e.label} ${e.value.toFixed(3)}`, points: [{ x: 0, y: e.value }, { x: last, y: e.value }], color: SERIES[k + 1], dashed: true })),
+        ...ends.map((e, k) => ({
+          label: `${e.label} ${e.value.toFixed(3)}`,
+          points: [
+            { x: 0, y: e.value },
+            { x: last, y: e.value },
+          ],
+          color: SERIES[k + 1],
+          dashed: true,
+        })),
       ],
       xDomain: [0, last],
       // 縦軸は 0 から（丸が下端で切れないよう、上も少し空ける）
@@ -155,7 +163,13 @@
       color: { type: 'linear', scheme: 'rdbu', domain: [-limit, limit], clamp: true, legend: true, label: '補正が ψ の速さに足す量 (mV/ms)' },
       marks: [
         Plot.raster(values, { x1, x2, y1, y2, width: c.V.length, height: c.z.length, fill: Plot.identity, imageRendering: 'pixelated', clip: true }),
-        Plot.line([{ x: low, y: low }, { x: high, y: high }], { x: 'x', y: 'y', stroke: PALETTE.ink, strokeWidth: 1, clip: true }),
+        Plot.line(
+          [
+            { x: low, y: low },
+            { x: high, y: high },
+          ],
+          { x: 'x', y: 'y', stroke: PALETTE.ink, strokeWidth: 1, clip: true },
+        ),
       ],
     });
   }
@@ -190,12 +204,12 @@
   </Card>
 {/if}
 {#if rhs.kind === 'sindy' || rhs.kind === 'closure'}
-    <Card kicker="学習" title={rhs.kind === 'closure' ? '補正の係数' : '学習した係数'} subtitle={`0 でない係数 ${rhs.nnz} / ${rhs.size}`}>
-      <Coefficients {equations} gates={r.gates} />
-      {#snippet info()}
-        <p>縦はレートのゲート、横はレートの種類（α(V)・β(V)）と、それに掛けるもの（1・{s}）。レートを含まない項は下の 1 行。色は係数の符号と大きさで、白（数字なし）は 0 の項。</p>
-      {/snippet}
-    </Card>
+  <Card kicker="学習" title={rhs.kind === 'closure' ? '補正の係数' : '学習した係数'} subtitle={`0 でない係数 ${rhs.nnz} / ${rhs.size}`}>
+    <Coefficients {equations} gates={r.gates} />
+    {#snippet info()}
+      <p>縦はレートのゲート、横はレートの種類（α(V)・β(V)）と、それに掛けるもの（1・{s}）。レートを含まない項は下の 1 行。色は係数の符号と大きさで、白（数字なし）は 0 の項。</p>
+    {/snippet}
+  </Card>
 {/if}
 {#if r.correction}
   {@const c = r.correction}
@@ -206,26 +220,26 @@
     {/snippet}
   </Card>
 {/if}
-  {#if r.field?.gates}
-    {@const fg = r.field.gates}
-    {@const vDomain = [r.field.V[0], r.field.V[r.field.V.length - 1]] as [number, number]}
-    <Card kicker="学習" title="まとめたゲートの定常値と時定数" subtitle={`${gatesText(gates)}。膜電位を V に固定したときに落ち着く先と、戻る速さ`}>
-      <div class="not-prose grid gap-4 md:grid-cols-2">
-        <figure>
-          <figcaption>定常値 <small>実線：元のゲート x̄(V)、破線：{s} の落ち着く先をゲートに戻したもの</small></figcaption>
-          <div {@attach plot(size => gateSteadyChart(size, fg, r.gateOrder, vDomain, s))}></div>
-        </figure>
-        <figure>
-          <figcaption>時定数 <small>対数軸。実線：元のゲート τ(V)、黒の破線：まとめた {s} が戻る時定数</small></figcaption>
-          <div {@attach plot(size => gateTauChart(size, fg, r.gateOrder, vDomain))}></div>
-        </figure>
-      </div>
-      {#snippet info()}
-        <p>膜電位を V に固定すると、元のゲートはそれぞれ定常値 x̄(V) へ時定数 τ(V) で戻る（ẋ = (x̄(V) − x)/τ(V)）。まとめた {s} は、式 d{s}/dt = f({s}, V) が 0 になる所へ時定数 −1/(∂f/∂{s}) で戻り、その所をゲートに戻したものが破線の定常値になる。</p>
-        <p>{s} は 1 本なので、戻したゲートはどれも同じ速さで動く。実線の時定数が離れているほど、1 本の速さでは全部を保てない。定常値の破線が実線と重なる V では、落ち着く先を保っている。線が途切れる V では、落ち着く先が計算した範囲の中に無い。</p>
-      {/snippet}
-    </Card>
-  {/if}
+{#if r.field?.gates}
+  {@const fg = r.field.gates}
+  {@const vDomain = [r.field.V[0], r.field.V[r.field.V.length - 1]] as [number, number]}
+  <Card kicker="学習" title="まとめたゲートの定常値と時定数" subtitle={`${gatesText(gates)}。膜電位を V に固定したときに落ち着く先と、戻る速さ`}>
+    <div class="not-prose grid gap-4 md:grid-cols-2">
+      <figure>
+        <figcaption>定常値 <small>実線：元のゲート x̄(V)、破線：{s} の落ち着く先をゲートに戻したもの</small></figcaption>
+        <div {@attach plot(size => gateSteadyChart(size, fg, r.gateOrder, vDomain, s))}></div>
+      </figure>
+      <figure>
+        <figcaption>時定数 <small>対数軸。実線：元のゲート τ(V)、黒の破線：まとめた {s} が戻る時定数</small></figcaption>
+        <div {@attach plot(size => gateTauChart(size, fg, r.gateOrder, vDomain))}></div>
+      </figure>
+    </div>
+    {#snippet info()}
+      <p>膜電位を V に固定すると、元のゲートはそれぞれ定常値 x̄(V) へ時定数 τ(V) で戻る（ẋ = (x̄(V) − x)/τ(V)）。まとめた {s} は、式 d{s}/dt = f({s}, V) が 0 になる所へ時定数 −1/(∂f/∂{s}) で戻り、その所をゲートに戻したものが破線の定常値になる。</p>
+      <p>{s} は 1 本なので、戻したゲートはどれも同じ速さで動く。実線の時定数が離れているほど、1 本の速さでは全部を保てない。定常値の破線が実線と重なる V では、落ち着く先を保っている。線が途切れる V では、落ち着く先が計算した範囲の中に無い。</p>
+    {/snippet}
+  </Card>
+{/if}
 {#if compressed}
   {@const space = r.space}
   {@const t = r.trail}
@@ -249,18 +263,18 @@
       {/snippet}
     </Card>
   {/if}
-    {#snippet axes()}
-        <label class="control"
-          >横軸 <select bind:value={axisX}>
-            {#each gates as g, i (g)}<option value={i}>{g.toLowerCase()}</option>{/each}
-          </select></label
-        >
-        <label class="control"
-          >縦軸 <select bind:value={axisY}>
-            {#each gates as g, i (g)}<option value={i}>{g.toLowerCase()}</option>{/each}
-          </select></label
-        >
-    {/snippet}
+  {#snippet axes()}
+    <label class="control"
+      >横軸 <select bind:value={axisX}>
+        {#each gates as g, i (g)}<option value={i}>{g.toLowerCase()}</option>{/each}
+      </select></label
+    >
+    <label class="control"
+      >縦軸 <select bind:value={axisY}>
+        {#each gates as g, i (g)}<option value={i}>{g.toLowerCase()}</option>{/each}
+      </select></label
+    >
+  {/snippet}
   <Card kicker="学習" title="ゲート空間の中の z の軸" subtitle={scope} controls={gates.length > 3 ? axes : undefined}>
     <div class="not-prose">
       <figure>

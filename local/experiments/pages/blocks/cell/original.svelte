@@ -5,9 +5,9 @@
   import type { Window } from '../../../../../shared/api/common.ts';
   import { ask } from '../../../../lib/app/api.ts';
   import { later, SETTLE } from '../../../../lib/app/selection.svelte.ts';
-  import Card from '../../../../lib/draw/Card.svelte';
+  import Card from 'svx-kit/Card.svelte';
   import { lineChart } from '../../../../lib/draw/charts.ts';
-  import { plot } from '../../../../lib/draw/plot.ts';
+  import { plot } from 'svx-kit/plot';
   import { experiment } from '../context.ts';
   import GroupGates from './groups.svelte';
   import Zoom from './zoom.svelte';
@@ -83,7 +83,13 @@
       {@const w = r.whole}
       {@render chart('膜電位 V', '', w.voltage, domain, '膜電位 (mV)')}
       {#if w.internal.length > 0}{@render chart('区画に入る電流', '隣の区画から流れ込む電流。刺激した区画は注入電流も含む', w.internal, domain, '電流 (µA/cm²)')}{/if}
-      {@render chart('ゲート', '開いている割合（0〜1）', w.gates.map(g => ({ ...g, label: g.label.toLowerCase() })), domain, 'ゲート')}
+      {@render chart(
+        'ゲート',
+        '開いている割合（0〜1）',
+        w.gates.map(g => ({ ...g, label: g.label.toLowerCase() })),
+        domain,
+        'ゲート',
+      )}
       {#each w.states as state (state.label)}{@const name = state.label.replace(/^XI/, 'Ca 濃度 χ')}{@render chart(name, '', [{ ...state, label: name }], domain, name)}{/each}
       {#if groups.length > 0}<GroupGates {groups} {comps} gates={w.gates} {domain} />{/if}
     {/if}

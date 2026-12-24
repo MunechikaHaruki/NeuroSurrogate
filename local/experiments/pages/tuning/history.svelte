@@ -3,8 +3,8 @@
   import type { Learner } from '../../../../shared/api/model.ts';
   import { later } from '../../../lib/app/selection.svelte.ts';
   import { lineChart } from '../../../lib/draw/charts.ts';
-  import { SERIES } from '../../../lib/draw/palette.ts';
-  import { plot, type Size } from '../../../lib/draw/plot.ts';
+  import { SERIES } from 'svx-kit/palette';
+  import { plot, type Size } from 'svx-kit/plot';
   import { experiment } from '../blocks/context.ts';
   import { learner } from '../blocks/learner.ts';
   import { RATES } from './methods.ts';

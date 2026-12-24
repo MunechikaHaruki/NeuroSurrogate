@@ -5,9 +5,10 @@
   import type { Line, Window } from '../../../../../shared/api/common.ts';
   import type { GateRebuild, LearnedPair } from '../../../../../shared/api/inputs.ts';
   import { lineChart, pathChart, type Trace } from '../../../../lib/draw/charts.ts';
-  import { gateColor, SERIES } from '../../../../lib/draw/palette.ts';
-  import { plot, type Size } from '../../../../lib/draw/plot.ts';
-  import Card from '../../../../lib/draw/Card.svelte';
+  import { SERIES } from 'svx-kit/palette';
+  import { gateColor } from '../../../../lib/draw/learned.ts';
+  import { plot, type Size } from 'svx-kit/plot';
+  import Card from 'svx-kit/Card.svelte';
   import { summaryValue } from '../../../../lib/draw/text.ts';
   import { gatesText, variableOf } from './names.ts';
 
@@ -54,7 +55,6 @@
     });
   }
 
-
   /** 元のモデルは実線、置き換えたモデルは破線。 */
   const traces = (lines: Line[]): Trace[] => lines.map(l => ({ ...l, dashed: l.label !== '元のモデル' }));
   /** 誤差を振れ幅で割った %。 */
@@ -96,7 +96,12 @@
   {/if}
   {#snippet more()}
     <figure>
-      <figcaption>まとめたゲート（{names.map(n => gatesText(n.slice(0, n.lastIndexOf('.')))).filter((g, i, all) => all.indexOf(g) === i).join(' と ')}）の時間変化 <small>実線：元のゲート、破線：{s} にまとめてから戻したゲート</small></figcaption>
+      <figcaption>
+        まとめたゲート（{names
+          .map(n => gatesText(n.slice(0, n.lastIndexOf('.'))))
+          .filter((g, i, all) => all.indexOf(g) === i)
+          .join(' と ')}）の時間変化 <small>実線：元のゲート、破線：{s} にまとめてから戻したゲート</small>
+      </figcaption>
       <div style:--plot-height="260" {@attach plot(size => rebuiltChart(size, pair.rebuilt, pair.order, domain))}></div>
     </figure>
     <table>

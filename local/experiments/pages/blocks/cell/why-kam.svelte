@@ -6,9 +6,10 @@
   import type { Point, Window } from '../../../../../shared/api/common.ts';
   import type { KamPair } from '../../../../../shared/api/inputs.ts';
   import { lineChart, pathChart, type Trace } from '../../../../lib/draw/charts.ts';
-  import { gateColor, PALETTE, SERIES } from '../../../../lib/draw/palette.ts';
-  import { plot, type Size } from '../../../../lib/draw/plot.ts';
-  import Card from '../../../../lib/draw/Card.svelte';
+  import { PALETTE, SERIES } from 'svx-kit/palette';
+  import { gateColor } from '../../../../lib/draw/learned.ts';
+  import { plot, type Size } from 'svx-kit/plot';
+  import Card from 'svx-kit/Card.svelte';
   import { summaryValue } from '../../../../lib/draw/text.ts';
   import { variableOf } from './names.ts';
 
@@ -52,7 +53,15 @@
         high = Math.max(high, p.x, p.y);
       }
     }
-    traces.push({ label: 'ψ̇ = 0（ψ = V）', points: [{ x: low, y: low }, { x: high, y: high }], color: PALETTE.neutral, dashed: true });
+    traces.push({
+      label: 'ψ̇ = 0（ψ = V）',
+      points: [
+        { x: low, y: low },
+        { x: high, y: high },
+      ],
+      color: PALETTE.neutral,
+      dashed: true,
+    });
     return pathChart(size, traces, '膜電位 V (mV)', '電位 (mV)', true);
   }
 </script>

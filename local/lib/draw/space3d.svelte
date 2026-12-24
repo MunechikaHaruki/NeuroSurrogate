@@ -6,7 +6,7 @@
   import { HTML, OrbitControls } from '@threlte/extras';
   import * as THREE from 'three';
   import type { GateSpace } from '../../../shared/api/model.ts';
-  import { PALETTE } from './palette.ts';
+  import { PALETTE } from 'svx-kit/palette';
   import { space3d, type Point3 } from './learned.ts';
 
   /** space は学習器のゲート空間（点はゲート 3 本の組）、labels は群のゲートの名前（点の並びと同じ順）。 */

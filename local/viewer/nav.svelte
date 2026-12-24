@@ -41,7 +41,6 @@
 {/each}
 
 <style>
-  /* 色は ../lib/draw/palette.ts と同じ値 */
   .progress {
     display: flex;
     gap: 3px;
@@ -50,7 +49,7 @@
   .progress > span {
     flex: 1;
     border-radius: 2px;
-    background: #dce1d8;
+    background: var(--svx-line);
     height: 3px;
     overflow: hidden;
   }
@@ -58,7 +57,7 @@
     display: block;
     transition: width 0.6s ease-out;
     border-radius: 2px;
-    background: #2d7565;
+    background: var(--svx-green);
     height: 100%;
   }
   .running {

@@ -4,9 +4,9 @@
   import * as Plot from '@observablehq/plot';
   import type { BenchReply } from '../../../../shared/api/bench.ts';
   import { ask } from '../../../lib/app/api.ts';
-  import Card from '../../../lib/draw/Card.svelte';
-  import { SERIES } from '../../../lib/draw/palette.ts';
-  import { axis, plot, PLOT_BASE, type Size } from '../../../lib/draw/plot.ts';
+  import Card from 'svx-kit/Card.svelte';
+  import { SERIES } from 'svx-kit/palette';
+  import { axis, plot, PLOT_BASE, type Size } from 'svx-kit/plot';
   import { experiment as current } from '../blocks/context.ts';
 
   const LABELS: Record<string, string> = {
@@ -202,43 +202,43 @@
   <details>
     <summary class="cursor-pointer text-sm text-subtle">ツールの出力そのもの</summary>
     <Card kicker="生データ" title="GPU の実測のファイル" subtitle="細胞の数ごとの、ツールが書いたファイル">
-    <div class="not-prose flex flex-wrap items-center gap-2">
-      <span class="text-sm text-subtle">モデル</span>
-      {#each models as b (b.name)}
-        <button type="button" class={['rounded-md border px-3 py-1 font-mono text-sm', b.name === shown?.name ? 'border-green bg-green/10 text-green' : 'border-line hover:bg-line/40']} onclick={() => (chosenModel = b.model)}
-          >{nameOf(b.model)}{#if b.run.state !== 'done'}<small class="ml-1 text-subtle">{b.run.state}</small>{/if}</button
-        >
-      {/each}
-    </div>
-    {#if shown}
-      {@const b = shown}
-      {@const grid = gridOf(b.files)}
-      <p class="note">run <span class="font-mono">{b.run.run}</span></p>
-      {#if grid.names.length === 0}
-        <p class="note">まだ回していない。</p>
-      {:else}
-        <table>
-          <thead>
-            <tr
-              ><th>ファイル</th>{#each grid.cells as count (count)}<th>{Number(count).toLocaleString()} 細胞</th>{/each}</tr
-            >
-          </thead>
-          <tbody>
-            {#each grid.names as name (name)}
-              <tr>
-                <td><span class="font-mono">{name}</span></td>
-                {#each grid.cells as count (count)}
-                  {@const path = `${count}/${name}`}
-                  <td
-                    >{#if grid.sizes[path] !== undefined}<button type="button" class="text-green underline" onclick={() => open(b.name, path)}>開く</button> <small class="text-subtle">{size(grid.sizes[path])}</small>{:else}—{/if}</td
-                  >
-                {/each}
-              </tr>
-            {/each}
-          </tbody>
-        </table>
+      <div class="not-prose flex flex-wrap items-center gap-2">
+        <span class="text-sm text-subtle">モデル</span>
+        {#each models as b (b.name)}
+          <button type="button" class={['rounded-md border px-3 py-1 font-mono text-sm', b.name === shown?.name ? 'border-green bg-green/10 text-green' : 'border-line hover:bg-line/40']} onclick={() => (chosenModel = b.model)}
+            >{nameOf(b.model)}{#if b.run.state !== 'done'}<small class="ml-1 text-subtle">{b.run.state}</small>{/if}</button
+          >
+        {/each}
+      </div>
+      {#if shown}
+        {@const b = shown}
+        {@const grid = gridOf(b.files)}
+        <p class="note">run <span class="font-mono">{b.run.run}</span></p>
+        {#if grid.names.length === 0}
+          <p class="note">まだ回していない。</p>
+        {:else}
+          <table>
+            <thead>
+              <tr
+                ><th>ファイル</th>{#each grid.cells as count (count)}<th>{Number(count).toLocaleString()} 細胞</th>{/each}</tr
+              >
+            </thead>
+            <tbody>
+              {#each grid.names as name (name)}
+                <tr>
+                  <td><span class="font-mono">{name}</span></td>
+                  {#each grid.cells as count (count)}
+                    {@const path = `${count}/${name}`}
+                    <td
+                      >{#if grid.sizes[path] !== undefined}<button type="button" class="text-green underline" onclick={() => open(b.name, path)}>開く</button> <small class="text-subtle">{size(grid.sizes[path])}</small>{:else}—{/if}</td
+                    >
+                  {/each}
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        {/if}
       {/if}
-    {/if}
     </Card>
   </details>
 {/if}

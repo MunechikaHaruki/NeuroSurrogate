@@ -1,6 +1,6 @@
 <!-- スライド kam-nn（../kam-nn.svx）のアーキテクチャ図。1 刻みの計算を、上に元のモデル、下に KAM + NN で並べ、列（状態、倍率、ゲート、状態の速さ）をそろえる。赤が KAM に足した部分で、赤を除けば KAM。 -->
 <script lang="ts">
-  import { PALETTE } from '../../../lib/draw/palette.ts';
+  import { PALETTE } from 'svx-kit/palette';
   import { texText } from '../../../lib/draw/tex.ts';
 
   const RED = '#cc3333';
@@ -20,21 +20,7 @@
     { x: 745, y: 190, w: 250, h: 44, tex: VOLTAGE },
     { x: 745, y: 310, w: 250, h: 44, tex: String.raw`$\dot\psi = \textcolor{#cc3333}{r_0}\, F_{\rm KAM}(\psi, V, x_g)$` },
   ];
-  const ARROWS: Arrow[] = [
-    { d: 'M180 54 H741' },
-    { d: 'M180 120 H741' },
-    { d: 'M650 120 L741 66' },
-    { d: 'M650 54 L741 108' },
-    { d: 'M180 204 H396' },
-    { d: 'M180 222 L231 260', red: true },
-    { d: 'M180 320 L231 284', red: true },
-    { d: 'M305 264 L396 224', red: true, tex: String.raw`$\textcolor{#cc3333}{r_h, r_n, r_a, r_c}$`, at: [364, 238] },
-    { d: 'M180 332 C420 332 540 320 560 238' },
-    { d: 'M305 280 C420 296 600 318 741 322', red: true, tex: String.raw`$\textcolor{#cc3333}{r_0}$`, at: [410, 266] },
-    { d: 'M180 346 H741' },
-    { d: 'M680 212 H741' },
-    { d: 'M660 234 L755 306' },
-  ];
+  const ARROWS: Arrow[] = [{ d: 'M180 54 H741' }, { d: 'M180 120 H741' }, { d: 'M650 120 L741 66' }, { d: 'M650 54 L741 108' }, { d: 'M180 204 H396' }, { d: 'M180 222 L231 260', red: true }, { d: 'M180 320 L231 284', red: true }, { d: 'M305 264 L396 224', red: true, tex: String.raw`$\textcolor{#cc3333}{r_h, r_n, r_a, r_c}$`, at: [364, 238] }, { d: 'M180 332 C420 332 540 320 560 238' }, { d: 'M305 280 C420 296 600 318 741 322', red: true, tex: String.raw`$\textcolor{#cc3333}{r_0}$`, at: [410, 266] }, { d: 'M180 346 H741' }, { d: 'M680 212 H741' }, { d: 'M660 234 L755 306' }];
   const COLUMNS = [
     { x: 125, label: '覚える状態' },
     { x: 270, label: '倍率' },

@@ -140,7 +140,9 @@
           {#each fields as field (field)}<th rowspan="2">{field}</th>{/each}
           {#if states}<th rowspan="2" class="number">1 細胞の状態<small>元は {base?.states?.original ?? '…'} 個</small></th>{/if}
           {#if ops}<th rowspan="2" class="number">1 区画の演算<small>元は {base ? total(base.original) : '…'} 回</small></th>{/if}
-          {#each groups as g (g.label)}<th colspan={g.columns.length} class="group first">{g.label}{#if g.note}<small>{g.note}</small>{/if}</th>{/each}
+          {#each groups as g (g.label)}<th colspan={g.columns.length} class="group first"
+              >{g.label}{#if g.note}<small>{g.note}</small>{/if}</th
+            >{/each}
         </tr>
         <tr>
           {#each columns as c, i (i)}<th class={['value', c.first && 'first']} title={c.input}>{c.label}</th>{/each}
@@ -161,15 +163,7 @@
               <td class={['cell', c.first && 'first']}>
                 {#if cell}
                   {@const g = cell.gamma}
-                  <button
-                    type="button"
-                    aria-pressed={isSelected(c.input, c.point, row.model)}
-                    class:strong={g !== null && g >= opened.measures.gammaLine}
-                    class:light={g !== null && Math.abs(g) > 0.6}
-                    style:background={g === null ? undefined : color.apply(g)}
-                    title={g === null && !cell.diverged ? 'どちらも発火しないか、元のモデルが発散したので決まらない' : ''}
-                    onclick={() => press(c.input, c.point, row.model)}>{cell.diverged ? '発散' : g === null ? '—' : g.toFixed(2).replace('-0.00', '0.00')}</button
-                  >
+                  <button type="button" aria-pressed={isSelected(c.input, c.point, row.model)} class:strong={g !== null && g >= opened.measures.gammaLine} class:light={g !== null && Math.abs(g) > 0.6} style:background={g === null ? undefined : color.apply(g)} title={g === null && !cell.diverged ? 'どちらも発火しないか、元のモデルが発散したので決まらない' : ''} onclick={() => press(c.input, c.point, row.model)}>{cell.diverged ? '発散' : g === null ? '—' : g.toFixed(2).replace('-0.00', '0.00')}</button>
                 {/if}
               </td>
             {/each}
@@ -193,7 +187,6 @@
 {/if}
 
 <style>
-  /* 色は ../../lib/draw/palette.ts と同じ値 */
   .scroll {
     overflow-x: auto;
   }
@@ -210,7 +203,7 @@
   }
   thead th {
     vertical-align: bottom;
-    color: #68736d;
+    color: var(--svx-subtle);
     font-weight: 500;
     font-size: 0.75rem;
     line-height: 1.125rem;
@@ -221,7 +214,7 @@
     font-size: 0.6875rem;
   }
   thead .group {
-    color: #273530;
+    color: var(--svx-ink);
     font-weight: 600;
   }
   .group,
@@ -243,10 +236,10 @@
     white-space: nowrap;
   }
   .first {
-    border-left: 1px solid #dce1d8;
+    border-left: 1px solid var(--svx-line);
   }
   tbody tr {
-    border-top: 1px solid #dce1d8;
+    border-top: 1px solid var(--svx-line);
   }
   .cell {
     padding: 2px 1px;
@@ -260,7 +253,7 @@
     padding: 0.4375rem 0.25rem;
     width: 100%;
     min-width: 3.5rem;
-    color: #273530;
+    color: var(--svx-ink);
     font-size: 0.8125rem;
     line-height: 1rem;
     font-variant-numeric: tabular-nums;
@@ -272,22 +265,22 @@
     color: white;
   }
   .cell button:hover {
-    outline: 1px solid #929f93;
+    outline: 1px solid var(--svx-neutral);
   }
   .cell button[aria-pressed='true'] {
-    outline: 2px solid #273530;
+    outline: 2px solid var(--svx-ink);
     outline-offset: 1px;
   }
   .caption {
     margin: 0;
-    color: #68736d;
+    color: var(--svx-subtle);
     font-size: 0.8125rem;
   }
   .opened {
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    border-left: 3px solid #2d7565;
+    border-left: 3px solid var(--svx-green);
     padding-left: 1rem;
     min-width: 0;
   }
@@ -302,6 +295,6 @@
     font-weight: 700;
   }
   h4 span {
-    color: #929f93;
+    color: var(--svx-neutral);
   }
 </style>

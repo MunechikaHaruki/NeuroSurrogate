@@ -4,7 +4,7 @@
   使った区画は黒い枠、置き換えた区画は色で塗り、使っていない区画は灰色の破線で描く。電流を入れた区画には上から矢印を描く。横に添える一言は置く側が書く。
 -->
 <script lang="ts">
-  import { PALETTE } from '../../lib/draw/palette.ts';
+  import { PALETTE } from 'svx-kit/palette';
 
   /** used は使った区画（省けば 19 区画全部）、replaced は置き換えた区画、injected は電流を入れた区画。 */
   let { used, replaced, injected }: { used?: string[]; replaced: string[]; injected?: string } = $props();

@@ -17,7 +17,7 @@ import {
   coefficientTables,
   space3d,
 } from './learned.ts';
-import { gateColor } from './palette.ts';
+import { gateColor } from './learned.ts';
 
 describe('SINDy の右辺の式', () => {
   // sympy の sp.latex の出力そのまま（研究コードの part.json から）。
@@ -226,10 +226,28 @@ test('the learned equation becomes a gate by rate-kind table, with the rate-free
       {
         target: 'z_{1}',
         groups: [
-          { rate: '\\alpha_{n traub}{\\left(V \\right)}', terms: [{ monomial: '1', xi: 0.1 }, { monomial: 'z_{1}', xi: -0.5 }] },
-          { rate: '\\alpha_{h traub}{\\left(V \\right)}', terms: [{ monomial: '1', xi: 0 }, { monomial: 'z_{1}', xi: -0.3 }] },
+          {
+            rate: '\\alpha_{n traub}{\\left(V \\right)}',
+            terms: [
+              { monomial: '1', xi: 0.1 },
+              { monomial: 'z_{1}', xi: -0.5 },
+            ],
+          },
+          {
+            rate: '\\alpha_{h traub}{\\left(V \\right)}',
+            terms: [
+              { monomial: '1', xi: 0 },
+              { monomial: 'z_{1}', xi: -0.3 },
+            ],
+          },
           { rate: '\\beta_{h traub}{\\left(V \\right)}', terms: [{ monomial: 'z_{1}', xi: -0.2 }] },
-          { rate: '', terms: [{ monomial: 'V', xi: -2 }, { monomial: '1', xi: 0 }] },
+          {
+            rate: '',
+            terms: [
+              { monomial: 'V', xi: -2 },
+              { monomial: '1', xi: 0 },
+            ],
+          },
         ],
       },
     ],
@@ -240,7 +258,11 @@ test('the learned equation becomes a gate by rate-kind table, with the rate-free
     {
       target: '\\dot{z}_{1}',
       gates: ['h', 'n'],
-      columns: ['\\alpha{\\left(V \\right)}', '\\alpha{\\left(V \\right)}\\,z_{1}', '\\beta{\\left(V \\right)}\\,z_{1}'],
+      columns: [
+        '\\alpha{\\left(V \\right)}',
+        '\\alpha{\\left(V \\right)}\\,z_{1}',
+        '\\beta{\\left(V \\right)}\\,z_{1}',
+      ],
       values: [
         [0, -0.3, -0.2],
         [0.1, -0.5, 0],
@@ -256,7 +278,17 @@ test('the learned equation becomes a gate by rate-kind table, with the rate-free
 test('the 3D gate space puts all three gates on one shared scale and ticks the axis evenly along its length', () => {
   const view = space3d(
     {
-      axes: [{ latent: 'z1', points: [[0.1, 0.1, 0.1], [0.5, 0.5, 0.5], [0.9, 0.9, 0.9]], z: [-1, 0, 1] }],
+      axes: [
+        {
+          latent: 'z1',
+          points: [
+            [0.1, 0.1, 0.1],
+            [0.5, 0.5, 0.5],
+            [0.9, 0.9, 0.9],
+          ],
+          z: [-1, 0, 1],
+        },
+      ],
       data: [{ label: 'soma', points: [[0.1, 0.5, 0.9]] }],
       levels: [],
     },

@@ -6,23 +6,12 @@
   import * as Plot from '@observablehq/plot';
   import type { InputsReply } from '../../../shared/api/inputs.ts';
   import { ask } from '../app/api.ts';
-  import { fitted, plot, type Size } from './plot.ts';
-  import { PALETTE } from './palette.ts';
+  import { fitted, plot, type Size } from 'svx-kit/plot';
+  import { PALETTE } from 'svx-kit/palette';
 
   type Condition = { input: string; point: number; label: string };
   type Row = { model: string | null; label: string; color: string };
-  let {
-    experiment,
-    conditions,
-    rows,
-    dendrite,
-    window,
-    height = 54,
-    label = '9em',
-    guides = false,
-    fit,
-    name = '6em',
-  }: { experiment: string; conditions: Condition[]; rows: Row[]; dendrite?: string; window?: [number, number]; height?: number; label?: string; guides?: boolean; fit?: number; name?: string } = $props();
+  let { experiment, conditions, rows, dendrite, window, height = 54, label = '9em', guides = false, fit, name = '6em' }: { experiment: string; conditions: Condition[]; rows: Row[]; dendrite?: string; window?: [number, number]; height?: number; label?: string; guides?: boolean; fit?: number; name?: string } = $props();
 
   const CALCIUM = PALETTE.rust;
 

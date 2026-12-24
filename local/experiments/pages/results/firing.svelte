@@ -2,7 +2,7 @@
   ▼は尖端側 0.6λ の区画 c14 の Ca スパイク（Na を持たない区画なので、0 mV を上向きに越えた時刻。論文のまとめ traub-model の図と同じ判定）。 -->
 <script lang="ts">
   import Traces from '../../../lib/draw/traces.svelte';
-  import { SERIES } from '../../../lib/draw/palette.ts';
+  import { SERIES } from 'svx-kit/palette';
 
   const KAM = 'kam';
   const CORRECTED = 'corrected';

@@ -7,7 +7,7 @@
   import * as Plot from '@observablehq/plot';
   import type { Snippet } from 'svelte';
   import type { Attachment } from 'svelte/attachments';
-  import { PALETTE, SERIES } from '../../../lib/draw/palette.ts';
+  import { PALETTE, SERIES } from 'svx-kit/palette';
   import { texText } from '../../../lib/draw/tex.ts';
   import * as model from './model.ts';
 
