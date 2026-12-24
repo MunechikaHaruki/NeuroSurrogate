@@ -292,7 +292,7 @@ $$
 </div>
 
 
-<Traces experiment="results" conditions={[PATTERNS[2]]} rows={[ORIGINAL, KAM]} height={30} fit={560} />
+<Traces experiment="claims" conditions={[PATTERNS[2]]} rows={[ORIGINAL, KAM]} height={30} fit={560} />
 
 <div style="font-size: 2.1cqw">
 
@@ -450,7 +450,7 @@ $$
 
 <div style="font-size: 0.8em;">
 
-<Traces experiment="results" conditions={PATTERNS.slice(0, 3)} rows={[ORIGINAL, KAM, CLOSURE]} height={24} fit={560} label="9em" />
+<Traces experiment="claims" conditions={PATTERNS.slice(0, 3)} rows={[ORIGINAL, KAM, CLOSURE]} height={24} fit={560} label="9em" />
 
 </div>
 
@@ -490,7 +490,7 @@ Traubらは、細胞体への電流を強めると、バーストの繰り返し
 <Cell replaced={NA_DR} injected="c14" />
 </div>
 
-<Traces experiment="results" conditions={[PATTERNS[3]]} rows={[ORIGINAL, KAM, CLOSURE]} height={55} fit={560} />
+<Traces experiment="claims" conditions={[PATTERNS[3]]} rows={[ORIGINAL, KAM, CLOSURE]} height={55} fit={560} />
 
 <div style="font-size: 2.1cqw">
 

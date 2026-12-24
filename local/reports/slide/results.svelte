@@ -1,5 +1,5 @@
 <!--
-  研究報告のスライド（../slide.svx）の、テスト電流 2 つ（Kistler の揺らぐ電流と準周期の電流）への応答の図。API（実験 results の KAM と KAM + 補正）から読む。
+  研究報告のスライド（../slide.svx）の、テスト電流 2 つ（Kistler の揺らぐ電流と準周期の電流）への応答の図。API（実験 claims の KAM と KAM + 補正）から読む。
   図は小さい幅で描いて SVG ごと引き伸ばすので、文字もスライドの幅に合わせて大きくなる。
 -->
 <script lang="ts">
@@ -23,7 +23,7 @@
 
   let replies = $state.raw<InputsReply[] | string>();
   $effect(() => {
-    Promise.all(TESTS.map(t => ask('inputs', { experiment: 'results', input: t.input, models: Object.keys(LABELS), window: WINDOW }))).then(
+    Promise.all(TESTS.map(t => ask('inputs', { experiment: 'claims', input: t.input, models: Object.keys(LABELS), window: WINDOW }))).then(
       r => (replies = r),
       e => (replies = String(e)),
     );
