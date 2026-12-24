@@ -11,7 +11,7 @@
     {
       label: 'soma だけ',
       columns: [
-        { input: 'soma-kistler', label: '揺らぐ' },
+        { input: 'soma-kistler', label: 'ランダム' },
         { input: 'soma-quasi', label: '準周期' },
       ],
     },

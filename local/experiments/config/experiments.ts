@@ -23,7 +23,7 @@ const QUASI = into('soma', quasi(15, 15));
 
 /** soma だけの細胞で壊れていないかを見る 2 本。 */
 const ALONE = { 'soma-kistler': alone(kistler(0, 20)), 'soma-quasi': alone(quasi(5, 5)) };
-/** 19 区画の揺らぐ電流と一定の電流と、soma だけの 2 本。 */
+/** 19 区画のランダム電流と一定の電流と、soma だけの 2 本。 */
 const BASIC = { kistler: KISTLER, steady: SOMA_STEADY, dendrite: DENDRITE_STEADY, ...ALONE };
 
 /** 形の違う、変わる電流。発火の時刻の一致を見る。 */

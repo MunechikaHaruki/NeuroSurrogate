@@ -8,7 +8,7 @@
     {
       label: 'スライドの電流',
       columns: [
-        { input: 'kistler', label: '揺らぐ' },
+        { input: 'kistler', label: 'ランダム' },
         { input: 'quasi', label: '準周期' },
       ],
     },

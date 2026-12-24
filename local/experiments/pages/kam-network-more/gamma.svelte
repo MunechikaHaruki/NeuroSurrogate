@@ -8,12 +8,12 @@
     {
       label: 'スライドの電流',
       columns: [
-        { input: 'kistler', label: '揺らぐ' },
+        { input: 'kistler', label: 'ランダム' },
         { input: 'quasi', label: '準周期' },
       ],
     },
     {
-      label: '揺らぐ電流の別の種',
+      label: 'ランダム電流の別の種',
       columns: [
         { input: SEEDS, point: 0, label: '1' },
         { input: SEEDS, point: 1, label: '2' },

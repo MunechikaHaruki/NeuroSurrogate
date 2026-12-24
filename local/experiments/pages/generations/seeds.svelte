@@ -11,7 +11,7 @@
 
   /** 種ごとの Γ の図に並べる電流。 */
   const INPUTS = [
-    { input: 'kistler', label: '揺らぐ' },
+    { input: 'kistler', label: 'ランダム' },
     { input: 'quasi', label: '準周期' },
   ];
   const SEEDS = ['', '-s1', '-s2'];

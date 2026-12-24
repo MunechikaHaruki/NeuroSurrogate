@@ -17,7 +17,7 @@
   ];
   const STEADY = 'steady';
   const GROUPS: Group[] = [
-    { label: '19 区画', columns: [{ input: 'kistler', label: '揺らぐ' }] },
+    { label: '19 区画', columns: [{ input: 'kistler', label: 'ランダム' }] },
     {
       label: '19 区画、一定の電流',
       note: '時刻のずれが積もり、低く出る',
@@ -31,7 +31,7 @@
     {
       label: 'soma だけ',
       columns: [
-        { input: 'soma-kistler', label: '揺らぐ' },
+        { input: 'soma-kistler', label: 'ランダム' },
         { input: 'soma-quasi', label: '準周期' },
       ],
     },

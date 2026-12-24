@@ -16,7 +16,7 @@
     {
       label: '19 区画、変わる電流',
       columns: [
-        { input: 'kistler', label: '揺らぐ' },
+        { input: 'kistler', label: 'ランダム' },
         { input: SEEDS, point: 0, label: '種 1' },
         { input: SEEDS, point: 1, label: '種 2' },
         { input: SEEDS, point: 2, label: '種 3' },

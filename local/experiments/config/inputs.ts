@@ -18,7 +18,7 @@ const swept = ({ sweep: _, ...base }: Current, param: string, values: number[]):
     ? { ...base, current_params: { ...base.current_params, [param]: values[0]! }, sweep: null }
     : { ...base, sweep: { param, values } };
 
-/** Kistler 1997 の揺らぐ電流。seeds は乱数の種。 */
+/** Kistler 1997 のランダム電流。seeds は乱数の種。 */
 export const kistler = (mean: number, sigma: number, seeds = [0]) => swept(current('random&kistler', { mean, sigma }), 'seed', seeds);
 /** 一定の電流。 */
 export const steady = (values: number[], duration = 2000) => swept(current('lin&steady', { duration }), 'value', values);
