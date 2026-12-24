@@ -1,4 +1,4 @@
-<!-- スライド kam-on-traub（../kam-on-traub.svx）の、入力の電流の図。Kistler 1997 §3.1 の揺らぐ電流か、KAM を試した準周期の電流をパラメータを変えて作り、
+<!-- スライド kam-on-traub（../kam-on-traub.svx）の、入力の電流の図。Kistler 1997 §3.1 のランダム電流か、KAM を試した準周期の電流をパラメータを変えて作り、
   Traub の単一区画に入れた膜電位をその場で描く。左に電流と膜電位、右に作り方の式と操作欄を置く。計算は隣の inputs.ts。 -->
 <script lang="ts">
   import { plot } from '../../../lib/draw/plot.ts';
@@ -10,7 +10,7 @@
   let kind = $state<'kistler' | 'kam'>('kistler');
   /** 入力の長さ（ms）。 */
   const DURATION = 500;
-  // Kistler の揺らぐ電流
+  // Kistler のランダム電流
   let kistlerMean = $state(0);
   let sigma = $state(20);
   let interval = $state(2);
@@ -44,7 +44,7 @@
     <label class="control">
       <span>電流</span>
       <select bind:value={kind}>
-        <option value="kistler">Kistler の揺らぐ電流</option>
+        <option value="kistler">Kistler のランダム電流</option>
         <option value="kam">準周期の電流</option>
       </select>
     </label>

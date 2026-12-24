@@ -1,11 +1,11 @@
-// スライド kam-on-traub（../kam-on-traub.svx）の入力の図（inputs.svelte）の計算。二つの入力電流（Kistler 1997 §3.1 の揺らぐ電流と、KAM を試す準周期の電流）を作り、
+// スライド kam-on-traub（../kam-on-traub.svx）の入力の図（inputs.svelte）の計算。二つの入力電流（Kistler 1997 §3.1 のランダム電流と、KAM を試す準周期の電流）を作り、
 // Traub の単一区画（元の 11 状態系。右辺は隣の traub.ts）に入れて積分する。DOM に触らない。代表の値は隣の inputs.test.ts が固定する。
 import { Solver } from 'odex';
 import { fullDerivative, readFull, spikes, steadyState, type Sample } from './traub.ts';
 
 /** 時刻 t（ms）の注入電流（µA/cm²）。 */
 export type Current = (t: number) => number;
-/** Kistler の揺らぐ電流のパラメータ。平均 μ と標準偏差 σ（µA/cm²）、値を引く間隔 Δ（ms）、乱数の種。 */
+/** Kistler のランダム電流のパラメータ。平均 μ と標準偏差 σ（µA/cm²）、値を引く間隔 Δ（ms）、乱数の種。 */
 export type Kistler = { mean: number; sigma: number; interval: number; seed: number };
 /** 準周期の電流のパラメータ。平均 I₀ と振幅 A（µA/cm²）、基本の周期 T（ms）。 */
 export type Kam = { mean: number; amplitude: number; period: number };

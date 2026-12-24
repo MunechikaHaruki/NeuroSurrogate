@@ -70,7 +70,7 @@ describe('カーネル（§2.4）', () => {
 });
 
 describe('入力電流と発火（§3.1）', () => {
-  test('種 1 の揺らぐ電流は再現でき、1 s の HH の発火は 35 回', () => {
+  test('種 1 のランダム電流は再現でき、1 s の HH の発火は 35 回', () => {
     const current = fluctuatingCurrent(3, 1010, 1);
     expect(current(0)).toBeCloseTo(2.8979222, 7);
     expect(current(7.3)).toBeCloseTo(2.3568708, 7);

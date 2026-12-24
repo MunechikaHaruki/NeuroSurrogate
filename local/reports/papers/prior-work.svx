@@ -46,7 +46,7 @@ voice:
 | --- | --- | --- |
 | [Traub et al. 1991](#traub-model) | CA3 錐体細胞の 19 区画モデル | 縮約する元のモデル |
 | [Kepler et al. 1992](#kepler-abbott-marder)（KAM） | ゲートを等価電位でまとめて変数を減らす縮約 | 比べる相手の縮約 |
-| [Kistler et al. 1997](#kistler-gerstner-van-hemmen) | 発火時刻の一致率 Γ と、揺らぐ入力電流 | 物差しと入力 |
+| [Kistler et al. 1997](#kistler-gerstner-van-hemmen) | 発火時刻の一致率 Γ と、ランダムな入力電流 | 物差しと入力 |
 
 <aside class="points">
 
@@ -178,7 +178,7 @@ KAMは、各ゲートを、その値を定常値に持つ電位、つまり等�
 
 ---
 
-## 一致率 Γ と揺らぐ入力（Kistler et al. 1997）
+## 一致率 Γ とランダムな入力（Kistler et al. 1997）
 
 $$
 \Gamma=\frac{N_\text{coinc}-\langle N_\text{coinc}\rangle}{\tfrac12(N_\text{orig}+N_\text{model})}\,\mathcal N^{-1}, \qquad I(t_k)=\mu+\sigma\,\xi_k\ \ (t_k=k\Delta,\ \text{間は線形補間})
@@ -203,7 +203,7 @@ $$
 
 縮約の良さは、発火時刻の一致率ガンマで測ります。
 元のモデルの発火からプラスマイナス2ミリ秒以内にあった発火の数から、偶然に当たる数を引き、完全に一致したら1になるようにそろえます。
-入れる電流は、一定の間隔で正規乱数を引き、間を直線でつないだ、揺らぐ電流です。
+入れる電流は、一定の間隔で正規乱数を引き、間を直線でつないだ、ランダム電流です。
 以上です。
 
 </aside>
