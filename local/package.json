@@ -11,7 +11,7 @@
     "marked": "18.1.1",
     "odex": "3.0.0-rc.4",
     "svelte": "5.57.0",
-    "svx-kit": "github:MunechikaHaruki/svx-kit#4344e4ded84ca3e46c6aeccfa0222b619eccb29a",
+    "svx-kit": "github:MunechikaHaruki/svx-kit#5b86a51b8ec12b04d3a7ff80c1e33518aeef1416",
     "three": "0.186.1",
     "yaml": "2.9.1",
     "zod": "4.6.7"

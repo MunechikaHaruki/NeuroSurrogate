@@ -13,7 +13,7 @@
         "marked": "18.1.1",
         "odex": "3.0.0-rc.4",
         "svelte": "5.57.0",
-        "svx-kit": "github:MunechikaHaruki/svx-kit#4344e4ded84ca3e46c6aeccfa0222b619eccb29a",
+        "svx-kit": "github:MunechikaHaruki/svx-kit#5b86a51b8ec12b04d3a7ff80c1e33518aeef1416",
         "three": "0.186.1",
         "yaml": "2.9.1",
         "zod": "4.6.7",
@@ -436,7 +436,7 @@
 
     "svelte": ["svelte@5.57.0", "", { "dependencies": { "@jridgewell/remapping": "^2.3.4", "@jridgewell/sourcemap-codec": "^1.5.0", "@sveltejs/acorn-typescript": "^1.0.10", "@types/estree": "^1.0.5", "acorn": "^8.12.1", "aria-query": "5.3.1", "axobject-query": "^4.1.0", "clsx": "^2.1.1", "devalue": "^5.8.1", "esm-env": "^1.2.1", "esrap": "^2.2.12", "is-reference": "^3.0.3", "locate-character": "^3.0.0", "magic-string": "^0.30.11", "zimmerframe": "^1.1.2" } }, "sha512-NdbDn7fl4be1ViUG0oq/lvG6OZy3oENolV2ONjiqqsfVoeAfzaQAKUcEX3MrQod/Bebv1PgwET9rfXhgn9s4Kg=="],
 
-    "svx-kit": ["svx-kit@github:MunechikaHaruki/svx-kit#4344e4d", { "dependencies": { "@sveltejs/vite-plugin-svelte": "7.3.0", "@tailwindcss/typography": "0.5.20", "@tailwindcss/vite": "4.3.3", "katex": "0.18.7", "mdsvex": "1.1.0", "pdf-lib": "1.17.1", "playwright-core": "1.65.2", "tailwindcss": "4.3.3", "yaml": "2.9.1", "zod": "4.6.7" }, "peerDependencies": { "svelte": "^5.57.0", "vite": "^8.3.0" } }, "MunechikaHaruki-svx-kit-4344e4d", "sha512-syXUk4iFAurCs96OM+EUqOS9tR+bvPEZvniopiEJUl07ZWS4UQxlz5/cyI25Bj/fw0HmutFqgtWFm4q8EcPW7A=="],
+    "svx-kit": ["svx-kit@github:MunechikaHaruki/svx-kit#5b86a51", { "dependencies": { "@sveltejs/vite-plugin-svelte": "7.3.0", "@tailwindcss/typography": "0.5.20", "@tailwindcss/vite": "4.3.3", "katex": "0.18.7", "mdsvex": "1.1.0", "pdf-lib": "1.17.1", "playwright-core": "1.65.2", "tailwindcss": "4.3.3", "yaml": "2.9.1", "zod": "4.6.7" }, "peerDependencies": { "svelte": "^5.57.0", "vite": "^8.3.0" } }, "MunechikaHaruki-svx-kit-5b86a51", "sha512-E07FtZm5UmZhj3sDVZVtRvip5kX+4f3pimIBw288x18M9emUGMjgHeue+yZY/SLVwURTtGAf+4LBAy1DoYyobg=="],
 
     "tailwindcss": ["tailwindcss@4.3.3", "", {}, "sha512-gOhV3P7ufE62QDGg1zVaTgCR+EtPv92k2nIhVcVKcLmxT1sUBsQGhnZj175j+MqRt4zLF7ic+sCYjfhxMxj7YQ=="],
 

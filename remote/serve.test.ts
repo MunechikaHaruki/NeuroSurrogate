@@ -625,7 +625,7 @@ test('talk hands the script once and the position to the pad, and the pad presse
     version: 'v1',
     titles: ['表紙', '題'],
     lines: [[], ['一文目。', '二文目。']],
-    points: [[], ['要点']],
+    sections: [[], [{ title: '見出し', line: 0 }]],
     seconds: [2, 5],
   };
   const slide: TalkSlide = { at: 1, line: 1, started: 1 };
