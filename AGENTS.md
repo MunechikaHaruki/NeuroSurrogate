@@ -32,7 +32,7 @@ HH 型マルチコンパートメントニューロンの一部の区画で、�
 | 段取りと API が使う、置き場の部品。置き場と run 1 本の状態 `places.ts`（resolved/ からパスで spec を引き、spec から runs/ の置き場と指す run を決める）、実験の状態 `status.ts`、run の中のファイルの名前と形と読み方 `files.ts` | `remote/run/` |
 | API の答えを作る部品。直下は画面の口ごとに答えを組むファイルだけ（`experiments.ts`（左の目次と実験の見出し）・`compare.ts`（全部の系列 × モデルの Γ の表）・`inputs.ts`・`model.ts`・`bench.ts`）。口だけが使う部品は口と同じ名前のディレクトリ（`remote/read/inputs/` は、1 組の縮約の系統によらない部分 `pair.ts` と系統ごとの `learned.ts`・`kam.ts`、全区画の図 `whole.ts`。`remote/read/model/` は、学習器 1 本 `learner.ts` と、その学習データ `training.ts`・右辺の格子 `field.ts`・項の式 `equations.ts`。`remote/read/bench/summary.ts` は VRAM への書き込みとコードの大きさのまとめ）、画面をまたいで使う部品は `remote/read/lib/`（どの口も最初に引く宣言の写しと状態 `context.ts`、系列 1 つの見出しと列と指標の引き方（compare と inputs が使う）`series.ts`、波形から先の統計量を全部、頼まれるたびに計算する `comparison.ts`、モデルの群の当て方で分けた区画の種類と減らした状態の数 `kinds.ts`、学習器の圧縮器を波形に当てる `compress.ts` と、KAM の decode の曲線を引く `decode.ts`、列を回線に出す線にする `waves.ts`、Python の計算を起こす `python.ts`）。口どうしは import し合わない | `remote/read/` |
 | 計算する機械の側の通信。答えを小さい JSON で返す API（口は見せる画面ごとに 1 つ：左の目次と実験の見出し、compare・inputs・model・bench。口を `remote/run/`・`remote/read/` の関数に渡すだけで、何も回さない） | `remote/serve.ts` |
-| 発表の中継の口 talk。発表しているスライドの枠（svx-kit の Deck）が今のスライドと原稿を送り、iPad の発表者の画面（`remote/talk/pad.html`。API が GET /talk で返す）が読んで「次へ・前へ」を返す。runs は読まず、覚えるだけで保存しない | `remote/talk/` |
+| 発表の中継の口 talk。発表しているスライドの枠（svx-kit の Deck）が今のスライドと原稿を送り、使う側が持つ発表者の画面が読んで「次へ・前へ」を返す。runs は読まず、覚えるだけで保存しない | `remote/talk/` |
 | 計算する機械のイメージと Python の依存 | `remote/Dockerfile`、`remote/pyproject.toml`、`remote/uv.lock` |
 | run | 計算する機械の `~/sindy/runs/`（手元の runs は `bun local/cli.ts fetch` の写しだけ。どちらも Git の外） |
 

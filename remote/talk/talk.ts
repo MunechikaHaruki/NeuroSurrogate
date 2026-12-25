@@ -1,5 +1,5 @@
-// 発表の口（talk）の中継。deck が送った位置と原稿と、iPad で押されたものを覚えて渡すだけで、保存はしない（API を起こし直せば消え、deck が原稿を送り直す）。
-// runs は読まない。iPad の画面（./pad.html）は ../serve.ts が GET /talk で返す。
+// 発表の口（talk）の中継。deck が送った位置と原稿と、発表者の画面で押されたものを覚えて渡すだけで、保存はしない（API を起こし直せば消え、deck が原稿を送り直す）。
+// runs は読まない。発表者の画面は使う側が持ち、この口を呼ぶ。
 import type { TalkCommand, TalkDeck, TalkReply, TalkRequest, TalkSlide } from '../../shared/api/talk.ts';
 
 /** 押したものを溜めておく数（deck が離れている間に押されても、めくりすぎないよう古いものから捨てる）。 */

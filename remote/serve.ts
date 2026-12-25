@@ -1,10 +1,9 @@
 // 計算する機械の側の通信。runs の隣に立つ API（Bun.serve、POST /<口>、既定のポート 8787）。口の形は shared/api.ts で、ここは答えを作る側（read/）の関数に渡すだけ。
 // 口は見せる画面ごとに 1 つ：左の目次と実験の見出し（experiments・experiment）、Γ の表（compare）、1 マスの理由と元のモデルの波形（inputs）、model、bench。
-// 発表の中継（talk。./talk/）だけは runs を読まず、GET /talk で iPad の発表者の画面（./talk/pad.html）も返す。run の保存の形を知るのはこちらだけで、
+// 発表の中継（talk。./talk/）だけは runs を読まない。run の保存の形を知るのはこちらだけで、
 // 波形は回線に出さず、間引いた線・軌跡・分布・指標にしてから返す。宣言は読まない。知っているのは resolved/（spec と宣言の写し plans.json）と runs だけ。何も回さない（回すのは local/cli.ts run）。
 // runs の置き場は SINDY_RUNS（イメージでは /runs）。
 //   bun remote/serve.ts
-import { join } from 'node:path';
 import type { Api } from '../shared/api.ts';
 import { bench } from './read/bench.ts';
 import { compare } from './read/compare.ts';
@@ -18,8 +17,6 @@ import { RUNS } from './run/places.ts';
 import { relay } from './talk/talk.ts';
 
 const PORT = Number(process.env.SINDY_PORT ?? 8787);
-/** iPad の発表者の画面。 */
-const PAD = join(import.meta.dir, 'talk/pad.html');
 
 type Handlers = { [Op in keyof Api]: (body: Api[Op]['body']) => Api[Op]['reply'] };
 
@@ -43,10 +40,6 @@ export function server(runs: string): (request: Request) => Promise<Response> {
   const ops = handlers(runs);
   return async request => {
     const op = new URL(request.url).pathname.slice(1);
-    if (request.method === 'GET' && (op === 'talk' || op === 'talk/'))
-      return new Response(Bun.file(PAD), {
-        headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },
-      });
     if (request.method !== 'POST') return new Response('POST だけ受ける', { status: 405 });
     if (!Object.hasOwn(ops, op)) return new Response(`知らない口 ${op}`, { status: 404 });
     // ブラウザで開いた他のサイトが preflight 無しの POST で口を叩けないよう、JSON だけ受ける

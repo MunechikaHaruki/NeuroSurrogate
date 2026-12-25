@@ -649,10 +649,7 @@ test('talk hands the script once and the position to the pad, and the pad presse
     1,
   ]);
   expect((await post<TalkReply>('talk', { from: 'deck', slide, version: 'v1' })).reply.commands).toEqual([]);
-  // iPad の画面は GET で返す（ほかの口は POST だけ）
-  const page = await handle(new Request('http://x/talk/'));
-  expect(page.status).toBe(200);
-  expect(page.headers.get('content-type')).toContain('text/html');
+  // 口は POST だけ
   expect((await handle(new Request('http://x/model'))).status).toBe(405);
 });
 
