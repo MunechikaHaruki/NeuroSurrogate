@@ -44,7 +44,7 @@
     {#key sveltePage.name}<SveltePage />{/key}
   {:else if svxReport?.slides}
     {#key svxReport.name}
-      {#await svxReport.load()}<p class="note">読み込んでいる。</p>{:then { default: SvxPage }}<Deck name={svxReport.name} voice={svxReport.voice} files={viewer.scripts} relay={body => call('talk', body)}><SvxPage /></Deck>{/await}
+      {#await svxReport.load()}<p class="note">読み込んでいる。</p>{:then { default: SvxPage }}<Deck name={svxReport.name} voice={svxReport.voice} files={viewer.scripts} hear={viewer.hear} relay={body => call('talk', body)}><SvxPage /></Deck>{/await}
     {/key}
   {:else if svxReport}
     <header>

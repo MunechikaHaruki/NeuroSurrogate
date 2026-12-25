@@ -3,6 +3,7 @@
 // run が増えたときだけ図の答えを忘れて読み直させる（version）。active でなければ、目次を一度読むだけで問い合わせない。
 import type { Component } from 'svelte';
 import { filesAt, type Files } from 'svx-kit/slides/files';
+import type { Hear } from 'svx-kit/slides/voice';
 import { parse } from 'yaml';
 import type { ExperimentView, Experiments, Rerun } from '../../shared/api/experiments.ts';
 import { call, connect, forget } from '../lib/app/api.ts';
@@ -82,9 +83,9 @@ const keep = <T>(before: T, next: T): T => (JSON.stringify(before) === JSON.stri
 
 /**
  * 置く画面が渡すもの。endpoint は中継の URL（{ op, body } を POST すると API の口 op の答えを返す。../lib/app/api.ts）、
- * thesis は修論を組む口の URL（無ければ修論は組めない）、script はスライドの原稿と声の設定を書き戻す口の URL（無ければ原稿は読むだけ）、cover はスライドの表紙に出す発表者（無ければ出さない）。
+ * thesis は修論を組む口の URL（無ければ修論は組めない）、script はスライドの原稿と声の設定を書き戻す口の URL（無ければ原稿は読むだけ）、hear は声を文字にする口（無ければ原稿を声で言い直せない）、cover はスライドの表紙に出す発表者（無ければ出さない）。
  */
-type Links = { endpoint: string; thesis?: string; script?: string; cover?: Cover };
+type Links = { endpoint: string; thesis?: string; script?: string; hear?: Hear; cover?: Cover };
 
 export class Viewer {
   /** 実験の目次（読み直すたびに入れ替わる）。 */
@@ -96,6 +97,8 @@ export class Viewer {
   error = $state('');
   /** スライドの原稿の置き場。置く画面が口を渡さなければ無く、原稿は読むだけになる。 */
   scripts: Files | undefined;
+  /** 声を文字にする口。置く画面が渡さなければ無く、原稿を声で言い直せない。 */
+  hear: Hear | undefined;
   /** 本文を見せているか。置く画面がほかのものを開いているあいだは偽。 */
   active = $state(false);
 
@@ -132,10 +135,11 @@ export class Viewer {
     },
   ]);
 
-  constructor({ endpoint, thesis = '', script = '', cover }: Links) {
+  constructor({ endpoint, thesis = '', script = '', hear, cover }: Links) {
     connect(endpoint);
     connectThesis(thesis);
     this.scripts = script ? filesAt(script) : undefined;
+    this.hear = hear;
     setCover(cover);
   }
 
