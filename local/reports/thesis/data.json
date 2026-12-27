@@ -1,1 +1,3 @@
-{}
+{
+"measures{}": {"spikeLine":-10,"coincidenceWindow":2,"burstGap":20,"stuckLine":-40,"stuckTime":5,"gammaLine":0.9}
+}

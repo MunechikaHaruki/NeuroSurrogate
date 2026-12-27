@@ -1,10 +1,11 @@
 <!--
   研究報告のスライド（../slide.svx）の、一定の電流への発火の様式の図。左の列は細胞体へ、右の列は樹状突起へ入れたときで、元のモデル、KAM、KAM + NN の細胞体の膜電位を縦に並べる。
-  右の列は、バースト 1 つの中の発火が見えるように時間を拡大する。各行の下に、最初の 200 ms を除いた 2 s までの数値を添える（発火は −20 mV を上向きに越えた回数。バーストは 20 ms 未満の間隔で続く発火）。値は API（実験 claims）から読む。
+  右の列は、バースト 1 つの中の発火が見えるように時間を拡大する。各行の下に、最初の 200 ms を除いた 2 s までの数値を添える（発火とバーストの数え方は宣言の measures）。値は API（実験 claims）から読む。
 -->
 <script lang="ts">
   import * as Plot from '@observablehq/plot';
   import type { InputsReply } from '../../../shared/api/inputs.ts';
+  import type { Measures } from '../../../shared/api/measures.ts';
   import { ask } from '../../lib/app/api.ts';
   import { fitted, type Size } from '../../lib/draw/plot.ts';
   import { SERIES } from 'svx-kit/palette';
@@ -20,26 +21,26 @@
   ];
 
   let replies = $state.raw<InputsReply[] | string>();
+  let measures = $state.raw<Measures>();
   $effect(() => {
+    ask('measures', {}).then(m => (measures = m), e => (replies = String(e)));
     Promise.all(COLUMNS.map(c => ask('inputs', { experiment: 'claims', input: c.input, comp: 'soma', models: ['kam', 'network'], window: [0, 2000] }))).then(
       all => (replies = all),
       e => (replies = String(e)),
     );
   });
 
-  /** 数え始める時刻 [ms]、発火とみなす電位 [mV]、同じバーストとみなす間隔 [ms]。 */
+  /** 数え始める時刻 [ms]。 */
   const SETTLED = 200;
-  const FIRING = -10;
-  const BURST = 20;
   const average = (values: number[]) => values.reduce((sum, v) => sum + v, 0) / values.length;
 
   /** 落ち着いた後の発火の間隔の平均とばらつき（SD ÷ 平均）、1 バーストの発火の数、バーストの周期。 */
-  function summary(points: { x: number; y: number }[]) {
-    const times = points.filter((p, i) => i > 0 && points[i - 1]!.y < FIRING && p.y >= FIRING && p.x >= SETTLED).map(p => p.x);
+  function summary(points: { x: number; y: number }[], { spikeLine, burstGap }: Measures) {
+    const times = points.filter((p, i) => i > 0 && points[i - 1]!.y < spikeLine && p.y >= spikeLine && p.x >= SETTLED).map(p => p.x);
     const gaps = times.slice(1).map((t, i) => t - times[i]!);
     const interval = average(gaps);
     const spread = Math.sqrt(average(gaps.map(g => (g - interval) ** 2))) / interval;
-    const starts = times.filter((t, i) => i === 0 || t - times[i - 1]! >= BURST);
+    const starts = times.filter((t, i) => i === 0 || t - times[i - 1]! >= burstGap);
     return { interval, spread, spikes: times.length / starts.length, period: average(starts.slice(1).map((t, i) => t - starts[i]!)) };
   }
 
@@ -61,8 +62,9 @@
 
 {#if typeof replies === 'string'}
   <p>（図を読めない：{replies}）</p>
-{:else if replies}
+{:else if replies && measures}
   {@const found = replies}
+  {@const counting = measures}
   <div class="grid">
     <span></span>
     {#each COLUMNS as c (c.input)}
@@ -72,7 +74,7 @@
       <span class="name" style:color={row.color}>{row.label}</span>
       {#each COLUMNS as c, j (c.input)}
         {@const points = found[j]!.points[c.point]!.voltages.find(v => v.model === row.model)?.points ?? []}
-        {@const s = summary(points)}
+        {@const s = summary(points, counting)}
         <div>
         <div {@attach fitted(size => chart(size, points, row.color, c.window, i === ROWS.length - 1), 270, 44)}></div>
           <div class="numbers" style:color={row.color}>{c.input === 'steady' ? `発火の間隔 ${s.interval.toFixed(0)} ms、ばらつき ${s.spread.toFixed(2)}` : `1 バースト ${s.spikes.toFixed(1)} 発、周期 ${s.period.toFixed(0)} ms`}</div>

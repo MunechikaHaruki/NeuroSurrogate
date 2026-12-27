@@ -5,6 +5,7 @@
 <script lang="ts">
   import * as Plot from '@observablehq/plot';
   import type { InputsReply } from '../../../shared/api/inputs.ts';
+  import type { Measures } from '../../../shared/api/measures.ts';
   import { ask } from '../../lib/app/api.ts';
   import { fitted, type Size } from '../../lib/draw/plot.ts';
   import { PALETTE, SERIES } from 'svx-kit/palette';
@@ -20,29 +21,31 @@
   const WIDTH = 400;
 
   let reply = $state.raw<InputsReply | string>();
+  let measures = $state.raw<Measures>();
   $effect(() => {
+    ask('measures', {}).then(m => (measures = m), e => (reply = String(e)));
     ask('inputs', { experiment: 'claims', input: 'chirp', comp: 'soma', models: ['kam', 'network'], window: [0, 2000] }).then(
       r => (reply = r),
       e => (reply = String(e)),
     );
   });
 
-  /** 発火（−10 mV を上向きに越えた時刻）の間隔が一番長い区間。 */
-  function pause(points: Point[]): [number, number] {
-    const times = points.filter((p, i) => i > 0 && points[i - 1]!.y < -10 && p.y >= -10).map(p => p.x);
+  /** 発火（宣言の数え方の線 line [mV] を上向きに越えた時刻）の間隔が一番長い区間。 */
+  function pause(points: Point[], line: number): [number, number] {
+    const times = points.filter((p, i) => i > 0 && points[i - 1]!.y < line && p.y >= line).map(p => p.x);
     let longest: [number, number] = [0, 0];
     for (let i = 1; i < times.length; i++) if (times[i]! - times[i - 1]! > longest[1] - longest[0]) longest = [times[i - 1]!, times[i]!];
     return longest;
   }
 
-  function panelsOf(r: InputsReply): Panel[] {
+  function panelsOf(r: InputsReply, { spikeLine }: Measures): Panel[] {
     const { current, voltages } = r.points[0]!;
     return [
       { label: '電流（μA/cm²）', points: current, color: PALETTE.neutral, domain: [0, 30], ticks: [0, 30], height: 36 },
       ...ROWS.map(row => {
         const points = voltages.find(v => v.model === row.model)?.points ?? [];
         const gamma = row.model === null ? undefined : (r.crossings[row.model]?.[0]?.gamma?.value ?? NaN);
-        return { label: row.label, points, color: row.color, domain: [-85, 55] as [number, number], ticks: [-60, 0], height: 46, pause: pause(points), gamma };
+        return { label: row.label, points, color: row.color, domain: [-85, 55] as [number, number], ticks: [-60, 0], height: 46, pause: pause(points, spikeLine), gamma };
       }),
     ];
   }
@@ -65,8 +68,8 @@
 
 {#if typeof reply === 'string'}
   <p>（図を読めない：{reply}）</p>
-{:else if reply}
-  {@const panels = panelsOf(reply)}
+{:else if reply && measures}
+  {@const panels = panelsOf(reply, measures)}
   <div class="grid">
     {#each panels as panel, i (panel.label)}
       <span class="name" style:color={panel.color}>{panel.label}</span>
