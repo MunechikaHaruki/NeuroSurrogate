@@ -1,0 +1,59 @@
+---
+description: "claims の結果を 1 枚に 1 つずつ見せるスライド。条件と残りの値は資料"
+---
+
+<script>
+  import Firing from './slides/firing.svelte';
+  import Alone from './slides/alone.svelte';
+  import Gammas from './slides/gammas.svelte';
+  import Vram from './slides/vram.svelte';
+  import { VARIED } from './slides/columns.ts';
+</script>
+
+## 一定の電流での発火の様式
+
+細胞体へ 0.5 nA では、KAM だけがバーストを続け、単発の発火へ移らない。
+
+<Firing />
+
+---
+
+## 変わる電流での発火の時刻
+
+19 区画の細胞では、どの電流でも KAM + NN が一番よく合う。
+
+<Gammas columns={VARIED} />
+
+<div style="font-size: 2cqw;">
+
+発火の時刻の一致率 Γ：1 で完全に一致、0 で偶然と同じ。マスを押すと波形が開く。
+
+</div>
+
+---
+
+## 細胞体だけにしたときの崩れ
+
+細胞体だけを切り出すと、ランダム電流で KAM + NN は発散し、KAM + 補正は発火の多くを失う。学習しない KAM は、元の発火をほぼ保つ。
+
+<Alone />
+
+<div style="font-size: 2cqw;">
+
+学習は 19 区画の細胞だけ。理由は未確認で、候補は、学習に無い範囲の膜電位でおかしな値を出すことか、時間の刻みの粗さ。壊れる直前の $V$ と $\psi$ で見分ける。
+
+</div>
+
+---
+
+## GPU のメモリ
+
+持ち越す状態は 3 つの形で同じだけ減る。少ない並列数では、カーネルの増加が打ち消す。
+
+<Vram />
+
+<div style="font-size: 2cqw;">
+
+カーネルは全細胞で 1 つを共有するので、並列数が増えると 1 細胞あたりの分は消える。
+
+</div>

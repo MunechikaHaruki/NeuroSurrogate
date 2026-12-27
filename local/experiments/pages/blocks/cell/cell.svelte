@@ -153,7 +153,7 @@
   {@const lost = r.points[k]?.lost ?? false}
   {@const others = done.filter(m => m !== model && m in names)}
 
-  <Card kicker="理由" title="元の波形との重なり" subtitle={`${comp} の膜電位。実線が元のモデル、破線が置き換えたモデル。発火の帯の縦線にマウスを置くと、その発火の特徴量が出る`}>
+  <Card kicker="内訳" title="元の波形との重なり" subtitle={`${comp} の膜電位。実線が元のモデル、破線が置き換えたモデル。発火の帯の縦線にマウスを置くと、その発火の特徴量が出る`}>
     {#snippet controls()}
       <Zoom zoom={domain} duration={r.input.duration} onZoom={w => (range = w)} whole />
       <button type="button" disabled={firstMiss === undefined} onclick={() => (range = range ? undefined : why)}>{range ? '全体に戻す' : '最初にずれた所を拡大'}</button>
@@ -252,9 +252,9 @@
     {#if typeof detail === 'string'}
       <p class="note">1 組を読めなかった：{detail}</p>
     {:else if lost}
-      <p class="note">元のモデル自身が発散しているので、ずれの理由は比べない。</p>
+      <p class="note">元のモデル自身が発散しているので、ずれの内訳は出さない。</p>
     {:else if !ready}
-      <p class="note">ずれの理由を読んでいる。</p>
+      <p class="note">ずれの内訳を読んでいる。</p>
     {:else if ready.family === 'kam'}
       <WhyKam pair={ready} {scope} domain={why} {comp} />
     {:else}

@@ -66,7 +66,7 @@
   }
 </script>
 
-<Card kicker="理由" title="まとめたゲートの等価電位" subtitle={scope}>
+<Card kicker="内訳" title="まとめたゲートの等価電位" subtitle={scope}>
   {#if pair.groups.length === 0}
     <p class="note">{comp} では、このモデルはゲートをまとめていない。上の「区画」で {pair.replaced.join('・')} のどれかを選ぶ。</p>
   {:else}

@@ -1,6 +1,6 @@
 <!-- 条件ごとに、元のモデルと各モデルの soma の膜電位を縦に並べる図（Traub 1991 の図 8・9 の並び）。実験 claims のページとスライドが使う。
   conditions は条件（系列、掃引の点、見出し）、rows は並べる線（モデルの名前、元のモデルは null）。dendrite を渡すと、その区画が 0 mV を上向きに越えた時刻を▼で添える（Na を持たない区画の Ca スパイク）。
-  window は描く時間の範囲 [ms]（省けば全区間）。guides は元のモデルの発火の時刻に縦の細線を引く（ずれを目で追うため）。
+  window は描く時間の範囲 [ms]（省けば全区間）。range は縦軸の範囲 [mV]。guides は元のモデルの発火の時刻に縦の細線を引く（ずれを目で追うため）。
   fit を渡すと、その幅で描いて SVG ごと引き伸ばす（スライド用。文字も幅に合わせて大きくなる）。値は API の inputs から読む。 -->
 <script lang="ts">
   import * as Plot from '@observablehq/plot';
@@ -11,7 +11,7 @@
 
   type Condition = { input: string; point: number; label: string };
   type Row = { model: string | null; label: string; color: string };
-  let { experiment, conditions, rows, dendrite, window, height = 54, label = '9em', guides = false, fit, name = '6em' }: { experiment: string; conditions: Condition[]; rows: Row[]; dendrite?: string; window?: [number, number]; height?: number; label?: string; guides?: boolean; fit?: number; name?: string } = $props();
+  let { experiment, conditions, rows, dendrite, window, range = [-85, 55], height = 54, label = '9em', guides = false, fit, name = '6em' }: { experiment: string; conditions: Condition[]; rows: Row[]; dendrite?: string; window?: [number, number]; range?: [number, number]; height?: number; label?: string; guides?: boolean; fit?: number; name?: string } = $props();
 
   const CALCIUM = PALETTE.rust;
 
@@ -54,7 +54,7 @@
       marginBottom: last ? 40 : 4,
       style: { background: 'transparent', fontFamily: 'inherit', fontSize: fit ? '15px' : '12px' },
       x: { domain, axis: last ? 'bottom' : null, label: '時刻 (ms)', labelAnchor: 'center', labelArrow: 'none' },
-      y: { domain: [-85, 55], ticks: height >= 40 ? [-60, 0] : [], tickSize: 3, label: null },
+      y: { domain: range, ticks: height >= 40 ? [-60, 0] : [], tickSize: 3, label: null },
       marks: [Plot.ruleX(rules, { stroke: PALETTE.line, strokeWidth: 1 }), Plot.line(soma, { x: 'x', y: 'y', stroke: row.color, strokeWidth: 1.2 }), Plot.dot(calcium, { x: 'x', y: 'y', symbol: 'triangle', rotate: 180, r: 4, fill: CALCIUM })],
     });
   }

@@ -184,7 +184,7 @@
       </tbody>
     </table>
   </div>
-  <p class="caption">soma の発火の時刻の一致率 Γ（±{opened.measures.coincidenceWindow} ms。1 で完全に一致、0 で偶然と同じ）。空のマスは、まだ回していない。マスを押すと、波形と、ずれた理由が開く。</p>
+  <p class="caption">soma の発火の時刻の一致率 Γ（±{opened.measures.coincidenceWindow} ms。1 で完全に一致、0 で偶然と同じ）。空のマスは、まだ回していない。マスを押すと、波形と、ずれの内訳が開く。</p>
   {#if unknown.length > 0}<p class="note">宣言に無い名前：{unknown.join('、')}</p>{/if}
   {#if selected}
     {@const s = selected}

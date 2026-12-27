@@ -1,4 +1,4 @@
-<!-- ずれの理由：学習したモデル（PCA と SINDy、KAM + 補正、KAM + NN など）。1 マスの中身（./cell.svelte）が置く。
+<!-- ずれの内訳：学習したモデル（PCA と SINDy、KAM + 補正、KAM + NN など）。1 マスの中身（./cell.svelte）が置く。
   ずれをまとめ方と式に分けて見る：まとめた変数（KAM なら ψ、ほかは z）ごとに時間変化と膜電位との平面、その下に元の状態を学習した式に入れた傾き、
   畳みにまとめた変数から元のゲートに戻せるか（戻したゲートと誤差の表）。傾きとゲートは「何が小さいか」を見るもので、ずれの原因の判定ではない。 -->
 <script lang="ts">
@@ -61,7 +61,7 @@
   const share = (e: { rmse: number | null; range: number } | undefined) => (!e || e.rmse === null || e.range === 0 ? '—' : `${((e.rmse / e.range) * 100).toFixed(1)} %`);
 </script>
 
-<Card kicker="理由" title="まとめた変数の動きと、学習した式" moreLabel="まとめた変数から戻したゲート" subtitle={`${scope}。${onTrain ? '学習データの上' : '学習に無い入力の上'}`}>
+<Card kicker="内訳" title="まとめた変数の動きと、学習した式" moreLabel="まとめた変数から戻したゲート" subtitle={`${scope}。${onTrain ? '学習データの上' : '学習に無い入力の上'}`}>
   {#if names.length === 0}
     <p class="note">{comp} では、このモデルはゲートをまとめていない。上の「区画」で {pair.replaced.join('・')} のどれかを選ぶ。</p>
   {:else}

@@ -15,6 +15,7 @@ const ALLOWED: Record<string, string[]> = {
   'local/experiments/config': LOCAL,
   'local/experiments/pages/blocks': LOCAL,
   'local/experiments/pages/blocks/cell': LOCAL,
+  'local/experiments/pages/claims/slides': LOCAL,
   'local/experiments/pages/generations': LOCAL,
   'local/experiments/pages/kam-network-more': LOCAL,
   'local/experiments/pages/generations-tuning': LOCAL,
