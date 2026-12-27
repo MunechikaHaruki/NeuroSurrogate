@@ -29,7 +29,7 @@
 
   /** 数え始める時刻 [ms]、発火とみなす電位 [mV]、同じバーストとみなす間隔 [ms]。 */
   const SETTLED = 200;
-  const FIRING = -20;
+  const FIRING = -10;
   const BURST = 20;
   const average = (values: number[]) => values.reduce((sum, v) => sum + v, 0) / values.length;
 

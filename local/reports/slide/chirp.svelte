@@ -27,9 +27,9 @@
     );
   });
 
-  /** 発火（0 mV を上向きに越えた時刻）の間隔が一番長い区間。 */
+  /** 発火（−10 mV を上向きに越えた時刻）の間隔が一番長い区間。 */
   function pause(points: Point[]): [number, number] {
-    const times = points.filter((p, i) => i > 0 && points[i - 1]!.y < 0 && p.y >= 0).map(p => p.x);
+    const times = points.filter((p, i) => i > 0 && points[i - 1]!.y < -10 && p.y >= -10).map(p => p.x);
     let longest: [number, number] = [0, 0];
     for (let i = 1; i < times.length; i++) if (times[i]! - times[i - 1]! > longest[1] - longest[0]) longest = [times[i - 1]!, times[i]!];
     return longest;
