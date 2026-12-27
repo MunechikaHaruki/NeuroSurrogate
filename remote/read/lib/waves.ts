@@ -1,5 +1,6 @@
 // 回線に出す線：1 列の波形を表示の範囲で間引いた線と、2 列の軌跡にし、表示に要る桁に丸める。どれも列（Float64Array）を受ける純粋関数で、run は知らない（列を引くのは ../../run/files.ts）。
 import type { Point, Window } from '../../../shared/api/common.ts';
+import { SPIKE_V } from './comparison.ts';
 
 /** 時間の線を間引くときの区間の数。1 本あたり最大でこの 2 倍の点になる。 */
 const BUCKETS = 400;
@@ -78,7 +79,7 @@ export function path(xs: Float64Array, ys: Float64Array, span: Span, max: number
   return points;
 }
 
-/** 時系列を拡大して見せる範囲。頼まれた zoom があればそれを span に収め、無ければ span の中で膜電位 v が最初に 0 mV を上向きに横切る時刻の少し前から（発火が無ければ span の頭から）。 */
+/** 時系列を拡大して見せる範囲。頼まれた zoom があればそれを span に収め、無ければ span の中で膜電位 v が最初に SPIKE_V を上向きに横切る時刻の少し前から（発火が無ければ span の頭から）。 */
 export function zoomOf(v: Float64Array, span: Span, zoom: Window | undefined): Window {
   const clip = (start: number, width: number): Window => {
     const from = Math.max(span.start, Math.min(start, span.end - width));
@@ -87,6 +88,6 @@ export function zoomOf(v: Float64Array, span: Span, zoom: Window | undefined): W
   if (zoom) return clip(zoom[0], zoom[1] - zoom[0]);
   const [first, last] = indexRange(v.length, span);
   for (let i = Math.max(1, first); i <= last; i++)
-    if (v[i - 1] < 0 && v[i] >= 0) return clip(span.t0 + i * span.dt - ZOOM.before, ZOOM.width);
+    if (v[i - 1] < SPIKE_V && v[i] >= SPIKE_V) return clip(span.t0 + i * span.dt - ZOOM.before, ZOOM.width);
   return clip(span.start, ZOOM.width);
 }

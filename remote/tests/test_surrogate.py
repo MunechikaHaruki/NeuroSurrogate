@@ -288,7 +288,7 @@ def test_kam_keeps_the_rest_state_and_the_spike_count() -> None:
         assert decoded == pytest.approx(gates, abs=1e-6)
 
     def count(v: np.ndarray) -> int:
-        return int(np.sum((v[:-1] < 0) & (v[1:] >= 0)))
+        return int(np.sum((v[:-1] < -10) & (v[1:] >= -10)))
 
     original = potential(simulate(spec.run_input()), 0)
     reduced = potential(simulate(replace(s, spec.run_input(), ["soma"])), 0)
@@ -473,8 +473,8 @@ def test_spike_features_count_the_spikes_of_one_trace() -> None:
     v = potential(simulate(spec.run_input()), 0)
     features = spike_features(v, spec.dt)
     assert set(features) == set(FEATURES)
-    # 発火は 0 mV の上向きの横切りで数え、山は元の刻みの波形の最大そのもの
-    starts = np.flatnonzero((v[:-1] < 0) & (v[1:] >= 0)) + 1
+    # 発火は -10 mV の上向きの横切りで数え、山は元の刻みの波形の最大そのもの
+    starts = np.flatnonzero((v[:-1] < -10) & (v[1:] >= -10)) + 1
     ends = [*starts[1:], len(v)]
     tops = [v[a:b].max() for a, b in zip(starts, ends, strict=True)]
     np.testing.assert_allclose(features["peak_voltage"], tops, atol=1e-6)
@@ -482,7 +482,7 @@ def test_spike_features_count_the_spikes_of_one_trace() -> None:
 
 
 def test_features_of_the_onset_are_dropped_when_a_spike_has_no_onset() -> None:
-    """ゆっくり 0 mV を越えた山には始まりが無い。eFEL はそのとき始まりを隣の山と
+    """ゆっくり -10 mV を越えた山には始まりが無い。eFEL はそのとき始まりを隣の山と
     組むので、始まりに依る特徴量は全部 nan にし、どの特徴量も山と同じ数で返す。"""
     dt = 0.01
     time = np.arange(0, 200, dt)

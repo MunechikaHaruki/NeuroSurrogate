@@ -34,7 +34,7 @@ test('a path keeps time order and fewer than twice max points of the window', ()
   for (let i = 1; i < points.length; i++) expect(points[i].x).toBeGreaterThan(points[i - 1].x);
 });
 
-test('zoomOf starts 5 ms before the first upward crossing of 0 mV and keeps a requested range inside the span', () => {
+test('zoomOf starts 5 ms before the first upward crossing of −10 mV and keeps a requested range inside the span', () => {
   const v = new Float64Array([-60, -60, -60, 10, 10, -60, -60, -60, -60, -60, -60]);
   const span = { t0: 0, dt: 10, start: 0, end: 100 };
   expect(zoomOf(v, span, undefined)).toEqual([25, 75]);

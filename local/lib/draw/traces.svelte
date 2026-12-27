@@ -32,19 +32,19 @@
     return reply.points[point]?.voltages.find(l => l.model === model)?.points ?? [];
   }
 
-  /** 0 mV を上向きに越えた時刻。 */
-  function crossings(points: { x: number; y: number }[]): number[] {
+  /** 電位 line [mV] を上向きに越えた時刻。soma の発火は −10 mV（API の数え方と同じ）、Ca スパイクは 0 mV で数える。 */
+  function crossings(points: { x: number; y: number }[], line: number): number[] {
     const out: number[] = [];
-    for (let i = 1; i < points.length; i++) if (points[i - 1]!.y < 0 && points[i]!.y >= 0) out.push(points[i]!.x);
+    for (let i = 1; i < points.length; i++) if (points[i - 1]!.y < line && points[i]!.y >= line) out.push(points[i]!.x);
     return out;
   }
 
   /** 1 本ぶんの soma の膜電位と、区画 dendrite の Ca スパイク（▼）。 */
   function trace({ width, height }: Size, pair: Pair, point: number, row: Row, last: boolean): Element {
     const soma = voltage(pair.soma, point, row.model);
-    const calcium = pair.dendrite ? crossings(voltage(pair.dendrite, point, row.model)).map(x => ({ x, y: 45 })) : [];
+    const calcium = pair.dendrite ? crossings(voltage(pair.dendrite, point, row.model), 0).map(x => ({ x, y: 45 })) : [];
     const domain = window ?? [0, pair.soma.input.duration];
-    const rules = guides ? crossings(voltage(pair.soma, point, null)) : [];
+    const rules = guides ? crossings(voltage(pair.soma, point, null), -10) : [];
     return Plot.plot({
       width,
       height: height + (last ? 36 : 0),

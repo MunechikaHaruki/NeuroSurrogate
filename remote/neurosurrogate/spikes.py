@@ -15,9 +15,9 @@ import efel
 import numpy as np
 
 # 発火とみなす電位 [mV]。上向きに越えたら発火 1 回。Γ と発火の数を数える
-# ../read/lib/comparison.ts の横切りと同じ線 (eFEL の既定は -20 で、そのままだと
+# ../read/lib/comparison.ts の SPIKE_V と同じ線 (eFEL の既定は -20 で、そのままだと
 # 同じ波形の発火の数が食い違う)
-_THRESHOLD = 0.0
+_THRESHOLD = -10.0
 # AP の山の時刻と、AP ごとの特徴量。定義は eFEL の文書 (AP_begin は dV/dt > 10 V/s が
 # 5 点続く所)。
 FEATURES = [

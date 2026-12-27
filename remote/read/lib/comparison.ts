@@ -1,5 +1,5 @@
 // 発火の比べ。run は生データ（波形）だけを持つので、波形から先の統計量は全部ここが頼まれるたびに計算する：
-// 波形 1 本の特徴量（eFEL・0 mV の上向きの横切り・発散・張り付き）と、元のモデルと列（置き換えたモデル）の点ごとの比べ（発火の数・山の差・Γ）と、列ごとのまとめ（発火の始まり）。
+// 波形 1 本の特徴量（eFEL・SPIKE_V の上向きの横切り・発散・張り付き）と、元のモデルと列（置き換えたモデル）の点ごとの比べ（発火の数・山の差・Γ）と、列ごとのまとめ（発火の始まり）。
 // run は書き換わらないので、特徴量は run・区画ごとに、答えは頼み方ごとに覚えておく。
 import type { Coincidence, CrossingRow, InputsReply, SpikeTrain } from '../../../shared/api/inputs.ts';
 import { type RunFiles, wavesOf } from '../../run/files.ts';
@@ -7,6 +7,8 @@ import { type Spikes, efel } from './python.ts';
 
 /** Γ で発火が一致したとみなす許容幅 Δ [ms]（2026-10-27 に決めた値）。 */
 export const COINCIDENCE_WINDOW = 2;
+/** 発火とみなす電位 [mV]。上向きに越えたら発火 1 回（2026-12-28 に 0 から下げた値。0 だと、形は発火のままで山だけが数 mV 低いものを数え落とす）。../../neurosurrogate/spikes.py の _THRESHOLD と同じ値。 */
+export const SPIKE_V = -10;
 /** |V| [mV] の発散の閾値（生理的な範囲は ±200 程度）。 */
 const DIVERGE_V = 1e3;
 /** 張り付きとみなす電位 [mV] と、続く長さ [ms]。発火 1 回がこの電位を越えている時間は 1〜2 ms なので、STUCK_MS を越えて続けば発火でなく張り付き。 */
@@ -15,7 +17,7 @@ const STUCK_MS = 5;
 
 // ---- 波形 1 本
 
-/** 0 mV を上向きにまたいだ時刻 [ms] と、そのスパイクの山 [mV]。 */
+/** SPIKE_V を上向きにまたいだ時刻 [ms] と、そのスパイクの山 [mV]。 */
 export type Crossings = { times: number[]; peaks: number[] };
 /** 波形 1 本の特徴量。duration は波形の長さ [ms]。 */
 export type TraceFeatures = {
@@ -46,15 +48,15 @@ export function stuck(v: ArrayLike<number>, dt: number): number {
   return total;
 }
 
-/** 0 mV を上向きにまたいだ時刻と山。 */
+/** SPIKE_V を上向きにまたいだ時刻と山。 */
 export function crossings(v: ArrayLike<number>, dt: number): Crossings {
   const times: number[] = [];
   const peaks: number[] = [];
   for (let i = 1; i < v.length; i++) {
-    if (!(v[i - 1] < 0 && v[i] >= 0)) continue;
+    if (!(v[i - 1] < SPIKE_V && v[i] >= SPIKE_V)) continue;
     times.push(i * dt);
     let top = v[i];
-    for (let j = i; j < v.length && v[j] >= 0; j++) top = Math.max(top, v[j]);
+    for (let j = i; j < v.length && v[j] >= SPIKE_V; j++) top = Math.max(top, v[j]);
     peaks.push(top);
   }
   return { times, peaks };

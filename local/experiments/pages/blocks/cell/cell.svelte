@@ -239,7 +239,7 @@
       </details>
     {/if}
     {#snippet info()}
-      <p>発火は膜電位が 0 mV を上向きに横切ること。Γ = (N_coinc − N_model N_orig / K) / ((N_orig + N_model) / 2) / (1 − N_orig / K)（Kistler et al. 1997 の式 (4.1)）。N_coinc は元の発火の ±Δ 以内に置き換えたモデルも発火した数（元と一致した数）、K は系列の長さを幅 2Δ で割ったビンの数、N_model N_orig / K は発火の時刻が無関係なときに偶然一致する数。</p>
+      <p>発火は膜電位が −10 mV を上向きに横切ること。Γ = (N_coinc − N_model N_orig / K) / ((N_orig + N_model) / 2) / (1 − N_orig / K)（Kistler et al. 1997 の式 (4.1)）。N_coinc は元の発火の ±Δ 以内に置き換えたモデルも発火した数（元と一致した数）、K は系列の長さを幅 2Δ で割ったビンの数、N_model N_orig / K は発火の時刻が無関係なときに偶然一致する数。</p>
       <p>「最初にずれた所」は、元のモデルと選んだモデルのどちらかの発火のうち、相手に ±{measures.coincidenceWindow} ms 以内の発火が無い最初のもの。発火の帯は波形の山の時刻で描く。膜電位の縦軸は掃引の全点で揃える。</p>
     {/snippet}
   </Card>

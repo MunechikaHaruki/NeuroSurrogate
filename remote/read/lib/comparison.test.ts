@@ -15,12 +15,13 @@ const v = new Float64Array([
   -65, -65, -65, -65, -65, 0, 30, 0, -65, -65, -65, -65, -65, -65, 0, 30, 0, -65, -65, -65, -65, -65, -65,
 ]);
 
-test('crossings count upward passes through 0 mV with their peaks', () => {
+test('crossings count upward passes through −10 mV with their peaks, so a low peak still counts', () => {
   expect(crossings(v, 0.5)).toEqual({ times: [2.5, 7], peaks: [30, 30] });
   expect(crossings(new Float64Array([-65, -65, -65, -65, -65, -65, 0, 20, 0, -65]), 0.5)).toEqual({
     times: [3],
     peaks: [20],
   });
+  expect(crossings(new Float64Array([-65, -4, -65, -12, -65]), 0.5)).toEqual({ times: [0.5], peaks: [-4] });
 });
 
 test('a NaN or a runaway potential counts as diverged', () => {

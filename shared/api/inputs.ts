@@ -6,8 +6,8 @@ export type SpikeTrain = { times: number[]; features: Record<string, (number | n
 /** 1 点の Γ と、その式の各項（Kistler et al. 1997 の式 (4.1)）。matched は ±Δ 以内で一致した発火の数 N_coinc、bins は全体を幅 2Δ で割ったビンの数 K、
  * expected は偶然の一致の数 N_model N_original / K、normalization は 1 − N_original / K、value は Γ = (N_coinc − expected) / ((N_original + N_model) / 2) / normalization。 */
 export type Coincidence = { value: number; matched: number; bins: number; expected: number; normalization: number };
-/** 掃引の点 1 つの、元のモデルと列の発火の比べ。count は 0 mV を上向きに横切った数 [元のモデル, 列]、stuck は −40 mV を越えたまま 5 ms より長く続いた時間の合計 [ms]（崩れた縮約が高い電位に張り付いた長さ）、
- * gamma は Γ とその式の各項（どちらも発火しないか、元のモデルか列が発散した点では null）、peak は山（0 mV を越えた発火の最大値）の平均の差 [mV]（列 − 元のモデル）、
+/** 掃引の点 1 つの、元のモデルと列の発火の比べ。count は −10 mV を上向きに横切った数 [元のモデル, 列]、stuck は −40 mV を越えたまま 5 ms より長く続いた時間の合計 [ms]（崩れた縮約が高い電位に張り付いた長さ）、
+ * gamma は Γ とその式の各項（どちらも発火しないか、元のモデルか列が発散した点では null）、peak は山（−10 mV を越えた発火の最大値）の平均の差 [mV]（列 − 元のモデル）、
  * lastShift は両方にある最後の山の時刻のずれの大きさ [ms]（決まらなければ null）、diverged は列が発散したか。 */
 export type CrossingRow = {
   count: [number, number];
@@ -97,7 +97,7 @@ export type KamPair = {
 export type PairCompare = LearnedPair | KamPair;
 /** 元のモデルの、区画ごとの膜電位・内部電流・ゲート（0〜1 の状態）・ゲートでない状態（Traub の Ca 濃度 XI など）。 */
 export type WholeWaves = { voltage: Line[]; internal: Line[]; gates: Line[]; states: Line[] };
-/** 入力の答え。points は掃引の点ごとの注入電流と、元のモデルと発散していない列の電位（縦軸を揃えられるよう全点）と、発散した列と、元のモデルが発散したか（lost。その点は比べない）と、元のモデルの発火の数（fired。0 mV を上向きに横切った数）。
+/** 入力の答え。points は掃引の点ごとの注入電流と、元のモデルと発散していない列の電位（縦軸を揃えられるよう全点）と、発散した列と、元のモデルが発散したか（lost。その点は比べない）と、元のモデルの発火の数（fired。−10 mV を上向きに横切った数）。
  * キーはどれもモデルの名前。summaries は列ごとのまとめ、spikes は掃引の点ごとの発火（元のモデルと列）、pair と whole は頼んだときだけの 1 組と全区画の図。 */
 export type InputsReply = {
   input: InputView;
