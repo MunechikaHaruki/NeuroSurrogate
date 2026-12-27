@@ -1,4 +1,4 @@
-<!-- 発火の時刻の一致率 Γ と状態の数の表。 -->
+<!-- 発火の時刻の一致率 Γ と状態の数の表。試した形を全部並べる（スライドはその一部）。 -->
 <script lang="ts">
   import Compare, { type Group } from '../blocks/compare.svelte';
   import { ROWS } from './rows.ts';
@@ -27,6 +27,16 @@
         { input: 'chirp', label: 'チャープ' },
         { input: 'pulse', label: '矩形' },
         { input: 'dendrite-kistler', label: '樹状突起' },
+      ],
+    },
+    {
+      label: 'バーストする一定・矩形の電流',
+      columns: [
+        { input: 'burst-soma', point: 0, label: '細胞体 10' },
+        { input: 'burst-soma', point: 1, label: '細胞体 11' },
+        { input: 'burst-soma', point: 2, label: '細胞体 12' },
+        { input: 'burst-dendrite', label: '樹状突起 一定' },
+        { input: 'burst-pulse', label: '樹状突起 矩形' },
       ],
     },
   ];

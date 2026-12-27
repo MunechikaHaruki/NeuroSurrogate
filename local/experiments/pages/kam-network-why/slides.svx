@@ -1,0 +1,19 @@
+---
+description: "kam-network-why の結果を 1 枚に 1 つずつ見せるスライド。条件と残りの値は資料"
+---
+
+<script>
+  import Gamma from './slides/gamma.svelte';
+</script>
+
+## NN が直す所
+
+崩れた KAM は、$\psi$ の速さを直すだけで大部分が戻る。戻し方の上乗せは小さい。
+
+<Gamma />
+
+<div style="font-size: 2cqw;">
+
+値は一致率 Γ。学習電流の違う generations-tuning では、上乗せが無い。戻し方を直しても、戻したゲートの値は元に近づかない（$h$ と $c$ は KAM より離れる）。
+
+</div>

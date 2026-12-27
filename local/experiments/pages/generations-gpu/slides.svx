@@ -1,0 +1,19 @@
+---
+description: "generations-gpu の結果を 1 枚に 1 つずつ見せるスライド。条件と残りの値は資料"
+---
+
+<script>
+  import Memory from './slides/memory.svelte';
+</script>
+
+## 世代ごとの GPU のメモリ
+
+減る状態の数はどの世代も同じ。KAM の世代はカーネルが大きい。
+
+<Memory />
+
+<div style="font-size: 2cqw;">
+
+カーネルは全細胞で 1 つを共有するので、並列数が増えると差は消える。
+
+</div>

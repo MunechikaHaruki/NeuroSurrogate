@@ -1,18 +1,12 @@
-<!-- 発火の時刻の一致率 Γ と状態の数の表。 -->
+<!-- 発火の時刻の一致率 Γ と状態の数の表（KAM だけ。KAM + NN の表はスライドが持つ）。 -->
 <script lang="ts">
   import Compare, { type Group, type Row } from '../blocks/compare.svelte';
 
   const ROWS: Row[] = [
-    { model: 'kam-hn', label: 'KAM', cells: ['h, n', 'なし'] },
-    { model: 'kam-hna', label: 'KAM', cells: ['h, n, a', 'なし'] },
-    { model: 'kam-hnc', label: 'KAM', cells: ['h, n, c', 'なし'] },
-    { model: 'kam', label: 'KAM', cells: ['h, n, a, c', 'なし'] },
-    { model: 'network-speed', label: 'KAM + NN', cells: ['h, n, a, c', 'ψ の速さ'] },
-    { model: 'network-speed-s1', label: 'KAM + NN 乱数 1', cells: ['h, n, a, c', 'ψ の速さ'] },
-    { model: 'network-speed-s2', label: 'KAM + NN 乱数 2', cells: ['h, n, a, c', 'ψ の速さ'] },
-    { model: 'network', label: 'KAM + NN', cells: ['h, n, a, c', '速さと戻し方'] },
-    { model: 'network-s1', label: 'KAM + NN 乱数 1', cells: ['h, n, a, c', '速さと戻し方'] },
-    { model: 'network-s2', label: 'KAM + NN 乱数 2', cells: ['h, n, a, c', '速さと戻し方'] },
+    { model: 'kam-hn', label: 'KAM', cells: ['h, n'] },
+    { model: 'kam-hna', label: 'KAM', cells: ['h, n, a'] },
+    { model: 'kam-hnc', label: 'KAM', cells: ['h, n, c'] },
+    { model: 'kam', label: 'KAM', cells: ['h, n, a, c'] },
   ];
 
   const SEEDS = 'kistler-seeds';
@@ -44,4 +38,4 @@
   ];
 </script>
 
-<Compare fields={['まとめるゲート', 'NN が直す所']} rows={ROWS} groups={GROUPS} states />
+<Compare fields={['まとめるゲート']} rows={ROWS} groups={GROUPS} states />

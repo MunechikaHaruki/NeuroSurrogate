@@ -1,0 +1,34 @@
+---
+description: "kam-closure-break の結果を 1 枚に 1 つずつ見せるスライド。条件と残りの値は資料"
+---
+
+<script>
+  import Gamma from './slides/gamma.svelte';
+  import Speeds from './slides/speeds.svelte';
+</script>
+
+## 速さが桁で違うゲートの組
+
+19 区画では、$b, s$ は補正でかえって悪くなり、$r, c$ は少し戻るが土台に届かない。
+
+<Gamma />
+
+<div style="font-size: 2cqw;">
+
+値は一致率 Γ（学習の種は 1 つ、NN では試していない）。細胞体だけの細胞には $r, c$ をまとめる区画が無い。
+
+</div>
+
+---
+
+## 補正で直せない理由
+
+どちらの組も、片方のゲートが 1 桁以上遅い。
+
+<Speeds />
+
+<div style="font-size: 2cqw;">
+
+補正が見るのは今の $\psi$ と $V$ だけ。遅いゲートは過去の発火の跡を持つので、同じ $(\psi, V)$ でも値が違い、係数をどう選んでも直せない。
+
+</div>

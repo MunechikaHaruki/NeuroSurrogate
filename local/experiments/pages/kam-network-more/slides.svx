@@ -1,0 +1,49 @@
+---
+description: "kam-network-more の結果を 1 枚に 1 つずつ見せるスライド。条件と残りの値は資料"
+---
+
+<script>
+  import Gamma from './slides/gamma.svelte';
+  import Single from './slides/single.svelte';
+  import Dendrite from './slides/dendrite.svelte';
+</script>
+
+## まとめるゲートを増やしたとき
+
+$m$ と Ca も足すと、減る状態は 2 倍超。合い方は落ち、前段が一部戻す。
+
+<Gamma />
+
+<div style="font-size: 2cqw;">
+
+値は一致率 Γ。前段：戻したゲートの値を元に合わせてから、膜電位で学ぶ。設定は 1 通りしか試していない。
+
+</div>
+
+---
+
+## 細胞体への電流でのバースト
+
+$m, s$ までまとめても形は残るが、2 発目からの山が 0 mV に届かない。
+
+<Single />
+
+<div style="font-size: 2cqw;">
+
+Γ と資料の数は 0 mV を越えた山だけを発火と数えるので、この形を単発と数える。
+
+</div>
+
+---
+
+## 樹状突起への電流でのバースト
+
+一定の電流では、$m$ と Ca をまとめても、バーストの数は元とほぼ同じ。
+
+<Dendrite />
+
+<div style="font-size: 2cqw;">
+
+−10 mV で数えた場合。0 mV では山の低い発火が落ち、数が元より減って、学習の種でも大きく違って見える（資料の表）。矩形では、−10 mV で数えると元より少し多い。
+
+</div>

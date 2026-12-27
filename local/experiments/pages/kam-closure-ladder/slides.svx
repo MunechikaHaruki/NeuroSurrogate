@@ -1,0 +1,46 @@
+---
+description: "kam-closure-ladder の結果を 1 枚に 1 つずつ見せるスライド。条件と残りの値は資料"
+---
+
+<script>
+  import Gamma from './slides/gamma.svelte';
+  import Speeds from './slides/speeds.svelte';
+  import Alone from './slides/alone.svelte';
+</script>
+
+## まとめるゲートを増やしたとき
+
+$c$ を足すと KAM は崩れ、補正が大きく戻す（19 区画）。
+
+<div class="cols">
+<div>
+
+<Gamma />
+
+</div>
+<div>
+
+<Speeds />
+
+</div>
+</div>
+
+<div style="font-size: 2cqw;">
+
+$c$ は静止電位の近くで一番速く、発火の間は一番遅いので、1 本の速さでは合わない。値は一致率 Γ（電流も学習の種も 1 つ）。
+
+</div>
+
+---
+
+## 細胞体だけの細胞
+
+補正を足すと、かえって悪くなる段がある。
+
+<Alone />
+
+<div style="font-size: 2cqw;">
+
+値は一致率 Γ。学習は 19 区画の細胞だけで行った。
+
+</div>

@@ -1,12 +1,13 @@
-<!-- 1 細胞あたりの VRAM の内訳（口 bench）。並列数ごとに、持ち越す状態とカーネルを積む。一番少ない並列数はデータのタブだけに置く。 -->
+<!-- 1 細胞あたりの VRAM の内訳（口 bench）。並列数ごとに、持ち越す状態とカーネルを積む。一番少ない並列数は資料だけに置く。rows は上から並べるモデル（元のモデルは null）、margin はその名前の幅。 -->
 <script lang="ts">
   import * as Plot from '@observablehq/plot';
-  import type { BenchReply } from '../../../../../shared/api/bench.ts';
-  import { ask } from '../../../../lib/app/api.ts';
-  import { axis, fitted, PLOT_STYLE, type Size } from '../../../../lib/draw/plot.ts';
+  import type { BenchReply } from '../../../../shared/api/bench.ts';
+  import { ask } from '../../../lib/app/api.ts';
+  import { axis, fitted, PLOT_STYLE, type Size } from '../../../lib/draw/plot.ts';
   import { PALETTE, SERIES } from 'svx-kit/palette';
-  import { experiment } from '../../blocks/context.ts';
-  import { LINES } from './columns.ts';
+  import { experiment } from './context.ts';
+
+  let { rows, margin = 100 }: { rows: { model: string | null; label: string }[]; margin?: number } = $props();
 
   const STATE = '持ち越す状態';
   const KERNEL = 'カーネル（並列数で割った分）';
@@ -25,7 +26,7 @@
   function chart({ width, height }: Size, { benches }: BenchReply): Element {
     const fewest = Math.min(...benches.flatMap(b => b.summary.map(s => s.cells)));
     const totals = benches.flatMap(b => {
-      const model = LINES.find(l => l.model === b.model)?.label ?? b.name;
+      const model = rows.find(l => l.model === b.model)?.label ?? b.name;
       return b.summary.flatMap(s => (s.perCell && s.cells > fewest ? [{ model, cells: s.cells, ...s.perCell }] : []));
     });
     const parts = totals.flatMap(t => [
@@ -35,12 +36,12 @@
     return Plot.plot({
       width,
       height,
-      marginLeft: 100,
+      marginLeft: margin,
       marginRight: 70,
       marginBottom: 42,
       style: { ...PLOT_STYLE, fontSize: '15px' },
       fy: { label: null, axis: null },
-      y: { domain: LINES.map(l => l.label), label: null, tickSize: 0 },
+      y: { domain: rows.map(l => l.label), label: null, tickSize: 0 },
       x: axis('1 細胞あたりの VRAM (B)'),
       color: { domain: [STATE, KERNEL], range: [PALETTE.neutral, SERIES[1]!] },
       marks: [

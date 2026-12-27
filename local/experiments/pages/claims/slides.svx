@@ -5,9 +5,8 @@ description: "claims の結果を 1 枚に 1 つずつ見せるスライド。�
 <script>
   import Firing from './slides/firing.svelte';
   import Alone from './slides/alone.svelte';
-  import Gammas from './slides/gammas.svelte';
-  import Vram from './slides/vram.svelte';
-  import { VARIED } from './slides/columns.ts';
+  import Varied from './slides/varied.svelte';
+  import Memory from './slides/memory.svelte';
 </script>
 
 ## 一定の電流での発火の様式
@@ -22,7 +21,7 @@ description: "claims の結果を 1 枚に 1 つずつ見せるスライド。�
 
 19 区画の細胞では、どの電流でも KAM + NN が一番よく合う。
 
-<Gammas columns={VARIED} />
+<Varied />
 
 <div style="font-size: 2cqw;">
 
@@ -50,7 +49,7 @@ description: "claims の結果を 1 枚に 1 つずつ見せるスライド。�
 
 持ち越す状態は 3 つの形で同じだけ減る。少ない並列数では、カーネルの増加が打ち消す。
 
-<Vram />
+<Memory />
 
 <div style="font-size: 2cqw;">
 

@@ -1,0 +1,34 @@
+---
+description: "generations-tuning の結果を 1 枚に 1 つずつ見せるスライド。条件と残りの値は資料"
+---
+
+<script>
+  import Single from './slides/single.svelte';
+  import Network from './slides/network.svelte';
+</script>
+
+## 世代 1〜3 で採った値
+
+窓の損失が最小の値を採る。世代 3 だけは Γ の落ちない 0.001。
+
+<Single />
+
+<div style="font-size: 2cqw;">
+
+窓の損失：20 ms ごとに元の状態から走らせた膜電位の、元とのずれ。薄い点は電流 1 本ずつ、輪は平均の最小。世代 1・2 の値は試した範囲の端。
+
+</div>
+
+---
+
+## 世代 4　KAM + NN の 3 つのつまみ
+
+戻し方も直すと窓の損失は下がるが、Γ は速さだけを直す形と変わらない。
+
+<Network />
+
+<div style="font-size: 2cqw;">
+
+学習電流は「混ぜる」のほうが窓の損失が小さいが、ほかの世代とそろえて「4 つの値」を採る。
+
+</div>

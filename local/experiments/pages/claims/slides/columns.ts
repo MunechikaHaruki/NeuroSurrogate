@@ -1,5 +1,6 @@
 // スライド（../slides.svx）の図が並べるモデルと電流。
 import { SERIES } from 'svx-kit/palette';
+import type { Column } from '../../blocks/gammas.svelte';
 
 /** 比べるモデル。色は波形の線。 */
 export const MODELS = [
@@ -9,9 +10,6 @@ export const MODELS = [
 ];
 /** 波形に並べる線。元のモデルを先頭に置く。 */
 export const LINES = [{ model: null, label: '元のモデル', color: SERIES[0]! }, ...MODELS];
-
-/** Γ の表の列：系列と、掃引の点の番号と、見出し。 */
-export type Column = { input: string; point: number; label: string };
 
 /** 19 区画の細胞への、変わる電流。 */
 export const VARIED: Column[] = [
