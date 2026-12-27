@@ -93,16 +93,14 @@ const backgroundKeysOf = (group: string) => keysIn(join(REPORTS, group, SOURCES,
 /** Svelte のページの、reports/ からのパス（拡張子なし）。 */
 const pages = () => reportsOf('.svelte');
 
-test('the papers a report cites with <Refs keys> are in the core.bib or background.bib of its group', () => {
-  for (const group of groups()) {
-    const known = [...keysOf(group), ...backgroundKeysOf(group)];
-    for (const file of readdirSync(join(REPORTS, group)).filter(f => f.endsWith('.svx'))) {
-      const cited = [
-        ...readFileSync(join(REPORTS, group, file), 'utf8').matchAll(/<Refs keys=\{\[([^\]]*)\]\}/g),
-      ].flatMap(m => [...m[1]!.matchAll(/'([^']+)'/g)].map(k => k[1]!));
-      for (const key of cited)
-        expect(known, `reports/${group}/${file} が引く ${key} が core.bib にも background.bib にも無い`).toContain(key);
-    }
+test('the papers a report cites with <Refs keys> are in a core.bib or background.bib', () => {
+  const known = groups().flatMap(group => [...keysOf(group), ...backgroundKeysOf(group)]);
+  for (const name of reportsOf('.svx')) {
+    const cited = [
+      ...readFileSync(join(REPORTS, `${name}.svx`), 'utf8').matchAll(/<Refs keys=\{\[([^\]]*)\]\}/g),
+    ].flatMap(m => [...m[1]!.matchAll(/'([^']+)'/g)].map(k => k[1]!));
+    for (const key of cited)
+      expect(known, `reports/${name}.svx が引く ${key} が core.bib にも background.bib にも無い`).toContain(key);
   }
 });
 

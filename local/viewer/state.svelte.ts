@@ -60,12 +60,16 @@ const stageOf = Object.fromEntries(
   ]),
 );
 
+/** 書き物のまとまりの、目次に出す呼び名。無いまとまりはディレクトリの名前で出す。 */
+const GROUPS: Record<string, string> = { papers: '原典', materials: '手法の素材' };
+
 /** 状態を見に行く間隔（ms）。 */
 export const POLL = 5000;
 
-/** 目次の一行。実験なら、置き場ごとの進み progress（使わない置き場は省く）と、回し直しにかかる時間の目安 time を、書き物なら slides（スライドか）を添える。 */
-type Item = {
+/** 目次の一行。name は URL の #、title は代わりに出す題。実験なら、置き場ごとの進み progress（使わない置き場は省く）と、回し直しにかかる時間の目安 time を、書き物なら slides（スライドか）を添える。 */
+export type Item = {
   name: string;
+  title?: string;
   group: string;
   description?: string;
   progress?: { place: string; done: number; total: number }[];
@@ -108,11 +112,12 @@ export class Viewer {
   svxReport = $derived(svxReports.find(r => r.name === this.opened));
   sveltePage = $derived(sveltePages.find(r => r.name === this.opened));
 
-  /** 左の目次の二つ。宣言の実験を段階ごとにまとめた experiments と、svx の report と Svelte のページを、直下を先に、まとまりごとに名前の順に並べた reports。 */
-  layers = $derived<{ title: string; note: string; items: Item[] }[]>([
+  /** 左の目次の二つ。宣言の実験を段階ごとにまとめた experiments と、svx の report と Svelte のページを、直下を先に、まとまりごとに名前の順に並べた reports。fold なら、まとまりを畳んで出す（直下だけが見えている）。 */
+  layers = $derived<{ title: string; note: string; fold: boolean; items: Item[] }[]>([
     {
       title: 'experiments',
       note: '宣言の実験をそのまま見る',
+      fold: false,
       items: (Object.keys(STAGES) as Stage[]).flatMap(stage =>
         (this.nav?.experiments ?? [])
           .filter(e => stageOf[e.id] === stage && (stage !== 'hidden' || e.id === this.opened))
@@ -129,9 +134,10 @@ export class Viewer {
     {
       title: 'reports',
       note: '結果と考えをまとめる',
-      items: [...sveltePages.map(p => ({ ...p, slides: false })), ...svxReports]
+      fold: true,
+      items: [...sveltePages.map(p => ({ ...p, title: undefined, slides: false })), ...svxReports]
         .sort((a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name))
-        .map(({ name, group, description, slides }) => ({ name, group: group && `${group}/`, description, slides })),
+        .map(({ name, title, group, description, slides }) => ({ name, title, group: GROUPS[group] ?? group, description, slides })),
     },
   ]);
 
