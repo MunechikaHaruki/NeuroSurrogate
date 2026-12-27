@@ -1,7 +1,7 @@
 // どの口も最初に引くもの：答えを組むのに要る読み方（Context）と、頼まれた実験の宣言の写し（resolved/plans.json）と状態。
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { PlanEntry, PlanModel, Plans } from '../../../shared/spec.ts';
+import type { Measures, PlanEntry, PlanModel, Plans } from '../../../shared/spec.ts';
 import type { RunFiles } from '../../run/files.ts';
 import { resolvedDir } from '../../run/places.ts';
 import { type ExperimentStatus, experimentStatus } from '../../run/status.ts';
@@ -19,6 +19,9 @@ export function plans(): Plans {
   if (!existsSync(file)) throw new Error('resolved/plans.json が無い（手元で bun local/cli.ts write して送る）');
   return JSON.parse(readFileSync(file, 'utf8')) as Plans;
 }
+
+/** 数え方と物差し（宣言が決めた値）。 */
+export const measures = (): Measures => plans().measures;
 
 /** 実験を id で引く。宣言に無ければ投げる。 */
 export function experimentOf(runs: string, id: string): Experiment {

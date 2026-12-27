@@ -101,6 +101,7 @@ const BENCH: Spec = {
   ncu: false,
 };
 const PLANS: Plans = {
+  measures: { spikeLine: -10, coincidenceWindow: 2, burstGap: 20, stuckLine: -40, stuckTime: 5, gammaLine: 0.9 },
   experiments: [
     {
       id: 'e',
@@ -363,7 +364,8 @@ test('the experiments come in the declared order with their progress and run nam
   const { places } = reply.experiments[0].rerun;
   expect(places.inputs.done).toBe(places.inputs.total - 1);
   expect(places.parts.done).toBe(places.parts.total);
-  expect(reply.measures.coincidenceWindow).toBe(2);
+  expect(reply.measures).toEqual(PLANS.measures);
+  expect((await post<Plans['measures']>('measures', {})).reply).toEqual(PLANS.measures);
 });
 
 test('the GPU benches count in the progress and in the running ones, like the models and the pairs', async () => {

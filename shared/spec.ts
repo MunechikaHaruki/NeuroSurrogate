@@ -135,10 +135,25 @@ export type PlanEntry = {
   pairs: { model: string; series: string }[];
   benches: PlanBench[];
 };
+/** 数え方と物差し。電位は mV、時間は ms。値は宣言（local/experiments/config/measures.ts）だけが持つ。 */
+export type Measures = {
+  /** 発火とみなす電位。上向きに越えたら発火 1 回。 */
+  spikeLine: number;
+  /** Γ で発火が一致したとみなす許容幅 Δ（±）。 */
+  coincidenceWindow: number;
+  /** 同じバーストとみなす発火の間隔の上限。 */
+  burstGap: number;
+  /** 張り付きとみなす電位と、続く長さ。 */
+  stuckLine: number;
+  stuckTime: number;
+  /** Γ で「発火の時刻まで合う」とみなして表で目立たせる線（見せ方の線で、比べ方の物差しではない）。 */
+  gammaLine: number;
+};
 /**
  * 宣言の写し（resolved/plans.json）。手元が宣言から書き、計算する機械が実験の画面の答え（設定、目次、並びの順）を組むのに読む。run の同一性には入らない。
- * experiments は宣言の順。
+ * measures は数え方、experiments は宣言の順。
  */
 export type Plans = {
+  measures: Measures;
   experiments: PlanEntry[];
 };

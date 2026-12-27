@@ -4,11 +4,7 @@ import type { State } from '../../shared/api/common.ts';
 import type { ExperimentView, Experiments, NamedRun, Progress, Rerun, RunKind } from '../../shared/api/experiments.ts';
 import { type IndexEntry, scan } from '../run/places.ts';
 import type { ExperimentStatus } from '../run/status.ts';
-import { COINCIDENCE_WINDOW } from './lib/comparison.ts';
-import { type Context, type Experiment, declared, experimentOf, plans } from './lib/context.ts';
-
-/** Γ で「発火の時刻まで合う」とみなす線（見せ方の線で、比べ方の物差しではない）。 */
-const GAMMA_LINE = 0.9;
+import { type Context, type Experiment, declared, experimentOf, measures, plans } from './lib/context.ts';
 
 /** 実験が回す計算（モデル・組・GPU の実測）の状態。進み具合と回っている数はこれで数える。 */
 function statesOf({ status }: Experiment): State[] {
@@ -89,7 +85,7 @@ export function experiments({ runs }: Context): Experiments {
     }),
     running: all.flatMap(statesOf).filter(s => s === 'running').length,
     runs: index.length,
-    measures: { coincidenceWindow: COINCIDENCE_WINDOW, gammaLine: GAMMA_LINE },
+    measures: measures(),
   };
 }
 

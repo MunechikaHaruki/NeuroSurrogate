@@ -1,4 +1,5 @@
 // 左の目次（口 experiments）と実験の見出し（口 experiment）の形。
+import type { Measures } from '../spec.ts';
 import type { State } from './common.ts';
 
 /** 実験の進み具合。モデルと、入力 × モデルの組と、GPU の実測の状態から決める。置換できない組は済んだものとして数え、回す run が無ければ未着手。 */
@@ -21,7 +22,7 @@ export type Experiments = {
   experiments: ExperimentEntry[];
   running: number;
   runs: number;
-  measures: { coincidenceWindow: number; gammaLine: number };
+  measures: Measures;
 };
 
 /** 実験 1 つ。並びは宣言の順。models はモデルごとに学習した入力（学習の系列。系列の一つ。学習しない KAM のモデルは null）と組んだ学習器の名前と、群（ゲートの状態の名前の並びと、当てる区画 comps）、pairs は入力 × モデルの評価、benches は GPU の実測。 */

@@ -5,6 +5,7 @@
 <script lang="ts">
   import * as Plot from '@observablehq/plot';
   import type { InputsReply } from '../../../shared/api/inputs.ts';
+  import type { Measures } from '../../../shared/api/measures.ts';
   import { ask } from '../app/api.ts';
   import { fitted, plot, type Size } from './plot.ts';
   import { PALETTE } from 'svx-kit/palette';
@@ -17,10 +18,13 @@
 
   type Pair = { soma: InputsReply; dendrite: InputsReply | null };
   let replies = $state.raw<Record<string, Pair> | string>();
+  /** 発火とみなす電位を引く数え方。 */
+  let measures = $state.raw<Measures>();
   $effect(() => {
     const inputs = [...new Set(conditions.map(c => c.input))];
     const models = rows.flatMap(r => (r.model ? [r.model] : []));
     const one = (input: string, comp: string) => ask('inputs', { experiment, input, comp, models, window });
+    if (guides) ask('measures', {}).then(m => (measures = m), e => (replies = String(e)));
     Promise.all(inputs.map(input => Promise.all([one(input, 'soma'), dendrite ? one(input, dendrite) : Promise.resolve(null)]).then(([soma, d]) => [input, { soma, dendrite: d }] as const))).then(
       all => (replies = Object.fromEntries(all)),
       e => (replies = String(e)),
@@ -32,7 +36,7 @@
     return reply.points[point]?.voltages.find(l => l.model === model)?.points ?? [];
   }
 
-  /** 電位 line [mV] を上向きに越えた時刻。soma の発火は −10 mV（API の数え方と同じ）、Ca スパイクは 0 mV で数える。 */
+  /** 電位 line [mV] を上向きに越えた時刻。soma の発火は宣言の数え方の線、Ca スパイクは 0 mV で数える。 */
   function crossings(points: { x: number; y: number }[], line: number): number[] {
     const out: number[] = [];
     for (let i = 1; i < points.length; i++) if (points[i - 1]!.y < line && points[i]!.y >= line) out.push(points[i]!.x);
@@ -44,7 +48,7 @@
     const soma = voltage(pair.soma, point, row.model);
     const calcium = pair.dendrite ? crossings(voltage(pair.dendrite, point, row.model), 0).map(x => ({ x, y: 45 })) : [];
     const domain = window ?? [0, pair.soma.input.duration];
-    const rules = guides ? crossings(voltage(pair.soma, point, null), -10) : [];
+    const rules = guides && measures ? crossings(voltage(pair.soma, point, null), measures.spikeLine) : [];
     return Plot.plot({
       width,
       height: height + (last ? 36 : 0),

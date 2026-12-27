@@ -27,12 +27,12 @@ function joined(columns: Float64Array[]): Uint8Array {
 /** 波形 1 本の eFEL の特徴量：AP の山の時刻 [ms] と、AP ごとの特徴量（名前 → 値の並び。どれも山と同じ数）。null は値が無い（nan）。 */
 export type Spikes = { peak_time: (number | null)[]; [feature: string]: (number | null)[] };
 
-/** 刻み dt の波形の並びの eFEL の特徴量。 */
-export function efel(traces: Float64Array[], dt: number): Spikes[] {
+/** 刻み dt の波形の並びの eFEL の特徴量。threshold は発火とみなす電位 [mV]。 */
+export function efel(traces: Float64Array[], dt: number, threshold: number): Spikes[] {
   if (traces.length === 0) return [];
   return python<Spikes[]>(
     'spikes',
-    traces.map(v => ({ dt, n: v.length })),
+    traces.map(v => ({ dt, n: v.length, threshold })),
     joined(traces),
   );
 }

@@ -1,23 +1,18 @@
 // 発火の比べ。run は生データ（波形）だけを持つので、波形から先の統計量は全部ここが頼まれるたびに計算する：
-// 波形 1 本の特徴量（eFEL・SPIKE_V の上向きの横切り・発散・張り付き）と、元のモデルと列（置き換えたモデル）の点ごとの比べ（発火の数・山の差・Γ）と、列ごとのまとめ（発火の始まり）。
-// run は書き換わらないので、特徴量は run・区画ごとに、答えは頼み方ごとに覚えておく。
+// 波形 1 本の特徴量（eFEL・発火の線の上向きの横切り・発散・張り付き）と、元のモデルと列（置き換えたモデル）の点ごとの比べ（発火の数・山の差・Γ）と、列ごとのまとめ（発火の始まり）。
+// 数え方（発火の線、許容幅、張り付きの線）は宣言の写しから受け取る（./context.ts の measures）。run は書き換わらないので、特徴量は run・区画ごとに、答えは頼み方ごとに覚えておく。
 import type { Coincidence, CrossingRow, InputsReply, SpikeTrain } from '../../../shared/api/inputs.ts';
+import type { Measures } from '../../../shared/spec.ts';
 import { type RunFiles, wavesOf } from '../../run/files.ts';
+import { measures } from './context.ts';
 import { type Spikes, efel } from './python.ts';
 
-/** Γ で発火が一致したとみなす許容幅 Δ [ms]（2026-10-27 に決めた値）。 */
-export const COINCIDENCE_WINDOW = 2;
-/** 発火とみなす電位 [mV]。上向きに越えたら発火 1 回（2026-12-28 に 0 から下げた値。0 だと、形は発火のままで山だけが数 mV 低いものを数え落とす）。../../neurosurrogate/spikes.py の _THRESHOLD と同じ値。 */
-export const SPIKE_V = -10;
 /** |V| [mV] の発散の閾値（生理的な範囲は ±200 程度）。 */
 const DIVERGE_V = 1e3;
-/** 張り付きとみなす電位 [mV] と、続く長さ [ms]。発火 1 回がこの電位を越えている時間は 1〜2 ms なので、STUCK_MS を越えて続けば発火でなく張り付き。 */
-const STUCK_V = -40;
-const STUCK_MS = 5;
 
 // ---- 波形 1 本
 
-/** SPIKE_V を上向きにまたいだ時刻 [ms] と、そのスパイクの山 [mV]。 */
+/** 発火の線を上向きにまたいだ時刻 [ms] と、そのスパイクの山 [mV]。 */
 export type Crossings = { times: number[]; peaks: number[] };
 /** 波形 1 本の特徴量。duration は波形の長さ [ms]。 */
 export type TraceFeatures = {
@@ -33,30 +28,34 @@ export function diverged(v: Float64Array): boolean {
   return v.some(x => !Number.isFinite(x) || Math.abs(x) > DIVERGE_V);
 }
 
-/** 張り付いていた時間の合計 [ms]。膜電位が STUCK_V を越えたまま STUCK_MS より長く続いた区間の長さを足す（崩れた縮約が発火のあと高い電位に留まるのを数える）。 */
-export function stuck(v: ArrayLike<number>, dt: number): number {
+/** 張り付いていた時間の合計 [ms]。膜電位が stuckLine を越えたまま stuckTime より長く続いた区間の長さを足す（崩れた縮約が発火のあと高い電位に留まるのを数える）。 */
+export function stuck(
+  v: ArrayLike<number>,
+  dt: number,
+  { stuckLine, stuckTime }: Pick<Measures, 'stuckLine' | 'stuckTime'>,
+): number {
   let total = 0;
   let run = 0;
   for (let i = 0; i <= v.length; i++) {
-    if (i < v.length && v[i] > STUCK_V) {
+    if (i < v.length && v[i] > stuckLine) {
       run++;
       continue;
     }
-    if (run * dt > STUCK_MS) total += run * dt;
+    if (run * dt > stuckTime) total += run * dt;
     run = 0;
   }
   return total;
 }
 
-/** SPIKE_V を上向きにまたいだ時刻と山。 */
-export function crossings(v: ArrayLike<number>, dt: number): Crossings {
+/** 電位 line を上向きにまたいだ時刻と山。 */
+export function crossings(v: ArrayLike<number>, dt: number, line: number): Crossings {
   const times: number[] = [];
   const peaks: number[] = [];
   for (let i = 1; i < v.length; i++) {
-    if (!(v[i - 1] < SPIKE_V && v[i] >= SPIKE_V)) continue;
+    if (!(v[i - 1] < line && v[i] >= line)) continue;
     times.push(i * dt);
     let top = v[i];
-    for (let j = i; j < v.length && v[j] >= SPIKE_V; j++) top = Math.max(top, v[j]);
+    for (let j = i; j < v.length && v[j] >= line; j++) top = Math.max(top, v[j]);
     peaks.push(top);
   }
   return { times, peaks };
@@ -94,15 +93,15 @@ export function coincidence(original: number[], model: number[], duration: numbe
   return { value, matched, bins, expected, normalization };
 }
 
-/** 1 点の、元のモデルと列の発火の比べ。どちらかが発散した点の Γ は、発散するまでの発火で数えても比べにならないので null。 */
-export function crossingRow(original: TraceFeatures, model: TraceFeatures): CrossingRow {
+/** 1 点の、元のモデルと列の発火の比べ。delta は Γ の許容幅 Δ [ms]。どちらかが発散した点の Γ は、発散するまでの発火で数えても比べにならないので null。 */
+export function crossingRow(original: TraceFeatures, model: TraceFeatures, delta: number): CrossingRow {
   const [o, m] = [original.crossings, model.crossings];
   const shared = Math.min(o.times.length, m.times.length);
   return {
     count: [o.times.length, m.times.length],
     stuck: [original.stuck, model.stuck],
     gamma:
-      original.diverged || model.diverged ? null : coincidence(o.times, m.times, original.duration, COINCIDENCE_WINDOW),
+      original.diverged || model.diverged ? null : coincidence(o.times, m.times, original.duration, delta),
     peak: o.peaks.length > 0 && m.peaks.length > 0 ? mean(m.peaks) - mean(o.peaks) : null,
     lastShift: shared > 0 ? Math.abs(m.times[shared - 1] - o.times[shared - 1]) : null,
     diverged: model.diverged,
@@ -135,6 +134,7 @@ export function seriesMetrics(
   original: TraceFeatures[],
   columns: Record<string, TraceFeatures[]>,
   values: number[],
+  delta: number,
 ): SeriesMetrics {
   const fired = original.map(o => o.crossings.times.length);
   const each = <T>(of: (column: TraceFeatures[]) => T): Record<string, T> =>
@@ -143,7 +143,7 @@ export function seriesMetrics(
   return {
     lost: original.map(o => o.diverged),
     fired,
-    crossings: each(column => column.map((f, k) => crossingRow(original[k], f))),
+    crossings: each(column => column.map((f, k) => crossingRow(original[k], f, delta))),
     summaries: each(column => ({
       rheobase: [
         rheobase(values, fired),
@@ -164,6 +164,7 @@ export function seriesComparison(files: RunFiles): (request: SeriesRequest) => S
 
   /** run ごとの、区画 comp の膜電位の特徴量を知っている状態にする。まだ無い run だけ、刻みごとに eFEL を一度起こす。 */
   function learn(runs: string[], comp: string): void {
+    const counting = measures();
     const missing = [...new Set(runs)].filter(run => !known.has(`${run} ${comp}`));
     const traces = missing.map(run => {
       const waves = wavesOf(files, run);
@@ -173,9 +174,10 @@ export function seriesComparison(files: RunFiles): (request: SeriesRequest) => S
       const spikes = efel(
         group.map(t => t.v),
         dt,
+        counting.spikeLine,
       );
       group.forEach(({ run, v, duration }, i) => {
-        const own = { crossings: crossings(v, dt), diverged: diverged(v), stuck: stuck(v, dt) };
+        const own = { crossings: crossings(v, dt, counting.spikeLine), diverged: diverged(v), stuck: stuck(v, dt, counting) };
         known.set(`${run} ${comp}`, { spikes: spikes[i], ...own, duration });
       });
     }
@@ -189,7 +191,7 @@ export function seriesComparison(files: RunFiles): (request: SeriesRequest) => S
     learn([...originals, ...Object.values(columns).flat()], comp);
     const features = (runs: string[]) => runs.map(run => known.get(`${run} ${comp}`)!);
     const own = Object.fromEntries(Object.entries(columns).map(([name, runs]) => [name, features(runs)]));
-    const result = seriesMetrics(features(originals), own, values);
+    const result = seriesMetrics(features(originals), own, values, measures().coincidenceWindow);
     answers.set(key, result);
     return result;
   };

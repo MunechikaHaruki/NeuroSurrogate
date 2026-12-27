@@ -14,7 +14,7 @@ HH 型マルチコンパートメントニューロンの一部の区画で、�
 
 | 中身 | 場所 |
 | --- | --- |
-| 実験の宣言（TS。方式ごとのモデルの組み立てと既定値 `models.ts`、入力の組み立て `inputs.ts`、実験の並び `experiments.ts`） | `local/experiments/config/` |
+| 実験の宣言（TS。方式ごとのモデルの組み立てと既定値 `models.ts`、入力の組み立て `inputs.ts`、数え方 `measures.ts`、実験の並び `experiments.ts`） | `local/experiments/config/` |
 | 宣言に学習の系列を足し、名前と中身の約束を確かめて、宣言の写しにする | `local/experiments/plan.ts` |
 | 送る spec を宣言から組んで `local/experiments/resolved/` に書く、古くないか確かめる（入口の write・check・names） | `local/experiments/resolve.ts` |
 | 手元の側の通信。計算する機械へ ssh でコードを送り、イメージを用意して API を立て、段取りとテストを回す script（入口の up・run・runs・test・fetch） | `local/experiments/remote.sh` |
@@ -50,7 +50,7 @@ HH 型マルチコンパートメントニューロンの一部の区画で、�
 - `local/` と `remote/` は互いのコードを import せず、両方が使うのは `shared/` だけ（`local/boundary.test.ts`）。
 - 人やエージェントが直に走らせる入口は `local/` と `remote/` の直下だけに置く。ただし書き物の図の値を JSON で持つときは、それを作り直す script（`import.meta.main` で書く）を図の隣に置き、エージェントが直に走らせる（例 `local/reports/materials/kam-on-traub/ifcurve.ts`）。マシン間の通信もここが受け持つ（手元は `local/experiments/remote.sh`、計算する機械は `remote/serve.ts`）。
 - 計算する機械へ送るのは `remote/`・`shared/` と、手元が組んだ `local/experiments/resolved/` の写しだけで、宣言と手元のコードは送らない（`local/experiments/remote.sh`）。計算する機械は宣言を知らず、送られてきた resolved/（場所は `SINDY_RESOLVED`）の spec を回し、run の量を返すだけ。
-- runs は生データ（波形と学習の書き出し、GPU の実測で使ったツールの出力をツールごとのファイルのまま）だけを持つ。波形から先の統計量（eFEL の特徴量から Γ と列ごとのまとめまで）も、モデルの演算の回数も、どの列を比べるかの組み立ても、設定の表も、計算する機械の API が頼まれるたびに計算して組み、すぐ描ける形で返す（`remote/read/`）。使う側は口の型（口の一覧 `shared/api.ts` と、画面ごとの形 `shared/api/<口>.ts`）だけを知り、run のパスや列の位置（`remote/run/files.ts`）も宣言（`local/experiments/`）も読まず、描き方（色、凡例、数式の書き方）と選んでいる状態だけを持つ。比べる物差し（Γ の許容幅 Δ）は API（`remote/read/lib/comparison.ts`）が、見せ方の線（時刻まで合うとみなす Γ の線）は API（`remote/read/experiments.ts`）が定数で持つ。`shared/` に置くのは両方が使う形だけで、宣言の形は `local/experiments/config/`、その写しの形（`Plans`）は `shared/spec.ts` が持つ。
+- runs は生データ（波形と学習の書き出し、GPU の実測で使ったツールの出力をツールごとのファイルのまま）だけを持つ。波形から先の統計量（eFEL の特徴量から Γ と列ごとのまとめまで）も、モデルの演算の回数も、どの列を比べるかの組み立ても、設定の表も、計算する機械の API が頼まれるたびに計算して組み、すぐ描ける形で返す（`remote/read/`）。使う側は口の型（口の一覧 `shared/api.ts` と、画面ごとの形 `shared/api/<口>.ts`）だけを知り、run のパスや列の位置（`remote/run/files.ts`）も宣言（`local/experiments/`）も読まず、描き方（色、凡例、数式の書き方）と選んでいる状態だけを持つ。数え方と物差し（発火の線、Γ の許容幅 Δ、バーストの間隔、見せ方の線）は宣言 `local/experiments/config/measures.ts` だけが持ち、API は宣言の写しから、図と修論は API の口 measures から受け取る。`shared/` に置くのは両方が使う形だけで、宣言の形は `local/experiments/config/`、その写しの形（`Plans`）は `shared/spec.ts` が持つ。
 
 | 渡るもの | 書く側 | 読む側 |
 | --- | --- | --- |

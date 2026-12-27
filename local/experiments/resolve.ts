@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { hashOf, inputKey } from '../../shared/hash.ts';
 import { FORMATS, type Group, type Input, type PlanBench, type PlanEntry, type PlanSeries, type Spec, type SurrogateConfig, pointsOf, replacedIn } from '../../shared/spec.ts';
 import { EXPERIMENTS } from './config/experiments.ts';
+import { MEASURES } from './config/measures.ts';
 import { TEST_MODELS } from './config/test-models.ts';
 import { ORIGINAL, planOf } from './plan.ts';
 
@@ -76,7 +77,7 @@ export function resolved({ id, models, series, pairs, benches }: PlanEntry): Rec
 /** resolved/ に置く全部。パス → 中身。 */
 function expected(): Record<string, unknown> {
   const experiments = EXPERIMENTS.map(planOf);
-  const files: Record<string, unknown> = { 'tests.json': TEST_MODELS, 'plans.json': { experiments } };
+  const files: Record<string, unknown> = { 'tests.json': TEST_MODELS, 'plans.json': { measures: MEASURES, experiments } };
   for (const e of experiments) Object.assign(files, resolved(e));
   return files;
 }

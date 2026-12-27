@@ -1,5 +1,5 @@
 // 計算する機械の側の通信。runs の隣に立つ API（Bun.serve、POST /<口>、既定のポート 8787）。口の形は shared/api.ts で、ここは答えを作る側（read/）の関数に渡すだけ。
-// 口は見せる画面ごとに 1 つ：左の目次と実験の見出し（experiments・experiment）、Γ の表（compare）、1 マスの理由と元のモデルの波形（inputs）、model、bench。
+// 口は見せる画面ごとに 1 つ：左の目次と実験の見出し（experiments・experiment）、Γ の表（compare）、1 マスの理由と元のモデルの波形（inputs）、model、bench、数え方（measures）。
 // 発表の中継（talk。./talk/）だけは runs を読まない。run の保存の形を知るのはこちらだけで、
 // 波形は回線に出さず、間引いた線・軌跡・分布・指標にしてから返す。宣言は読まない。知っているのは resolved/（spec と宣言の写し plans.json）と runs だけ。何も回さない（回すのは local/cli.ts run）。
 // runs の置き場は SINDY_RUNS（イメージでは /runs）。
@@ -10,7 +10,7 @@ import { compare } from './read/compare.ts';
 import { experiment, experiments } from './read/experiments.ts';
 import { inputs } from './read/inputs.ts';
 import { seriesComparison } from './read/lib/comparison.ts';
-import type { Context } from './read/lib/context.ts';
+import { type Context, measures } from './read/lib/context.ts';
 import { model } from './read/model.ts';
 import { runFiles } from './run/files.ts';
 import { RUNS } from './run/places.ts';
@@ -31,6 +31,7 @@ export function handlers(runs: string): Handlers {
     inputs: body => inputs(ctx, body),
     model: body => model(ctx, body),
     bench: body => bench(ctx, body),
+    measures,
     talk: relay(),
   };
 }

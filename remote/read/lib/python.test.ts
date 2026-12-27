@@ -4,7 +4,7 @@ import { efel, gateCurvesOf } from './python.ts';
 test('eFEL runs once over several traces and finds no spike in a flat one', () => {
   const dt = 0.1;
   const spiking = new Float64Array(2000).map((_, i) => (i % 200 < 10 ? 30 : -65));
-  const [some, none] = efel([spiking, new Float64Array(500).fill(-65)], dt);
+  const [some, none] = efel([spiking, new Float64Array(500).fill(-65)], dt, -10);
   expect(some.peak_time.length).toBeGreaterThan(0);
   expect(none.peak_time).toEqual([]);
 });

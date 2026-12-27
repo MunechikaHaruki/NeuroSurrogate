@@ -6,7 +6,7 @@ import { kamPairOf } from './inputs/kam.ts';
 import { learnedPairOf } from './inputs/learned.ts';
 import type { Pair } from './inputs/pair.ts';
 import { wholeOf } from './inputs/whole.ts';
-import { type Context, experimentOf, modelOf } from './lib/context.ts';
+import { type Context, experimentOf, measures, modelOf } from './lib/context.ts';
 import { compOf, comparedOf, seriesOf } from './lib/series.ts';
 import { line, spanOf, zoomOf } from './lib/waves.ts';
 
@@ -49,7 +49,7 @@ export function inputs(ctx: Context, request: InputsRequest): InputsReply {
     const column = columns.find(c => c.model === model);
     if (!column) throw new Error(`${request.input} を ${model} でまだ回していない`);
     const k = clamped(point);
-    const [start, end] = zoomOf(originals[k].column(id, 'V'), span, zoom);
+    const [start, end] = zoomOf(originals[k].column(id, 'V'), span, zoom, measures().spikeLine);
     const pair: Pair = {
       model,
       run: column.runs[k],

@@ -471,14 +471,14 @@ def test_the_cost_counts_the_decode_and_the_physics() -> None:
 def test_spike_features_count_the_spikes_of_one_trace() -> None:
     spec = _dc("hh", value=10.0)
     v = potential(simulate(spec.run_input()), 0)
-    features = spike_features(v, spec.dt)
+    features = spike_features(v, spec.dt, -10.0)
     assert set(features) == set(FEATURES)
     # 発火は -10 mV の上向きの横切りで数え、山は元の刻みの波形の最大そのもの
     starts = np.flatnonzero((v[:-1] < -10) & (v[1:] >= -10)) + 1
     ends = [*starts[1:], len(v)]
     tops = [v[a:b].max() for a, b in zip(starts, ends, strict=True)]
     np.testing.assert_allclose(features["peak_voltage"], tops, atol=1e-6)
-    assert spike_features(np.full_like(v, -65.0), spec.dt)["peak_time"] == []
+    assert spike_features(np.full_like(v, -65.0), spec.dt, -10.0)["peak_time"] == []
 
 
 def test_features_of_the_onset_are_dropped_when_a_spike_has_no_onset() -> None:
@@ -488,7 +488,7 @@ def test_features_of_the_onset_are_dropped_when_a_spike_has_no_onset() -> None:
     time = np.arange(0, 200, dt)
     fast = 90 * np.exp(-(((time[:, None] - [60, 160]) / 0.5) ** 2)).sum(axis=1)
     slow = 80 * np.exp(-(((time - 110) / 15) ** 2))
-    features = spike_features(-65 + fast + slow, dt)
+    features = spike_features(-65 + fast + slow, dt, -10.0)
     assert len(features["peak_time"]) == 3
     assert {len(values) for values in features.values()} == {3}
     assert np.isnan(features["AP_begin_voltage"]).all()
@@ -504,10 +504,10 @@ def test_spike_features_cut_the_stdin_into_traces(
     flat = np.full(50, -65.0)
     raw = np.concatenate([v, flat]).astype("<f8").tobytes()
     monkeypatch.setattr("sys.stdin", io.TextIOWrapper(io.BytesIO(raw)))
-    header = [{"dt": spec.dt, "n": len(v)}, {"dt": spec.dt, "n": len(flat)}]
+    header = [{"dt": spec.dt, "n": len(w), "threshold": -10.0} for w in (v, flat)]
     spikes_main(json.dumps(header))
     found = json.loads(capsys.readouterr().out)
-    assert found[0]["peak_time"] == spike_features(v, spec.dt)["peak_time"]
+    assert found[0]["peak_time"] == spike_features(v, spec.dt, -10.0)["peak_time"]
     assert found[1]["peak_time"] == []
 
 

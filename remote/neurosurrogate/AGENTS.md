@@ -333,7 +333,7 @@ sindy.py・closure_fit.py・network_fit.py が持ち、ここは学習データ�
 波形のスパイクの特徴量 (eFEL)。run には書かず、API が頼まれるたびに呼ぶ。
 
 ```text
-`python -m neurosurrogate.spikes '[{"dt": 刻み, "n": 長さ}, ...]'` が、標準入力の
+`python -m neurosurrogate.spikes '[{"dt": 刻み, "n": 長さ, "threshold": 発火とみなす電位}, ...]'` が、標準入力の
 little-endian float64 を並びの長さで切った波形ごとに、特徴量を JSON の並びで書く
 (nan は null)。run の形式は知らない。起こすのは API (../read/lib/python.ts) で、
 波形を読んで渡すのも、元のモデルとの比べも API (../read/lib/comparison.ts) が持つ。

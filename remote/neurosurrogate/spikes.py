@@ -1,6 +1,6 @@
 """波形のスパイクの特徴量 (eFEL)。run には書かず、API が頼まれるたびに呼ぶ。
 
-`python -m neurosurrogate.spikes '[{"dt": 刻み, "n": 長さ}, ...]'` が、標準入力の
+`python -m neurosurrogate.spikes '[{"dt": 刻み, "n": 長さ, "threshold": 発火とみなす電位}, ...]'` が、標準入力の
 little-endian float64 を並びの長さで切った波形ごとに、特徴量を JSON の並びで書く
 (nan は null)。run の形式は知らない。起こすのは API (../read/lib/python.ts) で、
 波形を読んで渡すのも、元のモデルとの比べも API (../read/lib/comparison.ts) が持つ。
@@ -14,10 +14,6 @@ import warnings
 import efel
 import numpy as np
 
-# 発火とみなす電位 [mV]。上向きに越えたら発火 1 回。Γ と発火の数を数える
-# ../read/lib/comparison.ts の SPIKE_V と同じ線 (eFEL の既定は -20 で、そのままだと
-# 同じ波形の発火の数が食い違う)
-_THRESHOLD = -10.0
 # AP の山の時刻と、AP ごとの特徴量。定義は eFEL の文書 (AP_begin は dV/dt > 10 V/s が
 # 5 点続く所)。
 FEATURES = [
@@ -35,16 +31,21 @@ FEATURES = [
 ]
 
 
-def spike_features(v: np.ndarray, dt: float) -> dict[str, list[float]]:
+def spike_features(
+    v: np.ndarray, dt: float, threshold: float
+) -> dict[str, list[float]]:
     """特徴量の名前 → 値の並び。どの特徴量も山と同じ数で、発火が無ければ空。
 
+    threshold は発火とみなす電位 [mV]。上向きに越えたら発火 1 回で、Γ と発火の数を
+    数える横切りと同じ線を API が渡す (eFEL の既定は -20 で、そのままだと同じ波形の
+    発火の数が食い違う)。
     波形は元の刻みのまま読む (eFEL の既定は 0.1 ms に補間し、山と谷がつぶれる)。
     始まりの見つからない山が 1 つでもあると、eFEL は始まりと山を先頭から順に組んで
     別の発火の値を返すので、その波形の、始まりに依る特徴量は全部 nan にする。
     """
     efel.reset()
     efel.set_setting("interp_step", dt)
-    efel.set_setting("Threshold", _THRESHOLD)
+    efel.set_setting("Threshold", threshold)
     time = np.arange(len(v), dtype=float) * dt
     # stim_start を 1 サンプル後ろにずらして AHP の基線の区間を確保する
     trace = {
@@ -82,7 +83,7 @@ def main(header: str) -> None:
     found, start = [], 0
     for t in traces:
         v = values[start : start + t["n"]]
-        found.append(_nulled(spike_features(v, float(t["dt"]))))
+        found.append(_nulled(spike_features(v, float(t["dt"]), float(t["threshold"]))))
         start += t["n"]
     json.dump(found, sys.stdout)
 

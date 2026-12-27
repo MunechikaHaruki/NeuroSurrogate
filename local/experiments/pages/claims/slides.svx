@@ -7,6 +7,8 @@ description: "claims の結果を 1 枚に 1 つずつ見せるスライド。�
   import Alone from './slides/alone.svelte';
   import Varied from './slides/varied.svelte';
   import Memory from './slides/memory.svelte';
+  import Currents from './slides/currents.svelte';
+  import Counting from './slides/counting.svelte';
 </script>
 
 ## 一定の電流での発火の様式
@@ -56,3 +58,25 @@ description: "claims の結果を 1 枚に 1 つずつ見せるスライド。�
 カーネルは全細胞で 1 つを共有するので、並列数が増えると 1 細胞あたりの分は消える。
 
 </div>
+
+---
+
+## 設定　学習と試験の電流
+
+学習は 1 種類の電流だけ。試験の電流はどれも学習に使っていない。
+
+<Currents />
+
+<div style="font-size: 2cqw;">
+
+どれも最初の 2 s、縦軸は μA/cm²（入れる区画ごとに共通）。学習の電流は 9 s 続く。
+
+</div>
+
+---
+
+## 設定　発火の一致の数え方
+
+元の発火と時刻が合った数から、偶然に合う分を引いたのが Γ。
+
+<Counting />
