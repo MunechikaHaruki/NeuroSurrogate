@@ -4,7 +4,7 @@ slides: true
 voice:
   speaker: ナースロボ＿タイプＴ
   style: ノーマル
-  speed: 1.3 # 話す速さ（1 が標準）
+  speed: 1 # 話す速さ（1 が標準）
   pause: 0.3 # 文と文の間の休み（秒）
   slidePause: 1.5 # スライドをめくるときの休み（秒）
   readings:
