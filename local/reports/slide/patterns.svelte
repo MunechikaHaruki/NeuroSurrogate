@@ -1,5 +1,5 @@
 <!--
-  研究報告のスライド（../slide.svx）の、一定の電流への発火の様式の図。左の列は細胞体へ、右の列は樹状突起へ入れたときで、元のモデル、KAM、KAM + NN の細胞体の膜電位を縦に並べる。
+  研究報告のスライド（./index.svx）の、一定の電流への発火の様式の図。左の列は細胞体へ、右の列は樹状突起へ入れたときで、元のモデル、KAM、KAM + NN の細胞体の膜電位を縦に並べる。
   右の列は、バースト 1 つの中の発火が見えるように時間を拡大する。各行の下に、最初の 200 ms を除いた 2 s までの数値を添える（発火とバーストの数え方は宣言の measures）。値は API（実験 claims）から読む。
 -->
 <script lang="ts">
@@ -23,7 +23,10 @@
   let replies = $state.raw<InputsReply[] | string>();
   let measures = $state.raw<Measures>();
   $effect(() => {
-    ask('measures', {}).then(m => (measures = m), e => (replies = String(e)));
+    ask('measures', {}).then(
+      m => (measures = m),
+      e => (replies = String(e)),
+    );
     Promise.all(COLUMNS.map(c => ask('inputs', { experiment: 'claims', input: c.input, comp: 'soma', models: ['kam', 'network'], window: [0, 2000] }))).then(
       all => (replies = all),
       e => (replies = String(e)),
@@ -76,7 +79,7 @@
         {@const points = found[j]!.points[c.point]!.voltages.find(v => v.model === row.model)?.points ?? []}
         {@const s = summary(points, counting)}
         <div>
-        <div {@attach fitted(size => chart(size, points, row.color, c.window, i === ROWS.length - 1), 270, 44)}></div>
+          <div {@attach fitted(size => chart(size, points, row.color, c.window, i === ROWS.length - 1), 270, 44)}></div>
           <div class="numbers" style:color={row.color}>{c.input === 'steady' ? `発火の間隔 ${s.interval.toFixed(0)} ms、ばらつき ${s.spread.toFixed(2)}` : `1 バースト ${s.spikes.toFixed(1)} 発、周期 ${s.period.toFixed(0)} ms`}</div>
         </div>
       {/each}

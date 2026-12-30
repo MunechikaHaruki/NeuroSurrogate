@@ -1,4 +1,4 @@
-<!-- スライド kam-nn（../kam-nn.svx）のアーキテクチャ図。1 刻みの計算を、上に元のモデル、下に KAM + NN で並べ、列（状態、倍率、ゲート、状態の速さ）をそろえる。赤が KAM に足した部分で、赤を除けば KAM。 -->
+<!-- スライド kam-nn（./index.svx）のアーキテクチャ図。1 刻みの計算を、上に元のモデル、下に KAM + NN で並べ、列（状態、倍率、ゲート、状態の速さ）をそろえる。赤が KAM に足した部分で、赤を除けば KAM。 -->
 <script lang="ts">
   import { PALETTE } from 'svx-kit/palette';
   import { texText } from '../../../lib/draw/tex.ts';

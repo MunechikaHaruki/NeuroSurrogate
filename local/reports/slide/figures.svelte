@@ -1,5 +1,5 @@
 <!--
-  研究報告のスライド（../slide.svx）の図。name で図を選ぶ。
+  研究報告のスライド（./index.svx）の図。name で図を選ぶ。
   他人の図（論文・教科書・NeuroMorpho）は公開しないので ref/ に手元の原本への link だけを置き、Git には入れない（.gitignore）。
   ref/ に無い図は、何の図かの文字だけを出す。
 -->
@@ -48,12 +48,7 @@
       style: { fontSize: `${FONT}px`, background: 'transparent' },
       x: { domain: RATE_DOMAIN, label: 'V (mV)', labelAnchor: 'center', labelArrow: 'none', labelOffset: 68, ticks: [-60, 0], tickSize: 0, tickPadding: 12 },
       y: { domain: [0, 4.2], label: 'ms⁻¹', labelAnchor: 'center', labelArrow: 'none', ticks: [0, 2, 4], tickFormat: 'd', tickSize: 0, tickPadding: 12 },
-      marks: [
-        Plot.line(samples, { x: 'v', y: 'alpha', stroke: 'black', strokeWidth: 2.5 }),
-        Plot.line(samples, { x: 'v', y: 'beta', stroke: 'black', strokeWidth: 2.5, strokeDasharray: '8 6' }),
-        Plot.text([first], { x: 'v', y: 'alpha', text: () => 'α', dx: 0, dy: -24, textAnchor: 'start' }),
-        Plot.text([last], { x: 'v', y: 'beta', text: () => 'β', dx: 14, textAnchor: 'start' }),
-      ],
+      marks: [Plot.line(samples, { x: 'v', y: 'alpha', stroke: 'black', strokeWidth: 2.5 }), Plot.line(samples, { x: 'v', y: 'beta', stroke: 'black', strokeWidth: 2.5, strokeDasharray: '8 6' }), Plot.text([first], { x: 'v', y: 'alpha', text: () => 'α', dx: 0, dy: -24, textAnchor: 'start' }), Plot.text([last], { x: 'v', y: 'beta', text: () => 'β', dx: 14, textAnchor: 'start' })],
     });
     svg.setAttribute('viewBox', `0 0 ${svg.getAttribute('width')} ${svg.getAttribute('height')}`);
     svg.removeAttribute('width');

@@ -1,4 +1,4 @@
-<!-- 研究報告のスライド（../slide.svx）の、まとめる組ごとの、KAM だけでの一致率 Γ（学習に使っていない 9 つの電流の平均）と減る状態の数の表。値は API（実験 kam-network-why）から読む。 -->
+<!-- 研究報告のスライド（./index.svx）の、まとめる組ごとの、KAM だけでの一致率 Γ（学習に使っていない 9 つの電流の平均）と減る状態の数の表。値は API（実験 kam-network-why）から読む。 -->
 <script lang="ts">
   import { ask } from '../../lib/app/api.ts';
   import { math } from '../../lib/draw/tex.ts';

@@ -13,8 +13,8 @@ voice:
 ---
 
 <script>
-  import Architecture from './kam-nn/architecture.svelte';
-  import Network from './kam-nn/network.svelte';
+  import Architecture from './architecture.svelte';
+  import Network from './network.svelte';
 </script>
 
 ## 元のモデル、KAM、KAM + NN の式の違い

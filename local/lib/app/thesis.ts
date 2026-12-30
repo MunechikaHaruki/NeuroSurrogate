@@ -1,4 +1,4 @@
-// 修論の画面（../../reports/thesis.svelte）と、手元で組む処理（../../reports/thesis/build.ts）の間の口。
+// 修論の画面（../../reports/thesis/index.svelte）と、手元で組む処理（../../reports/thesis/build.ts）の間の口。
 // ブラウザは typst を走らせられないので、ビューアを置く画面が口を一つ持つ：GET は今ある PDF、POST は組んでから、その PDF を返す。
 import { askHost, posted } from './host.ts';
 

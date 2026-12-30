@@ -1,4 +1,4 @@
-<!-- スライド rackauckas-ude（../rackauckas-ude.svx）が置く図。図の名前 name とキャプション caption を受け、線の見本、グラフ、下のキャプションを描く。グラフは決めた大きさで描いて置いた幅に引き伸ばす。計算は model.ts。 -->
+<!-- スライド rackauckas-ude（./index.svx）が置く図。図の名前 name とキャプション caption を受け、線の見本、グラフ、下のキャプションを描く。グラフは決めた大きさで描いて置いた幅に引き伸ばす。計算は model.ts。 -->
 <script lang="ts">
   import type { Attachment } from 'svelte/attachments';
   import { lineChart } from '../../../lib/draw/charts.ts';

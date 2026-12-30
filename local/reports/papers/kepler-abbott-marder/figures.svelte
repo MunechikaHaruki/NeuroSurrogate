@@ -1,5 +1,5 @@
 <!--
-  スライド kepler-abbott-marder（../kepler-abbott-marder.svx）が置く図。図の名前 name とキャプション caption を受け、図とその下のキャプションを描く。計算は model.ts。
+  スライド kepler-abbott-marder（./index.svx）が置く図。図の名前 name とキャプション caption を受け、図とその下のキャプションを描く。計算は model.ts。
   図は幅 WIDTH の SVG に描いて置いた幅いっぱいに縮めるので、図の中の文字はスライドの大きさに合わせて縮む。
   inverseCurve は定常値曲線を逆に読む図（左にグラフとキャプション、右に操作欄と読み値と、svx が中に書いた要点）、ramp は原著の図1・図2、rebound は図3・図4 にあたる図（どちらも 2 枚を横に並べ、キャプションは下に 1 つ）。
 -->

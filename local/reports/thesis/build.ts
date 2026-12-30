@@ -1,4 +1,4 @@
-// 修論（./main.typ）を Typst で組み、./out/thesis.pdf に書く。画面（../thesis.svelte）の「組む」は、置いた画面の口を通してこれを呼ぶ。
+// 修論（./main.typ）を Typst で組み、./out/thesis.pdf に書く。画面（./index.svelte）の「組む」は、置いた画面の口を通してこれを呼ぶ。
 // 原稿の ask（./api.typ）を集め、./data.json にまだ無い値だけを計算する機械の API から取って足す。全部持っていれば通信しないので、計算する機械が止まっていても組める。
 // 表紙の題目・氏名・指導教員・所属は原稿に書かず、組むときに YAML のファイルで渡す。渡さなければ ?? のまま組む。組んだ PDF には名前が入るので Git に入れない。
 // 起こすのは画面の「組む」と、エージェントの入口 ../../cli.ts の thesis。
@@ -20,7 +20,7 @@ const MAIN = join(HERE, 'main.typ');
 const DATA = join(HERE, 'data.json');
 /** 組んだ PDF。 */
 export const PDF = join(HERE, 'out/thesis.pdf');
-/** Typst が読める範囲。模式図（diagrams/out/）を読むので、reports/ を根にする。 */
+/** Typst が読める範囲。文献の書誌（papers/sources/）を読むので、reports/ を根にする。 */
 const ROOT = resolve(HERE, '..');
 
 /** typst を走らせて標準出力を返す。誤りは typst の文（どこの何が悪いか）で投げる。 */
@@ -43,7 +43,16 @@ function save(data: Record<string, unknown>): void {
 
 /** 原稿の ask のうち持っていない値を API から取って足す。1 つでも取れなければ、手元の値を変えずに投げる。 */
 async function fetchData({ api, fresh = false }: Build): Promise<void> {
-  const found = await typst(['eval', '--root', ROOT, '--input', 'pass=ask', '--in', MAIN, 'query(<ask>).map(it => it.value)']);
+  const found = await typst([
+    'eval',
+    '--root',
+    ROOT,
+    '--input',
+    'pass=ask',
+    '--in',
+    MAIN,
+    'query(<ask>).map(it => it.value)',
+  ]);
   const data: Record<string, unknown> = {};
   if (!fresh && existsSync(DATA)) Object.assign(data, JSON.parse(readFileSync(DATA, 'utf8')));
   let added = false;

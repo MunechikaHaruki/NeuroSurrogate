@@ -1,5 +1,5 @@
-// report の約束。svx の report（../../reports/[<まとまり>/]<名前>.svx）は人が書く文章で、置く図と計算は隣の <名前>/ の部品を import する。
-// Svelte のページ（../../reports/[<まとまり>/]<名前>.svelte）は、人が書く文章を svx で持たないもの（その場で計算する図、修論の PDF）で、module で page（道案内の一文）を出し、計算と原稿は隣の <名前>/ に置く。
+// report の約束。svx の report（../../reports/[<まとまり>/]<名前>/index.svx）は人が書く文章で、置く図と計算は隣の部品を import する。
+// Svelte のページ（../../reports/[<まとまり>/]<名前>/index.svelte）は、人が書く文章を svx で持たないもの（その場で計算する図、修論の PDF）で、module で page（道案内の一文）を出し、計算と原稿は隣に置く。
 
 import type { Voice } from 'svx-kit/slides/voice';
 

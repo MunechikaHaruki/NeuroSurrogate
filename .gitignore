@@ -20,8 +20,6 @@ graphify-out/
 .code-version
 # 手元の TS の依存 (local/package.json と local/bun.lock が固定する)
 node_modules/
-# 静的な模式図の書き出し (local/reports/diagrams/diagrams.sh が作る)
-/local/reports/diagrams/out/
 # 固まる前の試作の作業場
 /local/reports/scratch/
 # 研究報告のスライドの、他人の図（論文・教科書・NeuroMorpho）。公開しないので手元の原本への link だけを置く

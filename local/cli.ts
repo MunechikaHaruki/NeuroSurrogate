@@ -29,9 +29,9 @@ function settings(): z.infer<typeof Settings> {
 /** 名前を省いたときのスライド（研究報告）。 */
 const DECK = 'slide';
 
-/** report の名前（reports/ からの拡張子なしのパス）のスライドの svx と、それを開く URL（settings の slides の # の後ろを、まとまりを除いた名前に替える。ビューアは report をその名前で開く）。 */
+/** report の名前（reports/ からのディレクトリのパス）のスライドの svx と、それを開く URL（settings の slides の # の後ろを、まとまりを除いた名前に替える。ビューアは report をその名前で開く）。 */
 function deck(name = DECK): { svx: string; url: string } {
-  const svx = join(import.meta.dirname, 'reports', `${name}.svx`);
+  const svx = join(import.meta.dirname, 'reports', name, 'index.svx');
   if (!existsSync(svx)) throw new Error(`${svx} が無い`);
   if (!/^slides: true$/m.test(readFileSync(svx, 'utf8').split(/^---$/m)[1] ?? ''))
     throw new Error(`${svx} はスライドでない（frontmatter に slides: true が無い）`);

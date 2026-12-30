@@ -1,12 +1,12 @@
-<!-- 修論のページ。組んだ PDF と、原稿（./thesis/ の Typst）を組み直すボタン。組むのは手元（./thesis/build.ts）で、置いた画面の口（../lib/app/thesis.ts）を通して頼む。組めなければ typst の誤りをそのまま出し、前の PDF を残す。 -->
+<!-- 修論のページ。組んだ PDF と、原稿（隣の Typst）を組み直すボタン。組むのは手元（./build.ts）で、置いた画面の口（../../lib/app/thesis.ts）を通して頼む。組めなければ typst の誤りをそのまま出し、前の PDF を残す。 -->
 <script lang="ts" module>
-  import type { Page } from '../lib/app/report.ts';
+  import type { Page } from '../../lib/app/report.ts';
 
   export const page: Page = { description: '修論。原稿（Typst）を組んだ PDF と、組み直すボタン' };
 </script>
 
 <script lang="ts">
-  import { print, printed, type Printed } from '../lib/app/thesis.ts';
+  import { print, printed, type Printed } from '../../lib/app/thesis.ts';
 
   let pdf = $state.raw<Printed>(null);
   let busy = $state(true);

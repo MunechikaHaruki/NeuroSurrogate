@@ -1,10 +1,10 @@
-<!-- スライド prior-work（../prior-work.svx）の、Traub のゲートの図。名前 name を渡し、ゲートの速さ speed か定常値 steady を電位の関数として描く。計算は materials の kam-on-traub/traub.ts。 -->
+<!-- スライド prior-work（./index.svx）の、Traub のゲートの図。名前 name を渡し、ゲートの速さ speed か定常値 steady を電位の関数として描く。計算は materials の kam-on-traub/traub.ts。 -->
 <script lang="ts">
-  import { plot } from '../../lib/draw/plot.ts';
-  import { lineChart } from '../../lib/draw/charts.ts';
-  import { gateNames, rates, speed, steady, type Rate } from '../materials/kam-on-traub/traub.ts';
+  import { plot } from '../../../lib/draw/plot.ts';
+  import { lineChart } from '../../../lib/draw/charts.ts';
+  import { gateNames, rates, speed, steady, type Rate } from '../../materials/kam-on-traub/traub.ts';
 
-  /** 描く図の名前（prior-work.svx の Figures の name）。 */
+  /** 描く図の名前（index.svx の Figures の name）。 */
   let { name }: { name: string } = $props();
 
   /** ゲートを描く電位の範囲（mV）。 */

@@ -1,4 +1,4 @@
-// スライド kepler-abbott-marder（../kepler-abbott-marder.svx）の計算。標準の HH（静止 −65 mV の目盛り）のゲートと等価電位（原著 §2・式(1)）、
+// スライド kepler-abbott-marder（./index.svx）の計算。標準の HH（静止 −65 mV の目盛り）のゲートと等価電位（原著 §2・式(1)）、
 // ランプ電流で発火する元のモデル（原著の図1・図2 にあたる）、等価電位による 2 変数の縮約（§3 の式(6)・(9) の重み）と抑制後リバウンド（図3・図4 にあたる）。
 
 export type Gate = 'm' | 'h' | 'n';
@@ -128,7 +128,11 @@ export function consistency(phi: number, psi: number): { h: number; n: number; m
   const kh = rate('h', phi);
   const kn = rate('n', phi);
   const mean = ah * kh + an * kn;
-  return { h: Math.abs(mean - kh) / (kh + kn), n: Math.abs(mean - kn) / (kh + kn), m: Math.abs(dm / (HH.C * rate('m', phi))) };
+  return {
+    h: Math.abs(mean - kh) / (kh + kn),
+    n: Math.abs(mean - kn) / (kh + kn),
+    m: Math.abs(dm / (HH.C * rate('m', phi))),
+  };
 }
 
 /** 元の 4 変数 [V, m, h, n] の右辺。 */

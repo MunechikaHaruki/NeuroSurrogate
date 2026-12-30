@@ -1,5 +1,5 @@
 <!--
-  研究報告のスライド（../slide.svx）の「ニューロン数理モデル」の図。左は実験で測った膜電位と、ゲート変数が何かを示すイオンチャネルの模式図、
+  研究報告のスライド（./index.svx）の「ニューロン数理モデル」の図。左は実験で測った膜電位と、ゲート変数が何かを示すイオンチャネルの模式図、
   右は Traub の単一区画に定常電流を入れて計算した、膜電位と残り 10 個の変数（ゲート 9 つと Ca 濃度 χ）。変数は 1 つずつ別の枠に描き、名前を添える。
   実験の図は公開しない（./figures.svelte の冒頭と同じ）。
 -->
@@ -67,8 +67,14 @@
     </figure>
   </div>
   <figure>
-    <div class="row"><span>電流</span><div {@attach fitted(size => trace(size, s => current(s.time), [-0.5, 5.5], [], 50, 16, PALETTE.neutral), 470, 34)}></div></div>
-    <div class="row"><span>膜電位 {@html math('V')}<br />(mV)</span><div {@attach fitted(size => trace(size, s => s.v, [-85, 35], [-60, 0], 50, 19, PALETTE.ink), 470, 92)}></div></div>
+    <div class="row">
+      <span>電流</span>
+      <div {@attach fitted(size => trace(size, s => current(s.time), [-0.5, 5.5], [], 50, 16, PALETTE.neutral), 470, 34)}></div>
+    </div>
+    <div class="row">
+      <span>膜電位 {@html math('V')}<br />(mV)</span>
+      <div {@attach fitted(size => trace(size, s => s.v, [-85, 35], [-60, 0], 50, 19, PALETTE.ink), 470, 92)}></div>
+    </div>
     <p class="heading">ゲート変数 9 個（0〜1）と、Ca 濃度 {@html math(String.raw`\chi`)}</p>
     <div class="gates">
       {#each PANELS as panel (panel.tex)}

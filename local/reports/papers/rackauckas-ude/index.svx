@@ -17,8 +17,8 @@ voice:
 ---
 
 <script>
-  import Refs from './sources/refs.svelte';
-  import Figures from './rackauckas-ude/figures.svelte';
+  import Refs from '../sources/refs.svelte';
+  import Figures from './figures.svelte';
 </script>
 
 # 科学の機械学習のための普遍微分方程式（UDE）

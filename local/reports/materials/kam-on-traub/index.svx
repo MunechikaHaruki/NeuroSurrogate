@@ -23,7 +23,7 @@ sources:
 ---
 
 <script>
-  import Figures from './kam-on-traub/figures.svelte';
+  import Figures from './figures.svelte';
 </script>
 
 # Traub の単一区画に KAM を当てる

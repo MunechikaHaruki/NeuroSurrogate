@@ -45,18 +45,18 @@ voice:
 ---
 
 <script>
-  import Figures from './slide/figures.svelte';
-  import Neuron from './slide/neuron.svelte';
-  import Memory from './slide/memory.svelte';
-  import Diagram from './diagrams/diagram.svelte';
-  import Architecture from './materials/kam-nn/architecture.svelte';
-  import Chirp from './slide/chirp.svelte';
-  import Patterns from './slide/patterns.svelte';
-  import Gamma from './slide/gamma.svelte';
-  import Groups from './slide/groups.svelte';
-  import AfterSpike from './slide/after-spike.svelte';
-  import Structure from './papers/traub-model/figures.svelte';
-  import Presenter from './slide/presenter.svelte';
+  import Figures from './figures.svelte';
+  import Neuron from './neuron.svelte';
+  import Memory from './memory.svelte';
+  import Coincidence from './coincidence.svelte';
+  import Architecture from '../materials/kam-nn/architecture.svelte';
+  import Chirp from './chirp.svelte';
+  import Patterns from './patterns.svelte';
+  import Gamma from './gamma.svelte';
+  import Groups from './groups.svelte';
+  import AfterSpike from './after-spike.svelte';
+  import Structure from '../papers/traub-model/figures.svelte';
+  import Presenter from './presenter.svelte';
 </script>
 
 # マルチコンパートメントニューロンモデル<br>におけるゲート変数のデータ駆動縮約
@@ -473,7 +473,7 @@ $$
 
 <div style="flex: none; width: 74%; margin: -1cqw auto 0;">
 
-<Diagram name="metric/gamma" />
+<Coincidence />
 
 </div>
 

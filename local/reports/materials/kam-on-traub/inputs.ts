@@ -1,4 +1,4 @@
-// スライド kam-on-traub（../kam-on-traub.svx）の入力の図（inputs.svelte）の計算。二つの入力電流（Kistler 1997 §3.1 のランダム電流と、KAM を試す準周期の電流）を作り、
+// スライド kam-on-traub（./index.svx）の入力の図（inputs.svelte）の計算。二つの入力電流（Kistler 1997 §3.1 のランダム電流と、KAM を試す準周期の電流）を作り、
 // Traub の単一区画（元の 11 状態系。右辺は隣の traub.ts）に入れて積分する。DOM に触らない。代表の値は隣の inputs.test.ts が固定する。
 import { Solver } from 'odex';
 import { fullDerivative, readFull, spikes, steadyState, type Sample } from './traub.ts';

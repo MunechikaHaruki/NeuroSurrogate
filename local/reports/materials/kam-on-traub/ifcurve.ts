@@ -1,4 +1,4 @@
-// スライド kam-on-traub（../kam-on-traub.svx）の i-f カーブの図（ifcurve.svelte）の値。Traub の単一区画に一定の電流を入れ続け、
+// スライド kam-on-traub（./index.svx）の i-f カーブの図（ifcurve.svelte）の値。Traub の単一区画に一定の電流を入れ続け、
 // 落ち着いた後の発火の頻度を、元の 11 状態系と KAM の群分けごとの縮約系で数える。右辺は隣の traub.ts。DOM に触らない。
 // 図は計算せず、隣の ifcurve.json を描くだけ。値はこのファイルを直に走らせて作り直す（bun local/reports/materials/kam-on-traub/ifcurve.ts）。
 // JSON が今の計算と合うことは隣の ifcurve.test.ts が確かめる。

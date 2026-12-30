@@ -6,14 +6,14 @@ import { Glob } from 'bun';
 import { readScript, withVoice } from 'svx-kit/slides/script';
 import { sections } from 'svx-kit/slides/voice';
 
-/** 今のスライド（frontmatter に slides: true を持つ ../ と ../<まとまり>/ の svx）の名前と中身。 */
-const SLIDES = [...new Glob('**/*.svx').scanSync(join(import.meta.dir, '..'))]
-  .filter(path => path.split('/').length <= 2 && !path.startsWith('scratch/'))
+/** 今のスライド（frontmatter に slides: true を持つ ../ と ../<まとまり>/ の <名前>/index.svx）の名前と中身。 */
+const SLIDES = [...new Glob('**/index.svx').scanSync(join(import.meta.dir, '..'))]
+  .filter(path => !path.startsWith('scratch/'))
   .map(path => ({ path, source: readFileSync(join(import.meta.dir, '..', path), 'utf8') }))
   .filter(({ source }) => /^slides: true$/m.test(source.split(/^---$/m)[1] ?? ''));
 
 test('今のスライドがある', () => {
-  expect(SLIDES.map(s => s.path)).toContain('slide.svx');
+  expect(SLIDES.map(s => s.path)).toContain('slide/index.svx');
 });
 
 test('今のスライドも、同じ設定を書けば 1 字も変わらない', () => {

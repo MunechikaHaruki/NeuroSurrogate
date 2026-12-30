@@ -19,9 +19,9 @@ voice:
 ---
 
 <script>
-  import Refs from './sources/refs.svelte';
-  import Figures from './traub-model/figures.svelte';
-  import Shape from './traub-model/shape.svelte';
+  import Refs from '../sources/refs.svelte';
+  import Figures from './figures.svelte';
+  import Shape from './shape.svelte';
 </script>
 
 # 電位固定のデータで組んだ海馬 CA3 錐体細胞の 19 区画モデル

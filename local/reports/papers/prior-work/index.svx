@@ -23,8 +23,8 @@ voice:
 ---
 
 <script>
-  import Refs from './papers/sources/refs.svelte';
-  import Gates from './prior-work/gates.svelte';
+  import Refs from '../sources/refs.svelte';
+  import Gates from './gates.svelte';
 </script>
 
 <style>

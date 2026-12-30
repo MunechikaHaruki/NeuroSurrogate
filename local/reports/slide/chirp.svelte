@@ -1,5 +1,5 @@
 <!--
-  研究報告のスライド（../slide.svx）の、周波数を上げていく電流（チャープ）への応答の図。上から注入電流、元のモデル、KAM、KAM + NN の膜電位を、同じ時間軸で並べる。
+  研究報告のスライド（./index.svx）の、周波数を上げていく電流（チャープ）への応答の図。上から注入電流、元のモデル、KAM、KAM + NN の膜電位を、同じ時間軸で並べる。
   薄い帯は、そのモデルの発火の間隔が一番長い区間（チャープの途中で発火が止まる所）で、右に区間の時刻と一致率 Γ を書く。値は API（実験 claims）から読む。
 -->
 <script lang="ts">
@@ -23,7 +23,10 @@
   let reply = $state.raw<InputsReply | string>();
   let measures = $state.raw<Measures>();
   $effect(() => {
-    ask('measures', {}).then(m => (measures = m), e => (reply = String(e)));
+    ask('measures', {}).then(
+      m => (measures = m),
+      e => (reply = String(e)),
+    );
     ask('inputs', { experiment: 'claims', input: 'chirp', comp: 'soma', models: ['kam', 'network'], window: [0, 2000] }).then(
       r => (reply = r),
       e => (reply = String(e)),

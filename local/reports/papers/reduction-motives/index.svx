@@ -3,7 +3,7 @@ description: "既存の縮約・代理モデルが何に困って何を得よう
 ---
 
 <script>
-  import Refs from './sources/refs.svelte';
+  import Refs from '../sources/refs.svelte';
 </script>
 
 # 既存の縮約モデルの動機

@@ -18,8 +18,8 @@ voice:
 ---
 
 <script>
-  import Refs from './sources/refs.svelte';
-  import Figures from './kistler-gerstner-van-hemmen/figures.svelte';
+  import Refs from '../sources/refs.svelte';
+  import Figures from './figures.svelte';
 </script>
 
 # Hodgkin–Huxley 方程式から 1 変数のしきい値モデルへの縮約

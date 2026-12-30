@@ -1,4 +1,4 @@
-<!-- 研究報告のスライド（../slide.svx）の、変わる電流 9 本での一致率 Γ の表。見出しに、実際に入れた電流の波形を小さく添える。最後の列は 9 本の平均と標準偏差。値は API（実験 claims）から読む。 -->
+<!-- 研究報告のスライド（./index.svx）の、変わる電流 9 本での一致率 Γ の表。見出しに、実際に入れた電流の波形を小さく添える。最後の列は 9 本の平均と標準偏差。値は API（実験 claims）から読む。 -->
 <script lang="ts">
   import * as Plot from '@observablehq/plot';
   import { PALETTE } from 'svx-kit/palette';

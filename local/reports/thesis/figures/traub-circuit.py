@@ -1,10 +1,9 @@
 # /// script
 # dependencies = ["schemdraw==0.23", "matplotlib==3.11.2"]
 # ///
-"""Traub の多区画モデルの 1 区画の等価回路。`uv run traub.py <出力先>` で SVG と PDF を書き出す。"""
+"""Traub の多区画モデルの 1 区画の等価回路。`uv run traub-circuit.py` で隣の traub-circuit.svg に書き出す。"""
 
 import os
-import sys
 from pathlib import Path
 
 import matplotlib
@@ -112,7 +111,4 @@ def draw() -> schemdraw.Drawing:
 
 
 if __name__ == "__main__":
-    out = Path(sys.argv[1])
-    out.mkdir(parents=True, exist_ok=True)
-    for ext in ("svg", "pdf"):
-        draw().save(str(out / f"traub.{ext}"), transparent=True)
+    draw().save(str(Path(__file__).with_suffix(".svg")), transparent=True)

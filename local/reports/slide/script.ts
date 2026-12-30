@@ -5,14 +5,13 @@ import { scriptsIn } from 'svx-kit/slides/script';
 
 const REPORTS = resolve(import.meta.dirname, '..');
 
-/** report の名前の svx。ビューアと同じく、直下か一段のまとまり <まとまり>/ の中を探す（作業場 scratch/ は除く）。 */
+/** report の名前の svx。ビューアと同じく、直下か一段のまとまり <まとまり>/ の中の <名前>/index.svx を探す（作業場 scratch/ は除く）。 */
 function fileOf(name: string): string {
   if (!/^[\w-]+$/.test(name)) throw new Error(`${name} は report の名前でない`);
-  const file = `${name}.svx`;
   const groups = readdirSync(REPORTS, { withFileTypes: true })
     .filter(entry => entry.isDirectory() && entry.name !== 'scratch')
-    .map(entry => join(REPORTS, entry.name, file));
-  const found = [join(REPORTS, file), ...groups].find(path => existsSync(path));
+    .map(entry => join(REPORTS, entry.name));
+  const found = [REPORTS, ...groups].map(dir => join(dir, name, 'index.svx')).find(path => existsSync(path));
   if (!found) throw new Error(`report ${name} の svx が無い`);
   return found;
 }

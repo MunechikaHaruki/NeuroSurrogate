@@ -18,8 +18,8 @@ voice:
 ---
 
 <script>
-  import Refs from './sources/refs.svelte';
-  import Figures from './kepler-abbott-marder/figures.svelte';
+  import Refs from '../sources/refs.svelte';
+  import Figures from './figures.svelte';
 </script>
 
 # Hodgkin–Huxley 型ニューロンモデルの等価電位による縮約

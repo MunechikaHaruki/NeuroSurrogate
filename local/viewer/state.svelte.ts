@@ -12,35 +12,35 @@ import { hash } from '../lib/app/hash.svelte.ts';
 import type { Page, SvxMeta } from '../lib/app/report.ts';
 import { connectThesis } from '../lib/app/thesis.ts';
 
-/** Svelte のページ ../reports/<名前>.svelte と ../reports/<まとまり>/<名前>.svelte。module の page が道案内の一文を出す。 */
+/** Svelte のページ ../reports/[<まとまり>/]<名前>/index.svelte。module の page が道案内の一文を出す。 */
 const SVELTE_PAGES = import.meta.glob<{ default: Component; page: Page }>(
-  ['../reports/*.svelte', '../reports/*/*.svelte', '!../reports/scratch/**'],
+  ['../reports/*/index.svelte', '../reports/*/*/index.svelte', '!../reports/scratch/**'],
   { eager: true },
 );
-/** svx の report ../reports/<名前>.svx と ../reports/<まとまり>/<名前>.svx を読み込む関数。開いたときだけ呼ぶ。 */
+/** svx の report ../reports/[<まとまり>/]<名前>/index.svx を読み込む関数。開いたときだけ呼ぶ。 */
 const SVX_REPORTS = import.meta.glob<{ default: Component }>([
-  '../reports/*.svx',
-  '../reports/*/*.svx',
+  '../reports/*/index.svx',
+  '../reports/*/*/index.svx',
   '!../reports/scratch/**',
 ]);
 /** 同じ svx の原文。目次は frontmatter だけを読み、本体（と置く図の計算）は開いたときに読み込む。 */
-const SVX_SOURCES = import.meta.glob<string>(['../reports/*.svx', '../reports/*/*.svx', '!../reports/scratch/**'], {
-  eager: true,
-  query: '?raw',
-  import: 'default',
-});
+const SVX_SOURCES = import.meta.glob<string>(
+  ['../reports/*/index.svx', '../reports/*/*/index.svx', '!../reports/scratch/**'],
+  {
+    eager: true,
+    query: '?raw',
+    import: 'default',
+  },
+);
 /** svx の原文の frontmatter（--- で囲んだ先頭の YAML）。 */
 const frontmatter = (source: string) => parse(source.split(/^---$/m)[1] ?? '') as SvxMeta;
 
-/** パス ../reports/[<まとまり>/]<名前>.<拡張子> から report の名前と、まとまり（直下なら空）。 */
+/** パス ../reports/[<まとまり>/]<名前>/index.<拡張子> から report の名前と、まとまり（直下なら空）。 */
 function placeOf(path: string): { name: string; group: string } {
-  const parts = path.replace(/^\.\.\/reports\/|\.(svelte|svx)$/g, '').split('/');
+  const parts = path.replace(/^\.\.\/reports\/|\/index\.(svelte|svx)$/g, '').split('/');
   return { name: parts.at(-1)!, group: parts.length > 1 ? parts[0]! : '' };
 }
-// 直下の report の図のディレクトリ（../reports/<名前>/）の部品も同じ形に当たるので、page を出すものだけを取る
-const sveltePages = Object.entries(SVELTE_PAGES)
-  .filter(([, m]) => m.page !== undefined)
-  .map(([path, m]) => ({ ...placeOf(path), ...m.page, page: m.default }));
+const sveltePages = Object.entries(SVELTE_PAGES).map(([path, m]) => ({ ...placeOf(path), ...m.page, page: m.default }));
 const svxReports = Object.entries(SVX_REPORTS).map(([path, load]) => ({
   ...placeOf(path),
   ...frontmatter(SVX_SOURCES[path]!),
@@ -55,7 +55,10 @@ const stageOf = Object.fromEntries(
   Object.entries(
     import.meta.glob<string>('../experiments/pages/*.svx', { eager: true, query: '?raw', import: 'default' }),
   ).map(([path, source]) => [
-    path.split('/').at(-1)!.replace(/\.svx$/, ''),
+    path
+      .split('/')
+      .at(-1)!
+      .replace(/\.svx$/, ''),
     (parse(source.split(/^---$/m)[1] ?? '') as { stage: Stage }).stage,
   ]),
 );
@@ -137,7 +140,13 @@ export class Viewer {
       fold: true,
       items: [...sveltePages.map(p => ({ ...p, title: undefined, slides: false })), ...svxReports]
         .sort((a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name))
-        .map(({ name, title, group, description, slides }) => ({ name, title, group: GROUPS[group] ?? group, description, slides })),
+        .map(({ name, title, group, description, slides }) => ({
+          name,
+          title,
+          group: GROUPS[group] ?? group,
+          description,
+          slides,
+        })),
     },
   ]);
 

@@ -1,5 +1,5 @@
 <!--
-  スライド traub-model（../traub-model.svx）が置く図。図の名前 name とキャプション caption（`$…$` は数式）を受け、図とその下のキャプションを描く。計算は model.ts。
+  スライド traub-model（./index.svx）が置く図。図の名前 name とキャプション caption（`$…$` は数式）を受け、図とその下のキャプションを描く。計算は model.ts。
   字はスライドの本文より一段小さい TEXT [cqw] にそろえる。Plot の図は決まった幅で描いて viewBox で置いた幅に縮めるので、描く字の大きさを fontOf で逆算しておく。
   currents は式(2)・表1・表2 を電流ごとの行にまとめ、ゲートの時定数の範囲を対数の軸に並べる。structure は原典の図1（区画の列と密度）を縦に置き直したもの。
   burst は図7、modes は図8・図9 を、原典の式と表からこの実装（model.ts の simulate）で計算して描く。

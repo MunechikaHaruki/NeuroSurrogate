@@ -1,4 +1,4 @@
-<!-- スライド kam-on-traub（../kam-on-traub.svx）が置く図。図の名前 name を受け、その場で計算する図を描く：入力の電流は inputs.svelte、
+<!-- スライド kam-on-traub（./index.svx）が置く図。図の名前 name を受け、その場で計算する図を描く：入力の電流は inputs.svelte、
   Traub で KAM を試す群分けと比較は comparison.svelte、群分けごとの i-f カーブは ifcurve.svelte（both は比べを左、群分けを右に並べる）、
   区画の種類ごとのまとめる組は compartments.svelte、ゲートの性質は gates.svelte、定常値と時定数の曲線は curves.svelte、1 細胞の状態の数は states.svelte。群分けと比較は、スライドに収まるよう左に図と表、右に操作欄を置く。 -->
 <script lang="ts">

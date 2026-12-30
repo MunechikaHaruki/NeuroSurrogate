@@ -1,4 +1,4 @@
-<!-- スライド traub-model（../traub-model.svx）の区画のスライドに置く、錐体細胞の形の図。図の名前 name を受け、その図（操作欄と 3D）を描く。slide なら 3D と等価円柱への置き換えのスライダーとキャプション caption だけを置き、置き換えた後は区画の番号を出す。形の計算は shape.ts。 -->
+<!-- スライド traub-model（./index.svx）の区画のスライドに置く、錐体細胞の形の図。図の名前 name を受け、その図（操作欄と 3D）を描く。slide なら 3D と等価円柱への置き換えのスライダーとキャプション caption だけを置き、置き換えた後は区画の番号を出す。形の計算は shape.ts。 -->
 <script lang="ts">
   import { Canvas, T } from '@threlte/core';
   import { HTML, OrbitControls } from '@threlte/extras';
