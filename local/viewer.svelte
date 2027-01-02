@@ -11,6 +11,7 @@
   import Experiment from './experiments/experiments.svelte';
   import Deck from 'svx-kit/Deck.svelte';
   import { call } from './lib/app/api.ts';
+  import Feedback from './viewer/feedback.svelte';
   import type { Viewer } from './viewer/state.svelte.ts';
 
   let { viewer }: { viewer: Viewer } = $props();
@@ -41,10 +42,10 @@
       </h2>
       <p>{sveltePage.description}</p>
     </header>
-    {#key sveltePage.name}<SveltePage />{/key}
+    {#key sveltePage.name}<Feedback groups={viewer.feedbackOf(sveltePage.name)}><SveltePage /></Feedback>{/key}
   {:else if svxReport?.slides}
     {#key svxReport.name}
-      {#await svxReport.load()}<p class="note">読み込んでいる。</p>{:then { default: SvxPage }}<Deck name={svxReport.name} voice={svxReport.voice} files={viewer.scripts} hear={viewer.hear} relay={body => call('talk', body)}><SvxPage /></Deck>{/await}
+      {#await svxReport.load()}<p class="note">読み込んでいる。</p>{:then { default: SvxPage }}<Feedback groups={viewer.feedbackOf(svxReport.name)}><Deck name={svxReport.name} voice={svxReport.voice} files={viewer.scripts} hear={viewer.hear} relay={body => call('talk', body)}><SvxPage /></Deck></Feedback>{/await}
     {/key}
   {:else if svxReport}
     <header>

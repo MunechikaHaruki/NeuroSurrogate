@@ -8,6 +8,7 @@ import { parse } from 'yaml';
 import type { ExperimentView, Experiments, Rerun } from '../../shared/api/experiments.ts';
 import { call, connect, forget } from '../lib/app/api.ts';
 import { setCover, type Cover } from '../lib/app/cover.ts';
+import type { Feedback } from '../lib/app/feedback.ts';
 import { hash } from '../lib/app/hash.svelte.ts';
 import type { Page, SvxMeta } from '../lib/app/report.ts';
 import { connectThesis } from '../lib/app/thesis.ts';
@@ -90,9 +91,10 @@ const keep = <T>(before: T, next: T): T => (JSON.stringify(before) === JSON.stri
 
 /**
  * 置く画面が渡すもの。endpoint は中継の URL（{ op, body } を POST すると API の口 op の答えを返す。../lib/app/api.ts）、
- * thesis は修論を組む口の URL（無ければ修論は組めない）、script はスライドの原稿と声の設定を書き戻す口の URL（無ければ原稿は読むだけ）、hear は声を文字にする口（無ければ原稿を声で言い直せない）、cover はスライドの表紙に出す発表者（無ければ出さない）。
+ * thesis は修論を組む口の URL（無ければ修論は組めない）、script はスライドの原稿と声の設定を書き戻す口の URL（無ければ原稿は読むだけ）、hear は声を文字にする口（無ければ原稿を声で言い直せない）、cover はスライドの表紙に出す発表者（無ければ出さない）、
+ * feedback は書き物の名前ごとの、受けた指摘（無ければ出さない）。
  */
-type Links = { endpoint: string; thesis?: string; script?: string; hear?: Hear; cover?: Cover };
+type Links = { endpoint: string; thesis?: string; script?: string; hear?: Hear; cover?: Cover; feedback?: Record<string, Feedback[]> };
 
 export class Viewer {
   /** 実験の目次（読み直すたびに入れ替わる）。 */
@@ -106,6 +108,8 @@ export class Viewer {
   scripts: Files | undefined;
   /** 声を文字にする口。置く画面が渡さなければ無く、原稿を声で言い直せない。 */
   hear: Hear | undefined;
+  /** 書き物の名前ごとの、受けた指摘。 */
+  private feedback: Record<string, Feedback[]>;
   /** 本文を見せているか。置く画面がほかのものを開いているあいだは偽。 */
   active = $state(false);
 
@@ -150,13 +154,17 @@ export class Viewer {
     },
   ]);
 
-  constructor({ endpoint, thesis = '', script = '', hear, cover }: Links) {
+  constructor({ endpoint, thesis = '', script = '', hear, cover, feedback = {} }: Links) {
     connect(endpoint);
     connectThesis(thesis);
     this.scripts = script ? filesAt(script) : undefined;
     this.hear = hear;
     setCover(cover);
+    this.feedback = feedback;
   }
+
+  /** 書き物 name が受けた指摘。 */
+  feedbackOf = (name: string): Feedback[] => this.feedback[name] ?? [];
 
   /** # が空なら最初の実験。知らない名前はそのまま返し、本文が無いと言う（黙って別のものを開かない）。 */
   private openedOf(current: Experiments | null, head: string): string {
